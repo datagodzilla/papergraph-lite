@@ -1,0 +1,302 @@
+[
+  {
+    "pmid": "26493655",
+    "metrics": [
+      {
+        "kind": "auc",
+        "value": 0.7,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.68,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.68,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 60594,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "39877257",
+    "metrics": [
+      {
+        "kind": "auc",
+        "value": 0.862,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.766,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.725,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.735,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.579,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.6,
+        "unit": null
+      },
+      {
+        "kind": "auc",
+        "value": 0.704,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 414864,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 200089,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "34722452",
+    "metrics": [
+      {
+        "kind": "auc",
+        "value": 0.91,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 4449,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "36315950",
+    "metrics": [
+      {
+        "kind": "hr",
+        "value": 0.81,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.77,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.72,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.72,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.68,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.68,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 527226,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "37839687",
+    "metrics": [
+      {
+        "kind": "hr",
+        "value": 1.85,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 1.86,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 2.15,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 1.69,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 1.08,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.94,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 1.14,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 0.71,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 12488,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 5720,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "40599584",
+    "metrics": [
+      {
+        "kind": "hr",
+        "value": 1.11,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 6356,
+        "unit": null
+      },
+      {
+        "kind": "follow_up",
+        "value": 7.5,
+        "unit": "years"
+      },
+      {
+        "kind": "follow_up",
+        "value": 12.9,
+        "unit": "years"
+      }
+    ]
+  },
+  {
+    "pmid": "25961664",
+    "metrics": [
+      {
+        "kind": "or",
+        "value": 0.43,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "31574510",
+    "metrics": [
+      {
+        "kind": "rr",
+        "value": 0.83,
+        "unit": null
+      },
+      {
+        "kind": "rr",
+        "value": 0.69,
+        "unit": null
+      },
+      {
+        "kind": "rr",
+        "value": 0.93,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 9162509,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "34871380",
+    "metrics": [
+      {
+        "kind": "or",
+        "value": 0.8,
+        "unit": null
+      },
+      {
+        "kind": "or",
+        "value": 0.68,
+        "unit": null
+      },
+      {
+        "kind": "or",
+        "value": 0.86,
+        "unit": null
+      },
+      {
+        "kind": "or",
+        "value": 0.86,
+        "unit": null
+      }
+    ]
+  },
+  {
+    "pmid": "39976940",
+    "metrics": [
+      {
+        "kind": "hr",
+        "value": 1.44,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 1.3,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 1.23,
+        "unit": null
+      },
+      {
+        "kind": "hr",
+        "value": 2.27,
+        "unit": null
+      },
+      {
+        "kind": "n",
+        "value": 37100000,
+        "unit": null
+      }
+    ]
+  }
+]
