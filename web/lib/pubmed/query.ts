@@ -1,0 +1,34 @@
+import { MAX_QUERY_TRIES } from "@/lib/config";
+
+/** PaperGraph's stop words, copied unchanged from retrieval/hybrid.py. */
+export const STOP_WORDS: ReadonlySet<string> = new Set(
+  (
+    "a an and are as at be by do does for from how in is of on or that the these this to used using " +
+    "was were what which with paper papers use"
+  ).split(" "),
+);
+
+/** Words that frame a question but are poor PubMed search terms (SPEC-001 R1). */
+export const QUESTION_WORDS: ReadonlySet<string> = new Set(
+  (
+    "well compare compared comparing versus vs predict predicts predicting patient patients people " +
+    "model models reduce reduces improve improves affect affects effect effects study studies evidence " +
+    "best good better there any can could show shows reported report"
+  ).split(" "),
+);
+
+/**
+ * Turn a question into fixed PubMed search queries: no model chooses them.
+ *
+ * The first query holds every kept term in order. Each later query drops one more term from the end.
+ * The list has at most MAX_QUERY_TRIES entries, never an empty query, and [] when no term is left.
+ */
+export function buildQueries(question: string): string[] {
+  const words = question.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const terms = words.filter((w) => !STOP_WORDS.has(w) && !QUESTION_WORDS.has(w));
+  const queries: string[] = [];
+  for (let n = terms.length; n >= 1 && queries.length < MAX_QUERY_TRIES; n--) {
+    queries.push(terms.slice(0, n).join(" "));
+  }
+  return queries;
+}
