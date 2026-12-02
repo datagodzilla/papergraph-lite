@@ -56,9 +56,13 @@ tasks:
     title: "Check that the template's tests pass"
     owner: "Max (datagodzilla)"
     points: 1
-    status: "review"
-    next_action: "Max checks this. On 2026-12-01, 47 tests passed with PaperGraph's Python. Plan Task 3 then removed the template's app tests (SPEC-002 D12). The remaining issue-log test passes 5/5 in this project's own .venv"
+    status: "done"
     added: "2026-12-01"
+    actual_start: "2026-12-01"
+    actual_finish: "2026-12-01"
+    evidence:
+      - kind: "decision"
+        ref: "GATE-M0 signed off"
   - id: "T-002"
     phase: "M0"
     title: "Write the M0 and M1 build plan for Max to approve"
@@ -80,33 +84,55 @@ tasks:
     title: "Build the site shell and move the reused UI into web/ (AC1, AC2)"
     owner: Claude
     points: 3
-    status: "review"
-    next_action: "The agent reviews passed on 2026-12-01. Max runs the default build, check:css and the browser tests"
+    status: "done"
     added: "2026-12-01"
+    actual_finish: "2026-12-01"
     actual_start: "2026-12-01"
+    evidence:
+      - kind: "file"
+        ref: "web/tests/allowlist.test.ts"
+      - kind: "file"
+        ref: "web/tests/csp-first.test.ts"
+      - kind: "decision"
+        ref: "GATE-M0 signed off"
     depends_on:
       - "T-002"
+
   - id: "T-004"
     phase: "M0"
     title: "CI and deploy workflows, with deployment off; remove the template's Python app (D12, AC18)"
     owner: Claude
     points: 2
-    status: "review"
-    next_action: "Plan Tasks 2 and 3 passed their agent reviews on 2026-12-01. The 21 template files Max approved are deleted (APPROVAL-DELETE-20261201), and the issue-log test passes 5/5 in this project's .venv (Python 3.14.7). CI hasn't run on GitHub, and pytest hasn't run on Python 3.11. Max reviews at the M0 gate"
+    status: "done"
     added: "2026-12-01"
+    actual_finish: "2026-12-01"
     actual_start: "2026-12-01"
+    evidence:
+      - kind: "file"
+        ref: ".github/workflows/ci.yml"
+      - kind: "file"
+        ref: "web/tests/workflows.test.ts"
+      - kind: "decision"
+        ref: "GATE-M0 signed off"
     depends_on:
       - "T-003"
+
   - id: "M0.G"
     phase: "M0"
     title: "M0 gate: AC1 and AC2 pass, and CI's commands pass on Max's Mac"
     owner: "Max (datagodzilla)"
     points: 1
-    status: "todo"
+    status: "done"
     gate: "M0 exit gate"
     added: "2026-12-01"
+    actual_start: "2026-12-01"
+    actual_finish: "2026-12-01"
+    evidence:
+      - kind: "decision"
+        ref: "GATE-M0 signed off"
     depends_on:
       - "T-004"
+
   - id: "T-010"
     phase: "M1"
     title: "Question set (10), and metric labels for 30 abstracts"
@@ -121,7 +147,9 @@ tasks:
     title: "Input and scope guards (R16, AC9)"
     owner: Claude
     points: 2
-    status: "todo"
+    status: "review"
+    next_action: "Plan Task 4 passed its agent reviews on 2026-12-01 (web/lib/guards/, 74 guard tests; 121/121 unit tests). Ruling R14: only survival and prognos* need a personal word. The end-to-end AC9 check (no requests) comes with the UI wiring. Max reviews at the M1 gate"
+    actual_start: "2026-12-01"
     added: "2026-12-01"
     depends_on:
       - "M0.G"
@@ -130,7 +158,9 @@ tasks:
     title: "PubMed client, query rules and parser (R1, R2, R9, R19, AC3 to AC5)"
     owner: Claude
     points: 3
-    status: "todo"
+    status: "in_progress"
+    next_action: "Part 1 (plan Task 5, query rules: web/lib/pubmed/query.ts) passed review on 2026-12-01. Part 2 (plan Task 6, client and parser, with SPEC-004 AC19 and AC20) is in progress"
+    actual_start: "2026-12-01"
     added: "2026-12-01"
     depends_on:
       - "T-011"

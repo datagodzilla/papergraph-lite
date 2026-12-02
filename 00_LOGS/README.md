@@ -119,6 +119,8 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-006](ISSUE-006_upload-order-check-never-fails-first_12012026.md) | 2026-12-01 | M0 | test | The upload-order check never gets to fail first | workaround | An earlier check in the same test failed first | |
 | [ISSUE-007](ISSUE-007_zsh-runs-words-as-one-argument_12012026.md) | 2026-12-01 | M0 | tooling | Commands stored in variables fail in zsh | workaround | zsh doesn't split unquoted variables | |
 | [ISSUE-008](ISSUE-008_pip-install-fails-certificate-check_12012026.md) | 2026-12-01 | M0 | env | `pip install` in the project venv fails the certificate check | workaround | Not proved; likely the sandbox stops pip's macOS trust store check | |
+| [ISSUE-009](ISSUE-009_bake-test-cannot-write-replay-file_12012026.md) | 2026-12-01 | M1 | tooling | The template bake test can't write cookiecutter's replay file | workaround | The sandbox blocks writes to the home folder | |
+| [ISSUE-010](ISSUE-010_rate-limit-test-stamps-every-fetch-at-once_12012026.md) | 2026-12-01 | M1 | test | The rate-limit test stamps every fetch at the same time | workaround | The fake sleep didn't move the fake clock | |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

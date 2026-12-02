@@ -36,7 +36,9 @@ build, and CI on GitHub. Nothing has been pushed or published. This file replace
   - The later fault checks are new checks. They don't replace the original failing runs.
 - **`check:css`:** it can pass because Tailwind finds `h-64` in the check script itself.
 - **`web/next-env.d.ts`:** it isn't in `.gitignore`.
-- **`npm audit`:** 11 findings, one of them critical (`cross-spawn`). Nobody has checked them.
+- **`npm audit`:** 11 findings, one of them critical (`cross-spawn`, Windows only). Checked on 2026-12-01:
+  they're all build-time tools, and none is in the built site. Max decided to apply `npm audit fix` after
+  M0 sign-off (DECISION-AUDIT-20261201).
 - **LangGraph and AC2:** the LangGraph packages may put the text `LANGSMITH` into the built site. Settle this
   before Task 9.
 - **Deferred Minors:** 22 (11 in Task 1, 4 in Task 2, 7 in Task 3), listed in the build ledger.

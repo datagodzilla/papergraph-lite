@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Summary</title><style>
+:root{--bg:#faf9f5;--card:#ffffff;--ink:#1f1e1d;--muted:#5f5d58;--line:#e3e0d6;
+--done:#1e7b3c;--done-bg:#dcf2e3;--prog:#8a6100;--prog-bg:#fdf0c4;--todo:#b3261e;
+--todo-bg:#fbe0dd;--sup:#6b6a66;--sup-bg:#ecebe6;--unl:#4b5c80;--unl-bg:#e3e8f3;--accent:#c96442;
+--link:#b4452a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1c1b19;--card:#262522;
+--ink:#ecebe6;--muted:#b0ada4;--line:#3a3934;--done:#7bd88f;--done-bg:#183a24;--prog:#f3c94f;
+--prog-bg:#3d3214;--todo:#f28b82;--todo-bg:#45201d;--sup:#b0ada4;--sup-bg:#33322e;
+--unl:#a9bbe6;--unl-bg:#252f45;--link:#fa8072}
+}
+:root[data-theme="dark"]{--bg:#1c1b19;--card:#262522;--ink:#ecebe6;--muted:#b0ada4;
+--line:#3a3934;--done:#7bd88f;--done-bg:#183a24;--prog:#f3c94f;--prog-bg:#3d3214;
+--todo:#f28b82;--todo-bg:#45201d;--sup:#b0ada4;--sup-bg:#33322e;--unl:#a9bbe6;--unl-bg:#252f45;
+--link:#fa8072}
+*{box-sizing:border-box}
+a{color:var(--link);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.2rem;margin:36px 0 10px;border-bottom:2px solid var(--accent);padding-bottom:4px}
+h3{font-size:1rem;margin:0 0 4px}
+.meta{color:var(--muted);font-size:.85rem}
+code{font:.85em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--sup-bg);
+padding:0 3px;border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pill,.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;
+font-weight:600;white-space:nowrap;text-decoration:none;border:1px solid transparent}
+.chip{border-radius:5px;padding:0 6px;margin:1px 2px}
+.s-done{background:var(--done-bg);color:var(--done);border-color:var(--done)}
+.s-progress{background:var(--prog-bg);color:var(--prog);border-color:var(--prog)}
+.s-limited{background:var(--prog-bg);color:var(--prog);border-color:var(--prog);border-style:dashed}
+.s-todo{background:var(--todo-bg);color:var(--todo);border-color:var(--todo)}
+.s-unlinked{background:var(--unl-bg);color:var(--unl);border-color:var(--unl)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);
+border-left:6px solid var(--line);border-radius:8px;padding:10px 12px}
+.card.c-done{border-left-color:var(--done)}
+.card.c-progress{border-left-color:var(--prog)}
+.card.c-limited{border-left-color:var(--prog)}
+.card.c-todo{border-left-color:var(--todo)}
+.card .state{font-size:.8rem;color:var(--muted);margin:4px 0}
+.bar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line);
+margin-top:6px}
+.seg.s-done{background:var(--done)}
+.seg.s-progress{background:var(--prog)}
+.seg.s-limited{background:var(--prog)}
+.seg.s-todo{background:var(--todo)}
+.counts{font-size:.75rem;color:var(--muted);margin-top:3px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--sup-bg)}
+td.cell{text-align:center;min-width:64px}
+tr.gate td{background:var(--sup-bg)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;}
+.dot.s-done{background:var(--done)}
+.dot.s-progress{background:var(--prog)}
+.dot.s-limited{background:var(--prog)}
+.dot.s-todo{background:var(--todo)}
+details.ms{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+details.ms>summary{cursor:pointer;padding:10px 12px}
+.goal{padding:0 12px 8px}
+.note{color:var(--muted);font-size:.78rem}
+details.full>summary{cursor:pointer;color:var(--muted);font-size:.75rem}
+.filter{margin:10px 0}
+.filter input{width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:6px;
+background:var(--card);color:var(--ink)}
+tr:target{outline:2px solid var(--accent)}
+@media (max-width:640px){td,th{padding:5px}h1{font-size:1.3rem}
+}
+
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 0;
+position:sticky;top:0;background:var(--bg);z-index:2;padding-top:6px}
+.tabs button{font:inherit;font-size:.9rem;border:1px solid var(--line);border-bottom:none;
+background:var(--card);color:var(--muted);padding:7px 12px;border-radius:8px 8px 0 0;
+cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--link);font-weight:600;
+box-shadow:inset 0 3px 0 var(--link)}
+section[role="tabpanel"]{padding-top:6px}
+iframe{width:100%;height:calc(100vh - 170px);min-height:480px;border:1px solid var(--line);
+border-radius:8px;background:var(--card)}
+.bottom{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);
+border-radius:8px;padding:4px 16px 8px;margin-top:14px}
+.bottom h2{border:none;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+color:var(--muted);font-size:.85rem}
+.kpi b{display:block;color:var(--ink);font-size:1.25rem}
+.here{font-size:.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;
+letter-spacing:.04em}
+.missing{background:var(--todo-bg);color:var(--todo);border-radius:8px;padding:10px 12px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 20px 20px;
+overflow-wrap:anywhere}
+.doc img{max-width:100%;height:auto}
+.doc table{display:block;overflow-x:auto}
+.doc pre{overflow-x:auto;background:var(--sup-bg);padding:10px;border-radius:6px}
+.doc pre code{background:none;padding:0}
+.doc h1{margin-top:14px}
+.subnav{display:flex;gap:10px;margin:8px 0}
+.doc a,.subnav a,.kpis a{color:var(--link)}
+.doc a:visited{color:var(--link);opacity:.85}
+</style></head><body><main>
+<h1>PaperGraph Lite: Project Summary</h1>
+<p class="meta">Generated 2026-12-01 20:29 · HEAD <code>f879131</code> from <code>PROJECT_STATUS_12012026_2013.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
+<nav class="tabs" role="tablist" aria-label="Records"><button role="tab" id="btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button><button role="tab" id="btn-traceability" aria-controls="tab-traceability" aria-selected="false">Traceability matrix</button><button role="tab" id="btn-status" aria-controls="tab-status" aria-selected="false">Project status</button><button role="tab" id="btn-documentation" aria-controls="tab-documentation" aria-selected="false">Project documentation</button><button role="tab" id="btn-tracker" aria-controls="tab-tracker" aria-selected="false">Project tracker</button><button role="tab" id="btn-etl" aria-controls="tab-etl" aria-selected="false">ETL documentation</button><button role="tab" id="btn-workflow" aria-controls="tab-workflow" aria-selected="false">Build workflow</button><button role="tab" id="btn-lessons" aria-controls="tab-lessons" aria-selected="false">Lessons learnt</button></nav>
+<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>M0 is signed off, and M1 has started with T-011 in review. The sign-off records, the hub port and the guard code are waiting to be committed.</strong></p></div><div class="kpis"><div class="kpi"><b>1 of 5</b>milestones completed</div><div class="kpi"><b>M1 Live search</b>current milestone</div><div class="kpi"><b>5 · 2 · 14</b>tasks completed · in progress · not completed</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). Open after sign-off: SPEC-002 D10 pins, test-first gaps in Tasks 1 and 2, <code>check:css</code>, <code>web/next-env.d.ts</code> in <code>.gitignore</code>, the AC2 <code>LANGSMITH</code> scan before Task 9. CI not run on GitHub</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div></div><div class="card c-progress"><h3>M1 Live search <span class="here">we are here</span></h3><span class="pill s-progress">In progress</span><div class="state">In progress, 0 of 16 points: T-011 (guards) is in review after passing its agent reviews; the rest is to do. Gate not run</div><div class="bar" aria-hidden="true"><span class="seg s-progress" style="flex:2"></span><span class="seg s-todo" style="flex:5"></span></div><div class="counts">0 completed · 2 in progress · 5 not completed · 0% of 7</div></div><div class="card c-todo"><h3>M2 Cited answer</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:4"></span></div><div class="counts">0 completed · 0 in progress · 4 not completed · 0% of 4</div></div><div class="card c-todo"><h3>M3 Better ranking and concepts</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:3"></span></div><div class="counts">0 completed · 0 in progress · 3 not completed · 0% of 3</div></div><div class="card c-todo"><h3>M4 Admin</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:2"></span></div><div class="counts">0 completed · 0 in progress · 2 not completed · 0% of 2</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question, shows the best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's browser.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows her which papers match her question and what they found, with every claim traced to a sentence in an abstract. It needs no server, no paid API and no keys.</li><li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side RAG with checks.</li></ul><h2>What happens next</h2><ol><li>Max</li><li>Fix the DRIFT evidence text</li><li>Max</li><li>Max</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12012026_2013.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12012026_2013.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
+<p><em>Created: 2026-12-01 20:15 EST</em></p>
+<p><strong>Bottom line:</strong> <strong>M0 Foundation is signed off, and M1 Live search has started: its first task, the input and scope guards (T-011), is waiting for Max's review.</strong> Max signed off M0.G at 19:53 EST (<code>### GATE-M0 signed off</code> in <code>decisions.md</code>). The tracker is GREEN at 18.8% (9 of 48 points, 6 of 26 tasks, 1 of 5 gates); T-011 earns its 2 points only when it is done. The fast checks pass when re-run at 20:21: 121 of 121 unit tests (74 of them the new guard tests), typecheck and lint, and 88 Python tests. The M0 close-out records, the <code>npm audit fix</code> lockfile, the summary-hub port (SPEC-003) and the guard code are not committed yet. Nothing is deployed, and CI has never run on GitHub because there is no repository yet.</p>
+<p><img src="00_IMAGES/milestones_12012026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
+<p><em>Figure 1. The pointer marks M1, the current milestone, because M0 is signed off. M0 is at 100% (9 of 9 points). M1 is at 0 of 16 points, M2 at 0 of 11, M3 at 0 of 7 and M4 at 0 of 5. T-011 is in review and earns no points until it is done. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code>.</em></p>
+<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-01.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Goal</th>
+<th>Exit gate</th>
+<th>State (2026-12-01)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M0 Foundation</strong></td>
+<td>Static site shell, test setup and CI workflows (T-000 to T-004)</td>
+<td>AC1 and AC2. CI's commands pass on Max's Mac</td>
+<td>Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). Open after sign-off: SPEC-002 D10 pins, test-first gaps in Tasks 1 and 2, <code>check:css</code>, <code>web/next-env.d.ts</code> in <code>.gitignore</code>, the AC2 <code>LANGSMITH</code> scan before Task 9. CI not run on GitHub</td>
+</tr>
+<tr>
+<td><strong>M1 Live search</strong></td>
+<td>Search, cards, highlights, metrics, table and diagnostics: the first working app (T-010 to T-016)</td>
+<td>M1 thresholds in SPEC-001 §6, AC3 to AC10. Then Max decides on the first public release</td>
+<td><strong>In progress, 0 of 16 points: T-011 (guards) is in review after passing its agent reviews; the rest is to do. Gate not run</strong></td>
+</tr>
+<tr>
+<td>M2 Cited answer</td>
+<td>WebLLM model test, graph, checks and LangSmith evals (T-020 to T-023)</td>
+<td>M2 thresholds in SPEC-001 §6, AC11 to AC14</td>
+<td>Not run</td>
+</tr>
+<tr>
+<td>M3 Better ranking and concepts</td>
+<td>MedCPT experiment and OMOP file (T-030 to T-032)</td>
+<td>MedCPT switch decided from the results. OMOP file published only after the licence decision. AC15 and AC16</td>
+<td>Not run</td>
+</tr>
+<tr>
+<td>M4 Admin</td>
+<td><code>/admin</code> page, live search evals and deploy history (T-040, T-041)</td>
+<td>AC17 and AC18, and the privacy notice checked against the site's real requests</td>
+<td>Not run</td>
+</tr>
+</tbody>
+</table>
+<p>A gate is a milestone's &quot;done when&quot; from SPEC-001 §7. A gate task (<code>M0.G</code> to <code>M4.G</code>) in <code>tasks.yaml</code> carries it, and the project has no <code>reports/gates/</code> folder. Only Max's <code>### GATE-M&lt;n&gt; signed off</code> line in <code>00_PROJECT_TRACKER/decisions.md</code> passes a gate. The next milestone can't close before it. The goals and gates are restated from SPEC-001 §6 and §7, and the State column is a snapshot.</p>
+<p><strong>Current milestone, M1:</strong> its gate hasn't been run. The plan builds it in Tasks 4 to 11: guards, query rules, the PubMed client and parser, highlights, metrics, the results screen, diagnostics, and the scoring scripts. The gate needs two things only Max can supply: 10 new questions, and labels for 30 abstracts (T-010). SPEC-004, accepted today, adds R25 and AC19 to AC21 to Tasks 6 and 10.</p>
+<p>&lt;!-- toc --&gt;</p>
+<h2 id="status-contents">Contents</h2>
+<ul>
+<li><a href="#status-status">Status</a></li>
+<li><a href="#status-what-the-project-is-for">What the Project Is For</a></li>
+<li><a href="#status-what-works-today">What Works Today</a></li>
+<li><a href="#status-how-far-weve-come">How Far We've Come</a></li>
+<li><a href="#status-what-isnt-built-yet">What Isn't Built Yet</a></li>
+<li><a href="#status-tracker-problems-to-fix">Tracker Problems to Fix</a></li>
+<li><a href="#status-known-limits">Known Limits</a></li>
+<li><a href="#status-next-steps">Next Steps</a></li>
+</ul>
+<p>&lt;!-- /toc --&gt;</p>
+<h2 id="status-status">Status</h2>
+<p><strong>M0 is signed off, and M1 has started with T-011 in review. The sign-off records, the hub port and the guard code are waiting to be committed.</strong></p>
+<ul>
+<li><strong>Tracker:</strong> GREEN. 18.8% of points (9 of 48), 6 of 26 tasks, 1 in review (T-011), 0 blocked. 1 of 5 gates passed (M0).</li>
+<li><strong>Evidence:</strong> the refresh at 20:14 found 0 READY tasks. It also found 4 DRIFT tasks (T-001, T-003, T-004 and M0.G), which are false alarms: see Tracker Problems to Fix. The other session moved T-011 to <code>review</code> at 20:20, after that refresh.</li>
+<li><strong>Forecast:</strong> not reliable. It says 2026-12-01 with 39 points left, because baseline v1 is only proposed and has no finish date.</li>
+<li><strong>This status describes:</strong> <code>0f03166</code> (2026-12-01 20:17), plus the uncommitted work listed under How Far We've Come. The sync started at <code>151b94f</code>. <code>0f03166</code> adds only a draft OHDSI forum question about publishing the OMOP file.</li>
+</ul>
+<h2 id="status-what-the-project-is-for">What the Project Is For</h2>
+<ul>
+<li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question, shows the best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's browser.</li>
+<li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows her which papers match her question and what they found, with every claim traced to a sentence in an abstract. It needs no server, no paid API and no keys.</li>
+<li><strong>Inputs:</strong> live public PubMed (NCBI E-utilities) and NIH iCite, called from the visitor's browser and allowlisted in <code>web/lib/config.ts</code>. Tests and fixtures are synthetic (SPEC-002 D7). The app uses no patient data.</li>
+<li><strong>Outputs:</strong> a static Next.js site under <code>/papergraph-lite/</code>, with ranked article cards, a comparison table and an opt-in short answer that cites PMIDs. Later milestones add a MeSH-to-OMOP file (standard <code>concept_id</code> values) and an <code>/admin</code> page.</li>
+<li><strong>How it gets built:</strong> spec first, then failing tests, then code, in build mode. Claude Code agents work one task at a time with a review after each (superpowers subagent-driven development). One fixed LangGraph.js graph runs in the browser, and WebLLM only writes the answer from sentences chosen for it.</li>
+<li><strong>Who decides:</strong> Max accepts specs, approves plans and deletions, signs off every gate, and runs every git command. Agents never commit, push, deploy, lower a threshold or weaken a test.</li>
+<li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side RAG with checks.</li>
+<li><strong>Out of scope:</strong> clinical decisions, patient data, MIMIC or other credentialed data, storing or redistributing article text, and answers with no retrieved evidence.</li>
+</ul>
+<h2 id="status-what-works-today">What Works Today</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Current state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static site shell</td>
+<td>Next.js 16.4.6 static export with the CSP tag moved before anything loads. <code>allowedFetch</code> is limited to NCBI and iCite. 16 unit tests pass. The 5 browser tests last read &quot;passed&quot; at 19:34</td>
+</tr>
+<tr>
+<td>CI</td>
+<td><code>.github/workflows/ci.yml</code> has <code>python</code> and <code>web</code> jobs and a deploy job limited to <code>main</code> and <code>PAGES_ENABLED</code>. Actions are pinned to commit hashes. 31 workflow tests pass. Never run on GitHub</td>
+</tr>
+<tr>
+<td>Input and scope guards (T-011, in review)</td>
+<td><code>web/lib/guards/</code> with 74 tests. They pass, and Max hasn't reviewed them. The end-to-end AC9 check (no requests) comes with the UI wiring</td>
+</tr>
+<tr>
+<td>Fast checks</td>
+<td>Re-run at 20:21: <code>npm --prefix web test</code> 121 of 121 (5 files), typecheck and lint clean. <code>.venv/bin/python -m pytest -q</code> 88 passed at 20:14 (Python 3.14.7)</td>
+</tr>
+<tr>
+<td>Summary hub and traceability matrix</td>
+<td><code>make summary</code> builds both from the records (SPEC-003, ported from <code>_TEMPLATE</code>). The Python tests cover them. Uncommitted</td>
+</tr>
+<tr>
+<td>Issue log</td>
+<td>9 entries in <code>00_LOGS/</code>, all at <code>workaround</code></td>
+</tr>
+<tr>
+<td>Search, answers, ranking, admin</td>
+<td>Not built</td>
+</tr>
+</tbody>
+</table>
+<h2 id="status-how-far-weve-come">How Far We've Come</h2>
+<ul>
+<li><strong>M0 signed off:</strong> Max, 2026-12-01 19:53 EST, &quot;M0.G signed off.&quot; The evidence was: three plan tasks passed agent review after one fix round each, unit tests 47 of 47, typecheck and lint, the webpack build and CSP move, the issue-log test 5 of 5, and <code>.last-run.json</code> &quot;passed&quot;. Max's own check output wasn't pasted, so it isn't evidence here.</li>
+<li><strong>Decisions since the last status (19:03):</strong>
+<ul>
+<li>SPEC-003 accepted: port the hub generator to <code>_TEMPLATE</code>, then adopt it here. The port exists in <code>_TEMPLATE</code>.</li>
+<li>SPEC-003 D2(c): three matrix rules accepted.</li>
+<li>SPEC-004 accepted: E-utilities requests send <code>tool=papergraph-lite</code> and no email or key, and every page carries a data notice.</li>
+<li>DECISION-AUDIT-20261201 was carried out: the lockfile now has <code>cross-spawn</code> 7.1.2. The audit couldn't be re-run in the sandbox.</li>
+</ul>
+</li>
+<li><strong>Committed since the last status:</strong> <code>151b94f</code>, with the OMOP-file and repository licence briefs and SPEC-004. <code>0f03166</code> adds a draft OHDSI forum question on publishing the OMOP file.</li>
+<li><strong>M1 started:</strong> plan Task 4 (T-011, input and scope guards) passed its agent reviews and is in review for Max. It includes ruling R14: only survival and prognos* need a personal word.</li>
+<li><strong>Uncommitted:</strong> <code>tasks.yaml</code> and <code>decisions.md</code> (the M0 sign-off, T-011's review), <code>web/package-lock.json</code> (audit fix), <code>requirements-dev.txt</code> (PyYAML and markdown-it-py for the hub), <code>Makefile</code>, <code>scripts/</code>, the hub tests and fixtures, SPEC-003, ISSUE-009, <code>web/next-env.d.ts</code>, <code>web/lib/guards/</code> and <code>web/tests/guards/</code>.</li>
+</ul>
+<h2 id="status-what-isnt-built-yet">What Isn't Built Yet</h2>
+<ul>
+<li><strong>The rest of M1:</strong> query rules, the PubMed client and parser, highlights, metrics, the results screen, diagnostics, and the scoring scripts. T-010 (questions and labels) is Max's, and the M1 gate depends on it.</li>
+<li><strong>M2 to M4:</strong> the browser model, answer checks, graph, LangSmith evals, MedCPT, the OMOP file and <code>/admin</code>. T-020 (model choice) and T-031 (OMOP licence) need Max's decisions. The licence brief for T-031 is written.</li>
+<li><strong>The public repository and deployment:</strong> Max creates the repository, pushes, and sets <code>PAGES_ENABLED</code>. This follows the M1 gate and a secret scan.</li>
+</ul>
+<h2 id="status-tracker-problems-to-fix">Tracker Problems to Fix</h2>
+<ol>
+<li><strong>DRIFT on T-001, T-003, T-004 and M0.G (false alarms):</strong> their evidence reads <code>GATE-M0 signed off 2026-12-01</code>, but <code>decisions.md</code> has <code>### GATE-M0 signed off</code> with the date on the next line. The tracker looks for the exact text, so the check fails even though the sign-off is recorded. The fix is a <code>tasks.yaml</code> evidence change through the project-tracker agent, with Max's OK. Until then every refresh shows 4 DRIFT.</li>
+<li><strong>T-011 is in <code>review</code> with no evidence entries:</strong> its note cites 74 guard tests and 121 of 121 unit tests, which this sync confirmed at 20:21. Neither is recorded as evidence, and the code isn't committed.</li>
+<li><strong>The forecast isn't meaningful:</strong> baseline v1 is <code>proposed</code> with no finish date.</li>
+<li><strong>Earlier records out of date:</strong> the 19:03 status file and the README Status still say work is stopped at the M0 gate. <code>RESTART_GUIDE_12012026.md</code> is still linked from the README as &quot;Start here&quot;.</li>
+</ol>
+<h2 id="status-known-limits">Known Limits</h2>
+<ul>
+<li>CI has never run on GitHub, and pytest hasn't run on Python 3.11 (CI's version). The local <code>.venv</code> is Python 3.14.7.</li>
+<li>The default (Turbopack) build has only a workaround (ISSUE-001). The browser-test result comes from <code>.last-run.json</code>, not from output Max pasted.</li>
+<li><code>npm audit</code> couldn't be re-run after the fix, because the sandbox blocks the registry. The fix's effect is checked only by the <code>cross-spawn</code> version in the lockfile.</li>
+<li><code>check:css</code> can pass on the text of its own script.</li>
+<li>The 9 issue-log entries are workarounds, and none is resolved.</li>
+</ul>
+<h2 id="status-next-steps">Next Steps</h2>
+<ol>
+<li><strong>Max:</strong> commit the M0 close-out work (sign-off records, audit-fix lockfile, the hub port with its tests and SPEC-003, and ISSUE-009). The guard code (T-011) should go in a separate M1 commit after Max reviews it.</li>
+<li><strong>Fix the DRIFT evidence text</strong> through the project-tracker agent, with Max's OK. Then refresh the tracker.</li>
+<li><strong>Max:</strong> decide the SPEC-002 D10 pins (<code>@langchain/core</code> 1.5.1, <code>jsdom</code> 29.1.1, <code>yaml</code> 2.9.1, <code>@types/node</code> <code>^22</code>).</li>
+<li><strong>Max:</strong> review T-011, the input and scope guards. Then Task 5, the query rules, follows.</li>
+<li><strong>Max:</strong> write the 10 questions and label 30 abstracts (T-010) so the M1 gate can be scored.</li>
+</ol>
+</article></section><section role="tabpanel" id="tab-documentation" aria-labelledby="btn-documentation" hidden><p class="meta">Source: <a href="../00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md" target="_blank" rel="noopener"><code>00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md</code></a></p><article class="doc"><h1 id="doc-papergraph-lite-documentation">PaperGraph Lite documentation</h1>
+<p><em>Created: 2026-12-01</em></p>
+<p>How it works and what was learned (SPEC-001 §12).</p>
+<p><strong>Bottom line:</strong> M0 Foundation is signed off (Max, 2026-12-01), and M1 Live search is the current milestone. The
+tracker is at 18.8% (9 of 48 points, 1 of 5 gates). See
+<a href="PROJECT_STATUS_12012026_2013.md"><code>PROJECT_STATUS_12012026_2013.md</code></a>.</p>
+<p><img src="00_IMAGES/milestones_12012026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
+<h2 id="doc-concepts-one-feynman-paragraph-per-learning-goal-in-the-owners-words">Concepts (one Feynman paragraph per learning goal, in the owner's words)</h2>
+<h2 id="doc-architecture">Architecture</h2>
+<p>See <code>docs/architecture/MULTI_AGENT_WORKFLOW.md</code>.</p>
+<p>Since M0 (2026-12-01), it describes SPEC-002's browser-only design: a static Next.js site and one fixed
+LangGraph.js graph. The template's Python app was removed. M0 has built only the site shell, the network
+limits (<code>web/lib/config.ts</code>, <code>web/lib/net.ts</code>) and CI.</p>
+<h2 id="doc-run-eval-and-deploy">Run, eval and deploy</h2>
+<p>See <code>README.md</code>.</p>
+<h2 id="doc-learning-log">Learning log</h2>
+<p>Problems met while building are in <code>00_LOGS/</code> (ISSUE-001 to ISSUE-008 during M0, ISSUE-009 in M1; all at <code>workaround</code>).</p>
+</article></section><section role="tabpanel" id="tab-tracker" aria-labelledby="btn-tracker" hidden><p class="meta"><a href="../00_PROJECT_TRACKER/dashboard.html" target="_blank" rel="noopener">Open Project tracker in a new tab</a></p><iframe title="Project tracker" data-src="../00_PROJECT_TRACKER/dashboard.html"></iframe></section><section role="tabpanel" id="tab-etl" aria-labelledby="btn-etl" hidden><div class="subnav"><a href="#etl-log">Installation log</a><a href="#etl-guide">Architecture guide</a></div><div id="etl-log"><p class="meta">Source: <a href="../00_ETL/ETL_INSTALLATION_LOG_12012026.md" target="_blank" rel="noopener"><code>00_ETL/ETL_INSTALLATION_LOG_12012026.md</code></a></p><article class="doc"><h1 id="log-papergraph-lite-build-and-installation-log">PaperGraph Lite: Build and Installation Log</h1>
+<p><em>Created: 2026-12-01 20:15 EST</em></p>
+<p><strong>Bottom line:</strong> M0 Foundation is signed off (Max, 2026-12-01 19:53 EST, <code>### GATE-M0 signed off</code> in <a href="../00_PROJECT_TRACKER/decisions.md">decisions.md</a>), and M1 Live search is the current milestone at 0 of 16 points. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks and 1 of 5 gates done, and this log is synced to commit <code>151b94f</code>. Nothing is deployed, and CI hasn't run on GitHub because the repository doesn't exist yet.</p>
+<p>The milestone line shows where the build stands:</p>
+<p><img src="../00_ETL/00_IMAGES/milestones_12012026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
+<p><em>The pointer marks M1 Live search, the current milestone. M0 is 100% (9 of 9 points); M1 is 0 of 16, M2 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> through <code>tracker_to_spec.py</code>.</em></p>
+<p>&lt;!-- toc --&gt;</p>
+<h2 id="log-contents">Contents</h2>
+<ul>
+<li><a href="#log-how-to-read-and-update-this-log">How to Read and Update This Log</a></li>
+<li><a href="#log-environment-and-tools">Environment and Tools</a></li>
+<li><a href="#log-project-data-requirements">Project Data Requirements</a></li>
+<li><a href="#log-m0-foundation">M0 Foundation</a></li>
+<li><a href="#log-m1-live-search">M1 Live Search</a></li>
+<li><a href="#log-m2-cited-answer">M2 Cited Answer</a></li>
+<li><a href="#log-m3-better-ranking-and-concepts">M3 Better Ranking and Concepts</a></li>
+<li><a href="#log-m4-admin">M4 Admin</a></li>
+<li><a href="#log-build-steps-by-date">Build Steps by Date</a></li>
+<li><a href="#log-next-steps">Next Steps</a></li>
+</ul>
+<p>&lt;!-- /toc --&gt;</p>
+<h2 id="log-how-to-read-and-update-this-log">How to Read and Update This Log</h2>
+<p>This log is for Max, and for anyone reviewing the public repository, who needs to know what was built, with which tools, and what evidence backs each gate. Read the bottom line first, then the module you're working on.</p>
+<p>PaperGraph Lite is a browser-only static site with no ETL and no database, so <strong>this file holds the project's build and installation history</strong>. It keeps the <code>ETL_INSTALLATION_LOG_</code> name because the summary hub (<code>scripts/project_summary.py</code>) shows the newest <code>00_ETL/ETL_INSTALLATION_LOG_*.md</code> in its &quot;ETL documentation&quot; tab.</p>
+<p>Follow these rules when you update it:</p>
+<ul>
+<li>Take every count, hash, date and version from a file or from git output. Write &quot;not recorded&quot; when there's no evidence.</li>
+<li>Take points and task counts from <a href="../00_PROJECT_TRACKER/tasks.yaml">tasks.yaml</a>, and gate sign-offs from <a href="../00_PROJECT_TRACKER/decisions.md">decisions.md</a>.</li>
+<li>Add one row per commit or sign-off to Build Steps by Date, then move the <code>etl-log:last-commit</code> marker to the new HEAD.</li>
+<li>Keep it public-safe: no local absolute paths, email addresses, keys, abstracts or article text.</li>
+</ul>
+<h2 id="log-environment-and-tools">Environment and Tools</h2>
+<p>Versions here come only from the pinned files. A range such as <code>^5</code> isn't an exact pin, and <code>&lt;pin&gt;</code> marks a version nobody has pinned yet.</p>
+<p>These are the runtimes and packages the build uses:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Version</th>
+<th>Pinned in</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js</td>
+<td>22 (CI); v22.19.0 local</td>
+<td><code>ci.yml</code> <code>node-version</code></td>
+<td>Build, unit and browser tests</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.11 (CI); 3.14.7 in local <code>.venv</code></td>
+<td><code>ci.yml</code> <code>python-version</code></td>
+<td>Issue-log and summary hub tests</td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td>16.4.6</td>
+<td><code>web/package.json</code></td>
+<td>Static export under <code>/papergraph-lite/</code></td>
+</tr>
+<tr>
+<td><code>react</code>, <code>react-dom</code></td>
+<td>19.3.0</td>
+<td><code>web/package.json</code></td>
+<td>UI</td>
+</tr>
+<tr>
+<td><code>@langchain/langgraph</code></td>
+<td>1.7.5</td>
+<td><code>web/package.json</code></td>
+<td>The fixed browser graph (from plan Task 9)</td>
+</tr>
+<tr>
+<td><code>@langchain/core</code></td>
+<td>1.5.1 (waiting for Max, D10)</td>
+<td><code>web/package.json</code></td>
+<td>Required by <code>@langchain/langgraph</code></td>
+</tr>
+<tr>
+<td><code>tailwindcss</code>, <code>@tailwindcss/postcss</code></td>
+<td>4.3.3</td>
+<td><code>web/package.json</code></td>
+<td>Styles</td>
+</tr>
+<tr>
+<td><code>vitest</code></td>
+<td>5.1.2</td>
+<td><code>web/package.json</code></td>
+<td>Unit tests</td>
+</tr>
+<tr>
+<td><code>jsdom</code></td>
+<td>29.1.1 (waiting for Max, D10)</td>
+<td><code>web/package.json</code></td>
+<td>Reading XML in tests</td>
+</tr>
+<tr>
+<td><code>yaml</code></td>
+<td>2.9.1 (waiting for Max, D10)</td>
+<td><code>web/package.json</code></td>
+<td>Checking the workflow file in tests</td>
+</tr>
+<tr>
+<td><code>eslint-config-next</code></td>
+<td>16.4.6</td>
+<td><code>web/package.json</code></td>
+<td>Lint rules</td>
+</tr>
+<tr>
+<td><code>@playwright/test</code></td>
+<td><code>^1.65.0</code> (range)</td>
+<td><code>web/package.json</code></td>
+<td>Browser tests</td>
+</tr>
+<tr>
+<td><code>typescript</code>, <code>eslint</code></td>
+<td><code>^5</code>, <code>^9</code> (ranges)</td>
+<td><code>web/package.json</code></td>
+<td>Type check, lint</td>
+</tr>
+<tr>
+<td><code>@types/node</code></td>
+<td><code>^22</code> (range; waiting for Max, D10)</td>
+<td><code>web/package.json</code></td>
+<td>Node types for <code>vitest</code> 5.1.2</td>
+</tr>
+<tr>
+<td><code>pytest</code></td>
+<td>9.1.1</td>
+<td><code>requirements-dev.txt</code></td>
+<td>Python tests</td>
+</tr>
+<tr>
+<td><code>PyYAML</code>, <code>markdown-it-py</code></td>
+<td>6.0.3, 4.3.0 (uncommitted)</td>
+<td><code>requirements-dev.txt</code></td>
+<td>Summary hub (SPEC-003)</td>
+</tr>
+</tbody>
+</table>
+<p>Four of these, <code>@langchain/core</code> 1.5.1, <code>jsdom</code> 29.1.1, <code>yaml</code> 2.9.1 and <code>@types/node</code> <code>^22</code>, are installed but still marked &quot;Waiting for Max&quot; under SPEC-002 D10. The UI kit packages (<code>@base-ui/react</code>, <code>lucide-react</code> and others) use ranges and aren't listed.</p>
+<p>Every GitHub Action in <a href="../.github/workflows/ci.yml">ci.yml</a> is pinned to a full commit hash, with its release after it:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Release</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>actions/checkout</code></td>
+<td>v7.0.1</td>
+</tr>
+<tr>
+<td><code>actions/setup-python</code></td>
+<td>v7.1.0</td>
+</tr>
+<tr>
+<td><code>actions/setup-node</code></td>
+<td>v7.1.0</td>
+</tr>
+<tr>
+<td><code>actions/upload-pages-artifact</code></td>
+<td>v5.0.0</td>
+</tr>
+<tr>
+<td><code>actions/deploy-pages</code></td>
+<td>v5.0.1</td>
+</tr>
+</tbody>
+</table>
+<p>The site has no keys and no <code>.env</code> file. CI reads one repository variable, <code>PAGES_ENABLED</code>, which keeps deployment off until Max sets it to <code>true</code>, and builds with <code>NEXT_PUBLIC_BASE_PATH=/papergraph-lite</code>.</p>
+<h2 id="log-project-data-requirements">Project Data Requirements</h2>
+<p>The app reads live public data and stores none of it. Tests and fixtures stay synthetic (SPEC-002 D7), and nothing comes from MIMIC or any patient record.</p>
+<p>These are the data sources and their rules:</p>
+<ul>
+<li><strong>PubMed</strong> through NCBI E-utilities (<code>https://eutils.ncbi.nlm.nih.gov</code>), called from the visitor's browser only.</li>
+<li><strong>NIH iCite</strong> (<code>https://icite.od.nih.gov</code>) for citation counts, also called from the browser only.</li>
+<li>Both origins are allowlisted in <a href="../web/lib/config.ts">web/lib/config.ts</a> and repeated in the content security policy (CSP).</li>
+<li><a href="../docs/specs/SPEC-004-ncbi-tool-only-and-data-notice.md">SPEC-004</a> (accepted 2026-12-01): every E-utilities request sends <code>tool=papergraph-lite</code>, never <code>email</code> or <code>api_key</code>. Every page shows NLM's attribution and NCBI's policies link. Plan Tasks 6 and 10 build these.</li>
+</ul>
+<p><strong>Nothing has been loaded yet:</strong> no data has been fetched or stored. M1 needs 10 questions written by Max and labels for 30 abstracts (T-010, not started). The labels hold PMIDs and values, not abstract text.</p>
+<h2 id="log-m0-foundation">M0 Foundation</h2>
+<p><strong>Goal and gate criteria.</strong> Deliver the static site shell, the test setup and CI (<a href="../docs/specs/SPEC-001-project.md">SPEC-001 §7</a>). The gate requires AC1 (the site builds and opens under its repository path) and AC2 (no keys in the build, and requests to other addresses are blocked), plus CI's commands passing on Max's Mac.</p>
+<p><strong>Tasks.</strong> 5 of 5 tasks and the gate are done: 6 of 6 items, 9 of 9 points, 100%.</p>
+<p>Here are the M0 tasks from the tracker:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Task</th>
+<th>Owner</th>
+<th style="text-align:right">Points</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-000</td>
+<td>Review and accept SPEC-001 and SPEC-002</td>
+<td>Max</td>
+<td style="text-align:right">1</td>
+<td>done</td>
+</tr>
+<tr>
+<td>T-001</td>
+<td>Check that the template's tests pass</td>
+<td>Max</td>
+<td style="text-align:right">1</td>
+<td>done</td>
+</tr>
+<tr>
+<td>T-002</td>
+<td>Write the M0 and M1 build plan</td>
+<td>Claude</td>
+<td style="text-align:right">1</td>
+<td>done</td>
+</tr>
+<tr>
+<td>T-003</td>
+<td>Site shell and reused UI (AC1, AC2)</td>
+<td>Claude</td>
+<td style="text-align:right">3</td>
+<td>done</td>
+</tr>
+<tr>
+<td>T-004</td>
+<td>CI, deploy off, template app removed (D12, AC18)</td>
+<td>Claude</td>
+<td style="text-align:right">2</td>
+<td>done</td>
+</tr>
+<tr>
+<td>M0.G</td>
+<td>M0 gate</td>
+<td>Max</td>
+<td style="text-align:right">1</td>
+<td>done</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tools installed or used.</strong> Node 22, the <code>web/package.json</code> dependencies, Playwright's Chromium, the project <code>.venv</code> with <code>requirements-dev.txt</code>, and superpowers subagent-driven development.</p>
+<p><strong>Build steps by Claude Code.</strong> One agent built each plan task, and each task passed agent review after one fix round. Max committed each step:</p>
+<ol>
+<li><code>7d98631</code>: the static site shell with network limits. A Next.js static export under <code>/papergraph-lite/</code>; <code>scripts/csp-first.mjs</code> moves the CSP tag before anything loads; <code>allowedFetch</code> reaches only NCBI and iCite. Adds 16 unit tests and 5 Playwright browser tests.</li>
+<li><code>ee8b651</code>: CI, with <code>python</code> and <code>web</code> jobs and a <code>deploy</code> job that runs only on <code>main</code> when <code>PAGES_ENABLED</code> is set. Actions pinned to hashes, with 31 workflow tests.</li>
+<li><code>7e52d5d</code>: removed the template's 21 Python files (APPROVAL-DELETE-20261201). Adds the README, <code>CLAUDE.md</code>, the workflow doc, SPEC-000 to SPEC-002, and issues ISSUE-001 to ISSUE-008.</li>
+</ol>
+<p>These steps came after sign-off and aren't committed yet:</p>
+<ul>
+<li><code>npm audit fix</code> applied per DECISION-AUDIT-20261201, so the lockfile now has <code>cross-spawn</code> 7.1.2. Who ran it is not recorded. <code>npm audit</code> couldn't be re-run in the sandbox because the registry is blocked.</li>
+<li>The summary hub and traceability generators, ported from <code>_TEMPLATE</code> (<a href="../docs/specs/SPEC-003-summary-hub-from-template.md">SPEC-003</a>, accepted), with Makefile targets <code>summary</code> and <code>traceability</code>.</li>
+</ul>
+<p><strong>Steps run in Max's terminal.</strong> The default build and the browser tests. <code>web/test-results/.last-run.json</code> read <code>&quot;passed&quot;</code> at 19:34. Max's own output wasn't pasted, so everything else is not recorded.</p>
+<p><strong>Data loaded.</strong> None.</p>
+<p><strong>Gate status and evidence.</strong> Signed off by Max on 2026-12-01 at 19:53 EST: &quot;M0.G signed off.&quot; The evidence at sign-off, from decisions.md:</p>
+<ul>
+<li>All three plan tasks passed their agent reviews, each after one fix round.</li>
+<li>Unit tests 47/47, typecheck and lint, run by Claude in the sandbox.</li>
+<li>Webpack build, CSP move and <code>check:css</code>, run by the Task 1 agent.</li>
+<li>Issue-log test 5/5 in the project's <code>.venv</code>.</li>
+<li><code>web/test-results/.last-run.json</code> read <code>&quot;status&quot;: &quot;passed&quot;</code> at 19:34.</li>
+</ul>
+<p>Re-checked in this sync (2026-12-01 20:14, Claude Code, sandbox): <code>npm --prefix web test</code> 47/47, typecheck and lint clean, and <code>.venv/bin/python -m pytest -q</code> 88 passed.</p>
+<p><strong>Open items.</strong> The sign-off doesn't settle these:</p>
+<ul>
+<li>The SPEC-002 D10 package pins.</li>
+<li>The test-first gaps in Tasks 1 and 2.</li>
+<li><code>check:css</code> can pass on its own script text.</li>
+<li><code>web/next-env.d.ts</code> isn't in <code>.gitignore</code>.</li>
+<li>LangGraph may put <code>LANGSMITH</code> text into the built site (AC2). Settle it before Task 9.</li>
+<li>CI hasn't run on GitHub, and pytest hasn't run on Python 3.11.</li>
+<li>The tracker reports 4 DRIFT tasks. Their evidence text &quot;GATE-M0 signed off 2026-12-01&quot; doesn't match the decisions.md heading <code>### GATE-M0 signed off</code>. The sign-off exists; it's a wording mismatch.</li>
+<li>ISSUE-001 to ISSUE-008 are all at workaround status (<a href="../00_LOGS/README.md">issue index</a>).</li>
+</ul>
+<h2 id="log-m1-live-search">M1 Live Search</h2>
+<p><strong>Goal and gate criteria.</strong> Deliver search, cards, highlights, metrics, the table and diagnostics: the first working app. The gate requires the M1 thresholds in SPEC-001 §6 and AC3 to AC10, after which Max decides on the first public release.</p>
+<p><strong>Tasks.</strong> 0 of 8 items including the gate, 0 of 16 points, 0%.</p>
+<p>Here are the M1 tasks from the tracker:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Task</th>
+<th>Owner</th>
+<th style="text-align:right">Points</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T-010</td>
+<td>10 questions and labels for 30 abstracts</td>
+<td>Max</td>
+<td style="text-align:right">2</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>T-011</td>
+<td>Input and scope guards (R16, AC9)</td>
+<td>Claude</td>
+<td style="text-align:right">2</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>T-012</td>
+<td>PubMed client, query rules and parser (AC3 to AC5)</td>
+<td>Claude</td>
+<td style="text-align:right">3</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>T-013</td>
+<td>Highlights, metrics, criteria and study type (AC6, AC7)</td>
+<td>Claude</td>
+<td style="text-align:right">3</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>T-014</td>
+<td>Results screen, table and citation counts (AC8)</td>
+<td>Claude</td>
+<td style="text-align:right">3</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>T-015</td>
+<td>Diagnostics panel and privacy notice (AC10)</td>
+<td>Claude</td>
+<td style="text-align:right">1</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>T-016</td>
+<td>Scoring scripts for the M1 thresholds</td>
+<td>Claude</td>
+<td style="text-align:right">1</td>
+<td>todo</td>
+</tr>
+<tr>
+<td>M1.G</td>
+<td>M1 gate</td>
+<td>Max</td>
+<td style="text-align:right">1</td>
+<td>todo</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md">build plan</a> works through M1 in this order:</p>
+<ol>
+<li>Task 4: input and scope guards (T-011).</li>
+<li>Task 5: query rules.</li>
+<li>Task 6: PubMed client and parser.</li>
+<li>Task 7: highlights.</li>
+<li>Task 8: metrics and study type.</li>
+<li>Task 9: the graph and results screen.</li>
+<li>Task 10: diagnostics and the privacy notice.</li>
+<li>Task 11: scoring scripts (T-010, T-016).</li>
+</ol>
+<p><strong>Tools installed or used.</strong> None beyond M0's.</p>
+<p><strong>Build steps by Claude Code.</strong> Not started in the tracker. At 20:15 another session created uncommitted <code>web/lib/guards/</code> and <code>web/tests/guards/</code> (input and scope guards, plan Task 4 / T-011). The tracker still shows T-011 as todo, and these files weren't in the 47-test run.</p>
+<p><strong>Steps run in Max's terminal.</strong> None recorded.</p>
+<p><strong>Data loaded.</strong> None.</p>
+<p><strong>Gate status and evidence.</strong> Not started.</p>
+<p><strong>Open items.</strong> <a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a> is filed against M1 at workaround status: the template bake test can't write cookiecutter's replay file. T-011 needs its tracker update once its tests are run.</p>
+<h2 id="log-m2-cited-answer">M2 Cited Answer</h2>
+<p><strong>Goal and gate criteria.</strong> WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.</p>
+<p><strong>Tasks.</strong> 0 of 5 items including the gate, 0 of 11 points, 0%.</p>
+<p><strong>Tools installed or used.</strong> Not started.</p>
+<p><strong>Build steps by Claude Code.</strong> Not started.</p>
+<p><strong>Steps run in Max's terminal.</strong> Not started.</p>
+<p><strong>Data loaded.</strong> Not started.</p>
+<p><strong>Gate status and evidence.</strong> Not started.</p>
+<p><strong>Open items.</strong> Not started.</p>
+<h2 id="log-m3-better-ranking-and-concepts">M3 Better Ranking and Concepts</h2>
+<p><strong>Goal and gate criteria.</strong> MedCPT experiment and the OMOP file; the gate requires AC15 and AC16, the MedCPT switch decided from results, and the OMOP file published only after the licence decision.</p>
+<p><strong>Tasks.</strong> 0 of 4 items including the gate, 0 of 7 points, 0%.</p>
+<p><strong>Tools installed or used.</strong> Not started.</p>
+<p><strong>Build steps by Claude Code.</strong> Not started.</p>
+<p><strong>Steps run in Max's terminal.</strong> Not started.</p>
+<p><strong>Data loaded.</strong> Not started.</p>
+<p><strong>Gate status and evidence.</strong> Not started.</p>
+<p><strong>Open items.</strong> Not started.</p>
+<h2 id="log-m4-admin">M4 Admin</h2>
+<p><strong>Goal and gate criteria.</strong> The <code>/admin</code> page, live search evals and deploy history; the gate requires AC17 and AC18, and the privacy notice checked against the site's real requests.</p>
+<p><strong>Tasks.</strong> 0 of 3 items including the gate, 0 of 5 points, 0%.</p>
+<p><strong>Tools installed or used.</strong> Not started.</p>
+<p><strong>Build steps by Claude Code.</strong> Not started.</p>
+<p><strong>Steps run in Max's terminal.</strong> Not started.</p>
+<p><strong>Data loaded.</strong> Not started.</p>
+<p><strong>Gate status and evidence.</strong> Not started.</p>
+<p><strong>Open items.</strong> Not started.</p>
+<h2 id="log-build-steps-by-date">Build Steps by Date</h2>
+<p>Max runs every git command (<code>CLAUDE.md</code>), so each commit is listed as Claude Code's work, committed by Max.</p>
+<p>Here is every commit and sign-off so far, oldest first:</p>
+<table>
+<thead>
+<tr>
+<th>Date and time</th>
+<th>Commit</th>
+<th>Who</th>
+<th>Step</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-01 18:55</td>
+<td><code>7d98631</code></td>
+<td>Claude Code, committed by Max</td>
+<td>Static site shell with network limits</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>2026-12-01 18:55</td>
+<td><code>ee8b651</code></td>
+<td>Claude Code, committed by Max</td>
+<td>CI checks and a main-only deploy that starts off</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>2026-12-01 19:34</td>
+<td><code>7e52d5d</code></td>
+<td>Claude Code, committed by Max</td>
+<td>Replace the template app with the browser stack</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>2026-12-01 19:53</td>
+<td>none</td>
+<td>Max</td>
+<td>Signs off the M0 gate</td>
+<td>M0.G</td>
+</tr>
+<tr>
+<td>2026-12-01 20:13</td>
+<td><code>151b94f</code></td>
+<td>Claude Code, committed by Max</td>
+<td>Licence briefs (OMOP file licence for T-031, repository licence) and SPEC-004</td>
+<td>M1 (spec)</td>
+</tr>
+</tbody>
+</table>
+<p>The next sync resumes from the commit in this marker.</p>
+<p>&lt;!-- etl-log:last-commit 151b94f --&gt;</p>
+<h2 id="log-next-steps">Next Steps</h2>
+<p>These come next, in order:</p>
+<ol>
+<li>Max commits the uncommitted M0 close-out work.</li>
+<li>Fix the 4 DRIFT evidence refs through the project-tracker agent, with Max's OK.</li>
+<li>Max decides the SPEC-002 D10 pins.</li>
+<li>Finish M1 Task 4 (T-011) and record it in the tracker.</li>
+<li>Max writes the 10 questions and labels 30 abstracts (T-010).</li>
+</ol>
+</article></div><div id="etl-guide"><p class="missing">Not found: ETL architecture guide (00_ETL). The next progress sync will add it.</p></div></section><section role="tabpanel" id="tab-workflow" aria-labelledby="btn-workflow" hidden><p class="missing">Not found: the build workflow diagram (00_PROJECT_STATUS/workflow). The next progress sync will add it.</p></section><section role="tabpanel" id="tab-lessons" aria-labelledby="btn-lessons" hidden><div class="subnav"><a href="#lessons-plain">Non-technical</a><a href="#lessons-semi">Semi-technical</a></div><div id="lessons-plain"><p class="meta">Source: <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026.md" target="_blank" rel="noopener"><code>00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026.md</code></a></p><article class="doc"><h1 id="lessons-plain-papergraph-lite-lessons-learnt-non-technical">PaperGraph Lite: Lessons Learnt (Non-Technical)</h1>
+<p><em>Created: 2026-12-01 20:27 EST</em></p>
+<p><strong>Bottom line:</strong> Building PaperGraph Lite's foundation hit nine problems, and the team got past every one of them, but <strong>none is resolved yet</strong>. Six involve the protective sandbox that the AI coding assistant works inside, two were surprises in the build tools, and one was a gap in how a test was written. Each of the nine is held at &quot;workaround&quot;: work moved on, and the underlying cause is either still unfixed or still unproved.</p>
+<p>This page is for sponsors and clinical leaders who need to know what slowed the first build, why it matters and what is still open. It draws only on the project's issue log, and each issue number links to its full record.</p>
+<p>&lt;!-- toc --&gt;</p>
+<h2 id="lessons-plain-contents">Contents</h2>
+<ul>
+<li><a href="#lessons-plain-the-nine-issues-at-a-glance">The Nine Issues at a Glance</a></li>
+<li><a href="#lessons-plain-sandbox-limits-on-network-and-files">Sandbox Limits on Network and Files</a>
+<ul>
+<li><a href="#lessons-plain-reaching-outside-websites">Reaching outside websites</a></li>
+<li><a href="#lessons-plain-opening-local-connections-and-writing-files">Opening local connections and writing files</a></li>
+</ul>
+</li>
+<li><a href="#lessons-plain-build-tool-surprises">Build Tool Surprises</a></li>
+<li><a href="#lessons-plain-a-gap-in-test-first-discipline">A Gap in Test-First Discipline</a></li>
+<li><a href="#lessons-plain-why-it-matters">Why It Matters</a></li>
+<li><a href="#lessons-plain-what-was-done-about-it">What Was Done About It</a></li>
+<li><a href="#lessons-plain-what-is-still-open">What Is Still Open</a></li>
+<li><a href="#lessons-plain-where-to-read-more">Where to Read More</a></li>
+</ul>
+<p>&lt;!-- /toc --&gt;</p>
+<h2 id="lessons-plain-the-nine-issues-at-a-glance">The Nine Issues at a Glance</h2>
+<p>PaperGraph Lite is a public website that searches published research and writes a short, sourced answer inside the visitor's own browser. Its first milestone, M0 (Foundation), set up the website shell, the automatic checks and the removal of the old template app. Eight issues came up in M0, and one more came up early in M1.</p>
+<p>Here are the issues grouped by theme:</p>
+<table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Issues</th>
+<th>Milestone</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sandbox: reaching outside websites</td>
+<td><a href="../00_LOGS/ISSUE-003_npm-install-refused_12012026.md">ISSUE-003</a>, <a href="../00_LOGS/ISSUE-004_action-hash-lookup-returns-403_12012026.md">ISSUE-004</a>, <a href="../00_LOGS/ISSUE-005_python-lookup-incomplete-read_12012026.md">ISSUE-005</a>, <a href="../00_LOGS/ISSUE-008_pip-install-fails-certificate-check_12012026.md">ISSUE-008</a></td>
+<td>M0</td>
+<td>Workaround</td>
+</tr>
+<tr>
+<td>Sandbox: local connections and files</td>
+<td><a href="../00_LOGS/ISSUE-001_default-build-stops-at-globals-css_12012026.md">ISSUE-001</a>, <a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a></td>
+<td>M0, M1</td>
+<td>Workaround</td>
+</tr>
+<tr>
+<td>Build tool surprises</td>
+<td><a href="../00_LOGS/ISSUE-002_webpack-build-rejects-page-props_12012026.md">ISSUE-002</a>, <a href="../00_LOGS/ISSUE-007_zsh-runs-words-as-one-argument_12012026.md">ISSUE-007</a></td>
+<td>M0</td>
+<td>Workaround</td>
+</tr>
+<tr>
+<td>Test-first discipline</td>
+<td><a href="../00_LOGS/ISSUE-006_upload-order-check-never-fails-first_12012026.md">ISSUE-006</a></td>
+<td>M0</td>
+<td>Workaround</td>
+</tr>
+</tbody>
+</table>
+<p>Every row reads &quot;Workaround&quot;. The count is 0 resolved, 9 workaround and 0 still open without a way forward.</p>
+<h2 id="lessons-plain-sandbox-limits-on-network-and-files">Sandbox Limits on Network and Files</h2>
+<p>Claude Code, the AI coding assistant that builds the project, runs each command inside a sandbox. The sandbox is a fence: a command may reach only the websites on an approved list and write only to a few folders. <strong>That fence is a safety feature you want</strong>, and it also means some ordinary build steps fail until someone allows them.</p>
+<p>Of the six sandbox issues, three causes were shown directly by a retry. The other three are strong suspicions that still need proof.</p>
+<h3 id="lessons-plain-reaching-outside-websites">Reaching outside websites</h3>
+<p><a href="../00_LOGS/ISSUE-003_npm-install-refused_12012026.md">ISSUE-003</a>: The first download of the website's software packages was refused, because the package library's address wasn't on the sandbox's approved list. Allowing that one address for one command let the download finish, adding 649 packages.</p>
+<p><a href="../00_LOGS/ISSUE-004_action-hash-lookup-returns-403_12012026.md">ISSUE-004</a>: Looking up the exact versions of the automated build steps on GitHub was refused in the same way. Allowing GitHub's address for one command fixed it, and all five versions were then checked and matched. Guessing them from memory was ruled out, because a wrong one could run the wrong code.</p>
+<p><a href="../00_LOGS/ISSUE-005_python-lookup-incomplete-read_12012026.md">ISSUE-005</a>: A short, temporary script then stopped partway through those same lookups, because a reply was cut off. Retrying with a different tool gave the same results every time. <strong>Why the reply was cut off is not proved.</strong></p>
+<p><a href="../00_LOGS/ISSUE-008_pip-install-fails-certificate-check_12012026.md">ISSUE-008</a>: Installing the testing tool failed at the security-certificate check, even though the websites were allowed. Telling the installer to use its own built-in certificate list worked, and it still checks certificates. The suspected cause, the sandbox blocking the Mac's own certificate store, is not proved, and the option used is marked as going away in a later version.</p>
+<h3 id="lessons-plain-opening-local-connections-and-writing-files">Opening local connections and writing files</h3>
+<p><a href="../00_LOGS/ISSUE-001_default-build-stops-at-globals-css_12012026.md">ISSUE-001</a>: The standard website build stopped, because one of its steps opens a local connection and the sandbox doesn't allow that. An alternative build mode worked inside the sandbox. The standard build, the one the automatic online checks use, still has to be run outside the sandbox.</p>
+<p><a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a>: In M1, a test of the shared project template failed, because the tool it uses saves a small record file in the home folder, where the sandbox won't let commands write. Pointing that record to a temporary folder let all 3 test cases pass without changing the test. The plain test still has to be run outside the sandbox.</p>
+<h2 id="lessons-plain-build-tool-surprises">Build Tool Surprises</h2>
+<p>Two issues came from tools behaving in a way the team didn't expect, not from the sandbox.</p>
+<p><a href="../00_LOGS/ISSUE-002_webpack-build-rejects-page-props_12012026.md">ISSUE-002</a>: After switching build mode, the build rejected the home page. The page is prepared ahead of time, so it can't hand an interactive form action to the browser. The form action was removed, since the first milestone's page has no search yet, and the build then passed. It stays at workaround until the browser test that would lock the fix in has run.</p>
+<p><a href="../00_LOGS/ISSUE-007_zsh-runs-words-as-one-argument_12012026.md">ISSUE-007</a>: Twice, a command saved as a shortcut failed, because the Mac's default command window reads a multi-word shortcut as one word. The project's own checks never started, so they weren't failing. Writing the commands out in full fixed it, and no project file changed.</p>
+<h2 id="lessons-plain-a-gap-in-test-first-discipline">A Gap in Test-First Discipline</h2>
+<p>The project writes each test first and watches it fail before writing the code. <strong>A check that has never failed hasn't proved it can catch a mistake.</strong></p>
+<p><a href="../00_LOGS/ISSUE-006_upload-order-check-never-fails-first_12012026.md">ISSUE-006</a>: One test held two checks. The first check failed and stopped the test, so the second never showed that it could fail. Splitting the test let each check fail on its own, and a review then found and split other checks with the same problem. What remains is that nothing checks automatically that each new check can fail.</p>
+<h2 id="lessons-plain-why-it-matters">Why It Matters</h2>
+<p>These issues cost time, because the log records only problems that took more than one attempt to get past. They also carry three lessons for anyone judging the project's progress:</p>
+<ul>
+<li><strong>A workaround proves the workaround, not the original.</strong> The alternative build in ISSUE-001 is not the build the online checks use, and three issues (001, 008 and 009) still need one run outside the sandbox.</li>
+<li><strong>Safety held under pressure.</strong> The team allowed one address for one command at a time, left the sandbox settings unchanged because changing them is Max's decision, and rejected switching off the certificate check as unsafe.</li>
+<li><strong>Records were written late.</strong> All nine entries say they were logged after the workaround or fix. The issue log asks for an entry at first sighting, so its prediction questions are written before the answer is known.</li>
+</ul>
+<h2 id="lessons-plain-what-was-done-about-it">What Was Done About It</h2>
+<p>Each issue was handled in one of four ways:</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Issues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allowed one website for one command</td>
+<td>003, 004</td>
+</tr>
+<tr>
+<td>Used a safe alternative inside the sandbox</td>
+<td>001, 005, 008, 009</td>
+</tr>
+<tr>
+<td>Fixed the project's own page or test</td>
+<td>002, 006</td>
+</tr>
+<tr>
+<td>Changed how commands are written</td>
+<td>007</td>
+</tr>
+</tbody>
+</table>
+<p>Only two project files changed, one page for ISSUE-002 and one test file for ISSUE-006. Every other workaround changed how work is done in the sandbox, not the product.</p>
+<h2 id="lessons-plain-what-is-still-open">What Is Still Open</h2>
+<p>Here is what each issue's record says would close it:</p>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>What would close it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../00_LOGS/ISSUE-001_default-build-stops-at-globals-css_12012026.md">ISSUE-001</a></td>
+<td>Max runs the standard build outside the sandbox</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-002_webpack-build-rejects-page-props_12012026.md">ISSUE-002</a></td>
+<td>The browser test that locks in the fix is run</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-003_npm-install-refused_12012026.md">ISSUE-003</a></td>
+<td>Nothing left in the project; later downloads may need the same one-time permission</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-004_action-hash-lookup-returns-403_12012026.md">ISSUE-004</a></td>
+<td>Nothing left in the project; later lookups may need the same one-time permission</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-005_python-lookup-incomplete-read_12012026.md">ISSUE-005</a></td>
+<td>The cause is unknown; look into it if it happens again</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-006_upload-order-check-never-fails-first_12012026.md">ISSUE-006</a></td>
+<td>Nothing yet checks automatically that each new check can fail</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-007_zsh-runs-words-as-one-argument_12012026.md">ISSUE-007</a></td>
+<td>Nothing left in the project; no test can guard one-off commands</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-008_pip-install-fails-certificate-check_12012026.md">ISSUE-008</a></td>
+<td>Max runs the plain install outside the sandbox</td>
+</tr>
+<tr>
+<td><a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a></td>
+<td>Max runs the plain template test outside the sandbox</td>
+</tr>
+</tbody>
+</table>
+<p>Three issues (001, 008 and 009) wait on a single run in Max's own terminal. For 003, 004 and 007, the records name no further step, so they stay at workaround.</p>
+<h2 id="lessons-plain-where-to-read-more">Where to Read More</h2>
+<p>For the tools, files and error messages behind each issue, read the <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_SEMITECHNICAL_12012026.md">semi-technical companion</a>. The full index of issues is in the <a href="../00_LOGS/README.md">issue log</a>.</p>
+</article></div><div id="lessons-semi"><p class="missing">Not found: lessons learnt, semi-technical (00_LOGS/LESSONS). The next progress sync will add it.</p></div></section>
+<script>
+(function(){var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+function show(id,push){var found=false;tabs.forEach(function(t){
+var on=t.getAttribute('aria-controls')==='tab-'+id;if(on)found=true;
+t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;
+var p=document.getElementById(t.getAttribute('aria-controls'));p.hidden=!on;
+if(on){p.querySelectorAll('iframe[data-src]').forEach(function(f){
+if(!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src'));});
+}
+});
+if(!found&&id!=='overview')return show('overview',false);
+if(push&&history.replaceState)history.replaceState(null,'','#'+id);}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){
+show(t.getAttribute('aria-controls').slice(4),true);});
+t.addEventListener('keydown',function(ev){var d=ev.key==='ArrowRight'?1:ev.key==='ArrowLeft'?-1:0;
+if(!d)return;var n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click();});});
+var h=(location.hash||'').slice(1);var panel=null;
+if(h){var el=document.getElementById(h);if(el){panel=el.closest('[role="tabpanel"]');}
+}
+if(panel){show(panel.id.slice(4),false);if(el!==panel)el.scrollIntoView();}else{show(h||'overview',false);}
+document.addEventListener('click',function(ev){var a=ev.target.closest('a[href^="#"]');if(!a)return;
+var t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;
+var p=t.closest('[role="tabpanel"]');if(p&&p.hidden)show(p.id.slice(4),false);});})();
+</script></main></body></html>
