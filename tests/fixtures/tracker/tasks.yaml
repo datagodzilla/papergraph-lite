@@ -1,0 +1,118 @@
+# Fixture tracker for the traceability matrix and summary hub tests. Synthetic text.
+# Phases are milestones; M<n>.G tasks are exit gates.
+config:
+  title: "Fixture Project"
+  owner: "Owner"
+  plan: "docs/specs/SPEC-001-project.md"
+project:
+  name: "Fixture Project"
+  objective: "Synthetic tracker covering each status and gate path."
+  status_date: "2026-01-15"
+phases:
+  - id: "M0"
+    name: "Foundation and checks"
+    gates: ["M0 exit gate"]
+  - id: "M1"
+    name: "First slice"
+    gates: ["M1 exit gate"]
+  - id: "M2"
+    name: "Second slice"
+    gates: ["M2 exit gate"]
+tasks:
+  - id: "T-000"
+    phase: "M0"
+    title: "SPEC-001 and SPEC-002 accepted by the owner [Spec, P1]"
+    owner: "Owner"
+    points: 1
+    status: "done"
+    added: "2026-01-15"
+    actual_finish: "2026-01-15"
+    evidence:
+      - kind: "decision"
+        ref: "SPEC-001"
+      - kind: "decision"
+        ref: "SPEC-002"
+  - id: "T-001"
+    phase: "M0"
+    title: "Repo scaffold and fast suite green [Harness, P1]"
+    owner: "Claude"
+    points: 2
+    status: "in_progress"
+    added: "2026-01-15"
+    evidence:
+      - kind: "pytest"
+        ref: "tests"
+  - id: "T-002"
+    phase: "M0"
+    title: "CI job for lint, types & tests [Harness, P2]"
+    owner: "Claude"
+    points: 2
+    status: "todo"
+    added: "2026-01-15"
+    depends_on: ["T-001"]
+  - id: "T-003"
+    phase: "M0"
+    title: "Matrix and hub shell (AC1) [Docs, P2]"
+    owner: "Claude"
+    points: 5
+    status: "review"
+    added: "2026-01-15"
+    depends_on: ["T-001"]
+  - id: "T-004"
+    phase: "M0"
+    title: "Build targets [Harness, P2]"
+    owner: "Claude"
+    points: 3
+    status: "blocked"
+    added: "2026-01-15"
+    depends_on: ["T-003"]
+    blocker: "needs T-003 first"
+  - id: "M0.G"
+    phase: "M0"
+    title: "M0 gate: fast suite green and the hub renders"
+    owner: "Owner"
+    points: 2
+    status: "todo"
+    added: "2026-01-15"
+    depends_on: ["T-002", "T-003", "T-004"]
+    gate: "M0 exit gate"
+  - id: "T-008"
+    phase: "M1"
+    title: "Load the sample records [Backend, P1]"
+    owner: "Claude"
+    points: 5
+    status: "todo"
+    added: "2026-01-15"
+  - id: "T-009"
+    phase: "M1"
+    title: "Lookup adapter behind an interface (SPEC-002) [Backend, P1]"
+    owner: "Claude"
+    points: 5
+    status: "todo"
+    added: "2026-01-15"
+    depends_on: ["T-008"]
+  - id: "M1.G"
+    phase: "M1"
+    title: "M1 gate: lookup returns the expected record for every sample question"
+    owner: "Owner"
+    points: 3
+    status: "todo"
+    added: "2026-01-15"
+    depends_on: ["M0.G", "T-009"]
+    gate: "M1 exit gate"
+  - id: "T-012"
+    phase: "M2"
+    title: "Summary step and its record schema [Backend, P1]"
+    owner: "Claude"
+    points: 5
+    status: "todo"
+    added: "2026-01-15"
+  - id: "M2.G"
+    phase: "M2"
+    title: "M2 gate: summary field accuracy at or above the bar"
+    owner: "Owner"
+    points: 3
+    status: "todo"
+    added: "2026-01-15"
+    depends_on: ["M1.G", "T-012"]
+    gate: "M2 exit gate"
