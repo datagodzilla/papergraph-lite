@@ -1,0 +1,42 @@
+[
+  {
+    "id": "Q01",
+    "question": "How well do existing prediction models discriminate and calibrate for incident chronic kidney disease in adults with type 2 diabetes, and have any been externally validated in claims or EHR data?"
+  },
+  {
+    "id": "Q02",
+    "question": "How does CHA2DS2-VASc compare with ATRIA or GARFIELD-AF for predicting ischemic stroke in atrial fibrillation (c-statistic and calibration)?"
+  },
+  {
+    "id": "Q03",
+    "question": "How well do machine learning models built on EHR data predict sepsis onset in hospitalized adults, and how much does performance drop on external validation?"
+  },
+  {
+    "id": "Q04",
+    "question": "machine learning mortality COPD exacerbation AUC"
+  },
+  {
+    "id": "Q05",
+    "question": "What's the risk of diabetic retinopathy worsening with GLP-1 receptor agonists like semaglutide in type 2 diabetes, and what hazard ratios have observational studies and trials reported?"
+  },
+  {
+    "id": "Q06",
+    "question": "Is bariatric surgery associated with lower incidence of obesity-related cancers compared with nonsurgical care in observational cohorts?"
+  },
+  {
+    "id": "Q07",
+    "question": "Apixaban vs rivaroxaban: what's the risk of major bleeding and GI bleeding in nonvalvular atrial fibrillation in real-world comparative studies?"
+  },
+  {
+    "id": "Q08",
+    "question": "statin use dementia risk hazard ratio"
+  },
+  {
+    "id": "Q09",
+    "question": "What are the sensitivity and specificity of fecal immunochemical testing (FIT) for detecting colorectal cancer and advanced adenomas in average-risk screening populations?"
+  },
+  {
+    "id": "Q10",
+    "question": "Is there a link between NAION and semaglutide or tirzepatide in T2DM compared with DPP-4i users, and what are the HRs from OMOP/OHDSI network studies?"
+  }
+]
