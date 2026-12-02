@@ -2,14 +2,14 @@
 id: ISSUE-010
 title: The rate-limit test stamps every fetch at the same time
 created: 2026-12-01 20:27 EST
-status: workaround
+status: resolved
 milestone: M1
 area: test
 workflow_step: tests
 task: T-012
 spec: SPEC-001
 command: npm --prefix web test -- tests/pubmed
-resolved:
+resolved: 2026-12-01
 commit:
 pinned_by: web/tests/pubmed/client.test.ts
 concepts:
@@ -79,15 +79,14 @@ The options considered:
 
 ## Resolution
 
-The test harness in `web/tests/pubmed/client.test.ts` now uses a virtual clock. The client didn't change. It stays at `workaround` until the independent review of plan Task 6 confirms the test.
+The test harness in `web/tests/pubmed/client.test.ts` now uses a virtual clock. The client didn't change. The independent review of plan Task 6 confirmed the harness: time stamps are taken at fetch time, the clock moves only to a waiting sleep, and the spacing and retry tests fail when spacing breaks.
 
 ## Verification
 
-`npm --prefix web test -- tests/pubmed`, run after the fix. Its output, as the Task 6 agent reported it:
+`npm --prefix web test`, run by the build session after the fix. Its output:
 
 ```text
-Test Files 3 passed (3)
-Tests 58 passed (58)
+      Tests  179 passed (179)
 ```
 
 With `MIN_SPACING_MS` set to 0, 2 tests fail, which shows the spacing test can catch a broken limiter.

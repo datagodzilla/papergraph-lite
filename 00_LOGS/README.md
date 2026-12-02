@@ -111,7 +111,7 @@ One row per issue, newest last, with the ID linking to its file:
 
 | ID | Opened | Milestone | Area | Symptom | Status | Root cause | Commit |
 | -- | -- | -- | -- | -- | -- | -- | -- |
-| [ISSUE-001](ISSUE-001_default-build-stops-at-globals-css_12012026.md) | 2026-12-01 | M0 | build | The default build stops at `globals.css` | workaround | Sandbox blocks local ports (to be confirmed outside it) | |
+| [ISSUE-001](ISSUE-001_default-build-stops-at-globals-css_12012026.md) | 2026-12-01 | M0 | build | The default build stops at `globals.css` | resolved | Sandbox blocks local ports (confirmed: CI's default build passes) | |
 | [ISSUE-002](ISSUE-002_webpack-build-rejects-page-props_12012026.md) | 2026-12-01 | M0 | frontend | The webpack build rejects the props in `page.tsx` | workaround | `onSubmit` in a server component | |
 | [ISSUE-003](ISSUE-003_npm-install-refused_12012026.md) | 2026-12-01 | M0 | env | The first npm install is refused | workaround | Registry not on the sandbox network list | |
 | [ISSUE-004](ISSUE-004_action-hash-lookup-returns-403_12012026.md) | 2026-12-01 | M0 | env | The action hash lookup returns 403 | workaround | Host not on the sandbox network list | |
@@ -120,7 +120,7 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-007](ISSUE-007_zsh-runs-words-as-one-argument_12012026.md) | 2026-12-01 | M0 | tooling | Commands stored in variables fail in zsh | workaround | zsh doesn't split unquoted variables | |
 | [ISSUE-008](ISSUE-008_pip-install-fails-certificate-check_12012026.md) | 2026-12-01 | M0 | env | `pip install` in the project venv fails the certificate check | workaround | Not proved; likely the sandbox stops pip's macOS trust store check | |
 | [ISSUE-009](ISSUE-009_bake-test-cannot-write-replay-file_12012026.md) | 2026-12-01 | M1 | tooling | The template bake test can't write cookiecutter's replay file | workaround | The sandbox blocks writes to the home folder | |
-| [ISSUE-010](ISSUE-010_rate-limit-test-stamps-every-fetch-at-once_12012026.md) | 2026-12-01 | M1 | test | The rate-limit test stamps every fetch at the same time | workaround | The fake sleep didn't move the fake clock | |
+| [ISSUE-010](ISSUE-010_rate-limit-test-stamps-every-fetch-at-once_12012026.md) | 2026-12-01 | M1 | test | The rate-limit test stamps every fetch at the same time | resolved | The fake sleep didn't move the fake clock | |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

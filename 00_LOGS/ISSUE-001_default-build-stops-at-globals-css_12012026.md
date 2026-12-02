@@ -2,16 +2,16 @@
 id: ISSUE-001
 title: The default production build stops at globals.css
 created: 2026-12-01 09:10 EST
-status: workaround
+status: resolved
 milestone: M0
 area: build
 workflow_step: environment
 task: T-003
 spec: SPEC-002
 command: NEXT_PUBLIC_BASE_PATH=/papergraph-lite npm --prefix web run build
-resolved:
+resolved: 2026-12-01
 commit:
-pinned_by:
+pinned_by: .github/workflows/ci.yml
 concepts:
   - Turbopack and PostCSS worker processes
   - sandbox limits
@@ -87,7 +87,7 @@ The options considered:
 
 ## Resolution
 
-No project file changed. Sandbox checks use `next build --webpack`. **Still to do:** Max runs the default build outside the sandbox.
+No project file changed. Sandbox checks use `next build --webpack`. The default (Turbopack) build was then confirmed outside the sandbox, on GitHub Actions, so the cause was the sandbox and not the project. The sandbox's port limit is still there, so sandbox builds keep using `--webpack`.
 
 ## Verification
 
@@ -97,7 +97,18 @@ The webpack build in the sandbox exited with code 0. Its output included:
 ✓ Generating static pages using 4 workers (3/3) in 364ms
 ```
 
-This proves the workaround, not the default build. No regression test covers a sandbox limit.
+This proves the workaround, not the default build.
+
+The default build ran outside the sandbox on GitHub Actions on 2026-12-02 UTC (CI run 46788038671, commit `d1958c6`). The build session read the job steps from GitHub's public API:
+
+```text
+web success 2026-12-02T01:32:35Z 2026-12-02T01:33:40Z
+    8 Build under the repository path success
+    9 Check Tailwind compiled success
+    11 Browser tests success
+```
+
+`.github/workflows/ci.yml` (the `web` job's build step) runs the default build on every push and pull request, so it keeps this checked.
 
 ## Takeaways
 
