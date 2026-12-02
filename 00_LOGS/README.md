@@ -1,0 +1,124 @@
+# The Issue Log
+*Created: 2026-12-01*
+
+PaperGraph Lite is built with Claude Code, so problems get solved quickly and the reasoning behind each fix is easy to lose. This folder keeps it: every problem met during development gets one file that records the issue, its explanation, the approach taken, the reasoning and the resolution. Errors, failing tests, environment trouble, surprising eval results and sandbox limits all count.
+
+Later, when you study the build, you read each entry as an exercise: read the symptom, predict the cause, then compare your answer with the recorded diagnosis. Future Claude Code sessions fill in entries with the same template, so every entry has the same sections in the same order.
+
+<!-- toc -->
+## Contents
+
+- [Layout](#layout)
+- [When to Log](#when-to-log)
+- [Workflow Steps](#workflow-steps)
+- [Lifecycle](#lifecycle)
+- [How It Relates to the Other Records](#how-it-relates-to-the-other-records)
+- [Using an Entry to Learn](#using-an-entry-to-learn)
+- [Data Rules](#data-rules)
+- [Index](#index)
+
+<!-- /toc -->
+
+## Layout
+
+The folder is flat, with three kinds of file:
+
+| File | Holds |
+| -- | -- |
+| `README.md` | This page, with the index of all issues |
+| [ISSUE_TEMPLATE_12012026.md](ISSUE_TEMPLATE_12012026.md) | The template to copy for each new issue |
+| `ISSUE-NNN_<short-kebab-slug>_<mmddyyyy>.md` | One issue per file |
+
+The date in an issue's filename is the day the issue was opened. IDs are sequential, zero-padded to three digits (`ISSUE-001`, `ISSUE-002`) and **never reused**, even when an entry turns out to be a duplicate.
+
+## When to Log
+
+Log anything that took more than one attempt to get past, or that changed code, config, a test, a spec or the environment. A typo fixed on the first try is not an issue. The `/issue-log` command (`open`, `update`, `close`, `list`) holds the procedure.
+
+## Workflow Steps
+
+Each issue records where it was **identified** in its `workflow_step` field: the step whose output first showed the problem. That is often not where the cause lives; the cause goes in Root Cause. A lessons learnt figure can then place each issue on the architecture diagram by this field, and on the milestone line by `milestone`.
+
+| Step | Where it is | Covers |
+| -- | -- | -- |
+| `environment` | Build pipeline | Python, venv, Node, packages, local services |
+| `data` | Build pipeline | Fixtures, the MeSH-to-OMOP file, loads |
+| `input-guard` | Workflow | The input and scope guards |
+| `build-query` | Workflow | The fixed query rules and fallbacks |
+| `search` | Workflow | The PubMed search and its rate limit |
+| `fetch` | Workflow | Fetching and parsing records |
+| `rank` | Workflow | Ranking, iCite counts and optional reranking |
+| `extract` | Workflow | Evidence sentences, highlights and metrics |
+| `generate` | Workflow | Choosing sentences and the in-browser model |
+| `verify` | Workflow | The citation, grounding and number checks |
+| `output-guard` | Workflow | The output guard and the held-back message |
+| `eval-harness` | Build pipeline | The gold set, metrics and thresholds |
+| `tests` | Build pipeline | The fast suite |
+| `ci` | Build pipeline | Lint, type check and CI |
+
+The workflow names are the nodes in `docs/architecture/MULTI_AGENT_WORKFLOW.md`. When the project changes its architecture, change this table first: a step is added here before an issue uses it.
+
+## Lifecycle
+
+An issue moves through three statuses, and the file is created at the first one:
+
+| Status | Meaning | What the file must hold |
+| -- | -- | -- |
+| `open` | First sighting; the cause is not known yet | Symptom and the Predict First questions |
+| `workaround` | Unblocked, but the root cause is not fixed | The sections so far, plus what remains to fix |
+| `resolved` | Root cause fixed | Every section, with evidence in Verification |
+
+Writing Symptom and Predict First before the cause is known keeps the questions honest: they can't leak the answer.
+
+> **Warning**
+> A resolved entry is history: never rewrite it. If the problem returns, append a dated `## Reopened` section, or open a new issue that links back to the old one.
+
+## How It Relates to the Other Records
+
+The issue log records what went wrong and how it was diagnosed. It links to the project's other records and never replaces them:
+
+| Record | Stays the only place for | An issue |
+| -- | -- | -- |
+| `00_PROJECT_TRACKER/tasks.yaml` | Tasks | Links to the task it led to |
+| `00_PROJECT_TRACKER/decisions.md` and `docs/specs/SPEC-NNN-*.md` | Decisions | Links to the decision or spec it led to |
+| `00_DOCUMENTS/PROJECT_DOCUMENTATION_<mmddyyyy>.md` (and `docs/learn/` when the project has one) | Concept explanations | Links to the section or note that explains its concept |
+
+If fixing an issue needs a decision, the decision is made in a spec first, and the issue then points at it.
+
+## Using an Entry to Learn
+
+Each entry is built to be read in this order:
+
+1. Read **Symptom**.
+2. Answer the **Predict First** questions without scrolling.
+3. Read on, and compare your answers with Explanation, Approach and Root Cause.
+4. Review the concepts named in **Takeaways**, through the notes it links.
+
+The gap between your prediction and the recorded root cause tells you which concept to study next.
+
+## Data Rules
+
+The project's data rules apply to every entry:
+
+- Never paste source documents or patient-level rows, even synthetic ones, beyond the line that matters.
+- Never include secrets or `.env` values.
+- Never include anything from MIMIC or another credentialed dataset.
+- Quote only the part of an error that matters, with paths relative to the repo root.
+
+## Index
+
+One row per issue, newest last, with the ID linking to its file:
+
+| ID | Opened | Milestone | Area | Symptom | Status | Root cause | Commit |
+| -- | -- | -- | -- | -- | -- | -- | -- |
+| [ISSUE-001](ISSUE-001_default-build-stops-at-globals-css_12012026.md) | 2026-12-01 | M0 | build | The default build stops at `globals.css` | workaround | Sandbox blocks local ports (to be confirmed outside it) | |
+| [ISSUE-002](ISSUE-002_webpack-build-rejects-page-props_12012026.md) | 2026-12-01 | M0 | frontend | The webpack build rejects the props in `page.tsx` | workaround | `onSubmit` in a server component | |
+| [ISSUE-003](ISSUE-003_npm-install-refused_12012026.md) | 2026-12-01 | M0 | env | The first npm install is refused | workaround | Registry not on the sandbox network list | |
+| [ISSUE-004](ISSUE-004_action-hash-lookup-returns-403_12012026.md) | 2026-12-01 | M0 | env | The action hash lookup returns 403 | workaround | Host not on the sandbox network list | |
+| [ISSUE-005](ISSUE-005_python-lookup-incomplete-read_12012026.md) | 2026-12-01 | M0 | env | The Python hash lookup stops with `IncompleteRead` | workaround | Not proved; the report suspects the proxy | |
+| [ISSUE-006](ISSUE-006_upload-order-check-never-fails-first_12012026.md) | 2026-12-01 | M0 | test | The upload-order check never gets to fail first | workaround | An earlier check in the same test failed first | |
+| [ISSUE-007](ISSUE-007_zsh-runs-words-as-one-argument_12012026.md) | 2026-12-01 | M0 | tooling | Commands stored in variables fail in zsh | workaround | zsh doesn't split unquoted variables | |
+| [ISSUE-008](ISSUE-008_pip-install-fails-certificate-check_12012026.md) | 2026-12-01 | M0 | env | `pip install` in the project venv fails the certificate check | workaround | Not proved; likely the sandbox stops pip's macOS trust store check | |
+
+> **Note**
+> The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

@@ -1,0 +1,14 @@
+[project]
+name = "papergraph_lite"
+version = "0.0.1"
+description = "PaperGraph Lite is a browser-only app that searches PubMed live for a research question, shows the best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's browser."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live_llm: needs Ollama or a hosted model",
+    "live_db: needs a database",
+    "live_langsmith: needs network and LANGSMITH_API_KEY",
+]
+addopts = "-m 'not live_llm and not live_db and not live_langsmith'"

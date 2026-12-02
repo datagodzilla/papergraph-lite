@@ -1,0 +1,37 @@
+# This repository will be public (SPEC-002 D1).
+
+# unchanged PaperGraph copies, listed in docs/architecture/reuse_manifest.json (SPEC-002 D9)
+/reference/
+
+# never published from PaperGraph, and never saved here: article text
+/evals/
+/data/raw/
+/data/processed/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# site
+node_modules/
+.next/
+/web/out/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# local tools and OS
+.superpowers/
+.claude/settings.local.json
+.docwriter_backups/
+.DS_Store

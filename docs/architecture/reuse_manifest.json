@@ -1,0 +1,338 @@
+{
+  "source": "PaperGraph (04_PAPERGRAPH)",
+  "source_commit": "701093766208182636a35b36553a0317b924909f",
+  "note": "Git blob ids of the committed files copied unchanged into reference/papergraph/ (gitignored).",
+  "uses": {
+    "as_is": "move into web/ unchanged",
+    "adapt": "move into web/ or .github/ and edit",
+    "port": "rewrite in TypeScript",
+    "test_cases": "source of the port's test cases"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "blob": "39eeab86b20e65aab944a8518df5e9bd1a9bdc14",
+      "use": "adapt"
+    },
+    {
+      "path": ".github/workflows/docs-site.yml",
+      "blob": "6b0126ff9c5eb81cae6561f13ed76d8f51599f53",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/app/globals.css",
+      "blob": "772d1247221334059c3e670bad0bbe0317338d80",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/app/layout.tsx",
+      "blob": "b5b89c9a5d3adacc0bcd618266f2f295d0782e54",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components.json",
+      "blob": "f382eb79e22a42ad32685df41f70ea739f73d65d",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/app-shell.tsx",
+      "blob": "ed6387b70a3e7a4e1f0af27cf3d1bd113d67c053",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/app-sidebar.tsx",
+      "blob": "b58d11471984111cc168f4e9adf316c275fd59e0",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/ask/answer-card.tsx",
+      "blob": "784ffa91bc7ee61a80d4bb925542bea1f6a52a96",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/ask/answer-text.tsx",
+      "blob": "fddbbba52260da9f8a1a6efb95e33266a136d393",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/ask/ask-screen.tsx",
+      "blob": "cd3ca14c2d784ba14e7f3541b696cb852d3fcb01",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/ask/why-ranked-panel.tsx",
+      "blob": "59fcd6d565d566839a6acc04774262b136805b32",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/logo.tsx",
+      "blob": "353f7dc2a68e9c9c1bd671c2dcdbfb924bcfc448",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/shared.tsx",
+      "blob": "a7943dba90ce2fa32f22e93d9bd4f6d0d4fd5063",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/theme-provider.tsx",
+      "blob": "6459132f47d38488f424962d29e7e21b21f99a31",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/theme-toggle.tsx",
+      "blob": "e523176d0d7b94e9d9664fddd10d258b082ca414",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/top-bar.tsx",
+      "blob": "7104b08811ca28cc7cecff3d943a6e3e2c326f8b",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/components/ui/badge.tsx",
+      "blob": "6bc28c30ee309a4a5d53fe3e10e7394dd2034d1d",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/button.tsx",
+      "blob": "997e0c70faa7661e825b80f1f4a96b7ddeefc2d5",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/card.tsx",
+      "blob": "cf02f4845b73e9895881a1a2e1b00a52bc576cd4",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/command.tsx",
+      "blob": "37d7eb2936b09fb8de53fb528b1b95c52d063b30",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/dialog.tsx",
+      "blob": "5cadf3f1f1822ef390f205c5e8ed587988bbf27b",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/input-group.tsx",
+      "blob": "08cd6aae5c652b6819655be191c77d1834577bb2",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/input.tsx",
+      "blob": "7c4ab5ab5ed4872687e2c7e41eac38d50c9e7bf5",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/progress.tsx",
+      "blob": "7f3ee7d022c2d28dc333aa69f53cd880e00a0be3",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/scroll-area.tsx",
+      "blob": "b346b625cf4193b2e6f1f73a42ef86fe530fe9c8",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/separator.tsx",
+      "blob": "d69c13426761105ab42e5a6bd364dc54bd70f78c",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/sheet.tsx",
+      "blob": "57c0b6790115eca0a33815bd64e4dd3b86a568a3",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/sidebar.tsx",
+      "blob": "9d81c61ca5fdb68c4b354c5e1a8081b18f1ca130",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/skeleton.tsx",
+      "blob": "b7f61b3aa51edcfcce89bb38fb161fc251cf983c",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/switch.tsx",
+      "blob": "cf814744eab468c7002b3d3c0e8b46a1f95e9a70",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/table.tsx",
+      "blob": "3303320d4c27d30446bfd6a441d6d7d518b03fa7",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/tabs.tsx",
+      "blob": "74e476616c9ca0b7fdbfaf076e45cdfd9300ab86",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/textarea.tsx",
+      "blob": "5141de794cdc57aa317c8beba328a7284475d767",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/components/ui/tooltip.tsx",
+      "blob": "3f9a713437ae4dd74a3855bdc1fac81978efadf5",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/eslint.config.mjs",
+      "blob": "05e726d1b4201bc8c7716d2b058279676582e8c0",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/hooks/use-mobile.ts",
+      "blob": "6cbdbcf0ff2a419f88d890df99703aca6239061a",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/hooks/use-mounted.ts",
+      "blob": "776801e07d313aaa3d9bd265f4f98df0354fe371",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/lib/design.ts",
+      "blob": "9801c9b9503707764f9b6dd47ab40f147360fc80",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/lib/navigation.ts",
+      "blob": "b9bd1df2f10fd716fdbd6c598cb3ff419b801b05",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/lib/types.ts",
+      "blob": "64eca117562605b595231ff7ba3c28d5a4ff4388",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/lib/utils.ts",
+      "blob": "f815ded4d7865413255682a8b1f8f95beb620d0a",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/next.config.ts",
+      "blob": "d2ecaf7489def46207eefc4404a8b60f371c8015",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "blob": "1cbf5278aff654c175c8f028c386600d6589bd81",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/package.json",
+      "blob": "3ca92925fbea5ecb96294d1f5965b9010c2ca340",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/playwright.config.ts",
+      "blob": "8a19d08b177f27d0e04abcd83462fb22d82e201c",
+      "use": "adapt"
+    },
+    {
+      "path": "frontend/postcss.config.mjs",
+      "blob": "4e4e29668ff77cf838e918f6921ca594495a4987",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/scripts/check-css.mjs",
+      "blob": "99ee195d521bfee0a5d448f2ba0c60fa60d8e4d0",
+      "use": "as_is"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "blob": "3a13f90a773b0facb675bf5b1a8239c8f33d36f5",
+      "use": "as_is"
+    },
+    {
+      "path": "papergraph/guards.py",
+      "blob": "17f0c6bdf24601795f1787befb7dbbf4d9abc209",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/ingest/eutils.py",
+      "blob": "b49356db4074755b3c1eafdb66124bbe1e5f05f1",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/ingest/models.py",
+      "blob": "4e0ae62153d36b5147651beddf7bdcc7d6dace73",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/ingest/parse.py",
+      "blob": "1a03346e090319cac829209f767e15d91a2c77a7",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/ingest/transport.py",
+      "blob": "e3ab8644e744e78e95114bb7791e780cd8f2f3a8",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/qa/models.py",
+      "blob": "37c8f3c77250a67721b03d35872610bd89fb0103",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/qa/pipeline.py",
+      "blob": "9caed747c9d801e3b911cd0aba2f3cbfa703a2b8",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/qa/prompts.py",
+      "blob": "d13106975aec6d8ad7fe71bde5ebaadad1e854f7",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/retrieval/base.py",
+      "blob": "8fc2d512c630130ee81d577511c7b3b26ac9a829",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/retrieval/hybrid.py",
+      "blob": "49ee5f7487c56e6120d3469d97ca0c1757903303",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/retrieval/rerank.py",
+      "blob": "c9e91fdd8231f0ecb278668fce444e918041ccdd",
+      "use": "port"
+    },
+    {
+      "path": "papergraph/text.py",
+      "blob": "59a5483c001f38be1efdc7f98fbfaad42f72da39",
+      "use": "port"
+    },
+    {
+      "path": "tests/fixtures/papers/pubmed_efetch.xml",
+      "blob": "f0b736ca15f4ea29e2ceca4656aba559672eea80",
+      "use": "test_cases"
+    },
+    {
+      "path": "tests/test_guards.py",
+      "blob": "af4eb096e0bf4ff37e3072cc0b093326a86781b2",
+      "use": "test_cases"
+    },
+    {
+      "path": "tests/test_ingest.py",
+      "blob": "87fd1e65cafc3192e67e2c091567162be1ea85d4",
+      "use": "test_cases"
+    },
+    {
+      "path": "tests/test_qa.py",
+      "blob": "8b95fcd888e6e7cb3f7cb1111b4f4c5592a89fbb",
+      "use": "test_cases"
+    },
+    {
+      "path": "tests/test_rerank.py",
+      "blob": "a43ff783a2fbd1c34caba309cfac4c408360a5af",
+      "use": "test_cases"
+    }
+  ]
+}

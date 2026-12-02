@@ -1,0 +1,1 @@
+# The app's dependencies are in web/package.json. Python is used only for the issue-log test, through requirements-dev.txt.
