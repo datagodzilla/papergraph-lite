@@ -8,6 +8,9 @@
 /data/raw/
 /data/processed/
 
+# private, hand-made pages kept out of the public repository (DECISION-HUB-20261201)
+/00_PROJECT_STATUS/archive/
+
 # secrets
 .env
 .env.*
