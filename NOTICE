@@ -1,0 +1,21 @@
+PaperGraph Lite
+Copyright 2026 datagodzilla
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party data
+----------------
+
+The site fetches records live from PubMed through NCBI's E-utilities, and
+citation counts from NIH iCite. This data is not part of this repository and
+is not covered by its licence.
+
+PubMed data courtesy of the U.S. National Library of Medicine.
+NCBI's disclaimer and copyright notice:
+https://www.ncbi.nlm.nih.gov/home/about/policies/
+
+NLM does not claim copyright on PubMed abstracts, but journal publishers or
+authors may. Abstracts are shown live with a link to PubMed and are never
+stored in this repository.
+
+The National Library of Medicine (NLM) and NCBI do not endorse this product.
