@@ -21,7 +21,9 @@ test("the page blocks a request to an outside origin", async ({ page }) => {
   expect(reached).toBe(false);
 });
 
-test("the built files hold no keys or local model address", () => {
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+
+test("the built files hold no keys, email addresses or local model address", () => {
   const out = join(process.cwd(), "out");
   const files = readdirSync(out, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile())
@@ -33,5 +35,8 @@ test("the built files hold no keys or local model address", () => {
     for (const needle of ["LANGSMITH", "NCBI_API_KEY", "lsv2_", "localhost:11434"]) {
       expect(bytes.includes(needle), `${needle} in ${f}`).toBe(false);
     }
+    // AC20 (SPEC-004): no email address in any built file.
+    const emails = bytes.toString("latin1").match(EMAIL) ?? [];
+    expect(emails, `email address in ${f}`).toEqual([]);
   }
 });

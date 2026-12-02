@@ -1,0 +1,233 @@
+<!-- SYNTHETIC fixture for PaperGraph tests (SPEC-006 D1). Invented text; not a real paper. -->
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000001</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2021</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Journal of Invented Cardiology</Title>
+        </Journal>
+        <ArticleTitle>Gradient boosting for 30-day heart failure readmission in a regional network (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Patient Readmission</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00002" MajorTopicYN="N">Machine Learning</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000001</ArticleId><ArticleId IdType="pmc">PMC90000001</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000002</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2022</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Synthetic Methods in Cardiology</Title>
+        </Journal>
+        <ArticleTitle>An open-source readmission risk score for heart failure discharges (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Risk Assessment</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000002</ArticleId><ArticleId IdType="pmc">PMC90000002</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000003</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2020</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Invented Health Informatics</Title>
+        </Journal>
+        <ArticleTitle>Nested modelling sections for heart failure readmission prediction (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Patient Readmission</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000003</ArticleId><ArticleId IdType="pmc">PMC90000003</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000004</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Season>Spring</Season></PubDate></JournalIssue>
+          <Title>Undated Journal of Examples</Title>
+        </Journal>
+        <ArticleTitle>Readmission prediction without a recorded publication year (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000004</ArticleId><ArticleId IdType="pmc">PMC90000004</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000005</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2023</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Proceedings of Invented Cardiology</Title>
+        </Journal>
+        <ArticleTitle>Abstract-only report on heart failure readmission prediction (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Patient Readmission</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000005</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000006</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2019</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Journal of Invented Cardiology</Title>
+        </Journal>
+        <ArticleTitle>Materials-and-methods titled sections in a readmission model study (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Logistic Models</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000006</ArticleId><ArticleId IdType="pmc">PMC90000006</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000007</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2024</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Synthetic Population Health</Title>
+        </Journal>
+        <ArticleTitle>Social factors and 30-day heart failure readmission (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Social Determinants of Health</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000007</ArticleId><ArticleId IdType="pmc">PMC90000007</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000008</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><MedlineDate>2019 Mar-Apr</MedlineDate></PubDate></JournalIssue>
+          <Title>Invented Geriatric Cardiology</Title>
+        </Journal>
+        <ArticleTitle>Readmission after heart failure in an older invented cohort (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Aged</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000008</ArticleId><ArticleId IdType="pmc">PMC90000008</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000009</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2025</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Synthetic Methods in Cardiology</Title>
+        </Journal>
+        <ArticleTitle>Pipeline code on GitLab for a readmission model (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Software</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000009</ArticleId><ArticleId IdType="pmc">PMC90000009</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000010</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2026</Year><Month>Jan</Month></PubDate></JournalIssue>
+          <Title>Invented Health Informatics</Title>
+        </Journal>
+        <ArticleTitle>Calibration of a heart failure readmission model across sites (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Thirty-day readmission after heart failure discharge is common and costly (synthetic).</AbstractText>
+          <AbstractText Label="METHODS">We trained a readmission model on an invented discharge cohort.</AbstractText>
+          <AbstractText Label="RESULTS">The model showed moderate discrimination in this made-up example.</AbstractText>
+        </Abstract>
+      </Article>
+      <MeshHeadingList><MeshHeading><DescriptorName UI="D00000" MajorTopicYN="N">Heart Failure</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="N">Calibration</DescriptorName></MeshHeading></MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList><ArticleId IdType="pubmed">90000010</ArticleId><ArticleId IdType="pmc">PMC90000010</ArticleId></ArticleIdList>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pmc">PMC99999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

@@ -1,0 +1,144 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { PubmedFormatError, parsePubmed } from "@/lib/pubmed/parse";
+
+function fixture(name: string): string {
+  return readFileSync(join(process.cwd(), "tests", "fixtures", name), "utf8");
+}
+
+// Expected values below were worked out by hand from pubmed_efetch.xml and PaperGraph's parse_pubmed
+// (ingest/parse.py), without running PaperGraph. Every abstract in that file has the same three parts.
+const BACKGROUND = "Thirty-day readmission after heart failure discharge is common and costly (synthetic).";
+const METHODS = "We trained a readmission model on an invented discharge cohort.";
+const RESULTS = "The model showed moderate discrimination in this made-up example.";
+
+const SHARED: { pmid: string; year: number | null; journal: string; title: string; mesh: string[] }[] = [
+  { pmid: "90000001", year: 2021, journal: "Journal of Invented Cardiology", title: "Gradient boosting for 30-day heart failure readmission in a regional network (synthetic)", mesh: ["Heart Failure", "Patient Readmission", "Machine Learning"] },
+  { pmid: "90000002", year: 2022, journal: "Synthetic Methods in Cardiology", title: "An open-source readmission risk score for heart failure discharges (synthetic)", mesh: ["Heart Failure", "Risk Assessment"] },
+  { pmid: "90000003", year: 2020, journal: "Invented Health Informatics", title: "Nested modelling sections for heart failure readmission prediction (synthetic)", mesh: ["Heart Failure", "Patient Readmission"] },
+  { pmid: "90000004", year: null, journal: "Undated Journal of Examples", title: "Readmission prediction without a recorded publication year (synthetic)", mesh: ["Heart Failure"] },
+  { pmid: "90000005", year: 2023, journal: "Proceedings of Invented Cardiology", title: "Abstract-only report on heart failure readmission prediction (synthetic)", mesh: ["Heart Failure", "Patient Readmission"] },
+  { pmid: "90000006", year: 2019, journal: "Journal of Invented Cardiology", title: "Materials-and-methods titled sections in a readmission model study (synthetic)", mesh: ["Heart Failure", "Logistic Models"] },
+  { pmid: "90000007", year: 2024, journal: "Synthetic Population Health", title: "Social factors and 30-day heart failure readmission (synthetic)", mesh: ["Heart Failure", "Social Determinants of Health"] },
+  { pmid: "90000008", year: 2019, journal: "Invented Geriatric Cardiology", title: "Readmission after heart failure in an older invented cohort (synthetic)", mesh: ["Heart Failure", "Aged"] },
+  { pmid: "90000009", year: 2025, journal: "Synthetic Methods in Cardiology", title: "Pipeline code on GitLab for a readmission model (synthetic)", mesh: ["Heart Failure", "Software"] },
+  { pmid: "90000010", year: 2026, journal: "Invented Health Informatics", title: "Calibration of a heart failure readmission model across sites (synthetic)", mesh: ["Heart Failure", "Calibration"] },
+];
+
+describe("parsePubmed: shared fixture (AC4)", () => {
+  const records = parsePubmed(fixture("pubmed_efetch.xml"));
+
+  it("returns the ten articles in file order", () => {
+    expect(records.map((r) => r.pmid)).toEqual(SHARED.map((s) => s.pmid));
+  });
+
+  for (const want of SHARED) {
+    it(`matches the Python parser for ${want.pmid}`, () => {
+      const r = records.find((x) => x.pmid === want.pmid);
+      expect(r).toBeDefined();
+      expect(r!.title).toBe(want.title);
+      expect(r!.year).toBe(want.year);
+      expect(r!.journal).toBe(want.journal);
+      expect(r!.mesh.map((m) => m.name)).toEqual(want.mesh);
+      expect(r!.abstract).toEqual([
+        { label: "Background", text: BACKGROUND },
+        { label: "Methods", text: METHODS },
+        { label: "Results", text: RESULTS },
+      ]);
+      expect(r!.retracted).toBe(false);
+      expect(r!.keywords).toEqual([]);
+      expect(r!.articleTypes).toEqual([]);
+    });
+  }
+
+  it("reads the MeSH UI as the code", () => {
+    expect(records[0].mesh[0]).toEqual({ code: "D00000", name: "Heart Failure" });
+    expect(records[0].mesh[1]).toEqual({ code: "D00001", name: "Patient Readmission" });
+  });
+});
+
+describe("parsePubmed: edge cases", () => {
+  const records = parsePubmed(fixture("pubmed_edge_cases.xml"));
+  const by = (pmid: string) => records.find((r) => r.pmid === pmid)!;
+
+  it("returns every article, and reads only article fields (not the reference list)", () => {
+    expect(records.map((r) => r.pmid)).toEqual([
+      "91000001", "91000002", "91000003", "91000004", "91000005", "91000006", "91000007", "91000008", "91000009",
+    ]);
+  });
+
+  it("keeps a record with no abstract, MeSH, keywords or types", () => {
+    const r = by("91000001");
+    expect(r.title).toBe("A record with no abstract, no MeSH terms and no keywords (synthetic)");
+    expect(r.abstract).toEqual([]);
+    expect(r.mesh).toEqual([]);
+    expect(r.keywords).toEqual([]);
+    expect(r.articleTypes).toEqual([]);
+    expect(r.year).toBe(2020);
+    expect(r.retracted).toBe(false);
+  });
+
+  it("reads labels, unlabelled parts, empty parts, whitespace, MeSH, keywords and types", () => {
+    const r = by("91000002");
+    expect(r.abstract).toEqual([
+      { label: "Background", text: "Invented background sentence." },
+      { label: null, text: "An unlabelled invented sentence." },
+      { label: "Conclusions", text: "Invented conclusion with odd spacing." },
+    ]);
+    expect(r.mesh).toEqual([
+      { code: "D00010", name: "Invented Condition" },
+      { code: "D00011", name: "Invented Drug" },
+    ]);
+    expect(r.keywords).toEqual(["invented keyword", "second keyword"]);
+    expect(r.articleTypes).toEqual(["Journal Article", "Randomized Controlled Trial"]);
+  });
+
+  it("returns plain text for <i> and <sup> in the title and abstract", () => {
+    const r = by("91000003");
+    expect(r.title).toBe("Effect of invented gene on CO2 levels (synthetic)");
+    expect(r.abstract).toEqual([{ label: "Results", text: "The value was 5 x 103 for E. invented samples." }]);
+    expect(r.title).not.toMatch(/[<>]/);
+    expect(r.abstract[0].text).not.toMatch(/[<>]/);
+  });
+
+  it("takes the year from a MedlineDate, and null when there is none", () => {
+    expect(by("91000004").year).toBe(2018);
+    expect(by("91000005").year).toBeNull();
+  });
+
+  it("marks a paper retracted by its 'Retracted Publication' type", () => {
+    expect(by("91000006").retracted).toBe(true);
+  });
+
+  it("marks a paper retracted by a RetractionIn link", () => {
+    expect(by("91000007").retracted).toBe(true);
+  });
+
+  it("does not mark the retraction notice itself as retracted", () => {
+    const notice = by("91000008");
+    expect(notice.articleTypes).toEqual(["Retraction of Publication"]);
+    expect(notice.retracted).toBe(false);
+  });
+
+  it("ignores the pmid and ids inside reference lists", () => {
+    expect(by("91000009").pmid).toBe("91000009");
+  });
+});
+
+describe("parsePubmed: bad input", () => {
+  it("throws PubmedFormatError for malformed XML", () => {
+    expect(() => parsePubmed("<PubmedArticleSet><PubmedArticle>")).toThrow(PubmedFormatError);
+  });
+
+  it("throws PubmedFormatError for a reply that is not a PubmedArticleSet", () => {
+    expect(() => parsePubmed("<html>Error</html>")).toThrow(PubmedFormatError);
+    expect(() => parsePubmed("")).toThrow(PubmedFormatError);
+  });
+
+  it("returns [] for an empty PubmedArticleSet", () => {
+    expect(parsePubmed("<PubmedArticleSet></PubmedArticleSet>")).toEqual([]);
+  });
+});

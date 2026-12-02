@@ -1,0 +1,150 @@
+<!-- SYNTHETIC fixture for PaperGraph Lite tests (Task 6). Invented text; not a real paper. -->
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000001</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2020</Year></PubDate></JournalIssue>
+          <Title>Journal of Invented Edge Cases</Title>
+        </Journal>
+        <ArticleTitle>A record with no abstract, no MeSH terms and no keywords (synthetic)</ArticleTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000002</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2021</Year></PubDate></JournalIssue>
+          <Title>Synthetic Labels Quarterly</Title>
+        </Journal>
+        <ArticleTitle>Labelled and unlabelled abstract parts (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Invented background sentence.</AbstractText>
+          <AbstractText>An unlabelled invented sentence.</AbstractText>
+          <AbstractText Label="METHODS"></AbstractText>
+          <AbstractText Label="CONCLUSIONS">Invented   conclusion
+            with odd spacing.</AbstractText>
+        </Abstract>
+        <PublicationTypeList>
+          <PublicationType UI="D000000">Journal Article</PublicationType>
+          <PublicationType UI="D000001">Randomized Controlled Trial</PublicationType>
+        </PublicationTypeList>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading><DescriptorName UI="D00010" MajorTopicYN="N">Invented Condition</DescriptorName></MeshHeading>
+        <MeshHeading><DescriptorName UI="D00011" MajorTopicYN="Y">Invented Drug</DescriptorName><QualifierName UI="Q000" MajorTopicYN="N">therapeutic use</QualifierName></MeshHeading>
+      </MeshHeadingList>
+      <KeywordList Owner="NOTNLM"><Keyword MajorTopicYN="N">invented keyword</Keyword><Keyword MajorTopicYN="N">second keyword</Keyword></KeywordList>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000003</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2022</Year></PubDate></JournalIssue>
+          <Title>Inline Markup Letters</Title>
+        </Journal>
+        <ArticleTitle>Effect of <i>invented</i> gene on CO<sub>2</sub> levels (synthetic)</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="RESULTS">The value was 5 x 10<sup>3</sup> for <i>E. invented</i> samples.</AbstractText>
+        </Abstract>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000004</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><MedlineDate>2018 Nov-Dec</MedlineDate></PubDate></JournalIssue>
+          <Title>Dates Without a Year Element</Title>
+        </Journal>
+        <ArticleTitle>A MedlineDate year (synthetic)</ArticleTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000005</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Season>Winter</Season></PubDate></JournalIssue>
+          <Title>Undated Invented Letters</Title>
+        </Journal>
+        <ArticleTitle>No year at all (synthetic)</ArticleTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000006</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2019</Year></PubDate></JournalIssue>
+          <Title>Retraction Signs Review</Title>
+        </Journal>
+        <ArticleTitle>Retracted by publication type (synthetic)</ArticleTitle>
+        <PublicationTypeList>
+          <PublicationType UI="D000002">Journal Article</PublicationType>
+          <PublicationType UI="D000003">Retracted Publication</PublicationType>
+        </PublicationTypeList>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000007</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2019</Year></PubDate></JournalIssue>
+          <Title>Retraction Signs Review</Title>
+        </Journal>
+        <ArticleTitle>Retracted by a correction link (synthetic)</ArticleTitle>
+        <PublicationTypeList>
+          <PublicationType UI="D000004">Journal Article</PublicationType>
+        </PublicationTypeList>
+      </Article>
+      <CommentsCorrectionsList>
+        <CommentsCorrections RefType="RetractionIn"><RefSource>Invented J. 2020</RefSource><PMID Version="1">91000008</PMID></CommentsCorrections>
+      </CommentsCorrectionsList>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000008</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2020</Year></PubDate></JournalIssue>
+          <Title>Retraction Signs Review</Title>
+        </Journal>
+        <ArticleTitle>Retraction notice for the correction-link paper (synthetic)</ArticleTitle>
+        <PublicationTypeList>
+          <PublicationType UI="D000005">Retraction of Publication</PublicationType>
+        </PublicationTypeList>
+      </Article>
+      <CommentsCorrectionsList>
+        <CommentsCorrections RefType="RetractionOf"><RefSource>Invented J. 2019</RefSource><PMID Version="1">91000007</PMID></CommentsCorrections>
+      </CommentsCorrectionsList>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000009</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2023</Year></PubDate></JournalIssue>
+          <Title>Reference List Isolation</Title>
+        </Journal>
+        <ArticleTitle>Only the article's own fields are read (synthetic)</ArticleTitle>
+      </Article>
+    </MedlineCitation>
+    <PubmedData>
+      <ReferenceList><Reference><Citation>Invented reference (synthetic).</Citation>
+        <ArticleIdList><ArticleId IdType="pubmed">91999999</ArticleId></ArticleIdList></Reference></ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

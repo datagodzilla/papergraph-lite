@@ -19,3 +19,9 @@ export const MAX_ANSWER_TOKENS = 1500;
 /** Covers all synthesis attempts together; starts after the model has loaded. */
 export const ANSWER_TIMEOUT_S = 90;
 export const RATE_PER_SECOND = 3;
+/** SPEC-005 D1: every PubMed (and iCite) request is cancelled after this many seconds. */
+export const REQUEST_TIMEOUT_S = 15;
+/** SPEC-005 D2: wait this long after a 429 before the one retry. */
+export const RETRY_BACKOFF_MS = 1000;
+/** Sent as `tool=` on every E-utilities request (SPEC-004 D1). Never send `email` or `api_key`. */
+export const NCBI_TOOL = "papergraph-lite";
