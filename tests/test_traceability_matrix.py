@@ -513,3 +513,86 @@ def test_limited_rolls_up_like_progress_and_renders_its_label(tm: ModuleType, tm
     assert re.search(card + r'<span class="pill s-limited">Signed off with known limits</span>', html)
     assert html.split('<div class="legend">')[1].split("</div>")[0].count("Signed off with known limits") == 1
     assert ".s-limited{" in html
+
+
+# ---------- points per milestone (SPEC-009) ----------
+
+
+def _pt(tm: ModuleType, tid: str, points: int, tracker: str, *, gate: bool = False) -> object:
+    """A synthetic task with the given points and raw tracker status."""
+    return tm.Task(
+        id=tid,
+        title=tid,
+        status=tm.status_from_tracker(tracker),
+        milestone="M9",
+        requirements=(),
+        specs=(),
+        note="",
+        tracker_status=tracker,
+        points=points,
+        is_gate=gate,
+    )
+
+
+def test_points_line_splits_done_review_and_the_rest(tm: ModuleType) -> None:
+    tasks = [_pt(tm, "A", 2, "done"), _pt(tm, "B", 3, "review"), _pt(tm, "G", 1, "todo", gate=True)]
+    html = tm._counts(tasks)
+    assert "2 done · 3 in review · 1 to do, of 6 points" in html
+    # task counts still leave the gate out
+    assert "1 completed · 1 in progress · 0 not completed · 50% of 2" in html
+
+
+def test_points_line_counts_in_progress_and_blocked_as_to_do(tm: ModuleType) -> None:
+    tasks = [_pt(tm, "A", 1, "in_progress"), _pt(tm, "B", 2, "blocked"), _pt(tm, "C", 4, "todo")]
+    assert "0 done · 0 in review · 7 to do, of 7 points" in tm._counts(tasks)
+
+
+def test_points_not_recorded_when_no_task_has_points(tm: ModuleType) -> None:
+    tasks = [_pt(tm, "A", 0, "done"), _pt(tm, "B", 0, "todo")]
+    html = tm._counts(tasks)
+    assert "points not recorded" in html
+    assert "0 of 0 points" not in html
+    assert "of 0 points" not in html
+
+
+def test_moving_review_to_done_moves_points_and_percent(tm: ModuleType) -> None:
+    before = [_pt(tm, "A", 2, "done"), _pt(tm, "B", 3, "review")]
+    after = [_pt(tm, "A", 2, "done"), _pt(tm, "B", 3, "done")]
+    assert "2 done · 3 in review · 0 to do, of 5 points" in tm._counts(before)
+    assert "5 done · 0 in review · 0 to do, of 5 points" in tm._counts(after)
+    # percent follows task status: review is not done
+    assert "50% of 2" in tm._counts(before)
+    assert "100% of 2" in tm._counts(after)
+
+
+def test_the_cards_show_points_in_the_rendered_matrix(tm: ModuleType, tmp_path: Path) -> None:
+    html = tm.render_html(tm.build_model(_repo(tmp_path)))
+    assert "1 done · 5 in review · 9 to do, of 15 points" in html  # M0 of the fixture
+    assert "0 done · 0 in review · 13 to do, of 13 points" in html  # M1
+
+
+def test_points_compare_tracker_status_like_the_task_counts(tm: ModuleType) -> None:
+    tasks = [_pt(tm, "A", 2, "Done"), _pt(tm, "B", 3, " review "), _pt(tm, "C", 4, "todo")]
+    assert "1 completed · 1 in progress · 1 not completed" in tm._counts(tasks)
+    assert "2 done · 3 in review · 4 to do, of 9 points" in tm._counts(tasks)
+
+
+def test_milestone_colour_moves_only_with_the_status_rules(tm: ModuleType, tmp_path: Path) -> None:
+    repo = _repo(tmp_path, status=False, signoffs=False)
+
+    def colour() -> str:
+        return {m.id: m.status for m in tm.build_model(repo).milestones}["M1"]
+
+    assert colour() == "todo"
+    _set_status(repo, "T-008", "in_progress")
+    assert colour() == "progress"
+    _set_status(repo, "T-009", "todo")
+    _set_status(repo, "T-008", "review")  # review keeps the colour
+    assert colour() == "progress"
+    _set_status(repo, "T-009", "review")
+    assert colour() == "progress"
+    _set_status(repo, "T-008", "done")
+    _set_status(repo, "T-009", "done")  # all work done, gate still open: not green yet
+    assert colour() == "progress"
+    _set_status(repo, "M1.G", "done")  # only the last (gate) task turns it green
+    assert colour() == "done"

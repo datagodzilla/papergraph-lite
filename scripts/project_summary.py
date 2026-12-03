@@ -264,7 +264,8 @@ def _overview(model: tm.Model, status_sections: dict[str, str]) -> str:
         f'<div class="kpi"><b>{done} of {len(model.milestones)}</b>milestones completed</div>'
         f'<div class="kpi"><b>{_e(cur_text)}</b>current milestone</div>'
         f'<div class="kpi"><b>{n["done"]} · {n["progress"]} · {n["todo"]}</b>'
-        "tasks completed · in progress · not completed</div></div>"
+        "tasks in the whole project: completed · in progress · not completed (gates not counted)</div>"
+        f'<div class="kpi"><b>{tm.points_text(model.tasks)}</b>in the whole project</div></div>'
         '<h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means '
         "work is under way, red means not started yet. A task turns green only with recorded "
         f'evidence.</p><div class="legend">{legend}</div>'

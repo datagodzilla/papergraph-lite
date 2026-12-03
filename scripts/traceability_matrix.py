@@ -538,6 +538,23 @@ def _join(items: Iterable[str]) -> str:
     return _e(", ".join(items)) or "—"
 
 
+def points_text(tasks: Iterable[Task]) -> str:
+    """Points split as ``<done> done · <review> in review · <rest> to do, of <total> points``.
+
+    Every task counts, gate tasks included. ``done`` and ``review`` are the raw tracker statuses;
+    everything else (todo, in_progress, blocked) is "to do". Without any points the text is
+    ``points not recorded``.
+    """
+    rows = list(tasks)
+    total = sum(t.points for t in rows)
+    if not total:
+        return "points not recorded"
+    # Same normalisation as status_from_tracker, so a card never contradicts its own task counts.
+    done = sum(t.points for t in rows if t.tracker_status.strip().lower() == "done")
+    review = sum(t.points for t in rows if t.tracker_status.strip().lower() == "review")
+    return f"{done} done · {review} in review · {total - done - review} to do, of {total} points"
+
+
 def _counts(tasks: Sequence[Task]) -> str:
     work = [t for t in tasks if not t.is_gate]
     n = {s: sum(t.status == s for t in work) for s in ("done", "progress", "todo")}
@@ -550,6 +567,7 @@ def _counts(tasks: Sequence[Task]) -> str:
         f'<div class="bar" aria-hidden="true">{segs}</div>'
         f'<div class="counts">{n["done"]} completed · {n["progress"]} in progress · '
         f"{n['todo']} not completed · {pct}% of {total}</div>"
+        f'<div class="counts">{points_text(tasks)}</div>'
     )
 
 

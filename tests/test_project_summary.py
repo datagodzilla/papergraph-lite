@@ -16,6 +16,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "project_summary.py"
@@ -153,6 +154,20 @@ def test_overview_is_plain_language_with_red_yellow_green(ps: ModuleType, tmp_pa
     assert "<h1>Fixture Project: Project Summary</h1>" in page
 
 
+def test_overview_cards_show_points_and_the_top_row_says_project_wide(ps: ModuleType, tmp_path: Path) -> None:
+    page = ps.render(_repo(tmp_path), tmp_path / "00_PROJECT_STATUS" / "PROJECT_SUMMARY.html")
+    overview = _panel(page, "overview")
+    assert "1 done · 5 in review · 9 to do, of 15 points" in overview  # M0 card
+    assert "0 done · 0 in review · 13 to do, of 13 points" in overview  # M1 card
+    assert "0 done · 0 in review · 8 to do, of 8 points" in overview  # M2 card
+    assert "in the whole project</div>" in overview and "points in the whole project" not in overview
+    label = "tasks in the whole project: completed · in progress · not completed (gates not counted)"
+    assert label in overview
+    # the fourth box: the whole project's points with the same three-part split
+    assert "1 done · 5 in review · 30 to do, of 36 points" in overview
+    assert overview.count("class=\"kpi\"") == 4
+
+
 def test_html_records_open_in_frames_with_relative_paths(ps: ModuleType, tmp_path: Path) -> None:
     page = ps.render(_repo(tmp_path), tmp_path / "00_PROJECT_STATUS" / "PROJECT_SUMMARY.html")
     matrix = _panel(page, "traceability")
@@ -276,6 +291,25 @@ def test_real_project_renders_and_has_a_make_target(ps: ModuleType) -> None:
         _panel(page, tab)
     makefile = (ROOT / "Makefile").read_text()
     assert re.search(r"^summary:.*\btraceability\b", makefile, re.M)
+    overview = _panel(page, "overview")
+    # Independent oracle: sum points per raw status straight from the project's own tracker.
+    data = yaml.safe_load((ROOT / "00_PROJECT_TRACKER" / "tasks.yaml").read_text(encoding="utf-8"))
+    cards = re.split(r'<div class="card c-', overview)[1:]
+    checked = 0
+    for phase in data["phases"]:
+        rows = [t for t in data["tasks"] if t.get("phase") == phase["id"]]
+        total = sum(t.get("points") or 0 for t in rows)
+        done = sum(t.get("points") or 0 for t in rows if str(t["status"]).strip().lower() == "done")
+        review = sum(t.get("points") or 0 for t in rows if str(t["status"]).strip().lower() == "review")
+        want = (
+            f"{done} done · {review} in review · {total - done - review} to do, of {total} points"
+            if total
+            else "points not recorded"
+        )
+        card = next(c for c in cards if f"<h3>{phase['id']} " in c)
+        assert want in card, f"{phase['id']}: expected {want!r}"
+        checked += 1
+    assert checked == len(data["phases"]) >= 1
 
 
 def test_real_project_check_lists_only_the_records_it_lacks(ps: ModuleType) -> None:

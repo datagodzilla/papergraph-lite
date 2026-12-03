@@ -106,21 +106,21 @@ overflow-wrap:anywhere}
 .doc a:visited{color:var(--link);opacity:.85}
 </style></head><body><main>
 <h1>PaperGraph Lite: Project Summary</h1>
-<p class="meta">Generated 2026-12-03 01:33 · HEAD <code>8b74647</code> from <code>PROJECT_STATUS_12022026.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
+<p class="meta">Generated 2026-12-03 18:36 · HEAD <code>6208fdb</code> from <code>PROJECT_STATUS_12032026.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
 <nav class="tabs" role="tablist" aria-label="Records"><button role="tab" id="btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button><button role="tab" id="btn-traceability" aria-controls="tab-traceability" aria-selected="false">Traceability matrix</button><button role="tab" id="btn-status" aria-controls="tab-status" aria-selected="false">Project status</button><button role="tab" id="btn-documentation" aria-controls="tab-documentation" aria-selected="false">Project documentation</button><button role="tab" id="btn-tracker" aria-controls="tab-tracker" aria-selected="false">Project tracker</button><button role="tab" id="btn-etl" aria-controls="tab-etl" aria-selected="false">ETL documentation</button><button role="tab" id="btn-workflow" aria-controls="tab-workflow" aria-selected="false">Build workflow</button><button role="tab" id="btn-lessons" aria-controls="tab-lessons" aria-selected="false">Lessons learnt</button></nav>
-<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>M1's code and gold data are done and reviewed, but the committed tree is still missing the page that shows them, so the M1 gate can't be scored yet.</strong></p></div><div class="kpis"><div class="kpi"><b>1 of 5</b>milestones completed</div><div class="kpi"><b>M1 Live search</b>current milestone</div><div class="kpi"><b>5 · 7 · 9</b>tasks completed · in progress · not completed</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). Still open from its list: the test-first gaps in Tasks 1 and 2, and <code>check:css</code> (Max is fixing it himself, DECISION-CHECKCSS-SELF-20261202)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div></div><div class="card c-progress"><h3>M1 Live search <span class="here">we are here</span></h3><span class="pill s-progress">In progress</span><div class="state">In progress, 0 of 16 points: T-011 to T-016 in review (plan Tasks 4 to 11 passed their agent reviews); T-010 in progress (questions and labels committed, relevance ratings to come). Gate not run</div><div class="bar" aria-hidden="true"><span class="seg s-progress" style="flex:7"></span></div><div class="counts">0 completed · 7 in progress · 0 not completed · 0% of 7</div></div><div class="card c-todo"><h3>M2 Cited answer</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:4"></span></div><div class="counts">0 completed · 0 in progress · 4 not completed · 0% of 4</div></div><div class="card c-todo"><h3>M3 Better ranking and concepts</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:3"></span></div><div class="counts">0 completed · 0 in progress · 3 not completed · 0% of 3</div></div><div class="card c-todo"><h3>M4 Admin</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:2"></span></div><div class="counts">0 completed · 0 in progress · 2 not completed · 0% of 2</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question, shows the best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's browser.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and what they report, with every value traced to a sentence in an abstract. It needs no server, no paid API and no keys.</li><li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side retrieval with checks.</li></ul><h2>What happens next</h2><ol><li>Max, with the build session</li><li>Max</li><li>Max</li><li>Project-tracker agent</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12022026.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12022026.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
-<p><em>Created: 2026-12-02 21:23 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>M1 Live search is built and reviewed in code: plan Tasks 4 to 11 passed their agent reviews, SPEC-007 and SPEC-008 are in, and Max's question set and 30 metric labels are committed. What's left before the M1 gate is getting the committed tree complete and green, then the scoring run on Max's Mac.</strong> The tracker is still GREEN at 18.8% (9 of 48 points, 6 of 26 tasks, 1 of 5 gates), because tasks in review earn no points until Max reviews them at the M1 gate. This status describes <code>8b74647</code> (2026-12-02 21:21), which is pushed. <code>main</code> was red on CI for three pushes (<code>757b9bf</code>, <code>12354ca</code>, <code>dc8d676</code>) because commits left files out; <code>d690d7d</code> added them, and <code>make check-committed</code> passes on <code>8b74647</code>. A second gap remains: the home page that shows the results screen (<code>web/app/page.tsx</code>) and its network-test change are still uncommitted.</p>
-<p><img src="00_IMAGES/milestones_12022026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
+<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>All M1 code is committed and reviewed, but CI's browser tests fail on it, so the M1 gate can't be scored yet.</strong></p></div><div class="kpis"><div class="kpi"><b>1 of 5</b>milestones completed</div><div class="kpi"><b>M1 Live search</b>current milestone</div><div class="kpi"><b>5 · 7 · 9</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>9 done · 13 in review · 26 to do, of 48 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). Still open from its list: the test-first gaps in Tasks 1 and 2. <code>check:css</code> is fixed (<code>a3d245c</code>, ISSUE-012)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-progress"><h3>M1 Live search <span class="here">we are here</span></h3><span class="pill s-progress">In progress</span><div class="state">In progress, 0 of 16 points: T-011 to T-016 in review (plan Tasks 4 to 11 passed their agent reviews); T-010 in progress (relevance ratings to come). CI browser tests red. Gate not run</div><div class="bar" aria-hidden="true"><span class="seg s-progress" style="flex:7"></span></div><div class="counts">0 completed · 7 in progress · 0 not completed · 0% of 7</div><div class="counts">0 done · 13 in review · 3 to do, of 16 points</div></div><div class="card c-todo"><h3>M2 Cited answer</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:4"></span></div><div class="counts">0 completed · 0 in progress · 4 not completed · 0% of 4</div><div class="counts">0 done · 0 in review · 11 to do, of 11 points</div></div><div class="card c-todo"><h3>M3 Better ranking and concepts</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:3"></span></div><div class="counts">0 completed · 0 in progress · 3 not completed · 0% of 3</div><div class="counts">0 done · 0 in review · 7 to do, of 7 points</div></div><div class="card c-todo"><h3>M4 Admin</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:2"></span></div><div class="counts">0 completed · 0 in progress · 2 not completed · 0% of 2</div><div class="counts">0 done · 0 in review · 5 to do, of 5 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question, shows the best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's browser.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and what they report, with every value traced to a sentence in an abstract. It needs no server, no paid API and no keys.</li><li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side retrieval with checks.</li></ul><h2>What happens next</h2><ol><li>Max</li><li>Build session</li><li>Max</li><li>Project-tracker agent</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12032026.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12032026.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
+<p><em>Created: 2026-12-03 17:11 EST</em></p>
+<p><strong>Bottom line:</strong> <strong>M1 Live search is fully committed: the reviewed search page, SPEC-006, ISSUE-011 and the <code>check:css</code> fix all reached <code>main</code> today, and every committed <code>web/</code> file now matches the reviewed tree. But CI is still red at the browser tests, which have never passed on M1 code, so the M1 gate is blocked until that failure is read and fixed. Scoring (plan Task 11 Step 5) waits for a green run.</strong> The tracker is GREEN at 18.8% (9 of 48 points, 6 of 26 tasks, 1 of 5 gates), because tasks in review earn no points until Max reviews them at the M1 gate. This status describes <code>6208fdb</code> (2026-12-03), which is pushed.</p>
+<p><img src="00_IMAGES/milestones_12032026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
 <p><em>Figure 1. The pointer marks M1, the current milestone. M0 is at 100% (9 of 9 points). M1 shows 0 of 16 points: T-011 to T-016 are in review and T-010 is in progress, and they earn points only when Max marks them done. M2 is at 0 of 11, M3 at 0 of 7 and M4 at 0 of 5. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code>.</em></p>
-<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-02.</p>
+<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-03.</p>
 <table>
 <thead>
 <tr>
 <th>Module</th>
 <th>Goal</th>
 <th>Exit gate</th>
-<th>State (2026-12-02)</th>
+<th>State (2026-12-03)</th>
 </tr>
 </thead>
 <tbody>
@@ -128,13 +128,13 @@ overflow-wrap:anywhere}
 <td><strong>M0 Foundation</strong></td>
 <td>Static site shell, test setup and CI workflows (T-000 to T-004)</td>
 <td>AC1 and AC2. CI's commands pass on Max's Mac</td>
-<td>Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). Still open from its list: the test-first gaps in Tasks 1 and 2, and <code>check:css</code> (Max is fixing it himself, DECISION-CHECKCSS-SELF-20261202)</td>
+<td>Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). Still open from its list: the test-first gaps in Tasks 1 and 2. <code>check:css</code> is fixed (<code>a3d245c</code>, ISSUE-012)</td>
 </tr>
 <tr>
 <td><strong>M1 Live search</strong></td>
 <td>Search, cards, highlights, metrics, table and diagnostics: the first working app (T-010 to T-016)</td>
 <td>M1 thresholds in SPEC-001 §6, AC3 to AC10. Then Max decides on the first public release</td>
-<td><strong>In progress, 0 of 16 points: T-011 to T-016 in review (plan Tasks 4 to 11 passed their agent reviews); T-010 in progress (questions and labels committed, relevance ratings to come). Gate not run</strong></td>
+<td><strong>In progress, 0 of 16 points: T-011 to T-016 in review (plan Tasks 4 to 11 passed their agent reviews); T-010 in progress (relevance ratings to come). CI browser tests red. Gate not run</strong></td>
 </tr>
 <tr>
 <td>M2 Cited answer</td>
@@ -157,7 +157,7 @@ overflow-wrap:anywhere}
 </tbody>
 </table>
 <p>A gate is a milestone's &quot;done when&quot; from SPEC-001 §7. A gate task (<code>M0.G</code> to <code>M4.G</code>) in <code>tasks.yaml</code> carries it, and the project has no <code>reports/gates/</code> folder. Only Max's <code>### GATE-M&lt;n&gt; signed off</code> line in <code>00_PROJECT_TRACKER/decisions.md</code> passes a gate, and the next milestone can't close before it. The goals and gates are restated from SPEC-001 §6 and §7, and the State column is a snapshot.</p>
-<p><strong>Current milestone, M1:</strong> its gate hasn't been run. The build ledger records the final M1 review cycle as complete (one fix wave and a clean re-review). The gate needs, in order: the committed tree complete and green on CI, <code>check:css</code> fixed, then plan Task 11 Step 5 on Max's Mac (<code>score:search</code>, Max's 0 to 2 ratings of each question's top 5, then <code>score:metrics</code>). The thresholds are fixed in SPEC-001 §6: all 10 questions return results and at least 8 have a relevant paper in the top 5, and metric precision at least 0.95 and recall at least 0.70 on the 30 labelled abstracts. A count-only check on 2026-12-02 found 4 of the 10 questions returned no papers under the old query rule; SPEC-007 (first query capped at 6 terms, <code>2494ef0</code>) brought all 10 to at least 3 results in the same check. Scoring waits for SPEC-007 to be green on CI, because a failed run can't be repeated on the same questions.</p>
+<p><strong>Current milestone, M1:</strong> its gate hasn't been run. CI run 47212136732 on <code>7fc5db7</code> and run 47214345590 on <code>6208fdb</code> both passed the <code>python</code> job and every <code>web</code> step through the build and <code>check:css</code>, then failed at <strong>Browser tests</strong>. A comparison of all 98 tracked <code>web/</code> and <code>.github/</code> files with <code>6208fdb</code> found them identical to the working tree, so missing files are ruled out this time. The failing test isn't known: the log needs a GitHub sign-in, and <code>gh</code> fails its certificate check in the sandbox (ISSUE-008). The M1 browser tests (<code>results</code>, <code>guards</code>, <code>network</code>, <code>notice</code>) have only ever run on CI, because Playwright can't run in the sandbox. After CI is green, the gate needs plan Task 11 Step 5 on Max's Mac: <code>score:search</code>, Max's 0 to 2 ratings of each question's top 5, then <code>score:metrics</code>, against SPEC-001 §6 (all 10 questions return results and at least 8 have a relevant paper in the top 5; metric precision at least 0.95 and recall at least 0.70 on the 30 labelled abstracts).</p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="status-contents">Contents</h2>
 <ul>
@@ -172,12 +172,12 @@ overflow-wrap:anywhere}
 </ul>
 <p>&lt;!-- /toc --&gt;</p>
 <h2 id="status-status">Status</h2>
-<p><strong>M1's code and gold data are done and reviewed, but the committed tree is still missing the page that shows them, so the M1 gate can't be scored yet.</strong></p>
+<p><strong>All M1 code is committed and reviewed, but CI's browser tests fail on it, so the M1 gate can't be scored yet.</strong></p>
 <ul>
 <li><strong>Tracker:</strong> GREEN. 18.8% of points (9 of 48), 6 of 26 tasks done, 7 in progress or review (T-010 to T-016), 0 blocked. 1 of 5 gates passed (M0).</li>
-<li><strong>Evidence:</strong> the refresh at 21:22 found 0 DRIFT and 2 READY tasks (T-010, T-011). See Tracker Problems to Fix.</li>
+<li><strong>Evidence:</strong> the refresh at 17:08 found 0 DRIFT and 2 READY tasks (T-010, T-011). See Tracker Problems to Fix.</li>
 <li><strong>Forecast:</strong> not reliable. It says 2026-12-01 with 39 points left, because baseline v1 is only proposed and has no finish date.</li>
-<li><strong>This status describes:</strong> <code>8b74647</code> (2026-12-02 21:21), pushed to <code>origin/main</code>. CI run 47019000086 for it <strong>failed at the browser tests</strong> (the <code>python</code> job and every other <code>web</code> step passed). The public API doesn't name the failing test; the likely cause is Tracker Problem 1.</li>
+<li><strong>This status describes:</strong> <code>6208fdb</code> (2026-12-03), pushed to <code>origin/main</code>. CI run 47214345590 for it <strong>failed at the browser tests</strong>; every other step passed.</li>
 </ul>
 <h2 id="status-what-the-project-is-for">What the Project Is For</h2>
 <ul>
@@ -201,7 +201,11 @@ overflow-wrap:anywhere}
 <tbody>
 <tr>
 <td>CI</td>
-<td><code>python</code>, <code>web</code> and a <code>main</code>-only deploy job that stays off until <code>PAGES_ENABLED</code> is set. Red on <code>757b9bf</code>, <code>12354ca</code> and <code>dc8d676</code> (missing files). <code>8b74647</code> (run 47019000086): lint, typecheck, unit tests and build pass; browser tests fail</td>
+<td><code>python</code>, <code>web</code> and a <code>main</code>-only deploy job that stays off until <code>PAGES_ENABLED</code> is set. <code>7fc5db7</code> (run 47212136732) and <code>6208fdb</code> (run 47214345590): <code>python</code> passes; <code>web</code> passes install, lint, typecheck, unit tests, build and <code>check:css</code>, then <strong>fails at the browser tests</strong>. Deploy skipped</td>
+</tr>
+<tr>
+<td>Committed tree</td>
+<td>All 98 tracked <code>web/</code> and <code>.github/</code> files match the reviewed working tree at <code>6208fdb</code>. Only <code>web/tests/evals/templates.test.ts</code> (with <code>eval/templates/</code>) is untracked</td>
 </tr>
 <tr>
 <td>Input and scope guards (T-011, in review)</td>
@@ -217,23 +221,31 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td>Results screen, graph and citation counts (T-014, in review)</td>
-<td><code>web/components/results/</code>, <code>web/lib/graph.ts</code> and <code>web/lib/icite.ts</code> are committed (<code>e069d7d</code>, <code>d690d7d</code>), but the home page that renders them isn't (see Tracker Problems)</td>
+<td><code>web/components/results/</code>, <code>web/lib/graph.ts</code>, <code>web/lib/icite.ts</code>, and since <code>7fc5db7</code> the home page <code>web/app/page.tsx</code> that renders them</td>
 </tr>
 <tr>
 <td>Diagnostics and privacy notice (T-015, in review)</td>
-<td><code>web/lib/diagnostics.ts</code> and the notice components, committed in <code>e069d7d</code></td>
+<td><code>web/lib/diagnostics.ts</code> and the notice components (<code>e069d7d</code>)</td>
 </tr>
 <tr>
 <td>Scoring scripts (T-016, in review)</td>
-<td><code>score:search</code> and <code>score:metrics</code> with <code>tsx</code> 4.23.15 (DECISION-TS-RUNNER-20261202), <code>eval/schema.md</code>. In the sandbox they need <code>node --import tsx</code> (ISSUE-011); on Max's Mac <code>npm run</code> should work</td>
+<td><code>score:search</code> and <code>score:metrics</code> with <code>tsx</code> 4.23.15 (DECISION-TS-RUNNER-20261202), <code>eval/schema.md</code>. In the sandbox they need <code>node --import tsx</code> (ISSUE-011)</td>
 </tr>
 <tr>
 <td>M1 gold data (T-010, in progress)</td>
-<td><code>eval/questions.json</code>: 10 questions by Max (<code>757b9bf</code>, 2026-12-01 21:09, before any scoring). <code>eval/metric_labels.json</code>: 30 abstracts and 115 values, 6 abstracts with none (<code>12354ca</code>, <code>dc8d676</code>). <code>eval/relevance.json</code>: not yet</td>
+<td><code>eval/questions.json</code>: 10 questions by Max (<code>757b9bf</code>). <code>eval/metric_labels.json</code>: 30 abstracts (<code>12354ca</code>, <code>dc8d676</code>). <code>eval/relevance.json</code>: not yet</td>
+</tr>
+<tr>
+<td><code>check:css</code></td>
+<td>Fixed in <code>a3d245c</code>: Tailwind no longer scans <code>scripts/</code>, <code>tests/</code> or <code>e2e/</code>, and the check requires only classes the pages use. Its regression test is committed and runs on CI (ISSUE-012, resolved)</td>
+</tr>
+<tr>
+<td><code>make check-committed</code></td>
+<td>Runs lint, typecheck, unit tests and pytest on the committed tree and lists uncommitted files (<code>8b74647</code>, extended in <code>cf2e90e</code>). It doesn't run the build or browser tests</td>
 </tr>
 <tr>
 <td>Fast checks</td>
-<td>Re-run at 21:22 on the working tree: unit tests 446 of 448 (the 2 failures are the uncommitted <code>check-css.test.ts</code>), typecheck and lint clean, pytest 92 passed. <code>make check-committed</code> on <code>8b74647</code>: OK</td>
+<td>Re-run at 17:12 on the working tree: unit tests 448 of 448 (17 files), typecheck and lint clean, pytest 93 passed</td>
 </tr>
 <tr>
 <td>Summary hub and traceability matrix</td>
@@ -241,7 +253,7 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td>Issue log</td>
-<td>11 entries in <code>00_LOGS/</code>: 2 resolved, 9 at <code>workaround</code></td>
+<td>12 entries in <code>00_LOGS/</code>: 3 resolved, 9 at <code>workaround</code></td>
 </tr>
 <tr>
 <td>Cited answer, ranking model, OMOP file, admin</td>
@@ -251,39 +263,59 @@ overflow-wrap:anywhere}
 </table>
 <h2 id="status-how-far-weve-come">How Far We've Come</h2>
 <ul>
-<li><strong>Committed since the last status (2026-12-01 21:07, at <code>62d337c</code>):</strong> 10 commits, <code>757b9bf</code> to <code>8b74647</code>. They add Max's question set and metric labels (T-010), plan Task 10 (diagnostics and privacy notice), Task 11 (scoring scripts), the M1 final-review fixes, the files missing from the SPEC-005 and Task 9 commits, SPEC-007, SPEC-008 and <code>make check-committed</code>.</li>
-<li><strong>Plan Tasks 9 to 11:</strong> each passed its agent reviews (Tasks 9 and 10 after two fix rounds). The final M1 review cycle is complete (build ledger).</li>
-<li><strong>Decisions since the last status:</strong> ACCEPT-SPEC-007-20261202 (cap the first query at 6 terms), ACCEPT-SPEC-008-20261202 and AMEND-SPEC-008-20261202 (personal words, with &quot;I&quot; exceptions such as &quot;I-131&quot;), AMEND-SPEC-006-OPTION-B-20261201 (&quot;Keep Langsmith&quot;: leaving the package out broke LangGraph), DECISION-COUNT-CHECK-20261202, DECISION-TS-RUNNER-20261202, DECISION-DEDUP-N-20261202, DECISION-PHONE-CARDS-20261202, DECISION-CHECKCSS-SELF-20261202 and DECISION-AC20-LOCATION-20261201. Rows for SPEC-005 and SPEC-006 are now in <code>decisions.md</code>.</li>
-<li><strong>Red <code>main</code> found and fixed:</strong> CI failed on three pushes because commits left out the SPEC-005 client code and six Task 9 files. <code>d690d7d</code> added exactly those 7 files, and <code>make check-committed</code> (new, with 4 regression tests) now runs CI's fast checks on the committed tree before a push.</li>
-<li><strong>Fixed since the last status's problem list:</strong> the decision log now has rows for SPEC-005 and SPEC-006.</li>
+<li><strong>Committed since the last status (2026-12-02 21:23, at <code>8b74647</code>):</strong> 4 commits.
+<ul>
+<li><code>a3d245c</code>: the <code>check:css</code> fix with its regression test and ISSUE-012.</li>
+<li><code>7fc5db7</code>: the reviewed search page, the network test, SPEC-006 and ISSUE-011, which closes the gap that had made the committed home page the M0 shell.</li>
+<li><code>cf2e90e</code>: <code>make check-committed</code> now also runs pytest and lists every uncommitted file.</li>
+<li><code>6208fdb</code>: the 2026-12-02 progress-sync records.</li>
+</ul>
+</li>
+<li><strong>Fixed since the last status's problem list:</strong>
+<ul>
+<li>Problem 1: the committed home page is now the reviewed search page.</li>
+<li>Problem 5: SPEC-006 is committed.</li>
+<li><code>check:css</code> is fixed.</li>
+</ul>
+</li>
+<li><strong>Decisions since the last status:</strong> DECISION-CHECKCSS-FIX-20261203, Max's &quot;just fix it&quot;. It replaces DECISION-CHECKCSS-SELF-20261202.</li>
+<li><strong>Found:</strong> the M1 browser tests fail on CI even with the full tree committed. That is the first CI run of these tests against the complete M1 code.</li>
 </ul>
 <h2 id="status-what-isnt-built-yet">What Isn't Built Yet</h2>
 <ul>
-<li><strong>Before the M1 gate:</strong> commit <code>web/app/page.tsx</code> (it renders the results screen) together with its <code>web/e2e/network.spec.ts</code> change (SPEC-006 option B drops the <code>LANGSMITH</code> needle). Fix <code>check:css</code> (Max). Then plan Task 11 Step 5 on Max's Mac, and Max's relevance ratings into <code>eval/relevance.json</code>.</li>
-<li><strong>Still uncommitted:</strong> SPEC-006, <code>.gitignore</code> (DECISION-NEXTENV), <code>eval/templates/</code> with <code>web/tests/evals/templates.test.ts</code>, ISSUE-011, the tracker and decision records, and the 2026-12-01 21:07 sync's README, documentation and ETL-log edits.</li>
+<li><strong>Before the M1 gate:</strong>
+<ol>
+<li>Read the failing browser test from run 47214345590 and fix it.</li>
+<li>Get CI green, including the deploy-artifact step.</li>
+<li>Run plan Task 11 Step 5 on Max's Mac, with Max's relevance ratings going into <code>eval/relevance.json</code>.</li>
+<li>Try three live questions and run the secret scan.</li>
+<li>Max decides the test-first gaps (Tasks 1, 2 and 11) and the &quot;Types I and II&quot; false refusal.</li>
+</ol>
+</li>
+<li><strong>Still uncommitted:</strong> <code>eval/templates/</code> with <code>web/tests/evals/templates.test.ts</code>, and the <code>.gitignore</code> line for <code>web/next-env.d.ts</code> (DECISION-NEXTENV-20261201). CI doesn't depend on either.</li>
 <li><strong>M2 to M4:</strong> the browser model, answer checks, LangSmith evals, MedCPT, the OMOP file and <code>/admin</code>. T-020 (model choice) and T-031 (OMOP licence) need Max's decisions.</li>
 <li><strong>Deployment:</strong> <code>PAGES_ENABLED</code> is off. Turning it on follows the M1 gate and a secret scan.</li>
 </ul>
 <h2 id="status-tracker-problems-to-fix">Tracker Problems to Fix</h2>
 <ol>
-<li><strong>The committed home page is still the M0 shell.</strong> <code>web/app/page.tsx</code> was last committed in <code>7d98631</code>; the version that renders <code>ResultsScreen</code> exists only in the working tree, with the matching <code>web/e2e/network.spec.ts</code> change. T-014 is in review, but its screen isn't reachable in the committed site. <code>make check-committed</code> can't catch this, because it skips the browser tests; CI's browser tests failed on <code>8b74647</code> (run 47019000086), which fits this gap: the committed <code>e2e/results.spec.ts</code> expects the results screen. The log needs a sign-in to confirm the failing test.</li>
-<li><strong>READY, T-010:</strong> the tracker's evidence for it (<code>eval/questions.json</code> and a commit link) holds, but the task isn't finished: the relevance ratings come after <code>score:search</code>. Its evidence entries should name all three files, so READY means done.</li>
+<li><strong>CI is red at the browser tests on <code>7fc5db7</code> and <code>6208fdb</code>.</strong> The tracker shows T-014 and T-015 in review with no CI evidence, so it doesn't reflect that their browser tests fail. The failing test is unknown until the log is read (<code>gh run view 47214345590 --log-failed</code> in Max's terminal).</li>
+<li><strong>READY, T-010:</strong> the tracker's evidence for it (<code>eval/questions.json</code> and a commit link) holds, but the task isn't finished: the relevance ratings come after <code>score:search</code>. Its evidence entries should name all three gold files, so READY means done.</li>
 <li><strong>READY, T-011:</strong> its evidence holds, and it stays in <code>review</code> until Max reviews it at the M1 gate. Only Max can say it's done.</li>
-<li><strong>STALE NOTE, T-012 to T-016:</strong> all in <code>review</code> with no evidence entries, although their code is committed (<code>22a11bc</code>, <code>58ac128</code>, <code>8ddf90e</code>, <code>62d337c</code>, <code>e069d7d</code>, <code>f6794f4</code>, <code>ba2b0be</code>, <code>d690d7d</code>, <code>2494ef0</code>, <code>9229655</code>). They can't turn green after Max's review without evidence.</li>
-<li><strong>Accepted spec not committed:</strong> SPEC-006 is accepted and amended in <code>decisions.md</code>, but the spec file is untracked.</li>
+<li><strong>STALE NOTE, T-012 to T-016:</strong> all in <code>review</code> with no evidence entries, although their code is committed. They can't turn green after Max's review without evidence.</li>
 <li><strong>The forecast isn't meaningful:</strong> baseline v1 is <code>proposed</code> with no finish date.</li>
 </ol>
 <h2 id="status-known-limits">Known Limits</h2>
 <ul>
-<li>The unit suite is red locally until the <code>check:css</code> fix lands (2 failing tests, uncommitted). CI is unaffected.</li>
-<li>No scoring run has happened, so no M1 threshold has been measured. The count-only check reported counts only, no papers.</li>
-<li><code>make check-committed</code> covers lint, typecheck and unit tests, not the production build or the browser tests.</li>
-<li><code>npm audit</code> couldn't be re-run in the sandbox. 9 of the 11 issue-log entries are still at <code>workaround</code>.</li>
+<li>The browser tests can't run in the sandbox, and no agent has seen them pass on M1 code. Their results come only from CI or Max's terminal.</li>
+<li>No scoring run has happened, so no M1 threshold has been measured.</li>
+<li><code>make check-committed</code> covers lint, typecheck, unit tests and pytest, not the production build or the browser tests.</li>
+<li>The Turbopack build can't run in the sandbox (ISSUE-001); CI's build step passes.</li>
+<li>9 of the 12 issue-log entries are still at <code>workaround</code>.</li>
 </ul>
 <h2 id="status-next-steps">Next Steps</h2>
 <ol>
-<li><strong>Max, with the build session:</strong> commit <code>web/app/page.tsx</code> and <code>web/e2e/network.spec.ts</code> (and SPEC-006), run <code>make check-committed</code>, push, and confirm CI is green including the browser tests.</li>
-<li><strong>Max:</strong> finish the <code>check:css</code> fix and commit it with <code>web/tests/check-css.test.ts</code>.</li>
+<li><strong>Max:</strong> run <code>gh run view 47214345590 -R datagodzilla/papergraph-lite --log-failed</code> (or <code>npx playwright test</code> in <code>web/</code>) and paste the failing test to the build session.</li>
+<li><strong>Build session:</strong> diagnose that failure, fix it test-first, and give Max one commit. Then confirm CI green.</li>
 <li><strong>Max:</strong> run plan Task 11 Step 5 in your terminal (<code>score:search</code>, rate the top 5 papers into <code>eval/relevance.json</code>, run again on the saved PMIDs, then <code>score:metrics</code>), and commit the results.</li>
 <li><strong>Project-tracker agent:</strong> add commit evidence to T-012 to T-016, and name all three gold files in T-010's evidence.</li>
 <li><strong>Max:</strong> review T-010 to T-016 and decide the M1 gate.</li>
@@ -291,12 +323,12 @@ overflow-wrap:anywhere}
 </article></section><section role="tabpanel" id="tab-documentation" aria-labelledby="btn-documentation" hidden><p class="meta">Source: <a href="../00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md" target="_blank" rel="noopener"><code>00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md</code></a></p><article class="doc"><h1 id="doc-papergraph-lite-documentation">PaperGraph Lite documentation</h1>
 <p><em>Created: 2026-12-01</em></p>
 <p>How it works and what was learned (SPEC-001 §12).</p>
-<p><strong>Bottom line:</strong> M0 Foundation is signed off (Max, 2026-12-01), and M1 Live search is built and waits for Max's
-review: plan Tasks 4 to 11 passed their agent reviews, and Max's question set and 30 metric labels are committed. The
-tracker is at 18.8% (9 of 48 points, 1 of 5 gates). Before the M1 gate, the home page that shows the results screen
-has to be committed, then the scoring runs on Max's Mac. See
-<a href="PROJECT_STATUS_12022026.md"><code>PROJECT_STATUS_12022026.md</code></a>.</p>
-<p><img src="00_IMAGES/milestones_12022026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
+<p><strong>Bottom line:</strong> M0 Foundation is signed off (Max, 2026-12-01), and M1 Live search is fully committed and waits for
+Max's review: plan Tasks 4 to 11 passed their agent reviews, and Max's question set and 30 metric labels are committed.
+The tracker is at 18.8% (9 of 48 points, 1 of 5 gates). CI is red at the browser tests on <code>6208fdb</code>; that failure is
+fixed before the scoring run on Max's Mac and the M1 gate. See
+<a href="PROJECT_STATUS_12032026.md"><code>PROJECT_STATUS_12032026.md</code></a>.</p>
+<p><img src="00_IMAGES/milestones_12032026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
 <h2 id="doc-concepts-one-feynman-paragraph-per-learning-goal-in-the-owners-words">Concepts (one Feynman paragraph per learning goal, in the owner's words)</h2>
 <h2 id="doc-architecture">Architecture</h2>
 <p>See <code>docs/architecture/MULTI_AGENT_WORKFLOW.md</code>.</p>
@@ -310,16 +342,17 @@ limits (<code>web/lib/config.ts</code>, <code>web/lib/net.ts</code>) and CI.</p>
 other eight at <code>workaround</code>).</p>
 </article></section><section role="tabpanel" id="tab-tracker" aria-labelledby="btn-tracker" hidden><p class="meta"><a href="../00_PROJECT_TRACKER/dashboard.html" target="_blank" rel="noopener">Open Project tracker in a new tab</a></p><iframe title="Project tracker" data-src="../00_PROJECT_TRACKER/dashboard.html"></iframe></section><section role="tabpanel" id="tab-etl" aria-labelledby="btn-etl" hidden><div class="subnav"><a href="#etl-log">Installation log</a><a href="#etl-guide">Architecture guide</a></div><div id="etl-log"><p class="meta">Source: <a href="../00_ETL/ETL_INSTALLATION_LOG_12012026.md" target="_blank" rel="noopener"><code>00_ETL/ETL_INSTALLATION_LOG_12012026.md</code></a></p><article class="doc"><h1 id="log-papergraph-lite-build-and-installation-log">PaperGraph Lite: Build and Installation Log</h1>
 <p><em>Created: 2026-12-01 20:15 EST</em></p>
-<p><strong>Bottom line:</strong> M1 Live search's code is built and agent-reviewed (plan Tasks 4 to 11), and Max's gold data is committed. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks done, 1 of 5 gates done and 0 DRIFT. This log is synced to HEAD <code>8b74647</code> (2026-12-02 21:21, pushed), and nothing is deployed because <code>PAGES_ENABLED</code> isn't set.</p>
-<p>Three steps stand before the M1 gate:</p>
+<p><strong>Bottom line:</strong> M1 Live search's code is built and agent-reviewed (plan Tasks 4 to 11), and Max's gold data is committed. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks done, 1 of 5 gates done and 0 DRIFT. This log is synced to HEAD <code>6208fdb</code> (2026-12-03, pushed). The fast checks pass (vitest 448 of 448, tsc and lint clean, pytest 93 passed), and the home page, SPEC-006 and the <code>check:css</code> fix are now committed. CI's <code>python</code> job passes, but its <code>web</code> job fails at &quot;Browser tests&quot; (runs 47212136732 and 47214345590), so the <code>deploy</code> job is skipped. Nothing is deployed, and <code>PAGES_ENABLED</code> isn't set.</p>
+<p>Four steps stand before the M1 gate:</p>
 <ol>
-<li>Commit the home page (<code>web/app/page.tsx</code>, which renders <code>ResultsScreen</code>) and its <code>web/e2e/network.spec.ts</code> change, in which SPEC-006 option B drops the <code>LANGSMITH</code> needle.</li>
-<li>Max fixes <code>check:css</code>.</li>
+<li>Read and fix the browser-test failure.</li>
+<li>Get CI green.</li>
 <li>Max runs the scoring (plan Task 11 Step 5) on Max's Mac.</li>
+<li>Max signs off M1.G.</li>
 </ol>
 <p>The milestone line shows where the build stands:</p>
-<p><img src="../00_ETL/00_IMAGES/milestones_12022026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
-<p><em>The pointer marks M1 Live search, the current module, at 18.8% overall (9 of 48 points). M0 is 100% (9 of 9 points); M1 is 0 of 16 because T-011 to T-016 are in review and T-010 is in progress, and unfinished tasks earn no points; M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> through <code>tracker_to_spec.py</code>.</em></p>
+<p><img src="../00_ETL/00_IMAGES/milestones_12032026.png" alt="Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%." /></p>
+<p><em>The pointer marks M1 Live search, the current module (M1), at 18.8% overall (9 of 48 points). M0 is 100% (9 of 9 points); M1 is 0 of 16 because T-011 to T-016 are in review and T-010 is in progress, and unfinished tasks earn no points; M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> through <code>tracker_to_spec.py</code>.</em></p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="log-contents">Contents</h2>
 <ul>
@@ -495,7 +528,7 @@ other eight at <code>workaround</code>).</p>
 </tbody>
 </table>
 <p>The site has no keys and no <code>.env</code> file. CI reads one repository variable, <code>PAGES_ENABLED</code>, which keeps deployment off until Max sets it to <code>true</code>, and builds with <code>NEXT_PUBLIC_BASE_PATH=/papergraph-lite</code>.</p>
-<p>The Makefile gains <code>check-committed</code> (<code>scripts/check_committed.sh</code>, commit <code>8b74647</code>). It runs lint, typecheck and unit tests on <code>git archive HEAD</code>, so it checks exactly what's committed, but it doesn't run the production build or the browser tests.</p>
+<p>The Makefile gains <code>check-committed</code> (<code>scripts/check_committed.sh</code>, commit <code>8b74647</code>). It runs lint, typecheck and unit tests on <code>git archive HEAD</code>, so it checks exactly what's committed, but it doesn't run the production build or the browser tests. Commit <code>cf2e90e</code> made it run pytest too and list every uncommitted file.</p>
 <p>In the sandbox, <code>npm run score:*</code> can't start, because tsx's IPC socket is refused (<a href="../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md">ISSUE-011</a>). The workaround is <code>node --import tsx scripts/score-search.ts</code>.</p>
 <p>The repository is licensed under Apache-2.0, with a <code>NOTICE</code> file (DECISION-LICENCE-20261201, commit <code>6fbe7f5</code>).</p>
 <h2 id="log-project-data-requirements">Project Data Requirements</h2>
@@ -604,17 +637,17 @@ other eight at <code>workaround</code>).</p>
 <p>After sign-off, GitHub Actions passed at <code>d1958c6</code> (run 46788038671), including the default (Turbopack) build, which resolved ISSUE-001. Later runs are not checked.</p>
 <p><strong>Open items.</strong> These are now settled:</p>
 <ul>
-<li>The SPEC-002 D10 package pins: Max approved them (APPROVAL-D10-PINS-20261201, in decisions.md, not committed yet).</li>
+<li>The SPEC-002 D10 package pins: Max approved them (APPROVAL-D10-PINS-20261201, in decisions.md, committed in <code>6208fdb</code>).</li>
 <li><code>web/next-env.d.ts</code> is in <code>.gitignore</code> (DECISION-NEXTENV-20261201, not committed yet).</li>
 <li>CI has run on GitHub and passed at <code>d1958c6</code>. Whether that run settles pytest on Python 3.11 is not recorded.</li>
 <li>The 4 DRIFT tasks are fixed; the tracker reports 0 DRIFT.</li>
-<li>ISSUE-001 is resolved. The <a href="../00_LOGS/README.md">issue index</a> now has 11 entries: 2 resolved (ISSUE-001, ISSUE-010) and 9 at workaround status.</li>
+<li>ISSUE-001 is resolved. The <a href="../00_LOGS/README.md">issue index</a> now has 12 entries: 3 resolved (ISSUE-001, ISSUE-010, ISSUE-012) and 9 at workaround status.</li>
 <li>LangGraph putting <code>LANGSMITH</code> text into the built site (AC2) is answered by SPEC-006: ship LangGraph without LangSmith's client and scan the site for real keys. Max accepted it per its header, and it's applied in Task 9 (see M1).</li>
+<li><code>check:css</code> could pass on its own script text, because Tailwind generated <code>.h-64</code> from the check's own text. Fixed in <code>a3d245c</code> (DECISION-CHECKCSS-FIX-20261203): <code>web/app/globals.css</code> gained <code>@source not</code> for <code>../scripts</code>, <code>../tests</code> and <code>../e2e</code>, <code>web/scripts/check-css.mjs</code> requires only <code>.flex{</code> and <code>.w-full{</code>, and the regression test <code>web/tests/check-css.test.ts</code> is committed. ISSUE-012 is resolved.</li>
 </ul>
 <p>These are still open:</p>
 <ul>
 <li>The test-first gaps in Tasks 1 and 2.</li>
-<li><code>check:css</code> can pass on its own script text. Max is writing the fix in <code>web/scripts/check-css.mjs</code> and <code>web/app/globals.css</code>, against the new red test <code>web/tests/check-css.test.ts</code>.</li>
 </ul>
 <h2 id="log-m1-live-search">M1 Live Search</h2>
 <p><strong>Goal and gate criteria.</strong> Deliver search, cards, highlights, metrics, the table and diagnostics: the first working app. The gate requires the M1 thresholds in SPEC-001 §6 and AC3 to AC10, after which Max decides on the first public release.</p>
@@ -716,26 +749,38 @@ other eight at <code>workaround</code>).</p>
 <li><code>d690d7d</code>: adds the 7 files missing from the SPEC-005 and Task 9 commits (T-012, T-014).</li>
 <li><code>2494ef0</code> (SPEC-007): caps the first PubMed query at 6 terms (T-012).</li>
 <li><code>9229655</code> (SPEC-008): more personal words in the scope guard, with fewer false refusals (T-011).</li>
+<li><code>a3d245c</code> (2026-12-03): <code>check:css</code> no longer passes on its own text (see M0 open items). Claude Code, after Max said &quot;just fix it&quot;.</li>
+<li><code>7fc5db7</code> (2026-12-03): Max committed the reviewed home page (<code>web/app/page.tsx</code>), <code>web/e2e/network.spec.ts</code>, SPEC-006 and ISSUE-011, which had been left uncommitted. CI run 47119974217 on <code>a3d245c</code> had failed in both jobs because of them.</li>
+<li><code>cf2e90e</code> (2026-12-03): <code>make check-committed</code> also runs pytest and lists every uncommitted file (<code>scripts/check_committed.sh</code>, <code>tests/test_check_committed.py</code>). Another Claude Code session, with Max's approval.</li>
+<li><code>6208fdb</code> (2026-12-03): progress sync of 2026-12-02 (status, docs, ETL log, matrix, hub, tracker refresh). A record, committed by Max.</li>
 </ul>
 <p><strong>Steps run in Max's terminal.</strong> Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) hasn't happened yet.</p>
+<p>Since the last sync, Max also ran the pushes of <code>7fc5db7</code> and <code>6208fdb</code>, and <code>make check-committed</code> on <code>7fc5db7</code>: &quot;90 passed, 2 skipped&quot; and &quot;check-committed: OK (7fc5db7)&quot;.</p>
 <p><strong>Data loaded.</strong> None into a database. The gold set counts are under <a href="#log-project-data-requirements">Project Data Requirements</a>.</p>
-<p><strong>Gate status and evidence.</strong> Not run. The tracker reports T-010 and T-011 as READY, with 0 DRIFT.</p>
+<p><strong>Gate status and evidence.</strong> Not run. The tracker (refresh 2026-12-03 17:08) reports GREEN, 18.8% (9 of 48 points), 6 of 26 tasks, 1 of 5 gates (M0), T-010 and T-011 as READY, and 0 DRIFT.</p>
 <p>Re-checked in this sync (2026-12-01 21:06, Claude Code, sandbox): <code>npm --prefix web test</code> 292 of 294 passed, typecheck and lint clean, and <code>.venv</code> pytest 88 passed. The 2 failures come from the uncommitted <code>web/tests/check-css.test.ts</code>, a deliberate red step for the M0 <code>check:css</code> item.</p>
 <p>The evidence from the 2026-12-02 sync:</p>
 <ul>
 <li>A count-only check (DECISION-COUNT-CHECK-20261202) found that 4 of 10 questions returned 0 papers under the old query rule. Under SPEC-007's cap of 6 terms, all 10 return results (min 3, max 1,262).</li>
 <li>CI was red at <code>757b9bf</code>, <code>12354ca</code> and <code>dc8d676</code> because of missing files: runs 46792967447 and 46966690559 failed the unit tests, and run 47016978802 failed the type check.</li>
-<li><code>make check-committed</code> passes on <code>8b74647</code>. CI run 47019000086 for <code>8b74647</code> failed at the browser tests; its other steps passed. The likely cause is the uncommitted home page, which the committed <code>e2e/results.spec.ts</code> expects.</li>
+<li>(2026-12-02, superseded by the 2026-12-03 sync below) <code>make check-committed</code> passes on <code>8b74647</code>. CI run 47019000086 for <code>8b74647</code> failed at the browser tests; its other steps passed. The likely cause is the uncommitted home page, which the committed <code>e2e/results.spec.ts</code> expects.</li>
 <li>Local checks at 21:22: unit tests 446 of 448 passed, typecheck and lint clean, and pytest 92 passed. The 2 failures are the uncommitted <code>web/tests/check-css.test.ts</code>.</li>
+</ul>
+<p>The evidence from the 2026-12-03 sync:</p>
+<ul>
+<li>CI runs 47212136732 (<code>7fc5db7</code>) and 47214345590 (<code>6208fdb</code>): the <code>python</code> job passed. The <code>web</code> job passed install, lint, typecheck, unit tests, build and <code>check:css</code>, then failed at &quot;Browser tests&quot;, and <code>deploy</code> was skipped.</li>
+<li>All 98 tracked <code>web/</code> and <code>.github/</code> files match the reviewed tree, so missing files are ruled out.</li>
+<li>The failing test isn't known yet, because reading the log needs a GitHub sign-in and Playwright can't run in the sandbox.</li>
+<li>Fast checks on the working tree at 17:12: vitest 448 of 448 (17 files), tsc and lint clean, and pytest 93 passed.</li>
 </ul>
 <p><strong>Open items.</strong> These remain before the gate:</p>
 <ul>
-<li>The home page (<code>web/app/page.tsx</code>) and the <code>web/e2e/network.spec.ts</code> change are uncommitted. The committed page is still the M0 shell, last committed in <code>7d98631</code>.</li>
-<li>The <code>check:css</code> fix (Max).</li>
-<li>The SPEC-006 file is untracked.</li>
+<li>The browser-test failure in CI. Max runs <code>gh run view 47214345590 -R datagodzilla/papergraph-lite --log-failed</code> to find the test.</li>
+<li>The T-010 templates (<code>eval/templates/</code>, <code>web/tests/evals/templates.test.ts</code>) are still uncommitted.</li>
 <li>T-012 to T-016 have no evidence entries in <code>tasks.yaml</code>.</li>
 <li><a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a> and <a href="../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md">ISSUE-011</a> are at workaround status.</li>
-<li>The scoring run (plan Task 11 Step 5) waits for SPEC-007 to be green on CI.</li>
+<li>The scoring run (plan Task 11 Step 5) waits for CI to go green.</li>
+<li>The M1 gate hasn't been run. Max signs off M1.G after the scoring run.</li>
 </ul>
 <h2 id="log-m2-cited-answer">M2 Cited Answer</h2>
 <p><strong>Goal and gate criteria.</strong> WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.</p>
@@ -974,18 +1019,46 @@ other eight at <code>workaround</code>).</p>
 <td><code>make check-committed</code>: CI's fast checks on the committed tree</td>
 <td>Repository</td>
 </tr>
+<tr>
+<td>2026-12-03 08:50</td>
+<td><code>a3d245c</code></td>
+<td>Claude Code, committed by Max</td>
+<td><code>check:css</code> no longer passes on its own text (DECISION-CHECKCSS-FIX-20261203, ISSUE-012)</td>
+<td>M0 (close-out)</td>
+</tr>
+<tr>
+<td>2026-12-03 16:56</td>
+<td><code>7fc5db7</code></td>
+<td>Max</td>
+<td>Commit the reviewed home page, network test, SPEC-006 and ISSUE-011</td>
+<td>M1</td>
+</tr>
+<tr>
+<td>2026-12-03 17:08</td>
+<td><code>cf2e90e</code></td>
+<td>Claude Code, committed by Max</td>
+<td><code>check-committed</code> also runs pytest and lists every uncommitted file</td>
+<td>Repository</td>
+</tr>
+<tr>
+<td>2026-12-03 17:08</td>
+<td><code>6208fdb</code></td>
+<td>Record, committed by Max</td>
+<td>Progress sync 2026-12-02: status, docs, ETL log, matrix, hub, tracker refresh</td>
+<td>Repository</td>
+</tr>
 </tbody>
 </table>
 <p>The next sync resumes from the commit in this marker.</p>
-<p>&lt;!-- etl-log:last-commit 8b74647 --&gt;</p>
+<p>&lt;!-- etl-log:last-commit 6208fdb --&gt;</p>
 <h2 id="log-next-steps">Next Steps</h2>
 <p>These come next, in order:</p>
 <ol>
-<li>Max, with the build session: commit <code>web/app/page.tsx</code> and <code>web/e2e/network.spec.ts</code> (and SPEC-006), run <code>make check-committed</code>, push, and confirm CI is green including the browser tests.</li>
-<li>Max finishes the <code>check:css</code> fix and commits it with its test.</li>
-<li>Max runs plan Task 11 Step 5 in Max's terminal: <code>score:search</code>, rate the top-5 papers into <code>eval/relevance.json</code>, rerun, then <code>score:metrics</code>.</li>
+<li>Max runs <code>gh run view 47214345590 -R datagodzilla/papergraph-lite --log-failed</code> in Max's terminal and reads which browser test fails.</li>
+<li>Fix that test and confirm CI is green, including the browser tests.</li>
+<li>Max runs plan Task 11 Step 5 on Max's Mac: <code>score:search</code>, rate the top-5 papers into <code>eval/relevance.json</code>, then <code>score:metrics</code>.</li>
 <li>The project-tracker agent adds commit evidence to T-012 to T-016.</li>
-<li>Max reviews T-010 to T-016 and decides the M1 gate.</li>
+<li>Max reviews T-010 to T-016 and signs off M1.G.</li>
 </ol>
 </article></div><div id="etl-guide"><p class="missing">Not found: ETL architecture guide (00_ETL). The next progress sync will add it.</p></div></section><section role="tabpanel" id="tab-workflow" aria-labelledby="btn-workflow" hidden><p class="missing">Not found: the build workflow diagram (00_PROJECT_STATUS/workflow). The next progress sync will add it.</p></section><section role="tabpanel" id="tab-lessons" aria-labelledby="btn-lessons" hidden><div class="subnav"><a href="#lessons-plain">Non-technical</a><a href="#lessons-semi">Semi-technical</a></div><div id="lessons-plain"><p class="meta">Source: <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md" target="_blank" rel="noopener"><code>00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md</code></a></p><article class="doc"><h1 id="lessons-plain-papergraph-lite-lessons-learnt-non-technical">PaperGraph Lite: Lessons Learnt (Non-Technical)</h1>
 <p><em>Created: 2026-12-01 20:34 EST</em></p>
