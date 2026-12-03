@@ -1,4 +1,12 @@
-import { MAX_QUERY_TRIES, MIN_RESULTS, NCBI_TOOL, RATE_PER_SECOND, RETMAX } from "@/lib/config";
+import {
+  MAX_QUERY_TRIES,
+  MIN_RESULTS,
+  NCBI_TOOL,
+  RATE_PER_SECOND,
+  REQUEST_TIMEOUT_S,
+  RETMAX,
+  RETRY_BACKOFF_MS,
+} from "@/lib/config";
 import { PubmedFormatError, parsePubmed } from "@/lib/pubmed/parse";
 import type { PubmedRecord } from "@/lib/types";
 
@@ -83,34 +91,92 @@ export class PubmedClient {
     throwIfAborted(signal);
   }
 
-  /** GET with the rate limit and one retry after a 429 (R19). Any other failure is PubmedUnavailableError. */
-  private async get(target: string, signal?: AbortSignal): Promise<Response> {
+  /** Sleep that turns an abort during the wait into AbortError. */
+  private async wait(ms: number, signal?: AbortSignal): Promise<void> {
+    try {
+      await this.deps.sleep(ms, signal);
+    } catch (e) {
+      if (isAbort(e, signal)) throw abortError();
+      throw e;
+    }
+    throwIfAborted(signal);
+  }
+
+  /**
+   * One request, cut off after REQUEST_TIMEOUT_S (SPEC-005 D1). The limit covers the reply body too.
+   * A timeout is PubmedUnavailableError and is not retried (D3). The caller's cancel stays AbortError (D4).
+   */
+  private async attempt(target: string, signal?: AbortSignal): Promise<{ status: number; body: string }> {
+    const ctl = new AbortController();
+    const onCallerAbort = () => ctl.abort();
+    signal?.addEventListener("abort", onCallerAbort, { once: true });
+    if (signal?.aborted) ctl.abort();
+    let timedOut = false;
+    let finished = false;
+    // The limit uses the injected sleep, so tests can drive it with a virtual clock.
+    this.deps.sleep(REQUEST_TIMEOUT_S * 1000, ctl.signal).then(
+      () => {
+        if (!finished) {
+          timedOut = true;
+          ctl.abort();
+        }
+      },
+      () => undefined,
+    );
+    const cancelled = new Promise<never>((_, reject) => {
+      ctl.signal.addEventListener("abort", () => reject(abortError()), { once: true });
+      if (ctl.signal.aborted) reject(abortError());
+    });
+    try {
+      const work = (async () => {
+        const res = await this.deps.fetch(target, { signal: ctl.signal });
+        return { status: res.status, body: res.status === 200 || res.ok ? await res.text() : "" };
+      })();
+      work.catch(() => undefined); // the race below reports the outcome
+      return await Promise.race([work, cancelled]);
+    } catch (e) {
+      if (signal?.aborted) throw abortError();
+      if (timedOut) throw new PubmedUnavailableError("PubMed did not answer in time");
+      if (isAbort(e, ctl.signal)) throw abortError();
+      throw new PubmedUnavailableError("PubMed could not be reached");
+    } finally {
+      finished = true;
+      signal?.removeEventListener("abort", onCallerAbort);
+      ctl.abort(); // frees the timer
+    }
+  }
+
+  /**
+   * GET with the rate limit, the time limit, and one retry after a 429 (R19), made after RETRY_BACKOFF_MS
+   * and through the limiter again (SPEC-005 D2). Any other failure is PubmedUnavailableError.
+   */
+  private async get(target: string, signal?: AbortSignal): Promise<string> {
     for (let attempt = 0; attempt < 2; attempt++) {
       await this.slot(signal);
-      let res: Response;
-      try {
-        res = await this.deps.fetch(target, { signal });
-      } catch (e) {
-        if (isAbort(e, signal)) throw abortError();
-        throw new PubmedUnavailableError("PubMed could not be reached");
+      const { status, body } = await this.attempt(target, signal);
+      if (status === 429 && attempt === 0) {
+        await this.wait(RETRY_BACKOFF_MS, signal);
+        continue;
       }
-      if (res.status === 429 && attempt === 0) continue;
-      if (!res.ok) throw new PubmedUnavailableError(`PubMed answered with status ${res.status}`);
-      return res;
+      if (status < 200 || status >= 300) {
+        throw new PubmedUnavailableError(
+          status === 429 ? "PubMed is busy: too many requests" : `PubMed answered with status ${status}`,
+        );
+      }
+      return body;
     }
     throw new PubmedUnavailableError("PubMed is busy: too many requests");
   }
 
   private async esearch(query: string, signal?: AbortSignal) {
-    const res = await this.get(
+    const text = await this.get(
       url("esearch", { db: "pubmed", term: query, retmax: String(RETMAX), sort: "relevance", retmode: "json" }),
       signal,
     );
     let data: unknown;
     try {
-      data = await res.json();
-    } catch (e) {
-      if (isAbort(e, signal)) throw abortError();
+      data = JSON.parse(text);
+    } catch {
       throw new PubmedUnavailableError("PubMed sent a reply the site cannot read");
     }
     const top = (data ?? {}) as Record<string, unknown>;
@@ -153,15 +219,11 @@ export class PubmedClient {
     const found = new Map<string, PubmedRecord>();
     for (let i = 0; i < wanted.length; i += EFETCH_BATCH) {
       const batch = wanted.slice(i, i + EFETCH_BATCH);
-      const res = await this.get(
-        url("efetch", { db: "pubmed", id: batch.join(","), retmode: "xml" }),
-        signal,
-      );
+      const xml = await this.get(url("efetch", { db: "pubmed", id: batch.join(","), retmode: "xml" }), signal);
       let records: PubmedRecord[];
       try {
-        records = parsePubmed(await res.text());
+        records = parsePubmed(xml);
       } catch (e) {
-        if (isAbort(e, signal)) throw abortError();
         if (e instanceof PubmedFormatError) throw new PubmedUnavailableError(e.message);
         throw new PubmedUnavailableError("PubMed sent a reply the site cannot read");
       }

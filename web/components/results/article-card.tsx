@@ -1,0 +1,116 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HighlightedText } from "@/components/results/highlighted-text";
+import { metricLabel } from "@/components/results/metric-text";
+import type { ArticleView } from "@/lib/graph";
+
+export function pubmedUrl(pmid: string): string {
+  return `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
+}
+
+export function citationText(a: ArticleView, pending: boolean): string {
+  if (a.citations !== null) return String(a.citations);
+  return pending ? "Loading…" : "Not available";
+}
+
+/** One paper. All article text goes through HighlightedText or plain React text. */
+export function ArticleCard({
+  article: a,
+  terms,
+  citationsPending,
+}: {
+  article: ArticleView;
+  terms: string[];
+  citationsPending: boolean;
+}) {
+  const r = a.record;
+  const byId = new Map(a.sentences.map((s) => [s.id, s]));
+  return (
+    <Card data-testid="article-card" data-pmid={r.pmid} className="w-full min-w-0">
+      <CardHeader>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary">#{a.rank} in PubMed order</Badge>
+          <Badge variant="outline" title={a.studyType.source ? `From PubMed's ${a.studyType.source === "mesh" ? "MeSH terms" : "article types"}` : undefined}>
+            {a.studyType.label}
+          </Badge>
+          {r.retracted ? <Badge variant="destructive">Retracted</Badge> : null}
+        </div>
+        <CardTitle className="whitespace-normal break-words text-base">
+          <HighlightedText text={r.title} terms={terms} />
+        </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {r.journal} · {r.year ?? "Year not stated"} ·{" "}
+          <a
+            href={pubmedUrl(r.pmid)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            PubMed {r.pmid}
+          </a>{" "}
+          · Citations: {citationText(a, citationsPending)}
+        </p>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        <section aria-label="Best-matching sentences">
+          <h3 className="font-medium">Best-matching sentences</h3>
+          {a.top.length === 0 ? (
+            <p className="text-muted-foreground">No abstract sentence matched the question&apos;s terms.</p>
+          ) : (
+            <ul className="list-disc pl-5">
+              {a.top.map((s) => (
+                <li key={s.id}>
+                  <HighlightedText text={s.text} terms={terms} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section aria-label="Metrics">
+          <h3 className="font-medium">Metrics</h3>
+          {a.metrics.length === 0 ? (
+            <p className="text-muted-foreground">Not stated in the abstract</p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {a.metrics.map((m, i) => (
+                <li key={`${m.sentenceId}-${i}`}>
+                  <strong>{metricLabel(m)}</strong>
+                  <span className="block text-xs text-muted-foreground">
+                    From the abstract: <q>{byId.get(m.sentenceId)?.text ?? m.raw}</q>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        {a.criteria.length > 0 ? (
+          <section aria-label="Criteria">
+            <h3 className="font-medium">Possible inclusion or exclusion criteria</h3>
+            <ul className="list-disc pl-5">
+              {a.criteria.map((s) => (
+                <li key={s.id}>
+                  <q>{s.text}</q>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {r.abstract.length > 0 ? (
+          <details>
+            <summary className="cursor-pointer font-medium">Full abstract</summary>
+            <div className="mt-2 flex flex-col gap-2">
+              {r.abstract.map((p, i) => (
+                <p key={i}>
+                  {p.label ? <strong>{p.label}: </strong> : null}
+                  <HighlightedText text={p.text} terms={terms} />
+                </p>
+              ))}
+            </div>
+          </details>
+        ) : (
+          <p className="text-muted-foreground">This record has no abstract.</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
