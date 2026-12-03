@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run CI's fast web checks (lint, type check, unit tests) on exactly what's committed at REF, before a push.
+# Run CI's fast checks (web lint, type check and unit tests, then pytest) on exactly what's committed at REF,
+# before a push.
 #
 # Why: a commit can leave out a new file or a changed one while the working tree stays green, and then
 # CI fails after the push (runs 46792967447, 46966690559 and 47016978802, 2026-12-01 to 12-02).
@@ -42,12 +43,21 @@ for check in lint typecheck test; do
   fi
 done
 
+# CI's python job runs pytest from the project root (a3d245c passed the web checks but failed here).
+# CHECK_COMMITTED_RUNNING stops tests/test_check_committed.py from calling this guard again inside the copy.
+PY="$ROOT/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3)"
+if ! (cd "$COPY" && CHECK_COMMITTED_RUNNING=1 "$PY" -m pytest -q -p no:cacheprovider); then
+  echo "check-committed: pytest failed" >&2
+  status=1
+fi
+
 if [ "$status" -ne 0 ]; then
   if [ "$REF" = "HEAD" ]; then
-    missing="$(git -C "$ROOT" ls-files --others --exclude-standard -- web)"
+    missing="$(git -C "$ROOT" ls-files --others --exclude-standard)"
     if [ -n "$missing" ]; then
-      echo "check-committed: these files under web/ aren't committed; is one of them missing from the commit?" >&2
-      echo "$missing" | sed 's/^/  /' >&2
+      echo "check-committed: these files aren't committed; is one of them missing from the commit?" >&2
+      echo "$missing" | head -25 | sed 's/^/  /' >&2
     fi
   fi
   echo "check-committed: FAILED (${SHA})" >&2

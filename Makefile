@@ -10,5 +10,5 @@ traceability:  ## milestones x decision specs x tasks, red/yellow/green, into 00
 summary: traceability  ## hub with a tab per progress record, into 00_PROJECT_STATUS/PROJECT_SUMMARY.html
 	$(PY) scripts/project_summary.py
 
-check-committed:  ## lint, type check and unit tests on exactly what's committed (HEAD), before a push
+check-committed:  ## lint, type check, unit tests and pytest on exactly what's committed (HEAD), before a push
 	bash scripts/check_committed.sh

@@ -11,6 +11,7 @@ or a shallow clone without those commits.
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -33,9 +34,14 @@ def _has_commit(ref: str) -> bool:
     return probe.returncode == 0
 
 
+PY_RED = "a3d245c"  # CI's python job failed: the issue index named ISSUE-011, whose file wasn't committed
+
 needs_web = pytest.mark.skipif(
-    not (ROOT / "web" / "node_modules").is_dir() or not (_has_commit(RED) and _has_commit(GREEN)),
-    reason="needs web/node_modules and the full git history",
+    not (ROOT / "web" / "node_modules").is_dir()
+    or not all(_has_commit(c) for c in (RED, GREEN, PY_RED))
+    # The guard runs pytest on its copy; inside that run these tests would call the guard again.
+    or os.environ.get("CHECK_COMMITTED_RUNNING") == "1",
+    reason="needs web/node_modules and the full git history, and isn't run inside the guard itself",
 )
 
 
@@ -66,6 +72,15 @@ def test_fails_on_a_commit_that_left_files_out_regression() -> None:
     # Each failing check is named and counted, so a red type check can't hide behind green unit tests.
     assert "check-committed: typecheck failed" in result.stderr
     assert "check-committed: test failed" in result.stderr
+
+
+@needs_web
+def test_fails_when_committed_python_tests_fail_regression() -> None:
+    # a3d245c: web checks pass on the committed tree, but CI's pytest failed (run 47119974217).
+    result = _run(PY_RED)
+    assert result.returncode != 0
+    assert "check-committed: pytest failed" in result.stderr
+    assert "test_index_lists_every_issue_and_nothing_else" in result.stdout + result.stderr
 
 
 @needs_web
