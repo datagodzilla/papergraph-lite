@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
   outputFileTracingRoot: root,
-  // Tailwind runs through postcss.config.mjs for both bundlers (SPEC-025).
+  // Tailwind runs through postcss.config.mjs so Turbopack and webpack share one CSS setup.
   turbopack: { root },
 };
 

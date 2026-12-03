@@ -46,6 +46,10 @@ const ROWS: { text: string; want: Want[] }[] = [
   { text: "HR 0.74 (0.85-0.65)", want: [{ kind: "hr", value: 0.74, interval: null }] },
   { text: "HR 0.74 (0.80-0.90)", want: [{ kind: "hr", value: 0.74, interval: null }] },
   { text: "OR 1.20 (95% CI 1.05-1.37", want: [{ kind: "or", value: 1.2 }] },
+  // Normal text after the value is not a unit
+  { text: "HR 0.74 (95% CI 0.65-0.85)", want: [{ kind: "hr", value: 0.74, interval: [0.65, 0.85] }] },
+  { text: "OR 1.20 (1.05–1.37) for readmission", want: [{ kind: "or", value: 1.2, interval: [1.05, 1.37] }] },
+  { text: "AUC 0.71 in the validation cohort", want: [{ kind: "auc", value: 0.71 }] },
 ];
 
 const NOTHING: string[] = [
@@ -77,6 +81,13 @@ const NOTHING: string[] = [
   "n = 12.5",
   "2.4 patients",
   "12 adult patients",
+  // A ratio or AUC followed by a unit is not that metric
+  "OR 1.2 mg/day",
+  "HR 0.9 seconds",
+  "HR 2.1 times",
+  "RR 18.5 breaths per minute",
+  "AUC 0.85 mg·h/L",
+  "AUC 0.80 ng·h/mL",
 ];
 
 describe("extractMetrics table", () => {
@@ -102,6 +113,37 @@ describe("extractMetrics table", () => {
       expect(extractMetrics([sent(text)])).toEqual([]);
     });
   }
+});
+
+describe("sample size written twice in one sentence (DECISION-DEDUP-N)", () => {
+  const ns = (...texts: string[]) => extractMetrics(texts.map((t, i) => sent(t, i + 1))).filter((m) => m.kind === "n");
+
+  it("A total of 1,234 patients (n = 1234) were included. gives one n, the first in text order", () => {
+    const got = ns("A total of 1,234 patients (n = 1234) were included.");
+    expect(got.map((m) => m.value)).toEqual([1234]);
+    expect(got[0].raw).toBe("1,234 patients");
+  });
+  it("412 patients were enrolled (n = 412) gives one n", () => {
+    expect(ns("412 patients were enrolled (n = 412)").map((m) => m.value)).toEqual([412]);
+  });
+  it("n = 412 patients gives one n (overlapping spans)", () => {
+    const got = ns("n = 412 patients");
+    expect(got.map((m) => m.value)).toEqual([412]);
+    expect(got[0].raw).toBe("n = 412");
+  });
+  it("two separate groups of equal size in one sentence give one n", () => {
+    expect(ns("a total of 300 patients and 300 controls were enrolled").map((m) => m.value)).toEqual([300]);
+  });
+  it("different values in one sentence both stay", () => {
+    expect(ns("n=1,204 and N = 80").map((m) => m.value)).toEqual([1204, 80]);
+  });
+  it("the same n in two different sentences stays twice", () => {
+    expect(ns("(n = 412)", "412 patients were enrolled").map((m) => m.value)).toEqual([412, 412]);
+  });
+  it("other kinds are not de-duplicated", () => {
+    const got = extractMetrics([sent("HR 1.5 and OR 1.5, AUC 0.80 and AUC 0.80 vs 0.80")]);
+    expect(got.length).toBeGreaterThanOrEqual(4);
+  });
 });
 
 describe("extractMetrics contract", () => {

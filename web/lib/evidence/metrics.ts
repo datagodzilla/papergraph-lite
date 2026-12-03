@@ -22,6 +22,13 @@ const NUM = String.raw`\d+[.·]\d+`;
 const CONNECT = String.raw`(?:\s*[,:=]\s*|\s+(?:of|was)\s+|\s+)`;
 /** A number must not run on into more digits or a percent sign (a final full stop is fine). */
 const END = String.raw`(?!\d|%|[.·]\d)`;
+/**
+ * A value directly followed by a unit is a dose, a rate or a pharmacokinetic value, not a ratio or an AUC
+ * (OR 1.2 mg/day, HR 0.9 seconds, AUC 0.85 mg·h/L). Also left out: `·`, `/` or `×` glued to a letter.
+ * Units: mg, µg/ug/mcg, ng, g, kg, ml/mL, l/L, h, hr, min, s, sec/seconds, times, fold, bpm, beats, breaths, mmHg, %.
+ */
+const UNIT_WORD = String.raw`(?:mg|[µμ]g|ug|mcg|ng|kg|g|ml|mL|l|L|h|hr|hrs|min(?:utes?)?|s|sec(?:onds?)?|times|fold|bpm|beats|breaths|mmHg)\b`;
+const UNIT_GUARD = String.raw`(?!\s*(?:${UNIT_WORD}|%)|[·/×][A-Za-z])`;
 const DASH = String.raw`(?:\s*[–—-]\s*|\s+to\s+)`;
 const BODY = String.raw`(${NUM})${DASH}(${NUM})`;
 const CI = String.raw`95\s*%\s*(?:CI|confidence interval)\s*[,:=]?\s*`;
@@ -56,8 +63,8 @@ function readInterval(text: string, pos: number, value: number): { end: number; 
 }
 
 const AUC_NAME = String.raw`(?<!\w)(?:AUC(?:[- ]?ROC)?|AUROC|[Cc][- ]statistic|[Cc][- ]index|[Cc]oncordance (?:statistic|index)|[Aa]rea under the (?:(?:receiver operating characteristic|ROC) )?curve)`;
-const AUC_RE = new RegExp(`${AUC_NAME}${CONNECT}(${NUM})${END}`, "g");
-const AUC_SECOND = new RegExp(String.raw`\s+(?:vs\.?|versus|compared with)\s+(${NUM})${END}`, "y");
+const AUC_RE = new RegExp(`${AUC_NAME}${CONNECT}(${NUM})${END}${UNIT_GUARD}`, "g");
+const AUC_SECOND = new RegExp(String.raw`\s+(?:vs\.?|versus|compared with)\s+(${NUM})${END}${UNIT_GUARD}`, "y");
 
 function findAuc(text: string, out: Found[]): void {
   for (const m of text.matchAll(AUC_RE)) {
@@ -91,8 +98,8 @@ const RATIOS: readonly (readonly ["or" | "hr" | "rr", string])[] = [
   ["hr", String.raw`[Hh]azard [Rr]atio|aHR|HR`],
   ["rr", String.raw`[Rr]isk [Rr]atio|[Rr]elative [Rr]isk|aRR|RR`],
 ];
-// A "ratio" followed by a heart-rate unit is not a ratio (HR 72.5 bpm).
-const RATIO_UNIT_GUARD = String.raw`(?!\s*(?:bpm|beats))`;
+// A "ratio" followed by a unit is not a ratio (HR 72.5 bpm, OR 1.2 mg/day).
+const RATIO_UNIT_GUARD = UNIT_GUARD;
 
 function findRatios(text: string, out: Found[]): void {
   for (const [kind, names] of RATIOS) {
@@ -126,9 +133,10 @@ const RANGE_END = /(?:\bto|[–—-])\s*$/i;
 const BARE_YEAR = /^(?:19|20)\d{2}$/;
 
 function findN(text: string, out: Found[]): void {
+  const mine: Found[] = [];
   for (const m of text.matchAll(N_EQ)) {
     const value = Number(m[1].replace(/,/g, ""));
-    if (value > 0) out.push({ start: m.index, metric: { kind: "n", value, unit: null, interval: null, raw: m[0] } });
+    if (value > 0) mine.push({ start: m.index, metric: { kind: "n", value, unit: null, interval: null, raw: m[0] } });
   }
   for (const m of text.matchAll(N_GROUP)) {
     const value = Number(m[1].replace(/,/g, ""));
@@ -136,7 +144,15 @@ function findN(text: string, out: Found[]): void {
     const before = text.slice(0, m.index);
     if (RANGE_END.test(before)) continue;
     if (!CUE_BEFORE.test(before) && !CUE_AFTER.test(text.slice(m.index + m[0].length))) continue;
-    out.push({ start: m.index, metric: { kind: "n", value, unit: null, interval: null, raw: m[0] } });
+    mine.push({ start: m.index, metric: { kind: "n", value, unit: null, interval: null, raw: m[0] } });
+  }
+  // The same size written twice in one sentence is one fact: keep the first in text order.
+  mine.sort((x, y) => x.start - y.start);
+  const seen = new Set<number>();
+  for (const f of mine) {
+    if (seen.has(f.metric.value)) continue;
+    seen.add(f.metric.value);
+    out.push(f);
   }
 }
 
