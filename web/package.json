@@ -10,7 +10,9 @@
     "test": "vitest run",
     "test:install": "playwright install chromium",
     "check:css": "node scripts/check-css.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "score:search": "tsx scripts/score-search.ts",
+    "score:metrics": "tsx scripts/score-metrics.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -37,6 +39,7 @@
     "eslint-config-next": "16.4.6",
     "jsdom": "29.1.1",
     "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
     "typescript": "^5",
     "vitest": "5.1.2",
     "yaml": "2.9.1"

@@ -1,0 +1,39 @@
+# Gold-set and result file formats
+*Created: 2026-12-02 15:15 EST*
+
+The formats read and written by `npm run score:search` and `npm run score:metrics` (run from `web/`).
+SPEC-001 §6 sets the thresholds. The blank templates are in `templates/`. Every file holds ids, PMIDs and
+values only. Never put abstract text, titles or sentences in any of them: the repository is public.
+
+## Files Max writes
+
+| File | Shape | Rules |
+| -- | -- | -- |
+| `questions.json` | `{ "id": "Q01", "question": "..." }[]` | Exactly ten entries (any other number is invalid input, exit 3). The question text must not be blank. Ids are unique. Written **before** any results are seen |
+| `relevance.json` | `{ "questionId": "Q01", "pmid": "123", "rating": 0 \| 1 \| 2 }[]` | PMID is a digit string. 0 is not relevant; 1 and 2 count as relevant. The same pair rated twice with different ratings is an error. Optional until the first run has listed the unrated papers. **It belongs to one question set**: when you replace the questions (for example after a failed set), clear it or re-key it, because ratings of old questions with the same ids Q01 to Q10 would be wrong for the new ones |
+| `metric_labels.json` | `{ "pmid": "123", "metrics": { "kind", "value", "unit" }[] }[]` | Thirty entries, each PMID once, none blank. `kind` is `auc`, `or`, `hr`, `rr`, `n` or `follow_up`. `value` is a JSON number. `unit` is `null`, or `"days"`, `"months"`, `"years"` for `follow_up`. A paper with no metrics keeps `[]`. Written **without** seeing what the app finds |
+
+## Files the scripts write: `eval/results/`
+
+Each run writes `<script>-<YYYY-MM-DDTHH-MM-SSZ>.json` (a re-score adds `-rescore`). They hold the date, the
+PubMed query, PMIDs, metric kinds, values and units, and the scores. Titles, abstracts and sentences are never saved.
+
+| Field | In | Meaning |
+| -- | -- | -- |
+| `script`, `date`, `threshold` | both | Which script, when (ISO), and the SPEC-001 §6 numbers used |
+| `source` | search | The file name (no folder) of the saved file a re-score used, or `null` for a live run |
+| `questionSet` | search | `{ ids, fingerprint }`: the question ids and a SHA-256 over the ids and question texts. A hash, not the text. `--from` exits 3 unless the current `questions.json` has the same ids and fingerprint |
+| `runs[]` | search | `{ questionId, status: "ok" \| "stopped" \| "error", query, pmids }`, PMIDs in the order the app shows them |
+| `score` | search | `total, returned, failed, hitAt5, unrated[], complete, pass, reasons[]` |
+| `found[]` | metrics | `{ pmid, kind, value, unit }` for each value the app showed for a labelled paper |
+| `missingPmids` | metrics | Labelled PMIDs PubMed did not return |
+| `score` | metrics | `precision, recall, correct, found, labelled, papers, ignored, wrongShown[], missed[], complete, pass, reasons[]` |
+
+## Scoring rules
+
+- **Search:** a question hits when a top-5 paper is rated 1 or 2. A search that stopped, failed or found nothing is a failure. Any unrated top-5 paper makes the result incomplete. The set is exactly 10 questions: 9 or 11 is invalid input (exit 3), and a saved run of another size is refused.
+- **Metrics:** a shown value is correct only when PMID, kind, value and unit all match a label, and each label matches once (a value shown twice is correct once). Values are equal when they are the same number, within 1e-9 of float noise. Values shown for papers that are not labelled are counted as `ignored`, not scored. Precision is `null` when nothing was found and recall is `null` when nothing is labelled; neither is a pass. Fewer than 30 labelled abstracts is not a pass.
+- **Repeated facts:** a fact written twice in one sentence (for example `1,234 patients (n = 1234)`) is labelled once, and the app shows it once, as the first in text order.
+- **Exit codes:** 0 pass, 1 threshold missed, 2 incomplete, 3 invalid input or an internal error (nothing is scored and no file is written).
+  - `score:search`: a PubMed outage or timeout on a question is a failed search, so it is saved and counts toward exit 1 (or 2 when papers are also unrated). It is not exit 3. A bug in our own code is exit 3 with no file.
+  - `score:metrics`: PubMed unreachable while fetching the labelled abstracts is exit 3 and writes no file, because nothing can be scored without the records. A labelled PMID that PubMed does not return is exit 2.
