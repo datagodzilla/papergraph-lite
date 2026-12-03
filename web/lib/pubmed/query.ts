@@ -1,4 +1,4 @@
-import { MAX_QUERY_TRIES } from "@/lib/config";
+import { MAX_QUERY_TERMS, MAX_QUERY_TRIES } from "@/lib/config";
 
 /** PaperGraph's stop words, copied unchanged from retrieval/hybrid.py. */
 export const STOP_WORDS: ReadonlySet<string> = new Set(
@@ -20,12 +20,13 @@ export const QUESTION_WORDS: ReadonlySet<string> = new Set(
 /**
  * Turn a question into fixed PubMed search queries: no model chooses them.
  *
- * The first query holds every kept term in order. Each later query drops one more term from the end.
+ * The first query holds the first MAX_QUERY_TERMS kept terms in order (SPEC-007). Each later query drops one
+ * more term from the end.
  * The list has at most MAX_QUERY_TRIES entries, never an empty query, and [] when no term is left.
  */
 export function buildQueries(question: string): string[] {
   const words = question.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  const terms = words.filter((w) => !STOP_WORDS.has(w) && !QUESTION_WORDS.has(w));
+  const terms = words.filter((w) => !STOP_WORDS.has(w) && !QUESTION_WORDS.has(w)).slice(0, MAX_QUERY_TERMS);
   const queries: string[] = [];
   for (let n = terms.length; n >= 1 && queries.length < MAX_QUERY_TRIES; n--) {
     queries.push(terms.slice(0, n).join(" "));

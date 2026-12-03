@@ -109,6 +109,14 @@ describe("runSearch: edited query", () => {
     expect(calls.search).toEqual([[query]]);
   });
 
+  it("sends an edited query longer than 6 words exactly as written (SPEC-007 D4)", async () => {
+    const { client, calls } = fakeClient();
+    const query = "one two three four five six seven eight nine ten";
+    const out = await runSearch({ question: "asthma readmission", query }, { client });
+    expect(out.status).toBe("ok");
+    expect(calls.search).toEqual([[query]]);
+  });
+
   it("runs the guards on the edited query too", async () => {
     const a = fakeClient();
     const phi = await runSearch({ question: "asthma readmission", query: "asthma 123-45-6789" }, { client: a.client });

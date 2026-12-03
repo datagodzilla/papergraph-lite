@@ -8,6 +8,7 @@ export const ALLOWED_ORIGINS: readonly string[] = [
 
 export const RETMAX = 100;
 export const MAX_QUERY_TRIES = 3;
+export const MAX_QUERY_TERMS = 6;
 export const ANSWER_PAPERS = 8;
 export const MAX_ANSWER_SENTENCES = 8;
 export const MAX_SYNTH_ATTEMPTS = 2;
