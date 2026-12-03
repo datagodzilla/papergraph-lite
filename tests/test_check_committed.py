@@ -1,0 +1,75 @@
+"""`make check-committed` runs CI's fast web checks on exactly what's committed, before a push.
+
+Regression: commits on 2026-12-01 and 2026-12-02 left files out (the SPEC-005 client code, and six new
+Task 9 files), so `main` went red in CI (runs 46792967447, 46966690559, 47016978802) while the local
+working tree was green. /fix-it-prompt 2026-12-02.
+
+The tests use two fixed commits: dc8d676 (CI failed its type check: "Cannot find module '@/lib/icite'")
+and 15b1c81 (CI passed). They skip where they can't run: no git, no web/node_modules (CI's python job),
+or a shallow clone without those commits.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "check_committed.sh"
+RED = "dc8d676"
+GREEN = "15b1c81"
+
+
+def _has_commit(ref: str) -> bool:
+    if shutil.which("git") is None:
+        return False
+    probe = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", f"{ref}^{{commit}}"],
+        capture_output=True,
+    )
+    return probe.returncode == 0
+
+
+needs_web = pytest.mark.skipif(
+    not (ROOT / "web" / "node_modules").is_dir() or not (_has_commit(RED) and _has_commit(GREEN)),
+    reason="needs web/node_modules and the full git history",
+)
+
+
+def _run(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["bash", str(SCRIPT), *args], cwd=ROOT, capture_output=True, text=True, timeout=600
+    )
+
+
+def test_script_exists_and_make_target_calls_it() -> None:
+    assert SCRIPT.is_file(), "scripts/check_committed.sh is missing"
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    assert "check-committed:" in makefile
+    assert "scripts/check_committed.sh" in makefile
+
+
+def test_unknown_ref_is_a_usage_error() -> None:
+    result = _run("no-such-ref-xyz")
+    assert result.returncode == 2
+    assert "unknown ref" in result.stderr
+
+
+@needs_web
+def test_fails_on_a_commit_that_left_files_out_regression() -> None:
+    result = _run(RED)
+    assert result.returncode != 0
+    assert "Cannot find module '@/lib/icite'" in result.stdout + result.stderr
+    # Each failing check is named and counted, so a red type check can't hide behind green unit tests.
+    assert "check-committed: typecheck failed" in result.stderr
+    assert "check-committed: test failed" in result.stderr
+
+
+@needs_web
+def test_passes_on_a_commit_ci_passed() -> None:
+    result = _run(GREEN)
+    assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
+    assert "check-committed: OK" in result.stdout

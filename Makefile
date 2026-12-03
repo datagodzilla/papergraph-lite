@@ -2,10 +2,13 @@
 # Use a project virtual environment with: make summary PY=.venv/bin/python
 PY ?= python
 
-.PHONY: traceability summary
+.PHONY: traceability summary check-committed
 
 traceability:  ## milestones x decision specs x tasks, red/yellow/green, into 00_PROJECT_STATUS/TRACEABILITY_MATRIX.html
 	$(PY) scripts/traceability_matrix.py
 
 summary: traceability  ## hub with a tab per progress record, into 00_PROJECT_STATUS/PROJECT_SUMMARY.html
 	$(PY) scripts/project_summary.py
+
+check-committed:  ## lint, type check and unit tests on exactly what's committed (HEAD), before a push
+	bash scripts/check_committed.sh
