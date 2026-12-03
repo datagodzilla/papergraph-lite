@@ -1,4 +1,4 @@
-// SPEC-025: fail when the production build's CSS has no compiled Tailwind utilities.
+// Fail when the production build's CSS has no compiled Tailwind utilities.
 // Run after `next build` (either bundler): `npm run check:css`.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,8 +17,8 @@ if (files.length === 0) {
   process.exit(1);
 }
 const css = files.map((f) => readFileSync(join(dir, String(f)), "utf8")).join("\n");
-// Utilities the graph containers need to have height (Ask evidence graph, trace explorer).
-const required = [".h-64{", ".flex{", ".w-full{"];
+// Layout utilities the pages use (tests/check-css.test.ts checks each one appears in app/ or components/).
+const required = [".flex{", ".w-full{"];
 const missing = required.filter((rule) => !css.includes(rule));
 const raw = /@theme\s+default\s*\{/.test(css);
 if (missing.length || raw) {

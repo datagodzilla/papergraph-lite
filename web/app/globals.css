@@ -2,6 +2,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Only app code creates classes. check-css.mjs must not create the classes it checks, and test files hold class
+   names in comments and selectors. */
+@source not "../scripts";
+@source not "../tests";
+@source not "../e2e";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
