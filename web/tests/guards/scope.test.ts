@@ -110,3 +110,50 @@ describe("checkScope Unicode parity with Python", () => {
     expect(checkScope("What is the survival, éh, for he?").inScope).toBe(false);
   });
 });
+
+// SPEC-008: "our", lowercase "us" and upper-case "I" count as personal words (not "we", "you", "your").
+describe("checkScope: SPEC-008 personal words", () => {
+  it.each([
+    "What is our prognosis?",
+    "Is survival likely for us?",
+    "What survival can I expect?",
+    "our patients' survival",
+    "Our survival odds after CABG?",
+    "What is the stage I patient's prognosis for me?",
+    "Survival in type I diabetes: what can I expect?",
+  ])("refuses: %s", (q) => {
+    const r = checkScope(q);
+    expect(r.inScope).toBe(false);
+    expect(r.reason).toBe("rule:prognosis");
+  });
+
+  it("refuses 'stage II' with a lone I (by the advice rule: 'should I')", () => {
+    expect(checkScope("What survival should I expect after stage II surgery?").inScope).toBe(false);
+  });
+
+  it.each([
+    "Survival of US veterans with heart failure",
+    "survival in type I diabetes",
+    "phase I trial survival outcomes",
+    "What do we know about survival after CABG?",
+    "Stage I cancer survival",
+    "Survival by grade  I tumours",
+    "survival in CLASS I heart failure",
+    "Can you find survival studies for your cohort?",
+    "Phase I and phase II survival outcomes",
+    // SPEC-008 amendment (D3): Roman numerals joined by a hyphen, and "I" glued to a hyphen, slash or digit.
+    "Grade-I tumour survival",
+    "survival in stage-I disease",
+    "Types I and II diabetes survival",
+    "NYHA I-II survival",
+    "survival with I-131 therapy",
+    "I/O survival analysis",
+  ])("stays in scope: %s", (q) => {
+    expect(checkScope(q).inScope).toBe(true);
+  });
+
+  it("does not treat 'I-131' or the letters in 'AI' as personal", () => {
+    expect(checkScope("Survival with I-131 therapy").inScope).toBe(true);
+    expect(checkScope("Survival with AI models").inScope).toBe(true);
+  });
+});

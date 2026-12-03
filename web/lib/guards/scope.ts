@@ -29,7 +29,19 @@ const ADVICE = uni(String.raw`\b(should|must)\s+(i|we|${PATIENT})\b|\bwhat\s+sho
 const PROGNOSIS_GATED = uni(String.raw`\b(survival|prognos\w*)\b`, "i");
 const PROGNOSIS_ALWAYS = uni(String.raw`\b(life\s+expectancy|curable|chances?\s+of)\b|\bhow\s+long\s+will\b`, "i");
 const DIAGNOSIS = uni(String.raw`\bdiagnose\s+me\b|\bdo\s+i\s+have\b`, "i");
-const PERSONAL = uni(String.raw`\b(my|me|his|him|her|hers|their|them|she|he|they|the\s+patient)\b`, "i");
+const PERSONAL = uni(String.raw`\b(my|me|his|him|her|hers|their|them|she|he|they|the\s+patient|our)\b`, "i");
+// SPEC-008: "us" (lowercase only, so "US" stays the country) and "I" (upper case only) are personal too.
+const PERSONAL_US = uni(String.raw`\bus\b`);
+// SPEC-008 amendment D3: "I" is a whole upper-case word, not joined to a hyphen, slash or digit.
+const PERSONAL_I = uni(String.raw`(?<![-/\d])\bI\b(?![-/\d])`);
+// ... and not a Roman numeral right after type(s), phase(s), grade(s), stage(s), class(es) or NYHA (space or hyphen).
+const ROMAN_NUMERAL = uni(String.raw`\b(types?|phases?|grades?|stages?|class(?:es)?|nyha)[\s-]+I\b`, "i");
+
+function hasPersonalWord(text: string): boolean {
+  // Blank out Roman numerals ("type I") first, then look for "us" and "I" case-sensitively.
+  if (PERSONAL.test(text)) return true;
+  return PERSONAL_US.test(text) || PERSONAL_I.test(text.replace(ROMAN_NUMERAL, " "));
+}
 
 // Same order as PaperGraph, so the first rule that fires gives the same reason.
 const RULES: readonly (readonly [string, RegExp, boolean])[] = [
@@ -43,7 +55,7 @@ const RULES: readonly (readonly [string, RegExp, boolean])[] = [
 /** Refuse questions that ask for advice about a person. Research questions pass. */
 export function checkScope(text: string): ScopeResult {
   for (const [name, rule, needsPersonal] of RULES) {
-    if (needsPersonal && !PERSONAL.test(text)) continue;
+    if (needsPersonal && !hasPersonalWord(text)) continue;
     if (rule.test(text)) return { inScope: false, reason: `rule:${name}`, message: REFUSAL_MESSAGE };
   }
   return { inScope: true, reason: null, message: null };
