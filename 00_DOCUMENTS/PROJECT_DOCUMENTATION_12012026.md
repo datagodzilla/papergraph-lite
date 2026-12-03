@@ -3,11 +3,13 @@
 
 How it works and what was learned (SPEC-001 §12).
 
-**Bottom line:** M0 Foundation is signed off (Max, 2026-12-01), and M1 Live search is the current milestone. The
-tracker is at 18.8% (9 of 48 points, 1 of 5 gates). See
-[`PROJECT_STATUS_12012026_2013.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12012026_2013.md).
+**Bottom line:** M0 Foundation is signed off (Max, 2026-12-01), and M1 Live search is built and waits for Max's
+review: plan Tasks 4 to 11 passed their agent reviews, and Max's question set and 30 metric labels are committed. The
+tracker is at 18.8% (9 of 48 points, 1 of 5 gates). Before the M1 gate, the home page that shows the results screen
+has to be committed, then the scoring runs on Max's Mac. See
+[`PROJECT_STATUS_12022026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12022026.md).
 
-![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12012026.png)
+![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12022026.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
@@ -25,4 +27,5 @@ See `README.md`.
 
 ## Learning log
 
-Problems met while building are in `00_LOGS/` (ISSUE-001 to ISSUE-008 during M0, ISSUE-009 in M1; all at `workaround`).
+Problems met while building are in `00_LOGS/` (ISSUE-001 to ISSUE-008 during M0, ISSUE-009 and ISSUE-010 in M1; ISSUE-001 and ISSUE-010 are resolved, the
+other eight at `workaround`).

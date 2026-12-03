@@ -1,13 +1,19 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** M0 Foundation is signed off (Max, 2026-12-01 19:53 EST, `### GATE-M0 signed off` in [decisions.md](../00_PROJECT_TRACKER/decisions.md)), and M1 Live search is the current milestone at 0 of 16 points. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks and 1 of 5 gates done, and this log is synced to commit `151b94f`. Nothing is deployed, and CI hasn't run on GitHub because the repository doesn't exist yet.
+**Bottom line:** M1 Live search's code is built and agent-reviewed (plan Tasks 4 to 11), and Max's gold data is committed. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks done, 1 of 5 gates done and 0 DRIFT. This log is synced to HEAD `8b74647` (2026-12-02 21:21, pushed), and nothing is deployed because `PAGES_ENABLED` isn't set.
+
+Three steps stand before the M1 gate:
+
+1. Commit the home page (`web/app/page.tsx`, which renders `ResultsScreen`) and its `web/e2e/network.spec.ts` change, in which SPEC-006 option B drops the `LANGSMITH` needle.
+2. Max fixes `check:css`.
+3. Max runs the scoring (plan Task 11 Step 5) on Max's Mac.
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12012026.png)
+![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12022026.png)
 
-*The pointer marks M1 Live search, the current milestone. M0 is 100% (9 of 9 points); M1 is 0 of 16, M2 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
+*The pointer marks M1 Live search, the current module, at 18.8% overall (9 of 48 points). M0 is 100% (9 of 9 points); M1 is 0 of 16 because T-011 to T-016 are in review and T-010 is in progress, and unfinished tasks earn no points; M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
 
 <!-- toc -->
 ## Contents
@@ -51,19 +57,20 @@ These are the runtimes and packages the build uses:
 | `next` | 16.4.6 | `web/package.json` | Static export under `/papergraph-lite/` |
 | `react`, `react-dom` | 19.3.0 | `web/package.json` | UI |
 | `@langchain/langgraph` | 1.7.5 | `web/package.json` | The fixed browser graph (from plan Task 9) |
-| `@langchain/core` | 1.5.1 (waiting for Max, D10) | `web/package.json` | Required by `@langchain/langgraph` |
+| `@langchain/core` | 1.5.1 (approved, D10) | `web/package.json` | Required by `@langchain/langgraph` |
 | `tailwindcss`, `@tailwindcss/postcss` | 4.3.3 | `web/package.json` | Styles |
 | `vitest` | 5.1.2 | `web/package.json` | Unit tests |
-| `jsdom` | 29.1.1 (waiting for Max, D10) | `web/package.json` | Reading XML in tests |
-| `yaml` | 2.9.1 (waiting for Max, D10) | `web/package.json` | Checking the workflow file in tests |
+| `jsdom` | 29.1.1 (approved, D10) | `web/package.json` | Reading XML in tests |
+| `yaml` | 2.9.1 (approved, D10) | `web/package.json` | Checking the workflow file in tests |
 | `eslint-config-next` | 16.4.6 | `web/package.json` | Lint rules |
 | `@playwright/test` | `^1.65.0` (range) | `web/package.json` | Browser tests |
 | `typescript`, `eslint` | `^5`, `^9` (ranges) | `web/package.json` | Type check, lint |
-| `@types/node` | `^22` (range; waiting for Max, D10) | `web/package.json` | Node types for `vitest` 5.1.2 |
+| `@types/node` | `^22` (range; approved, D10) | `web/package.json` | Node types for `vitest` 5.1.2 |
+| `tsx` | 4.23.15 | `web/package.json` (devDependency, exact pin) | Runs `score:search` and `score:metrics` (DECISION-TS-RUNNER-20261202) |
 | `pytest` | 9.1.1 | `requirements-dev.txt` | Python tests |
-| `PyYAML`, `markdown-it-py` | 6.0.3, 4.3.0 (uncommitted) | `requirements-dev.txt` | Summary hub (SPEC-003) |
+| `PyYAML`, `markdown-it-py` | 6.0.3, 4.3.0 (committed in `f879131`) | `requirements-dev.txt` | Summary hub (SPEC-003) |
 
-Four of these, `@langchain/core` 1.5.1, `jsdom` 29.1.1, `yaml` 2.9.1 and `@types/node` `^22`, are installed but still marked "Waiting for Max" under SPEC-002 D10. The UI kit packages (`@base-ui/react`, `lucide-react` and others) use ranges and aren't listed.
+Four of these, `@langchain/core` 1.5.1, `jsdom` 29.1.1, `yaml` 2.9.1 and `@types/node` `^22`, waited for Max under SPEC-002 D10. **Max approved all four** (APPROVAL-D10-PINS-20261201); the approval is recorded in decisions.md but not committed yet. The UI kit packages (`@base-ui/react`, `lucide-react` and others) use ranges and aren't listed.
 
 Every GitHub Action in [ci.yml](../.github/workflows/ci.yml) is pinned to a full commit hash, with its release after it:
 
@@ -77,6 +84,12 @@ Every GitHub Action in [ci.yml](../.github/workflows/ci.yml) is pinned to a full
 
 The site has no keys and no `.env` file. CI reads one repository variable, `PAGES_ENABLED`, which keeps deployment off until Max sets it to `true`, and builds with `NEXT_PUBLIC_BASE_PATH=/papergraph-lite`.
 
+The Makefile gains `check-committed` (`scripts/check_committed.sh`, commit `8b74647`). It runs lint, typecheck and unit tests on `git archive HEAD`, so it checks exactly what's committed, but it doesn't run the production build or the browser tests.
+
+In the sandbox, `npm run score:*` can't start, because tsx's IPC socket is refused ([ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md)). The workaround is `node --import tsx scripts/score-search.ts`.
+
+The repository is licensed under Apache-2.0, with a `NOTICE` file (DECISION-LICENCE-20261201, commit `6fbe7f5`).
+
 ## Project Data Requirements
 
 The app reads live public data and stores none of it. Tests and fixtures stay synthetic (SPEC-002 D7), and nothing comes from MIMIC or any patient record.
@@ -87,8 +100,16 @@ These are the data sources and their rules:
 - **NIH iCite** (`https://icite.od.nih.gov`) for citation counts, also called from the browser only.
 - Both origins are allowlisted in [web/lib/config.ts](../web/lib/config.ts) and repeated in the content security policy (CSP).
 - [SPEC-004](../docs/specs/SPEC-004-ncbi-tool-only-and-data-notice.md) (accepted 2026-12-01): every E-utilities request sends `tool=papergraph-lite`, never `email` or `api_key`. Every page shows NLM's attribution and NCBI's policies link. Plan Tasks 6 and 10 build these.
+- Plan Task 6 (`58ac128`) built the request half: `web/lib/config.ts` sets `NCBI_TOOL="papergraph-lite"`, and the client sends no `email` or `api_key`. The attribution and policies link came with Task 10 (T-015, built in `e069d7d`, now in review).
+- SPEC-005 (accepted by Max, ACCEPT-SPEC-005-20261201) sets the request limits in `web/lib/config.ts`: `REQUEST_TIMEOUT_S=15` and `RETRY_BACKOFF_MS=1000` (D1, D2).
 
-**Nothing has been loaded yet:** no data has been fetched or stored. M1 needs 10 questions written by Max and labels for 30 abstracts (T-010, not started). The labels hold PMIDs and values, not abstract text.
+**Nothing is loaded into a database:** the app fetches live data and stores none. M1's gold data (T-010) is committed, and it holds PMIDs and values only, never abstract text:
+
+- `eval/questions.json`: 10 questions written by Max before any results were seen (`757b9bf`).
+- `eval/metric_labels.json`: 30 abstracts and 115 labelled values (41 `hr`, 26 `n`, 19 `auc`, 12 `rr`, 11 `or`, 6 `follow_up`), with 6 abstracts that have none. Max labelled them directly from PubMed, without the app's output (`12354ca`, `dc8d676`).
+- `eval/relevance.json`: not yet. It comes after `score:search`.
+
+Max's labelling review pages are in a git-ignored `evals/` folder. The T-010 templates (`eval/templates/`, `web/tests/evals/templates.test.ts`) exist but aren't committed.
 
 ## M0 Foundation
 
@@ -115,10 +136,13 @@ Here are the M0 tasks from the tracker:
 2. `ee8b651`: CI, with `python` and `web` jobs and a `deploy` job that runs only on `main` when `PAGES_ENABLED` is set. Actions pinned to hashes, with 31 workflow tests.
 3. `7e52d5d`: removed the template's 21 Python files (APPROVAL-DELETE-20261201). Adds the README, `CLAUDE.md`, the workflow doc, SPEC-000 to SPEC-002, and issues ISSUE-001 to ISSUE-008.
 
-These steps came after sign-off and aren't committed yet:
+These steps came after sign-off, and Max has now committed them:
 
-- `npm audit fix` applied per DECISION-AUDIT-20261201, so the lockfile now has `cross-spawn` 7.1.2. Who ran it is not recorded. `npm audit` couldn't be re-run in the sandbox because the registry is blocked.
-- The summary hub and traceability generators, ported from `_TEMPLATE` ([SPEC-003](../docs/specs/SPEC-003-summary-hub-from-template.md), accepted), with Makefile targets `summary` and `traceability`.
+- `75b751d`: `npm audit fix` applied per DECISION-AUDIT-20261201, lockfile only, so the lockfile now has `cross-spawn` 7.1.2. Who ran it is not recorded. `npm audit` couldn't be re-run in the sandbox because the registry is blocked.
+- `f879131`: the summary hub and traceability generators, ported from `_TEMPLATE` ([SPEC-003](../docs/specs/SPEC-003-summary-hub-from-template.md), accepted), with Makefile targets `summary` and `traceability`. `requirements-dev.txt` adds `PyYAML==6.0.3` and `markdown-it-py==4.3.0`.
+- `6fbe7f5`: the Apache-2.0 licence and `NOTICE` (DECISION-LICENCE-20261201).
+- `b004c08`: `.gitignore` keeps the private status archive out of the repository.
+- `f65e524` and `67ca803`: records only (the M0 sign-off and progress sync; the licence decision, lessons pairs and issue-log updates).
 
 **Steps run in Max's terminal.** The default build and the browser tests. `web/test-results/.last-run.json` read `"passed"` at 19:34. Max's own output wasn't pasted, so everything else is not recorded.
 
@@ -134,34 +158,39 @@ These steps came after sign-off and aren't committed yet:
 
 Re-checked in this sync (2026-12-01 20:14, Claude Code, sandbox): `npm --prefix web test` 47/47, typecheck and lint clean, and `.venv/bin/python -m pytest -q` 88 passed.
 
-**Open items.** The sign-off doesn't settle these:
+After sign-off, GitHub Actions passed at `d1958c6` (run 46788038671), including the default (Turbopack) build, which resolved ISSUE-001. Later runs are not checked.
 
-- The SPEC-002 D10 package pins.
+**Open items.** These are now settled:
+
+- The SPEC-002 D10 package pins: Max approved them (APPROVAL-D10-PINS-20261201, in decisions.md, not committed yet).
+- `web/next-env.d.ts` is in `.gitignore` (DECISION-NEXTENV-20261201, not committed yet).
+- CI has run on GitHub and passed at `d1958c6`. Whether that run settles pytest on Python 3.11 is not recorded.
+- The 4 DRIFT tasks are fixed; the tracker reports 0 DRIFT.
+- ISSUE-001 is resolved. The [issue index](../00_LOGS/README.md) now has 11 entries: 2 resolved (ISSUE-001, ISSUE-010) and 9 at workaround status.
+- LangGraph putting `LANGSMITH` text into the built site (AC2) is answered by SPEC-006: ship LangGraph without LangSmith's client and scan the site for real keys. Max accepted it per its header, and it's applied in Task 9 (see M1).
+
+These are still open:
+
 - The test-first gaps in Tasks 1 and 2.
-- `check:css` can pass on its own script text.
-- `web/next-env.d.ts` isn't in `.gitignore`.
-- LangGraph may put `LANGSMITH` text into the built site (AC2). Settle it before Task 9.
-- CI hasn't run on GitHub, and pytest hasn't run on Python 3.11.
-- The tracker reports 4 DRIFT tasks. Their evidence text "GATE-M0 signed off 2026-12-01" doesn't match the decisions.md heading `### GATE-M0 signed off`. The sign-off exists; it's a wording mismatch.
-- ISSUE-001 to ISSUE-008 are all at workaround status ([issue index](../00_LOGS/README.md)).
+- `check:css` can pass on its own script text. Max is writing the fix in `web/scripts/check-css.mjs` and `web/app/globals.css`, against the new red test `web/tests/check-css.test.ts`.
 
 ## M1 Live Search
 
 **Goal and gate criteria.** Deliver search, cards, highlights, metrics, the table and diagnostics: the first working app. The gate requires the M1 thresholds in SPEC-001 §6 and AC3 to AC10, after which Max decides on the first public release.
 
-**Tasks.** 0 of 8 items including the gate, 0 of 16 points, 0%.
+**Tasks.** 0 of 8 items done, 0 of 16 points, 0%. T-011 to T-016 are in review, T-010 is in progress and M1.G is to do. Tasks not yet done earn no points.
 
 Here are the M1 tasks from the tracker:
 
 | ID | Task | Owner | Points | Status |
 | -- | -- | -- | --: | -- |
-| T-010 | 10 questions and labels for 30 abstracts | Max | 2 | todo |
-| T-011 | Input and scope guards (R16, AC9) | Claude | 2 | todo |
-| T-012 | PubMed client, query rules and parser (AC3 to AC5) | Claude | 3 | todo |
-| T-013 | Highlights, metrics, criteria and study type (AC6, AC7) | Claude | 3 | todo |
-| T-014 | Results screen, table and citation counts (AC8) | Claude | 3 | todo |
-| T-015 | Diagnostics panel and privacy notice (AC10) | Claude | 1 | todo |
-| T-016 | Scoring scripts for the M1 thresholds | Claude | 1 | todo |
+| T-010 | 10 questions and labels for 30 abstracts | Max | 2 | in_progress |
+| T-011 | Input and scope guards (R16, AC9) | Claude | 2 | review |
+| T-012 | PubMed client, query rules and parser (AC3 to AC5) | Claude | 3 | review |
+| T-013 | Highlights, metrics, criteria and study type (AC6, AC7) | Claude | 3 | review |
+| T-014 | Results screen, table and citation counts (AC8) | Claude | 3 | review |
+| T-015 | Diagnostics panel and privacy notice (AC10) | Claude | 1 | review |
+| T-016 | Scoring scripts for the M1 thresholds | Claude | 1 | review |
 | M1.G | M1 gate | Max | 1 | todo |
 
 The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works through M1 in this order:
@@ -175,17 +204,47 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 7. Task 10: diagnostics and the privacy notice.
 8. Task 11: scoring scripts (T-010, T-016).
 
-**Tools installed or used.** None beyond M0's.
+**Tools installed or used.** M0's tools, plus `tsx` 4.23.15 for the scoring scripts.
 
-**Build steps by Claude Code.** Not started in the tracker. At 20:15 another session created uncommitted `web/lib/guards/` and `web/tests/guards/` (input and scope guards, plan Task 4 / T-011). The tracker still shows T-011 as todo, and these files weren't in the 47-test run.
+**Build steps by Claude Code.** Plan Tasks 4 to 11 are built, one agent per task, and Max committed each step:
 
-**Steps run in Max's terminal.** None recorded.
+- `d1958c6` (Task 4): input and scope guards (T-011; R16, AC9), with 74 guard tests. Passed agent review after one fix round.
+- `15b1c81`: SPEC-005, the request time limit and retry backoff, accepted by Max (ACCEPT-SPEC-005-20261201). A record, not code.
+- `22a11bc` (Task 5): fixed PubMed query rules (T-012 part 1, AC3). Passed first review.
+- `58ac128` (Task 6): live PubMed client and parser (T-012 part 2, AC4, AC5). It follows SPEC-004 (`tool=papergraph-lite`, no `email` or `api_key`), and `web/lib/config.ts` adds `NCBI_TOOL="papergraph-lite"`, `REQUEST_TIMEOUT_S=15` and `RETRY_BACKOFF_MS=1000` (SPEC-005 D1, D2). Passed first review.
+- `8ddf90e` (Task 7): evidence sentences and safe highlights (T-013 part 1, AC6). Passed first review.
+- `62d337c` (Task 8): metrics and study type from abstracts (T-013 part 2, AC7). Passed agent review after one fix round.
+- Task 9 (the graph, iCite with SPEC-005's limit, and the results screen; T-014) passed its agent reviews after 2 fix rounds. Its files landed in `e069d7d` and `d690d7d`.
+- `e069d7d` (Task 10): local diagnostics and the privacy notice (T-015). It also carried `web/lib/graph.ts` and `results-screen.tsx` from Task 9. Passed agent review after 2 fix rounds.
+- `f6794f4` (Task 11): the M1 scoring scripts (T-016). Passed agent review.
+- `ba2b0be`: the final M1 review cycle's one fix wave (an e2e race, scoring errors, a unit guard and a duplicate `n`), followed by a clean re-review.
+- `d690d7d`: adds the 7 files missing from the SPEC-005 and Task 9 commits (T-012, T-014).
+- `2494ef0` (SPEC-007): caps the first PubMed query at 6 terms (T-012).
+- `9229655` (SPEC-008): more personal words in the scope guard, with fewer false refusals (T-011).
 
-**Data loaded.** None.
+**Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) hasn't happened yet.
 
-**Gate status and evidence.** Not started.
+**Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
-**Open items.** [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md) is filed against M1 at workaround status: the template bake test can't write cookiecutter's replay file. T-011 needs its tracker update once its tests are run.
+**Gate status and evidence.** Not run. The tracker reports T-010 and T-011 as READY, with 0 DRIFT.
+
+Re-checked in this sync (2026-12-01 21:06, Claude Code, sandbox): `npm --prefix web test` 292 of 294 passed, typecheck and lint clean, and `.venv` pytest 88 passed. The 2 failures come from the uncommitted `web/tests/check-css.test.ts`, a deliberate red step for the M0 `check:css` item.
+
+The evidence from the 2026-12-02 sync:
+
+- A count-only check (DECISION-COUNT-CHECK-20261202) found that 4 of 10 questions returned 0 papers under the old query rule. Under SPEC-007's cap of 6 terms, all 10 return results (min 3, max 1,262).
+- CI was red at `757b9bf`, `12354ca` and `dc8d676` because of missing files: runs 46792967447 and 46966690559 failed the unit tests, and run 47016978802 failed the type check.
+- `make check-committed` passes on `8b74647`. CI run 47019000086 for `8b74647` failed at the browser tests; its other steps passed. The likely cause is the uncommitted home page, which the committed `e2e/results.spec.ts` expects.
+- Local checks at 21:22: unit tests 446 of 448 passed, typecheck and lint clean, and pytest 92 passed. The 2 failures are the uncommitted `web/tests/check-css.test.ts`.
+
+**Open items.** These remain before the gate:
+
+- The home page (`web/app/page.tsx`) and the `web/e2e/network.spec.ts` change are uncommitted. The committed page is still the M0 shell, last committed in `7d98631`.
+- The `check:css` fix (Max).
+- The SPEC-006 file is untracked.
+- T-012 to T-016 have no evidence entries in `tasks.yaml`.
+- [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md) and [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) are at workaround status.
+- The scoring run (plan Task 11 Step 5) waits for SPEC-007 to be green on CI.
 
 ## M2 Cited Answer
 
@@ -221,7 +280,7 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 
 **Gate status and evidence.** Not started.
 
-**Open items.** Not started.
+**Open items.** Not started. A draft OHDSI forum question on publishing the OMOP file (T-031 prep) is committed as `0f03166`.
 
 ## M4 Admin
 
@@ -243,7 +302,7 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 
 ## Build Steps by Date
 
-Max runs every git command (`CLAUDE.md`), so each commit is listed as Claude Code's work, committed by Max.
+Max runs every git command (`CLAUDE.md`), so each commit is listed as Claude Code's work, committed by Max. Docs commits are records, listed as committed by Max.
 
 Here is every commit and sign-off so far, oldest first:
 
@@ -254,17 +313,40 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-01 19:34 | `7e52d5d` | Claude Code, committed by Max | Replace the template app with the browser stack | M0 |
 | 2026-12-01 19:53 | none | Max | Signs off the M0 gate | M0.G |
 | 2026-12-01 20:13 | `151b94f` | Claude Code, committed by Max | Licence briefs (OMOP file licence for T-031, repository licence) and SPEC-004 | M1 (spec) |
+| 2026-12-01 20:17 | `0f03166` | Record, committed by Max | Draft OHDSI forum question on publishing the OMOP file | M3 (T-031 prep) |
+| 2026-12-01 20:27 | `6fbe7f5` | Claude Code, committed by Max | Apache-2.0 licence and NOTICE (DECISION-LICENCE-20261201) | Repository |
+| 2026-12-01 20:28 | `75b751d` | Claude Code, committed by Max | `npm audit fix` in `web/`, lockfile only (DECISION-AUDIT-20261201) | M0 (close-out) |
+| 2026-12-01 20:29 | `f879131` | Claude Code, committed by Max | Summary hub and traceability matrix from `_TEMPLATE` (SPEC-003) | M0 (close-out) |
+| 2026-12-01 20:30 | `f65e524` | Record, committed by Max | M0 sign-off and progress sync | M0 (close-out) |
+| 2026-12-01 20:30 | `d1958c6` | Claude Code, committed by Max | Input and scope guards, plan Task 4 | M1 (T-011) |
+| 2026-12-01 20:40 | `67ca803` | Record, committed by Max | Licence decision, lessons pairs and issue-log updates | Repository |
+| 2026-12-01 20:40 | `b004c08` | Claude Code, committed by Max | Keep the private status archive out of the repository | Repository |
+| 2026-12-01 21:01 | `15b1c81` | Record, committed by Max | SPEC-005 request time limit and retry backoff | M1 (spec) |
+| 2026-12-01 21:02 | `22a11bc` | Claude Code, committed by Max | Fixed PubMed query rules, plan Task 5 | M1 (T-012) |
+| 2026-12-01 21:02 | `58ac128` | Claude Code, committed by Max | Live PubMed client and parser, plan Task 6 | M1 (T-012) |
+| 2026-12-01 21:02 | `8ddf90e` | Claude Code, committed by Max | Evidence sentences and safe highlights, plan Task 7 | M1 (T-013) |
+| 2026-12-01 21:03 | `62d337c` | Claude Code, committed by Max | Metrics and study type from abstracts, plan Task 8 | M1 (T-013) |
+| 2026-12-01 21:09 | `757b9bf` | Max (questions, written in a guided interview), formatted by Claude Code, committed by Max | Freeze the M1 question set | M1 (T-010 part 1) |
+| 2026-12-02 15:44 | `12354ca` | Max (labels, from PubMed directly), converted by Claude Code, committed by Max | Metric labels batch 1 of 3 | M1 (T-010 part 2) |
+| 2026-12-02 21:04 | `e069d7d` | Claude Code, committed by Max | Local diagnostics and privacy notice, plan Task 10. Also carried `web/lib/graph.ts` and `results-screen.tsx` from Task 9 | M1 (T-015, T-014) |
+| 2026-12-02 21:04 | `f6794f4` | Claude Code, committed by Max | M1 scoring scripts, plan Task 11 | M1 (T-016) |
+| 2026-12-02 21:04 | `ba2b0be` | Claude Code, committed by Max | M1 final-review fixes (e2e race, scoring errors, unit guard, duplicate n) | M1 |
+| 2026-12-02 21:05 | `dc8d676` | Max (labels), converted by Claude Code, committed by Max | Metric labels batches 2 and 3 (T-010 part 2 complete) | M1 (T-010) |
+| 2026-12-02 21:17 | `d690d7d` | Claude Code, committed by Max | Add the 7 files missing from the SPEC-005 and Task 9 commits | M1 (T-012, T-014) |
+| 2026-12-02 21:17 | `2494ef0` | Claude Code, committed by Max | Cap the first PubMed query at 6 terms (SPEC-007) | M1 (T-012) |
+| 2026-12-02 21:17 | `9229655` | Claude Code, committed by Max | More personal words in the scope guard (SPEC-008) | M1 (T-011) |
+| 2026-12-02 21:21 | `8b74647` | Claude Code, committed by Max | `make check-committed`: CI's fast checks on the committed tree | Repository |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit 151b94f -->
+<!-- etl-log:last-commit 8b74647 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max commits the uncommitted M0 close-out work.
-2. Fix the 4 DRIFT evidence refs through the project-tracker agent, with Max's OK.
-3. Max decides the SPEC-002 D10 pins.
-4. Finish M1 Task 4 (T-011) and record it in the tracker.
-5. Max writes the 10 questions and labels 30 abstracts (T-010).
+1. Max, with the build session: commit `web/app/page.tsx` and `web/e2e/network.spec.ts` (and SPEC-006), run `make check-committed`, push, and confirm CI is green including the browser tests.
+2. Max finishes the `check:css` fix and commits it with its test.
+3. Max runs plan Task 11 Step 5 in Max's terminal: `score:search`, rate the top-5 papers into `eval/relevance.json`, rerun, then `score:metrics`.
+4. The project-tracker agent adds commit evidence to T-012 to T-016.
+5. Max reviews T-010 to T-016 and decides the M1 gate.
