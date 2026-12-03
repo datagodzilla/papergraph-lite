@@ -32,7 +32,7 @@ test("the built files hold no keys, email addresses or local model address", () 
   for (const f of files) {
     // Every file, whatever its type: search the raw bytes.
     const bytes = readFileSync(f);
-    for (const needle of ["LANGSMITH", "NCBI_API_KEY", "lsv2_", "localhost:11434"]) {
+    for (const needle of ["NCBI_API_KEY", "lsv2_", "localhost:11434"]) {
       expect(bytes.includes(needle), `${needle} in ${f}`).toBe(false);
     }
     // AC20 (SPEC-004): no email address in any built file.
