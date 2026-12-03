@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import "./globals.css";
 
+import { DataNotice } from "@/components/data-notice";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cspContent } from "@/lib/net";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           disableTransitionOnChange
         >
           <TooltipProvider>{children}</TooltipProvider>
+          <DataNotice />
         </ThemeProvider>
       </body>
     </html>
