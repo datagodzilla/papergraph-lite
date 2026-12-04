@@ -8,6 +8,7 @@ import { JSDOM } from "jsdom";
 
 import { allowedFetch } from "@/lib/net";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
+import type { PickDeps } from "@/lib/pick-test-pmids";
 import type { CliOutcome, FsLike, RunDeps } from "@/lib/scoring-run";
 
 export const nodeFs: FsLike = {
@@ -33,6 +34,12 @@ export function nodeDeps(): RunDeps {
     client: new PubmedClient({ fetch: allowedFetch, now: realNow, sleep: realSleep }),
     now: () => new Date(),
   };
+}
+
+/** Real dependencies for pick:test-pmids: the same client, typed for its one extra method. */
+export function nodePickDeps(): PickDeps {
+  const deps = nodeDeps();
+  return { fs: deps.fs, client: deps.client as PubmedClient, now: deps.now };
 }
 
 /** Print an outcome and set the exit code (never calls process.exit, so output is flushed). */

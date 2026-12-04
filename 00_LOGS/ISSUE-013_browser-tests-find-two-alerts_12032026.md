@@ -2,16 +2,16 @@
 id: ISSUE-013
 title: Five browser tests find two alerts on the page
 created: 2026-12-03 18:38 EST
-status: open
+status: resolved
 milestone: M1
 area: test
 workflow_step: ci
 task: none
 spec: none
 command: cd web && NEXT_PUBLIC_BASE_PATH=/papergraph-lite npm run build && npm run e2e
-resolved:
-commit:
-pinned_by:
+resolved: 2026-12-04
+commit: 15f478c
+pinned_by: web/e2e/guards.spec.ts
 concepts:
   - Playwright strict mode
   - ARIA live regions
@@ -79,20 +79,39 @@ The checks, in the order they were run:
 
 ## Root Cause
 
-*To fill in when the browser run passes.*
+Next.js's App Router renders an empty `<div role="alert" aria-live="assertive" id="__next-route-announcer__">` outside `<main>` on every page. The six alert locators asked the whole page for `role="alert"`, so whenever the app showed its own alert there were two matches, and Playwright's strict mode failed the assertion.
 
 ## Reasoning
 
-*To fill in when the browser run passes.*
+The options considered:
+
+| Option | Trade-off for this project | Chosen |
+| -- | -- | -- |
+| Scope the locator to `<main>` with one helper | Keeps every assertion; matches how a user perceives the page (the announcer is invisible and empty) | Yes: smallest change, nothing weakened |
+| Add `.first()` to each locator | Passes, but would silently pick the announcer if the order changed | No |
+| Change the app's alert to another role | Breaks the accessibility the alert gives screen-reader users | No |
 
 ## Resolution
 
-*In progress.* Max chose "Just fix it" on 2026-12-03. `web/e2e/guards.spec.ts` and `web/e2e/results.spec.ts` each get a helper, `appAlert(page)`, which returns `page.getByRole("main").getByRole("alert")`. All six alert locators now use it (five in guards, one in results). Every assertion stays as it was, including `.not.toContainText(...)`, and no `.first()` was added. `tsc --noEmit` and `eslint e2e` pass. The browser run hasn't been checked yet.
+Max chose "Just fix it" on 2026-12-03. `web/e2e/guards.spec.ts` and `web/e2e/results.spec.ts` each get a helper, `appAlert(page)`, which returns `page.getByRole("main").getByRole("alert")`. All six alert locators now use it (five in guards, one in results). Every assertion stays as it was, including `.not.toContainText(...)`, and no `.first()` was added. `tsc --noEmit` and `eslint e2e` pass. Committed by Max as `15f478c`.
 
 ## Verification
 
-*Not checked yet.* Playwright can't run in the agent sandbox. To close this entry, Max's local run of the command above needs to show 0 failed, and the Browser tests job in CI needs to pass.
+CI ran the full browser suite on GitHub after the fix. Read from the GitHub Actions API on 2026-12-04:
+
+```text
+run 47233978297 (15f478c)
+  job web: success
+    step Browser tests: success
+run 47307774524 (2909678)
+  job web: success
+    step Browser tests: success
+```
+
+The runs before the fix, 47212136732 (7fc5db7) and 47214345590 (6208fdb), failed at that step. Max's local run output wasn't pasted, so the evidence is CI's. The tests that pin it are the six `appAlert(page)` assertions in `web/e2e/guards.spec.ts` and `web/e2e/results.spec.ts`.
 
 ## Takeaways
 
-*To fill in when the issue closes.*
+- **Concepts:** Playwright strict mode, ARIA live regions, the Next.js route announcer, scoping locators to a landmark.
+- **Recognise it faster:** "resolved to 2 elements" with one of them empty and `id="__next-route-announcer__"` means the locator is too wide, not that the app renders twice.
+- **Notes to review:** Playwright's locator docs on strictness, and Next.js's route announcer (App Router accessibility).

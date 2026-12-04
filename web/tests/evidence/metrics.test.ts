@@ -251,3 +251,351 @@ describe("studyType", () => {
     });
   });
 });
+
+// SPEC-010 D4 to D10. Every sentence below is invented for the test; none comes from an abstract.
+
+/** Kind, value, unit and interval of every metric read from one sentence, in output order. */
+function read(text: string): Want[] {
+  const s = sent(text);
+  const got = extractMetrics([s]);
+  for (const m of got) expect(s.text.includes(m.raw)).toBe(true);
+  return got.map((m) => ({ kind: m.kind, value: m.value, unit: m.unit, interval: m.interval }));
+}
+const w = (kind: Metric["kind"], value: number, interval: [number, number] | null = null, unit: Metric["unit"] = null): Want => ({
+  kind,
+  value,
+  unit,
+  interval,
+});
+function table(rows: [string, Want[]][]): void {
+  for (const [text, want] of rows) {
+    it(`${want.length ? "reads" : "reads nothing from"}: ${text}`, () => {
+      expect(read(text)).toEqual(want);
+    });
+  }
+}
+
+describe("SPEC-010 D4: thousands written with a space", () => {
+  table([
+    ["n = 41 207", [w("n", 41207)]],
+    ["A total of 9 004 participants", [w("n", 9004)]],
+    ["n = 281 320", [w("n", 281320)]],
+    ["n = 18 016", [w("n", 18016)]],
+    ["1 472 819 patients were included", [w("n", 1472819)]],
+    // Negative: a year next to a size is neither a thousands group nor a size
+    ["In 2019 412 patients were enrolled", []],
+  ]);
+});
+
+describe("SPEC-010 D5: sample-size wording", () => {
+  table([
+    ["2,310 newly diagnosed adult patients were enrolled", [w("n", 2310)]],
+    ["The cohort consisted of 845 patients", [w("n", 845)]],
+    ["Of the 5120 study participants, 312 developed diabetes.", [w("n", 5120)]],
+    ["The study included 2.4 million people", [w("n", 2400000)]],
+    ["We included 3 million users", [w("n", 3000000)]],
+    ["trials with 12,004 patients and 30,551 controls were included", [w("n", 12004), w("n", 30551)]],
+    ["Data from 7,450 recipients were analysed.", [w("n", 7450)]],
+    ["Among 3,210 women, 120 had a stroke.", [w("n", 3210)]],
+    ["In total, 1,045 men took part.", [w("n", 1045)]],
+    ["We enrolled 640 cases.", [w("n", 640)]],
+    // Negatives: no number, clause break, study unit or stay count between, and no subgroup via "and"
+    ["including 3 trials of patients", []],
+    ["comprising 6 studies involving patients", []],
+    ["We enrolled 40 sites; patients were adults", []],
+    ["patients with 2 prior admissions", []],
+    ["patients with 3 admissions in the past year", []],
+    ["Sepsis developed in 12 newly admitted patients", []],
+    ["Among the 52 patients who died, 12 were women", []],
+    ["The study included 2.4 million doses", []],
+    ["A total of 300 patients were enrolled, of whom 120 died and 40 patients were readmitted", [w("n", 300)]],
+    ["we enrolled 18 years old patients", []],
+    // Negatives: a size per arm or per group is not the study size
+    ["trials with 30 patients per arm", []],
+    ["A total of 40 patients in each group were enrolled", []],
+  ]);
+});
+
+describe("SPEC-010 D6: breakdowns are not sizes", () => {
+  table([
+    ["A total of 3 120 new statin users were included (drug A, n = 1 400; drug B, n = 1 720)", [w("n", 3120)]],
+    ["Common predictors were age (n = 14), sex (n = 9) and smoking (n = 7)", []],
+    ["(n = 412)", [w("n", 412)]],
+    ["n=1,204 and N = 80", [w("n", 1204), w("n", 80)]],
+    // Negatives for over-dropping: two n values stay; a parenthesis before the cued size is not a breakdown
+    ["Two arms: drug (n = 200) and placebo (n = 198)", [w("n", 200), w("n", 198)]],
+    ["In the trial (n = 640), a total of 600 patients were randomised", [w("n", 640), w("n", 600)]],
+  ]);
+});
+
+describe("SPEC-010 D7: a bracketed short name between the name and the value", () => {
+  table([
+    ["odds ratio [OR] 1.31; 95% CI 1.10-1.52", [w("or", 1.31, [1.1, 1.52])]],
+    ["risk ratio (RR) = 0.77, 95% CI [0.65, 0.91]", [w("rr", 0.77, [0.65, 0.91])]],
+    ["adjusted subhazard ratio [aSHR] 0·61, 95% CI 0·44-0·85", [w("hr", 0.61, [0.44, 0.85])]],
+    ["curve (AUC) was 0.88", [w("auc", 0.88)]],
+    ["adjusted hazard ratio [aHR], 0.64 [95% CI 0.52-0.79]", [w("hr", 0.64, [0.52, 0.79])]],
+    ["sHR 1.22 [CI, 1.05 to 1.41]", [w("hr", 1.22, [1.05, 1.41])]],
+    ["HR 1.20, 95% CI [1.01, 1.42]", [w("hr", 1.2, [1.01, 1.42])]],
+    ["area under the curve (AUC) of 0.91", [w("auc", 0.91)]],
+    // Negatives: a bracketed name alone, a mismatched name, units, and a curve that is not an AUC
+    ["heart rate (HR) 72.5", []],
+    ["odds ratio [HR] 1.31", []],
+    ["odds ratio [OR] 1.2 mg/day", []],
+    ["curve (AUC) was 0.88 mg·h/L", []],
+    ["the survival curve was 0.88", []],
+  ]);
+});
+
+describe("SPEC-010 D8(a-c): several values after one name", () => {
+  table([
+    [
+      "hazard ratios across groups were 1.00, 1.18 (95% CI 1.02-1.37) and 1.52 (95% CI 1.30-1.78)",
+      [w("hr", 1.18, [1.02, 1.37]), w("hr", 1.52, [1.3, 1.78])],
+    ],
+    [
+      "C statistics were 0.74 (95% CI 0.72-0.76) for score A and 0.69 (95% CI 0.67-0.71) for score B",
+      [w("auc", 0.74, [0.72, 0.76]), w("auc", 0.69, [0.67, 0.71])],
+    ],
+    ["AUC was 0.81 in development and 0.76 in validation", [w("auc", 0.81), w("auc", 0.76)]],
+    ["HR 1.10 (95% CI 0.95-1.27) in T2; T3: 1.45 (95% CI 1.20-1.75)", [w("hr", 1.1, [0.95, 1.27]), w("hr", 1.45, [1.2, 1.75])]],
+    ["odds ratios for the two doses were 1.32 (1.10-1.58) and 1.71 (1.40-2.09)", [w("or", 1.32, [1.1, 1.58]), w("or", 1.71, [1.4, 2.09])]],
+    ["the AUROC in external testing decreased to 0.71 (95% CI 0.66-0.76)", [w("auc", 0.71, [0.66, 0.76])]],
+    ["C statistics were 0.74 and 0.69", [w("auc", 0.74), w("auc", 0.69)]],
+    // Negatives: list values without an interval, values outside the AUC rules, units, other names and quantities
+    ["OR 1.40 (1.10-1.80) and 1.25 for women", [w("or", 1.4, [1.1, 1.8])]],
+    ["hazard ratios were 1.20 and 1.45", []],
+    ["The hazard ratio in the matched cohort was 1.30", []],
+    ["the AUROC in external testing decreased to 0.71", []],
+    ["C statistics were 0.74 and 0.45", [w("auc", 0.74)]],
+    ["AUC was 0.81 in development and 0.4 in validation", [w("auc", 0.81)]],
+    ["HR 0.80 (0.70-0.90), 12.5 (10.1-14.2) months", [w("hr", 0.8, [0.7, 0.9])]],
+    ["OR 1.5 (1.2-1.9), HR: 1.3 (1.1-1.5)", [w("or", 1.5, [1.2, 1.9]), w("hr", 1.3, [1.1, 1.5])]],
+    ["HR 1.20 (1.05-1.37) and the mean difference was 2.10 (1.50-2.90)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["HR 1.20 (1.05-1.37) vs 1.45 (1.20-1.75)", [w("hr", 1.2, [1.05, 1.37])]],
+  ]);
+});
+
+describe("SPEC-010 D8(d): a ratio kind carried across sentences of one abstract", () => {
+  const kinds = (texts: string[], pmid = "222") =>
+    extractMetrics(texts.map((t, i) => sent(t, i + 1, pmid))).map((m) => [m.kind, m.value, m.sentenceId]);
+  const S1 = "Mortality was higher with drug A (HR, 1.42; 95% CI, 1.20-1.68).";
+  const S2 = "Readmission was also higher (1.25; 1.05-1.49).";
+  const S3 = "Stroke followed the same pattern (1.25; 1.05-1.49).";
+
+  it("three sentences give three hr values", () => {
+    expect(kinds([S1, S2, S3])).toEqual([
+      ["hr", 1.42, "222:1"],
+      ["hr", 1.25, "222:2"],
+      ["hr", 1.25, "222:3"],
+    ]);
+  });
+  it("an OR named in sentence 2 stops the carry: the sentence-3 value is not hr", () => {
+    const got = kinds([S1, "The OR for readmission was 1.30 (1.10-1.54).", S3]);
+    expect(got).toEqual([
+      ["hr", 1.42, "222:1"],
+      ["or", 1.3, "222:2"],
+    ]);
+  });
+  it("the carry also accepts an en dash, `to` and middle-dot decimals", () => {
+    expect(kinds([S1, "Then (1·25; 1·05–1·49) and (1.30 ; 1.10 to 1.54)."]).slice(1)).toEqual([
+      ["hr", 1.25, "222:2"],
+      ["hr", 1.3, "222:2"],
+    ]);
+  });
+  // Negatives
+  it("does not cross into another abstract", () => {
+    const got = extractMetrics([sent(S1, 1, "222"), sent(S2, 2, "333")]);
+    expect(got.map((m) => m.kind)).toEqual(["hr"]);
+  });
+  it("needs the kind first written as `<v>; <interval>`", () => {
+    expect(kinds(["Mortality was higher (HR 1.42 (1.20-1.68)).", S2])).toEqual([["hr", 1.42, "222:1"]]);
+  });
+  it("needs an earlier sentence: a value before any named kind is left out", () => {
+    expect(kinds([S2, S1])).toEqual([["hr", 1.42, "222:2"]]);
+  });
+  it("leaves out an inconsistent interval", () => {
+    expect(kinds([S1, "Readmission (1.25; 1.30-1.49)."])).toEqual([["hr", 1.42, "222:1"]]);
+  });
+  it("leaves out a different shape: a value with a plain interval", () => {
+    expect(kinds([S1, "Readmission (1.25, 1.05-1.49)."])).toEqual([["hr", 1.42, "222:1"]]);
+  });
+});
+
+describe("SPEC-010 D9: follow-up wording", () => {
+  table([
+    ["followed for a median of 6.2 years", [w("follow_up", 6.2, null, "years")]],
+    ["followed up for 18 months", [w("follow_up", 18, null, "months")]],
+    ["a mean 9-month follow-up period", [w("follow_up", 9, null, "months")]],
+    // Fix round 1 (I2): the compound form needs median or mean right before it
+    ["after a 30-day follow-up", []],
+    ["maximum follow-up of 10 years", []],
+    // Negatives
+    ["followed for a maximum of 10 years", []],
+    ["followed for up to 12 years", []],
+    ["followed for 2 to 3 years", []],
+    ["a maximum 10-year follow-up", []],
+    ["a 2- to 5-year follow-up", []],
+  ]);
+});
+
+describe("SPEC-010 AC10: precision guards still hold", () => {
+  table([
+    ["HR 72 bpm", []],
+    ["OR 1.2 mg/day", []],
+    ["OR 1.40 (1.10-1.80) and 1.25", [w("or", 1.4, [1.1, 1.8])]],
+    ["hazard ratios were 1.20 (1.05-1.37) and 2.5 (1.1-1.9)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["hazard ratios were 1.20 (1.05-1.37) and 1.45 mg (1.20-1.75)", [w("hr", 1.2, [1.05, 1.37])]],
+  ]);
+});
+
+// SPEC-010 fix round 1: every input the Task B review lists under C1, C2 and I1 to I4, with the expected output.
+describe("SPEC-010 fix C1: a list does not cross a measure name, a unit or a rate", () => {
+  table([
+    ["AUC 0.88 (0.84-0.92); sensitivity, 0.81 (0.75-0.86); specificity, 0.79 (0.72-0.85)", [w("auc", 0.88, [0.84, 0.92])]],
+    ["AUC 0.88, sensitivity: 0.81, specificity: 0.79", [w("auc", 0.88)]],
+    ["C-index 0.78, calibration slope: 0.95", [w("auc", 0.78)]],
+    ["HR 1.20 (1.05-1.37); mean difference: 2.10 (1.50-2.90)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["HR 1.20 (1.05-1.37); mean BMI, 27.4 (26.1-28.7)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["HR 1.30 (1.10-1.50); incidence rate, 12.5 (10.1-14.9) per 1000 person-years", [w("hr", 1.3, [1.1, 1.5])]],
+    ["HR 0.75 (0.60-0.90), median survival: 14.2 (12.1-16.3)", [w("hr", 0.75, [0.6, 0.9])]],
+    ["OR 2.10 (1.50-2.90); NNT, 12.5 (8.1-20.3)", [w("or", 2.1, [1.5, 2.9])]],
+    ["HR 1.20 (1.05-1.37); IRR, 1.30 (1.10-1.50)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["HR 1.30 (1.10-1.50), and 4.2 (3.1-5.3) per 1000 person-years", [w("hr", 1.3, [1.1, 1.5])]],
+    ["AUC 0.88 (0.84-0.92) with sensitivity, 0.81 (0.75-0.86)", [w("auc", 0.88, [0.84, 0.92])]],
+    // A plain model tag still lets an AUC go without an interval
+    ["AUC 0.88 for model A and 0.62 for model B", [w("auc", 0.88), w("auc", 0.62)]],
+  ]);
+});
+
+describe("SPEC-010 fix C2: no verb or link between a size and its people word", () => {
+  table([
+    ["A total of 25 physicians recruited patients from primary care.", []],
+    ["A total of 18 clinics enrolled patients between 2015 and 2019.", []],
+    ["including 14 RCTs enrolled patients", []],
+    ["A total of 40 investigators treated women", []],
+    ["A total of 12 deaths occurred among patients receiving drug A.", []],
+    ["The analysis included 45 deaths among patients with sepsis.", []],
+    ["We included 23 papers about patients with asthma.", []],
+    // An adverb before a participle is still an adjective phrase
+    ["12 previously treated patients were enrolled", [w("n", 12)]],
+  ]);
+});
+
+describe("SPEC-010 fix I1: the carry has unit guards, needs an outcome before it, and stops at any other kind", () => {
+  const kinds = (texts: string[]) =>
+    extractMetrics(texts.map((t, i) => sent(t, i + 1, "222"))).map((m) => [m.kind, m.value, m.sentenceId]);
+  const S1 = "Mortality was higher (HR, 1.42; 95% CI, 1.20-1.68).";
+  const ROWS: [string, (string | number)[][]][] = [
+    ["Length of stay was longer (4.5; 3.0-6.0) days.", []],
+    ["Weight rose (2.4; 1.1-3.7) kg.", []],
+    ["Stroke (1.25; 1.05-1.49) per 1000 person-years.", []],
+    ["Median survival was 14.2 months (14.2; 12.1-16.3).", []],
+    ["The AUC was 0.81 (0.78; 0.75-0.84).", [["auc", 0.81, "222:2"]]],
+    ["Mean age was (54.2; 50.1-58.3) years.", []],
+  ];
+  for (const [text, more] of ROWS) {
+    it(`after an hr sentence: ${text}`, () => {
+      expect(kinds([S1, text])).toEqual([["hr", 1.42, "222:1"], ...more]);
+    });
+  }
+  it("a named AUC stops the carry for later sentences", () => {
+    expect(kinds([S1, "The AUC was 0.81.", "Stroke followed the same pattern (1.25; 1.05-1.49)."])).toEqual([
+      ["hr", 1.42, "222:1"],
+      ["auc", 0.81, "222:2"],
+    ]);
+  });
+});
+
+describe("SPEC-010 fix I2: the compound follow-up form needs median or mean", () => {
+  table([
+    ["Patients with a minimum of 12-month follow-up were included.", []],
+    ["Patients with at least 2-year follow-up were included.", []],
+    ["Patients with ≥2-year follow-up were included.", []],
+    ["patients with more than 5-year follow-up", []],
+    ["Recurrence at 1-year follow-up was 12%; median follow-up was 3.4 years.", [w("follow_up", 3.4, null, "years")]],
+    ["Outcomes were assessed at 6-month follow-up.", []],
+    ["a 12-month follow-up visit", []],
+  ]);
+});
+
+describe("SPEC-010 fix I3: no thousands group after a time or phase word", () => {
+  table([
+    ["In phase 2 120 patients were enrolled.", [w("n", 120)]],
+    ["By month 6 120 patients were randomised.", [w("n", 120)]],
+    ["At week 12 340 patients were analysed.", [w("n", 340)]],
+  ]);
+});
+
+describe("SPEC-010 fix I4: with and among do not read arm or subgroup counts", () => {
+  table([
+    ["Drug A was compared with 1,204 patients who received placebo.", []],
+    ["Outcomes were better compared with 120 patients in the control arm.", []],
+    ["Treatment was associated with 15 patients discontinuing.", []],
+    ["Hospitals with 200 patients or more were included.", []],
+    ["Mortality was 12% among 845 patients aged 80 years or older.", []],
+  ]);
+});
+
+// SPEC-010 fix round 2: re-review findings C2 and N1, and controller rulings m1 to m4.
+describe("SPEC-010 fix round 2, C2: a plural noun followed by more words in the gap counts something else", () => {
+  table([
+    ["A total of 25 physicians prospectively recruited patients from primary care.", []],
+    ["A total of 18 clinics consecutively enrolled patients between 2015 and 2019.", []],
+    ["A total of 40 investigators directly treated women", []],
+    ["In total, 40 ICUs prospectively enrolled adults.", []],
+    ["A total of 12 GPs only recruited patients", []],
+  ]);
+});
+
+describe("SPEC-010 fix round 2, N1: participial adjectives count again", () => {
+  table([
+    ["A total of 1,204 hospitalized patients were included.", [w("n", 1204)]],
+    ["We enrolled 845 HIV-infected adults.", [w("n", 845)]],
+    ["A total of 3,120 vaccinated participants were included.", [w("n", 3120)]],
+    ["We included 412 untreated patients.", [w("n", 412)]],
+    ["A total of 500 consecutive hospitalized adults were enrolled.", [w("n", 500)]],
+    ["1,204 matched patients were analysed.", [w("n", 1204)]],
+    ["A total of 220 critically ill ventilated patients were enrolled.", [w("n", 220)]],
+    ["We included 640 insured adults.", [w("n", 640)]],
+    ["We enrolled 500 patients and 120 matched controls.", [w("n", 500), w("n", 120)]],
+  ]);
+});
+
+describe("SPEC-010 fix round 2, m1: spelled-out measure names are not list labels", () => {
+  table([
+    ["AUC 0.88 (0.84-0.92); with positive predictive value, 0.81 (0.75-0.86)", [w("auc", 0.88, [0.84, 0.92])]],
+    ["HR 1.20 (1.05-1.37); for systolic pressure, 132.5 (128.1-136.9)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["HR 1.20 (1.05-1.37) for death; for the kappa, 0.81 (0.75-0.86)", [w("hr", 1.2, [1.05, 1.37])]],
+  ]);
+});
+
+describe("SPEC-010 fix round 2, m2 and m3: lab units, per-number rates and implausible ratios stop lists and the carry", () => {
+  table([
+    ["HR 1.20 (1.05-1.37) in men and 5.40 (5.10-5.70) mmol/L in women", [w("hr", 1.2, [1.05, 1.37])]],
+    ["HR 1.20 (1.05-1.37) in men and 12.5 (10.1-14.9)/1000 person-years in women", [w("hr", 1.2, [1.05, 1.37])]],
+    ["hazard ratios were 1.20 (1.05-1.37) and 24.5 (21.0-28.0)", [w("hr", 1.2, [1.05, 1.37])]],
+    ["hazard ratios were 1.20 (1.05-1.37) and 9.80 (1.10-60.00)", [w("hr", 1.2, [1.05, 1.37])]],
+  ]);
+  const kinds = (texts: string[]) =>
+    extractMetrics(texts.map((t, i) => sent(t, i + 1, "222"))).map((m) => [m.kind, m.value, m.sentenceId]);
+  const S1 = "Mortality was higher (HR, 1.42; 95% CI, 1.20-1.68).";
+  for (const text of [
+    "Glucose fell (5.40; 5.10-5.70) mmol/L.",
+    "Stroke (1.25; 1.05-1.49)/1000 person-years.",
+    "Mean age was higher in women (54.2; 50.1-58.3).",
+    "Mean age in years (54.2; 50.1-58.3).",
+  ]) {
+    it(`after an hr sentence, carries nothing from: ${text}`, () => {
+      expect(kinds([S1, text])).toEqual([["hr", 1.42, "222:1"]]);
+    });
+  }
+});
+
+describe("SPEC-010 fix round 2, m4: no thousands group after a cohort, group or age word", () => {
+  table([
+    ["aged 45 120 patients were enrolled", [w("n", 120)]],
+    ["In cohort 2 120 patients were enrolled", [w("n", 120)]],
+    ["In group 1 340 patients were enrolled", [w("n", 340)]],
+  ]);
+});

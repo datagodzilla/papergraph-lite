@@ -1,327 +1,438 @@
-# Project tracker for PaperGraph Lite (SPEC-001 §7 and §12). Status changes need evidence:
-# test output, eval result, git commit, or a decision the owner stated.
+# Project tracker data: the source of truth for the tracker report and the dashboard.
+# Change it through tracker.py (set, add) or the project-tracker agent; the baseline belongs to the owner.
 config:
-  title: "PaperGraph Lite"
-  owner: "Max (datagodzilla)"
-  plan: "docs/specs/SPEC-001-project.md"
+  title: PaperGraph Lite
+  owner: Max (datagodzilla)
+  plan: docs/specs/SPEC-001-project.md
 project:
-  name: "PaperGraph Lite"
-  objective: "PaperGraph Lite is a browser-only app that searches PubMed live for a research question, shows the best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's browser."
-  status_date: "2026-12-01"
+  name: PaperGraph Lite
+  objective: PaperGraph Lite is a browser-only app that searches PubMed live for a research question, shows the
+    best-matched articles with highlighted evidence, and adds a short cited answer written by a model in the visitor's
+    browser.
+  status_date: '2026-12-01'
   baseline:
     version: 1
-    status: "proposed"
+    status: proposed
   status_definitions:
-    todo: "Not started."
-    in_progress: "Work has started."
-    review: "Work is finished and waiting for a review or the owner's decision."
-    blocked: "Cannot continue until the named blocker is cleared."
-    done: "Evidence is recorded and checks out."
+    todo: Not started.
+    in_progress: Work has started.
+    review: Work is finished and waiting for a review or the owner's decision.
+    blocked: Cannot continue until the named blocker is cleared.
+    done: Evidence is recorded and checks out.
 phases:
-  - id: "M0"
-    name: "Foundation"
-    gates:
-      - "M0 exit gate"
-  - id: "M1"
-    name: "Live search"
-    gates:
-      - "M1 exit gate"
-  - id: "M2"
-    name: "Cited answer"
-    gates:
-      - "M2 exit gate"
-  - id: "M3"
-    name: "Better ranking and concepts"
-    gates:
-      - "M3 exit gate"
-  - id: "M4"
-    name: "Admin"
-    gates:
-      - "M4 exit gate"
+- id: M0
+  name: Foundation
+  gates:
+  - M0 exit gate
+- id: M1
+  name: Live search
+  gates:
+  - M1 exit gate
+- id: M2
+  name: Cited answer
+  gates:
+  - M2 exit gate
+- id: M3
+  name: Better ranking and concepts
+  gates:
+  - M3 exit gate
+- id: M4
+  name: Admin
+  gates:
+  - M4 exit gate
 tasks:
-  - id: "T-000"
-    phase: "M0"
-    title: "Review and accept SPEC-001 and SPEC-002"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "done"
-    added: "2026-12-01"
-    actual_start: "2026-12-01"
-    actual_finish: "2026-12-01"
-    evidence:
-      - kind: "decision"
-        ref: "APPROVAL-SPECS-20261201"
-  - id: "T-001"
-    phase: "M0"
-    title: "Check that the template's tests pass"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "done"
-    added: "2026-12-01"
-    actual_start: "2026-12-01"
-    actual_finish: "2026-12-01"
-    evidence:
-      - kind: "decision"
-        ref: "GATE-M0 signed off"
-  - id: "T-002"
-    phase: "M0"
-    title: "Write the M0 and M1 build plan for Max to approve"
-    owner: Claude
-    points: 1
-    status: "done"
-    added: "2026-12-01"
-    actual_start: "2026-12-01"
-    actual_finish: "2026-12-01"
-    evidence:
-      - kind: "file"
-        ref: "docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md"
-      - kind: "decision"
-        ref: "APPROVAL-PLAN-20261201"
-    depends_on:
-      - "T-000"
-  - id: "T-003"
-    phase: "M0"
-    title: "Build the site shell and move the reused UI into web/ (AC1, AC2)"
-    owner: Claude
-    points: 3
-    status: "done"
-    added: "2026-12-01"
-    actual_finish: "2026-12-01"
-    actual_start: "2026-12-01"
-    evidence:
-      - kind: "file"
-        ref: "web/tests/allowlist.test.ts"
-      - kind: "file"
-        ref: "web/tests/csp-first.test.ts"
-      - kind: "decision"
-        ref: "GATE-M0 signed off"
-    depends_on:
-      - "T-002"
-
-  - id: "T-004"
-    phase: "M0"
-    title: "CI and deploy workflows, with deployment off; remove the template's Python app (D12, AC18)"
-    owner: Claude
-    points: 2
-    status: "done"
-    added: "2026-12-01"
-    actual_finish: "2026-12-01"
-    actual_start: "2026-12-01"
-    evidence:
-      - kind: "file"
-        ref: ".github/workflows/ci.yml"
-      - kind: "file"
-        ref: "web/tests/workflows.test.ts"
-      - kind: "decision"
-        ref: "GATE-M0 signed off"
-    depends_on:
-      - "T-003"
-
-  - id: "M0.G"
-    phase: "M0"
-    title: "M0 gate: AC1 and AC2 pass, and CI's commands pass on Max's Mac"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "done"
-    gate: "M0 exit gate"
-    added: "2026-12-01"
-    actual_start: "2026-12-01"
-    actual_finish: "2026-12-01"
-    evidence:
-      - kind: "decision"
-        ref: "GATE-M0 signed off"
-    depends_on:
-      - "T-004"
-
-  - id: "T-010"
-    phase: "M1"
-    title: "Question set (10), and metric labels for 30 abstracts"
-    owner: "Max (datagodzilla)"
-    points: 2
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-000"
-  - id: "T-011"
-    phase: "M1"
-    title: "Input and scope guards (R16, AC9)"
-    owner: Claude
-    points: 2
-    status: "review"
-    next_action: "Plan Task 4 passed its agent reviews on 2026-12-01 (web/lib/guards/, 74 guard tests; 121/121 unit tests). Ruling R14: only survival and prognos* need a personal word. The end-to-end AC9 check (no requests) comes with the UI wiring. Max reviews at the M1 gate"
-    actual_start: "2026-12-01"
-    added: "2026-12-01"
-    depends_on:
-      - "M0.G"
-  - id: "T-012"
-    phase: "M1"
-    title: "PubMed client, query rules and parser (R1, R2, R9, R19, AC3 to AC5)"
-    owner: Claude
-    points: 3
-    status: "in_progress"
-    next_action: "Part 1 (plan Task 5, query rules: web/lib/pubmed/query.ts) passed review on 2026-12-01. Part 2 (plan Task 6, client and parser, with SPEC-004 AC19 and AC20) is in progress"
-    actual_start: "2026-12-01"
-    added: "2026-12-01"
-    depends_on:
-      - "T-011"
-  - id: "T-013"
-    phase: "M1"
-    title: "Highlights, metrics, criteria and study type (R3 to R6, AC6, AC7)"
-    owner: Claude
-    points: 3
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-012"
-  - id: "T-014"
-    phase: "M1"
-    title: "Results screen, table and citation counts (R7, R8, AC8)"
-    owner: Claude
-    points: 3
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-013"
-  - id: "T-015"
-    phase: "M1"
-    title: "Diagnostics panel and privacy notice (R17, R22, AC10)"
-    owner: Claude
-    points: 1
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-014"
-  - id: "T-016"
-    phase: "M1"
-    title: "Scoring scripts for the M1 thresholds"
-    owner: Claude
-    points: 1
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-015"
-  - id: "M1.G"
-    phase: "M1"
-    title: "M1 gate: SPEC-001 section 6 M1 thresholds are met, AC3 to AC10 pass, and Max decides on the first release"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "todo"
-    gate: "M1 exit gate"
-    added: "2026-12-01"
-    depends_on:
-      - "T-010"
-      - "T-016"
-  - id: "T-020"
-    phase: "M2"
-    title: "Browser model test; Max chooses the model (R12)"
-    owner: Claude
-    points: 2
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "M1.G"
-  - id: "T-021"
-    phase: "M2"
-    title: "Citation, grounding, number and output checks (R14, AC11)"
-    owner: Claude
-    points: 3
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "M1.G"
-  - id: "T-022"
-    phase: "M2"
-    title: "Graph, limits and answer screen (R12 to R15, AC12, AC13)"
-    owner: Claude
-    points: 3
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-021"
-  - id: "T-023"
-    phase: "M2"
-    title: "LangSmith answer evals (R24, AC14)"
-    owner: Claude
-    points: 2
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-022"
-  - id: "M2.G"
-    phase: "M2"
-    title: "M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "todo"
-    gate: "M2 exit gate"
-    added: "2026-12-01"
-    depends_on:
-      - "T-020"
-      - "T-023"
-  - id: "T-030"
-    phase: "M3"
-    title: "MedCPT experiment (R10, AC15)"
-    owner: Claude
-    points: 3
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "M1.G"
-  - id: "T-031"
-    phase: "M3"
-    title: "Choose whether the OMOP file can be published"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-000"
-  - id: "T-032"
-    phase: "M3"
-    title: "MeSH-to-OMOP file builder; Max runs it on live data (R11, AC16)"
-    owner: Claude
-    points: 2
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "M1.G"
-  - id: "M3.G"
-    phase: "M3"
-    title: "M3 gate: MedCPT and OMOP publishing decisions are recorded, and AC15 and AC16 pass"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "todo"
-    gate: "M3 exit gate"
-    added: "2026-12-01"
-    depends_on:
-      - "T-030"
-      - "T-031"
-      - "T-032"
-  - id: "T-040"
-    phase: "M4"
-    title: "Live search evals on a schedule (R24)"
-    owner: Claude
-    points: 2
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-023"
-  - id: "T-041"
-    phase: "M4"
-    title: "Public /admin page (R21, AC17)"
-    owner: Claude
-    points: 2
-    status: "todo"
-    added: "2026-12-01"
-    depends_on:
-      - "T-040"
-  - id: "M4.G"
-    phase: "M4"
-    title: "M4 gate: AC17 and AC18 pass, and the privacy notice matches the site's real requests"
-    owner: "Max (datagodzilla)"
-    points: 1
-    status: "todo"
-    gate: "M4 exit gate"
-    added: "2026-12-01"
-    depends_on:
-      - "T-041"
+- id: T-000
+  phase: M0
+  title: Review and accept SPEC-001 and SPEC-002
+  owner: Max (datagodzilla)
+  points: 1
+  status: done
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  actual_finish: '2026-12-01'
+  evidence:
+  - kind: decision
+    ref: APPROVAL-SPECS-20261201
+- id: T-001
+  phase: M0
+  title: Check that the template's tests pass
+  owner: Max (datagodzilla)
+  points: 1
+  status: done
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  actual_finish: '2026-12-01'
+  evidence:
+  - kind: decision
+    ref: GATE-M0 signed off
+- id: T-002
+  phase: M0
+  title: Write the M0 and M1 build plan for Max to approve
+  owner: Claude
+  points: 1
+  status: done
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  actual_finish: '2026-12-01'
+  depends_on:
+  - T-000
+  evidence:
+  - kind: file
+    ref: docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md
+  - kind: decision
+    ref: APPROVAL-PLAN-20261201
+- id: T-003
+  phase: M0
+  title: Build the site shell and move the reused UI into web/ (AC1, AC2)
+  owner: Claude
+  points: 3
+  status: done
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  actual_finish: '2026-12-01'
+  depends_on:
+  - T-002
+  evidence:
+  - kind: file
+    ref: web/tests/allowlist.test.ts
+  - kind: file
+    ref: web/tests/csp-first.test.ts
+  - kind: decision
+    ref: GATE-M0 signed off
+- id: T-004
+  phase: M0
+  title: CI and deploy workflows, with deployment off; remove the template's Python app (D12, AC18)
+  owner: Claude
+  points: 2
+  status: done
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  actual_finish: '2026-12-01'
+  depends_on:
+  - T-003
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/46786288998
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/46787404875
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/46788038671
+  - kind: file
+    ref: .github/workflows/ci.yml
+  - kind: file
+    ref: web/tests/workflows.test.ts
+  - kind: decision
+    ref: GATE-M0 signed off
+- id: M0.G
+  phase: M0
+  title: 'M0 gate: AC1 and AC2 pass, and CI''s commands pass on Max''s Mac'
+  owner: Max (datagodzilla)
+  points: 1
+  status: done
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  actual_finish: '2026-12-01'
+  depends_on:
+  - T-004
+  gate: M0 exit gate
+  evidence:
+  - kind: decision
+    ref: GATE-M0 signed off
+- id: T-010
+  phase: M1
+  title: Question set (10), and metric labels for 30 abstracts
+  owner: Max (datagodzilla)
+  points: 2
+  status: in_progress
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  depends_on:
+  - T-000
+  evidence:
+  - kind: file
+    ref: eval/questions.json
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/commit/757b9bf
+  - kind: git
+    ref: '2909678'
+  - kind: file
+    ref: eval/relevance.json
+  - kind: file
+    ref: eval/results/score-search-2026-12-04T09-29-28Z-rescore.json
+  - kind: file
+    ref: eval/results/score-metrics-2026-12-04T09-29-41Z.json
+  next_action: 'Part 1 done: Max''s 10 M1 questions frozen in eval/questions.json (commit 757b9bf, 2026-12-01, before
+    any scoring run). Still to do: 30 metric labels (eval/metric_labels.json) and relevance ratings after score:search'
+- id: T-011
+  phase: M1
+  title: Input and scope guards (R16, AC9)
+  owner: Claude
+  points: 2
+  status: review
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  depends_on:
+  - M0.G
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/46788038671
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
+  - kind: git
+    ref: '2909678'
+  next_action: 'Plan Task 4 passed its agent reviews on 2026-12-01 (web/lib/guards/, 74 guard tests; 121/121 unit
+    tests). Ruling R14: only survival and prognos* need a personal word. The end-to-end AC9 check (no requests)
+    comes with the UI wiring. Max reviews at the M1 gate'
+- id: T-012
+  phase: M1
+  title: PubMed client, query rules and parser (R1, R2, R9, R19, AC3 to AC5)
+  owner: Claude
+  points: 3
+  status: review
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  depends_on:
+  - T-011
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
+  - kind: git
+    ref: '2909678'
+  next_action: Plan Tasks 5 and 6 passed their agent reviews on 2026-12-01 (query rules, client, parser; SPEC-004
+    AC19; AC20 check in e2e/network.spec.ts, not run yet). 179/179 unit tests. Max reviews at the M1 gate
+- id: T-013
+  phase: M1
+  title: Highlights, metrics, criteria and study type (R3 to R6, AC6, AC7)
+  owner: Claude
+  points: 3
+  status: review
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  depends_on:
+  - T-012
+  next_action: Plan Tasks 7 and 8 passed their agent reviews on 2026-12-01 (evidence sentences, safe highlights,
+    criteria, metrics, study type; rulings R16 to R18). 279/279 unit tests. Max reviews at the M1 gate
+- id: T-014
+  phase: M1
+  title: Results screen, table and citation counts (R7, R8, AC8)
+  owner: Claude
+  points: 3
+  status: review
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  depends_on:
+  - T-013
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
+  - kind: git
+    ref: '2909678'
+  next_action: Plan Task 9 passed its agent reviews on 2026-12-01 after 2 fix rounds (graph, iCite with SPEC-005
+    time limit, results screen; SPEC-006 option B). 319 unit tests pass (2 check-css failures belong to Max's fix).
+    Browser tests not run yet (CI or Max). Max reviews at the M1 gate
+- id: T-015
+  phase: M1
+  title: Diagnostics panel and privacy notice (R17, R22, AC10)
+  owner: Claude
+  points: 1
+  status: review
+  added: '2026-12-01'
+  actual_start: '2026-12-01'
+  depends_on:
+  - T-014
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
+  - kind: git
+    ref: '2909678'
+  next_action: 'Plan Task 10 passed its agent reviews on 2026-12-01 after 2 fix rounds: local diagnostics with per-node
+    timings and check codes (R22, ruling R20), privacy notice (R17), SPEC-004 data-notice footer. 340 unit tests
+    pass (2 check-css failures belong to Max''s fix). Browser tests (AC10, AC21) not run yet. Max reviews at the
+    M1 gate'
+- id: T-016
+  phase: M1
+  title: Scoring scripts for the M1 thresholds
+  owner: Claude
+  points: 1
+  status: review
+  added: '2026-12-01'
+  actual_start: '2026-12-02'
+  depends_on:
+  - T-015
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
+  - kind: git
+    ref: '2909678'
+  next_action: Plan Task 11 passed its agent reviews on 2026-12-02 (scoring library, score:search and score:metrics
+    with tsx 4.23.15, eval/schema.md; exactly 10 questions, question-set fingerprint, no article text or local paths
+    saved). 399 unit tests. Max runs Step 5 (live labelled scoring) for the M1 gate
+- id: M1.G
+  phase: M1
+  title: 'M1 gate: SPEC-001 section 6 M1 thresholds are met, AC3 to AC10 pass, and Max decides on the first release'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-010
+  - T-016
+  - T-017
+  gate: M1 exit gate
+- id: T-020
+  phase: M2
+  title: Browser model test; Max chooses the model (R12)
+  owner: Claude
+  points: 2
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - M1.G
+- id: T-021
+  phase: M2
+  title: Citation, grounding, number and output checks (R14, AC11)
+  owner: Claude
+  points: 3
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - M1.G
+- id: T-022
+  phase: M2
+  title: Graph, limits and answer screen (R12 to R15, AC12, AC13)
+  owner: Claude
+  points: 3
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-021
+- id: T-023
+  phase: M2
+  title: LangSmith answer evals (R24, AC14)
+  owner: Claude
+  points: 2
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-022
+- id: M2.G
+  phase: M2
+  title: 'M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-020
+  - T-023
+  gate: M2 exit gate
+- id: T-030
+  phase: M3
+  title: MedCPT experiment (R10, AC15)
+  owner: Claude
+  points: 3
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - M1.G
+- id: T-031
+  phase: M3
+  title: Choose whether the OMOP file can be published
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-000
+- id: T-032
+  phase: M3
+  title: MeSH-to-OMOP file builder; Max runs it on live data (R11, AC16)
+  owner: Claude
+  points: 2
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - M1.G
+- id: M3.G
+  phase: M3
+  title: 'M3 gate: MedCPT and OMOP publishing decisions are recorded, and AC15 and AC16 pass'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-030
+  - T-031
+  - T-032
+  gate: M3 exit gate
+- id: T-040
+  phase: M4
+  title: Live search evals on a schedule (R24)
+  owner: Claude
+  points: 2
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-023
+- id: T-041
+  phase: M4
+  title: Public /admin page (R21, AC17)
+  owner: Claude
+  points: 2
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-040
+- id: M4.G
+  phase: M4
+  title: 'M4 gate: AC17 and AC18 pass, and the privacy notice matches the site''s real requests'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-01'
+  depends_on:
+  - T-041
+  gate: M4 exit gate
+- id: T-017
+  phase: M1
+  title: 'SPEC-010: metric rules fixed on the dev set, and Max''s blind labels for the 30 frozen test abstracts'
+  owner: Max (datagodzilla)
+  points: 2
+  status: in_progress
+  added: '2026-12-04'
+  actual_start: '2026-12-04'
+  depends_on:
+  - T-010
+  - T-013
+  next_action: 'Spec docs/specs/SPEC-010-metric-gate-on-a-fresh-test-set.md (accepted 2026-12-04, amendment D2a);
+    issue 00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md; decisions ACCEPT-SPEC-010-20261204,
+    DECISION-METRICS-ROUNDROBIN-20261204, FREEZE-METRIC-TESTSET-20261204 in 00_PROJECT_TRACKER/decisions.md; frozen
+    file eval/metric_test_pmids.json. Done when: Task B''s rule fixes pass review, Max''s eval/metric_labels_test.json
+    exists, and score:metrics with --labels ../eval/metric_labels_test.json meets 0.95 / 0.70.'
+issues: []
+history:
+- date: '2026-12-04'
+  task: T-017
+  change: added
+  reason: 'Max approved 2026-12-04 (controller session): New task T-017; SPEC-010, ISSUE-014'
+- date: '2026-12-04'
+  task: T-017
+  change: status todo → in_progress
+- date: '2026-12-04'
+  task: T-011
+  change: evidence +2
+- date: '2026-12-04'
+  task: T-012
+  change: evidence +2
+- date: '2026-12-04'
+  task: T-014
+  change: evidence +2
+- date: '2026-12-04'
+  task: T-015
+  change: evidence +2
+- date: '2026-12-04'
+  task: T-016
+  change: evidence +2
+- date: '2026-12-04'
+  task: T-010
+  change: evidence +4

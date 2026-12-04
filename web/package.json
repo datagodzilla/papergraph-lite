@@ -12,7 +12,8 @@
     "check:css": "node scripts/check-css.mjs",
     "e2e": "playwright test",
     "score:search": "tsx scripts/score-search.ts",
-    "score:metrics": "tsx scripts/score-metrics.ts"
+    "score:metrics": "tsx scripts/score-metrics.ts",
+    "pick:test-pmids": "tsx scripts/pick-test-pmids.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -193,6 +193,11 @@ export class PubmedClient {
     return { count, pmids: ids as string[], translation };
   }
 
+  /** One esearch with a ready-made term, sent as given (no query rules). Returns the PMIDs found (SPEC-010 D2). */
+  async searchTerm(term: string, signal?: AbortSignal): Promise<string[]> {
+    return (await this.esearch(term, signal)).pmids;
+  }
+
   /**
    * Search with the fixed queries in order, at most MAX_QUERY_TRIES. Stop at the first with MIN_RESULTS or more.
    * Otherwise keep the search with the most results; a tie keeps the earlier one, which has more terms.

@@ -365,3 +365,23 @@ describe("time limit and backoff (SPEC-005)", () => {
     expect(calls).toHaveLength(1);
   });
 });
+
+describe("PubmedClient.searchTerm (SPEC-010 D2)", () => {
+  it("sends the term as given, with tool and no other search rewriting, and returns the PMIDs", async () => {
+    const h = harness(() => esearch(2, ["11", "22"]));
+    const term = "(11[uid] OR 22[uid]) AND hasabstract";
+    const pmids = await h.run(h.raw.searchTerm(term));
+    expect(pmids).toEqual(["11", "22"]);
+    expect(h.calls).toHaveLength(1);
+    const p = params(h.calls[0].url);
+    expect(h.calls[0].url.startsWith(`${BASE}esearch.fcgi`)).toBe(true);
+    expect(p.get("term")).toBe(term);
+    expect(p.get("tool")).toBe(NCBI_TOOL);
+    expect(p.get("db")).toBe("pubmed");
+  });
+
+  it("reports an outage as PubmedUnavailableError", async () => {
+    const h = harness(() => new Response("", { status: 500 }));
+    await expect(h.run(h.raw.searchTerm("x"))).rejects.toBeInstanceOf(PubmedUnavailableError);
+  });
+});
