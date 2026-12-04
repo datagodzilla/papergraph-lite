@@ -1,19 +1,20 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** M1 Live search's code is built and agent-reviewed (plan Tasks 4 to 11), and Max's gold data is committed. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks done, 1 of 5 gates done and 0 DRIFT. This log is synced to HEAD `8b74647` (2026-12-02 21:21, pushed), and nothing is deployed because `PAGES_ENABLED` isn't set.
+**Bottom line:** M1 Live search's code is built and agent-reviewed (plan Tasks 4 to 11), and Max's gold data is committed. The tracker is GREEN at 18.8% (9 of 48 points), with 6 of 26 tasks done, 1 of 5 gates done and 0 DRIFT. This log is synced to HEAD `6208fdb` (2026-12-03, pushed). The fast checks pass (vitest 448 of 448, tsc and lint clean, pytest 93 passed), and the home page, SPEC-006 and the `check:css` fix are now committed. CI's `python` job passes, but its `web` job fails at "Browser tests" (runs 47212136732 and 47214345590), so the `deploy` job is skipped. Nothing is deployed, and `PAGES_ENABLED` isn't set.
 
-Three steps stand before the M1 gate:
+Four steps stand before the M1 gate:
 
-1. Commit the home page (`web/app/page.tsx`, which renders `ResultsScreen`) and its `web/e2e/network.spec.ts` change, in which SPEC-006 option B drops the `LANGSMITH` needle.
-2. Max fixes `check:css`.
+1. Read and fix the browser-test failure.
+2. Get CI green.
 3. Max runs the scoring (plan Task 11 Step 5) on Max's Mac.
+4. Max signs off M1.G.
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12022026.png)
+![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12032026.png)
 
-*The pointer marks M1 Live search, the current module, at 18.8% overall (9 of 48 points). M0 is 100% (9 of 9 points); M1 is 0 of 16 because T-011 to T-016 are in review and T-010 is in progress, and unfinished tasks earn no points; M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
+*The pointer marks M1 Live search, the current module (M1), at 18.8% overall (9 of 48 points). M0 is 100% (9 of 9 points); M1 is 0 of 16 because T-011 to T-016 are in review and T-010 is in progress, and unfinished tasks earn no points; M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
 
 <!-- toc -->
 ## Contents
@@ -84,7 +85,7 @@ Every GitHub Action in [ci.yml](../.github/workflows/ci.yml) is pinned to a full
 
 The site has no keys and no `.env` file. CI reads one repository variable, `PAGES_ENABLED`, which keeps deployment off until Max sets it to `true`, and builds with `NEXT_PUBLIC_BASE_PATH=/papergraph-lite`.
 
-The Makefile gains `check-committed` (`scripts/check_committed.sh`, commit `8b74647`). It runs lint, typecheck and unit tests on `git archive HEAD`, so it checks exactly what's committed, but it doesn't run the production build or the browser tests.
+The Makefile gains `check-committed` (`scripts/check_committed.sh`, commit `8b74647`). It runs lint, typecheck and unit tests on `git archive HEAD`, so it checks exactly what's committed, but it doesn't run the production build or the browser tests. Commit `cf2e90e` made it run pytest too and list every uncommitted file.
 
 In the sandbox, `npm run score:*` can't start, because tsx's IPC socket is refused ([ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md)). The workaround is `node --import tsx scripts/score-search.ts`.
 
@@ -162,17 +163,17 @@ After sign-off, GitHub Actions passed at `d1958c6` (run 46788038671), including 
 
 **Open items.** These are now settled:
 
-- The SPEC-002 D10 package pins: Max approved them (APPROVAL-D10-PINS-20261201, in decisions.md, not committed yet).
+- The SPEC-002 D10 package pins: Max approved them (APPROVAL-D10-PINS-20261201, in decisions.md, committed in `6208fdb`).
 - `web/next-env.d.ts` is in `.gitignore` (DECISION-NEXTENV-20261201, not committed yet).
 - CI has run on GitHub and passed at `d1958c6`. Whether that run settles pytest on Python 3.11 is not recorded.
 - The 4 DRIFT tasks are fixed; the tracker reports 0 DRIFT.
-- ISSUE-001 is resolved. The [issue index](../00_LOGS/README.md) now has 11 entries: 2 resolved (ISSUE-001, ISSUE-010) and 9 at workaround status.
+- ISSUE-001 is resolved. The [issue index](../00_LOGS/README.md) now has 12 entries: 3 resolved (ISSUE-001, ISSUE-010, ISSUE-012) and 9 at workaround status.
 - LangGraph putting `LANGSMITH` text into the built site (AC2) is answered by SPEC-006: ship LangGraph without LangSmith's client and scan the site for real keys. Max accepted it per its header, and it's applied in Task 9 (see M1).
+- `check:css` could pass on its own script text, because Tailwind generated `.h-64` from the check's own text. Fixed in `a3d245c` (DECISION-CHECKCSS-FIX-20261203): `web/app/globals.css` gained `@source not` for `../scripts`, `../tests` and `../e2e`, `web/scripts/check-css.mjs` requires only `.flex{` and `.w-full{`, and the regression test `web/tests/check-css.test.ts` is committed. ISSUE-012 is resolved.
 
 These are still open:
 
 - The test-first gaps in Tasks 1 and 2.
-- `check:css` can pass on its own script text. Max is writing the fix in `web/scripts/check-css.mjs` and `web/app/globals.css`, against the new red test `web/tests/check-css.test.ts`.
 
 ## M1 Live Search
 
@@ -221,12 +222,18 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 - `d690d7d`: adds the 7 files missing from the SPEC-005 and Task 9 commits (T-012, T-014).
 - `2494ef0` (SPEC-007): caps the first PubMed query at 6 terms (T-012).
 - `9229655` (SPEC-008): more personal words in the scope guard, with fewer false refusals (T-011).
+- `a3d245c` (2026-12-03): `check:css` no longer passes on its own text (see M0 open items). Claude Code, after Max said "just fix it".
+- `7fc5db7` (2026-12-03): Max committed the reviewed home page (`web/app/page.tsx`), `web/e2e/network.spec.ts`, SPEC-006 and ISSUE-011, which had been left uncommitted. CI run 47119974217 on `a3d245c` had failed in both jobs because of them.
+- `cf2e90e` (2026-12-03): `make check-committed` also runs pytest and lists every uncommitted file (`scripts/check_committed.sh`, `tests/test_check_committed.py`). Another Claude Code session, with Max's approval.
+- `6208fdb` (2026-12-03): progress sync of 2026-12-02 (status, docs, ETL log, matrix, hub, tracker refresh). A record, committed by Max.
 
 **Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) hasn't happened yet.
 
+Since the last sync, Max also ran the pushes of `7fc5db7` and `6208fdb`, and `make check-committed` on `7fc5db7`: "90 passed, 2 skipped" and "check-committed: OK (7fc5db7)".
+
 **Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
-**Gate status and evidence.** Not run. The tracker reports T-010 and T-011 as READY, with 0 DRIFT.
+**Gate status and evidence.** Not run. The tracker (refresh 2026-12-03 17:08) reports GREEN, 18.8% (9 of 48 points), 6 of 26 tasks, 1 of 5 gates (M0), T-010 and T-011 as READY, and 0 DRIFT.
 
 Re-checked in this sync (2026-12-01 21:06, Claude Code, sandbox): `npm --prefix web test` 292 of 294 passed, typecheck and lint clean, and `.venv` pytest 88 passed. The 2 failures come from the uncommitted `web/tests/check-css.test.ts`, a deliberate red step for the M0 `check:css` item.
 
@@ -234,17 +241,24 @@ The evidence from the 2026-12-02 sync:
 
 - A count-only check (DECISION-COUNT-CHECK-20261202) found that 4 of 10 questions returned 0 papers under the old query rule. Under SPEC-007's cap of 6 terms, all 10 return results (min 3, max 1,262).
 - CI was red at `757b9bf`, `12354ca` and `dc8d676` because of missing files: runs 46792967447 and 46966690559 failed the unit tests, and run 47016978802 failed the type check.
-- `make check-committed` passes on `8b74647`. CI run 47019000086 for `8b74647` failed at the browser tests; its other steps passed. The likely cause is the uncommitted home page, which the committed `e2e/results.spec.ts` expects.
+- (2026-12-02, superseded by the 2026-12-03 sync below) `make check-committed` passes on `8b74647`. CI run 47019000086 for `8b74647` failed at the browser tests; its other steps passed. The likely cause is the uncommitted home page, which the committed `e2e/results.spec.ts` expects.
 - Local checks at 21:22: unit tests 446 of 448 passed, typecheck and lint clean, and pytest 92 passed. The 2 failures are the uncommitted `web/tests/check-css.test.ts`.
+
+The evidence from the 2026-12-03 sync:
+
+- CI runs 47212136732 (`7fc5db7`) and 47214345590 (`6208fdb`): the `python` job passed. The `web` job passed install, lint, typecheck, unit tests, build and `check:css`, then failed at "Browser tests", and `deploy` was skipped.
+- All 98 tracked `web/` and `.github/` files match the reviewed tree, so missing files are ruled out.
+- The failing test isn't known yet, because reading the log needs a GitHub sign-in and Playwright can't run in the sandbox.
+- Fast checks on the working tree at 17:12: vitest 448 of 448 (17 files), tsc and lint clean, and pytest 93 passed.
 
 **Open items.** These remain before the gate:
 
-- The home page (`web/app/page.tsx`) and the `web/e2e/network.spec.ts` change are uncommitted. The committed page is still the M0 shell, last committed in `7d98631`.
-- The `check:css` fix (Max).
-- The SPEC-006 file is untracked.
+- The browser-test failure in CI. Max runs `gh run view 47214345590 -R datagodzilla/papergraph-lite --log-failed` to find the test.
+- The T-010 templates (`eval/templates/`, `web/tests/evals/templates.test.ts`) are still uncommitted.
 - T-012 to T-016 have no evidence entries in `tasks.yaml`.
 - [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md) and [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) are at workaround status.
-- The scoring run (plan Task 11 Step 5) waits for SPEC-007 to be green on CI.
+- The scoring run (plan Task 11 Step 5) waits for CI to go green.
+- The M1 gate hasn't been run. Max signs off M1.G after the scoring run.
 
 ## M2 Cited Answer
 
@@ -336,17 +350,21 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-02 21:17 | `2494ef0` | Claude Code, committed by Max | Cap the first PubMed query at 6 terms (SPEC-007) | M1 (T-012) |
 | 2026-12-02 21:17 | `9229655` | Claude Code, committed by Max | More personal words in the scope guard (SPEC-008) | M1 (T-011) |
 | 2026-12-02 21:21 | `8b74647` | Claude Code, committed by Max | `make check-committed`: CI's fast checks on the committed tree | Repository |
+| 2026-12-03 08:50 | `a3d245c` | Claude Code, committed by Max | `check:css` no longer passes on its own text (DECISION-CHECKCSS-FIX-20261203, ISSUE-012) | M0 (close-out) |
+| 2026-12-03 16:56 | `7fc5db7` | Max | Commit the reviewed home page, network test, SPEC-006 and ISSUE-011 | M1 |
+| 2026-12-03 17:08 | `cf2e90e` | Claude Code, committed by Max | `check-committed` also runs pytest and lists every uncommitted file | Repository |
+| 2026-12-03 17:08 | `6208fdb` | Record, committed by Max | Progress sync 2026-12-02: status, docs, ETL log, matrix, hub, tracker refresh | Repository |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit 8b74647 -->
+<!-- etl-log:last-commit 6208fdb -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max, with the build session: commit `web/app/page.tsx` and `web/e2e/network.spec.ts` (and SPEC-006), run `make check-committed`, push, and confirm CI is green including the browser tests.
-2. Max finishes the `check:css` fix and commits it with its test.
-3. Max runs plan Task 11 Step 5 in Max's terminal: `score:search`, rate the top-5 papers into `eval/relevance.json`, rerun, then `score:metrics`.
+1. Max runs `gh run view 47214345590 -R datagodzilla/papergraph-lite --log-failed` in Max's terminal and reads which browser test fails.
+2. Fix that test and confirm CI is green, including the browser tests.
+3. Max runs plan Task 11 Step 5 on Max's Mac: `score:search`, rate the top-5 papers into `eval/relevance.json`, then `score:metrics`.
 4. The project-tracker agent adds commit evidence to T-012 to T-016.
-5. Max reviews T-010 to T-016 and decides the M1 gate.
+5. Max reviews T-010 to T-016 and signs off M1.G.

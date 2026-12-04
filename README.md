@@ -6,13 +6,13 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 
 ## Status
 
-**M0 Foundation is signed off (Max, 2026-12-01); M1 Live search is built and in review: plan Tasks 4 to 11 passed
-their agent reviews, and Max's 10 questions and 30 metric labels are committed.** The tracker is at 18.8% (9 of 48
-points, 1 of 5 gates), because tasks in review earn no points until Max reviews them. SPEC-001 to SPEC-008 are
-accepted. The app is a Next.js static site in `web/`, with CI in `.github/workflows/ci.yml` on GitHub. Before the M1
-gate: the home page that shows the results screen still has to be committed, then the scoring run on Max's Mac.
-Nothing is deployed yet: Max turns on deployment after the M1 gate. Run `make check-committed` before every push.
-Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12022026.md`.
+**M0 Foundation is signed off (Max, 2026-12-01); M1 Live search is fully committed and in review: plan Tasks 4 to
+11 passed their agent reviews, and Max's 10 questions and 30 metric labels are committed.** The tracker is at 18.8% (9
+of 48 points, 1 of 5 gates), because tasks in review earn no points until Max reviews them. SPEC-001 to SPEC-008 are
+accepted. The app is a Next.js static site in `web/`, with CI in `.github/workflows/ci.yml` on GitHub. CI is red at
+the browser tests on `6208fdb` (every other step passes); that failure is read and fixed before the scoring run on
+Max's Mac and the M1 gate. Nothing is deployed yet: Max turns on deployment after the M1 gate. Run
+`make check-committed` before every push. Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12032026.md`.
 
 | Read | For |
 |---|---|
@@ -26,7 +26,7 @@ Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12022026.md`.
 | `docs/specs/SPEC-007-cap-the-first-query-at-6-terms.md` | The 6-term cap on the first PubMed query |
 | `docs/specs/SPEC-008-more-personal-words-in-the-scope-guard.md` | More personal words in the scope guard |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12022026.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12032026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
