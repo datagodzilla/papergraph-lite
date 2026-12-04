@@ -66,6 +66,10 @@ async function fakeServices(page: Page, fakes: Fakes = {}) {
 }
 
 
+// The app's own alert. Next.js also renders an empty role="alert" route announcer outside <main> on every
+// page, so an unscoped getByRole("alert") matches two elements and fails in strict mode (ISSUE-013).
+const appAlert = (page: Page) => page.getByRole("main").getByRole("alert");
+
 async function ask(page: Page, q: string) {
   await page.goto("/papergraph-lite/");
   await page.getByLabel("Your question").fill(q);
@@ -75,22 +79,22 @@ async function ask(page: Page, q: string) {
 test("AC9: a question with an MRN makes no outside request", async ({ page }) => {
   const f = await fakeServices(page);
   await ask(page, "asthma readmission for MRN 12345678");
-  await expect(page.getByRole("alert")).toContainText("Please remove patient details");
-  await expect(page.getByRole("alert")).not.toContainText("12345678");
+  await expect(appAlert(page)).toContainText("Please remove patient details");
+  await expect(appAlert(page)).not.toContainText("12345678");
   expect(f.outside).toEqual([]);
 });
 
 test("AC9: a question asking for patient advice makes no outside request", async ({ page }) => {
   const f = await fakeServices(page);
   await ask(page, "What dose should I give my patient?");
-  await expect(page.getByRole("alert")).toContainText("can't give treatment");
+  await expect(appAlert(page)).toContainText("can't give treatment");
   expect(f.outside).toEqual([]);
 });
 
 test("a question with no topic asks for one and makes no outside request", async ({ page }) => {
   const f = await fakeServices(page);
   await ask(page, "what is the best of the");
-  await expect(page.getByRole("alert")).toContainText("Please add a topic");
+  await expect(appAlert(page)).toContainText("Please add a topic");
   expect(f.outside).toEqual([]);
 });
 
@@ -105,6 +109,6 @@ test("an edited query with patient details is stopped too", async ({ page }) => 
   const before = f.outside.length;
   await page.getByLabel("Query sent to PubMed (you can edit it)").fill("asthma 123-45-6789");
   await page.getByRole("button", { name: "Search with this query" }).click();
-  await expect(page.getByRole("alert")).toContainText("Please remove patient details");
+  await expect(appAlert(page)).toContainText("Please remove patient details");
   expect(f.outside.length).toBe(before);
 });

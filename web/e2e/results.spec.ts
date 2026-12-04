@@ -66,6 +66,10 @@ async function fakeServices(page: Page, fakes: Fakes = {}) {
 }
 
 
+// The app's own alert. Next.js also renders an empty role="alert" route announcer outside <main> on every
+// page, so an unscoped getByRole("alert") matches two elements and fails in strict mode (ISSUE-013).
+const appAlert = (page: Page) => page.getByRole("main").getByRole("alert");
+
 async function search(page: Page, q = "asthma readmission") {
   await page.goto("/papergraph-lite/");
   await page.getByLabel("Your question").fill(q);
@@ -159,7 +163,7 @@ test("no results, an error with retry, and the loading state", async ({ page }) 
         : { delayMs: 600, body: { esearchresult: { count: "0", idlist: [], querytranslation: "" } } },
   });
   await search(page);
-  await expect(page.getByRole("alert")).toContainText("PubMed could not be reached");
+  await expect(appAlert(page)).toContainText("PubMed could not be reached");
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Searching PubMed")).toBeVisible();
