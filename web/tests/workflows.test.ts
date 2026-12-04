@@ -199,6 +199,8 @@ describe("ci.yml web job", () => {
     "npm run lint",
     "npm run typecheck",
     "npm run test",
+    // SPEC-011 AC6 (DECISION-METRICS-E2E-SWITCHON-20261204): the test-only metrics-on site, never uploaded.
+    "npm run build:metrics-on",
     "npm run build",
     "npm run check:css",
     "npx playwright install --with-deps chromium",
@@ -225,6 +227,9 @@ describe("ci.yml web job", () => {
   });
   it("builds under the repository path", () => {
     expect(stepsOf("web")[indexOf("npm run build")]?.env?.NEXT_PUBLIC_BASE_PATH).toBe("/papergraph-lite");
+  });
+  it("builds the metrics-on test site under the repository path", () => {
+    expect(stepsOf("web")[indexOf("npm run build:metrics-on")]?.env?.NEXT_PUBLIC_BASE_PATH).toBe("/papergraph-lite");
   });
   it("uploads web/out as the Pages artifact", () => {
     expect(uploadAt()).toBeGreaterThanOrEqual(0);
