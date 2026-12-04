@@ -29,6 +29,7 @@ __pycache__/
 node_modules/
 .next/
 /web/out/
+/web/next-env.d.ts
 *.tsbuildinfo
 test-results/
 playwright-report/
