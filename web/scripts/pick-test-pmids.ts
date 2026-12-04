@@ -3,9 +3,11 @@
  *
  *   npm run pick:test-pmids                     # writes ../eval/metric_test_pmids.json (30 PMIDs, round-robin)
  *   npm run pick:test-pmids -- --force          # replace an existing frozen list (refused otherwise)
+ *   npm run pick:test-pmids -- --exclude-pmids ../eval/metric_test_pmids.json --out ../eval/metric_test3_pmids.json
+ *                                               # the third set: skips the development labels and the second set (SPEC-011 D6)
  *
- * Options: --search <file> --dev-labels <file> --out <file> --total <n> --force
- * Reads only the PMIDs of the development labels. Prints only PMIDs and counts.
+ * Options: --search <file> --dev-labels <file> --exclude-pmids <file> (repeatable) --out <file> --total <n> --force
+ * Reads only the PMIDs of the development labels and the "pmids" list of each --exclude-pmids file. Prints only PMIDs and counts.
  * Exit codes: 0 written, 2 incomplete (fewer than --total PMIDs pass), 3 invalid input, file exists, or PubMed unreachable.
  */
 import { parseArgs } from "node:util";
@@ -18,6 +20,7 @@ async function main(): Promise<void> {
     options: {
       search: { type: "string", default: "../eval/results/score-search-2026-12-04T02-46-54Z.json" },
       "dev-labels": { type: "string", default: "../eval/metric_labels.json" },
+      "exclude-pmids": { type: "string", multiple: true, default: [] },
       out: { type: "string", default: "../eval/metric_test_pmids.json" },
       total: { type: "string", default: "30" },
       force: { type: "boolean", default: false },
@@ -32,6 +35,7 @@ async function main(): Promise<void> {
         outPath: values.out,
         total: Number(values.total),
         force: values.force,
+        excludePmidsPaths: values["exclude-pmids"],
       },
       nodePickDeps(),
     ),

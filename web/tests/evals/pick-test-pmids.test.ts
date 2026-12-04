@@ -67,8 +67,8 @@ function setup(opts: {
       },
     },
   };
-  const go = (extra: Partial<{ total: number; force: boolean }> = {}) =>
-    runPickTestPmids({ searchPath: SEARCH, devLabelsPath: DEV, outPath: OUT, total: 30, force: false, ...extra }, deps);
+  const go = (extra: Partial<{ total: number; force: boolean; excludePmidsPaths: string[] }> = {}) =>
+    runPickTestPmids({ searchPath: SEARCH, devLabelsPath: DEV, outPath: OUT, total: 30, force: false, excludePmidsPaths: [], ...extra }, deps);
   return { fs, terms, go };
 }
 const written = (fs: { files: Record<string, string> }) => JSON.parse(fs.files[OUT]);
@@ -269,6 +269,93 @@ describe("runPickTestPmids", () => {
     const { fs, go } = setup({ existing: true });
     expect((await go({ force: true })).exitCode).toBe(0);
     expect(written(fs).pmids).toHaveLength(30);
+  });
+
+  // SPEC-011 D6: --exclude-pmids skips the PMIDs of earlier frozen lists, like development labels.
+  describe("exclude files (SPEC-011 D6)", () => {
+    const EX1 = "/e/frozen/metric_test_pmids.json";
+    const EX2 = "/e/frozen/other_pmids.json";
+    const frozen = (pmids: unknown) => JSON.stringify({ source: "s.json", query: "q", order: "round-robin", total: 2, questions: [], pmids });
+
+    it("skips an excluded PMID without using up a round, and never asks PubMed about it", async () => {
+      const { fs, terms, go } = setup({});
+      fs.files[EX1] = frozen([pm(1, 1), pm(2, 1)]);
+      const out = await go({ excludePmidsPaths: [EX1] });
+      expect(out.exitCode).toBe(0);
+      const f = written(fs);
+      expect(f.pmids.slice(0, 3)).toEqual([pm(1, 2), pm(2, 2), pm(3, 1)]);
+      expect(f.questions[0].pmids.slice(0, 2)).toEqual([pm(1, 2), pm(1, 3)]);
+      expect(terms.join(" ")).not.toContain(`${pm(1, 1)}[uid]`);
+      expect(terms.join(" ")).not.toContain(`${pm(2, 1)}[uid]`);
+      expect(f.pmids).toHaveLength(30);
+    });
+
+    it("applies two exclude files together and records both in order", async () => {
+      const { fs, go } = setup({});
+      fs.files[EX1] = frozen([pm(1, 1)]);
+      fs.files[EX2] = frozen([pm(1, 2), pm(1, 3)]);
+      await go({ excludePmidsPaths: [EX1, EX2] });
+      const f = written(fs);
+      expect(f.questions[0].pmids.slice(0, 2)).toEqual([pm(1, 4), pm(1, 5)]);
+      expect(f.excluded).toEqual([
+        { file: "metric_test_pmids.json", count: 1 },
+        { file: "other_pmids.json", count: 2 },
+      ]);
+      expect(Object.keys(f)).toEqual(["source", "query", "order", "total", "questions", "pmids", "excluded"]);
+    });
+
+    it("accepts an excluded PMID that is also a development PMID", async () => {
+      const { fs, go } = setup({ dev: [{ pmid: pm(1, 1) }] });
+      fs.files[EX1] = frozen([pm(1, 1), pm(1, 2)]);
+      expect((await go({ excludePmidsPaths: [EX1] })).exitCode).toBe(0);
+      expect(written(fs).questions[0].pmids.slice(0, 2)).toEqual([pm(1, 3), pm(1, 4)]);
+    });
+
+    it("prints one Skipped line per exclude file, before the Picked line", async () => {
+      const { fs, go } = setup({});
+      fs.files[EX1] = frozen([pm(1, 1)]);
+      fs.files[EX2] = frozen([pm(1, 2), pm(1, 3)]);
+      const lines = (await go({ excludePmidsPaths: [EX1, EX2] })).lines;
+      const i = lines.indexOf("Skipped 1 PMIDs from metric_test_pmids.json.");
+      expect(i).toBeGreaterThan(-1);
+      expect(lines[i + 1]).toBe("Skipped 2 PMIDs from other_pmids.json.");
+      expect(lines[i + 2]).toMatch(/^Picked 30 PMIDs/);
+    });
+
+    it("without the flag: no excluded field, no Skipped line, and the file is what it was before the option", async () => {
+      const { fs, go } = setup({});
+      const out = await go();
+      const f = written(fs);
+      expect("excluded" in f).toBe(false);
+      expect(Object.keys(f)).toEqual(["source", "query", "order", "total", "questions", "pmids"]);
+      expect(out.lines.join("\n")).not.toContain("Skipped");
+      const { fs: fs2, go: go2 } = setup({});
+      await go2({ excludePmidsPaths: [] });
+      expect(fs2.files[OUT]).toBe(fs.files[OUT]);
+    });
+
+    describe("an unusable exclude file exits 3 and writes nothing", () => {
+      const bad: [string, string | undefined][] = [
+        ["missing", undefined],
+        ["not JSON", "{nope"],
+        ["no pmids array", JSON.stringify({ pmids: "1" })],
+        ["no pmids key", JSON.stringify({ questions: [] })],
+        ["a non-digit entry", frozen(["12", "x3"])],
+        ["a number entry", frozen([12])],
+      ];
+      for (const [name, content] of bad) {
+        it(name, async () => {
+          const { fs, terms, go } = setup({});
+          if (content !== undefined) fs.files[EX1] = content;
+          const out = await go({ excludePmidsPaths: [EX1] });
+          expect(out.exitCode).toBe(3);
+          expect(out.outPath).toBeNull();
+          expect(out.lines[0]).toMatch(/^Cannot pick: /);
+          expect(fs.writes).toEqual([]);
+          expect(terms).toEqual([]);
+        });
+      }
+    });
   });
 
   describe("batching across several esearch calls", () => {

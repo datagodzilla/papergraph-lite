@@ -71,6 +71,14 @@ function parseDevPmids(x: unknown): Set<string> {
   return out;
 }
 
+/** The PMIDs of an earlier frozen list (the picker's own output shape). Only the top-level `pmids` array is read. */
+function parseExcludePmids(x: unknown, file: string): string[] {
+  if (!isObject(x) || !Array.isArray(x.pmids) || !x.pmids.every(isPmid)) {
+    throw new PickInputError(`exclude file ${file} must hold a "pmids" list of PMIDs written as digits`);
+  }
+  return x.pmids as string[];
+}
+
 /** Which of `ids` PubMed returns for the D2 filter. One esearch for the whole batch. */
 async function passFilter(client: PickDeps["client"], ids: string[]): Promise<Set<string>> {
   const term = `(${ids.map((id) => `${id}[uid]`).join(" OR ")})${FILTER_TAIL}`;
@@ -110,22 +118,29 @@ class Walker {
 }
 
 export async function runPickTestPmids(
-  opts: { searchPath: string; devLabelsPath: string; outPath: string; total: number; force: boolean },
+  opts: { searchPath: string; devLabelsPath: string; outPath: string; total: number; force: boolean; excludePmidsPaths: string[] },
   deps: PickDeps,
 ): Promise<CliOutcome> {
   if (!Number.isInteger(opts.total) || opts.total < 1) return invalid("--total must be a whole number of 1 or more");
   let runs: ReturnType<typeof parseRuns>;
   let dev: Set<string>;
+  const excludes: { file: string; pmids: string[] }[] = [];
   try {
     if (!opts.force && (await deps.fs.readTextIfExists(opts.outPath)) !== null) {
       throw new PickInputError(`${opts.outPath} already exists; a frozen list is not replaced unless --force is given`);
     }
     runs = parseRuns(await readJson(deps.fs, opts.searchPath, "saved search file"));
     dev = parseDevPmids(await readJson(deps.fs, opts.devLabelsPath, "development labels file"));
+    for (const file of opts.excludePmidsPaths) {
+      excludes.push({ file: path.basename(file), pmids: parseExcludePmids(await readJson(deps.fs, file, "exclude file"), file) });
+    }
   } catch (e) {
     if (e instanceof PickInputError) return invalid(e.message);
     throw e;
   }
+
+  // Earlier frozen lists are skipped like development labels: filtered before the walk (SPEC-011 D6).
+  for (const e of excludes) for (const p of e.pmids) dev.add(p);
 
   // Round-robin (D2a): one PMID per question per round, in question order, until `total` are kept.
   const picked = new Set<string>();
@@ -168,11 +183,14 @@ export async function runPickTestPmids(
   }
 
   const result = { source: path.basename(opts.searchPath), query: PICK_FILTER, order: "round-robin", total: opts.total, questions, pmids: order };
-  await deps.fs.writeText(opts.outPath, JSON.stringify(result, null, 2) + "\n");
+  const excluded = excludes.map((e) => ({ file: e.file, count: e.pmids.length }));
+  const output = excludes.length > 0 ? { ...result, excluded } : result;
+  await deps.fs.writeText(opts.outPath, JSON.stringify(output, null, 2) + "\n");
   return {
     exitCode: 0,
     lines: [
       ...questions.map((q) => `${q.id}: ${q.pmids.length} PMIDs (${q.pmids.join(", ")})`),
+      ...excluded.map((e) => `Skipped ${e.count} PMIDs from ${e.file}.`),
       `Picked ${order.length} PMIDs round-robin from ${result.source}.`,
       `Saved: ${opts.outPath}`,
     ],
