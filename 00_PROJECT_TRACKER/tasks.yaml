@@ -162,7 +162,9 @@ tasks:
     ref: eval/results/score-search-2026-12-04T09-29-28Z-rescore.json
   - kind: file
     ref: eval/results/score-metrics-2026-12-04T09-29-41Z.json
-  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-010 done''. Max''s 10 M1 questions frozen in eval/questions.json (commit 757b9bf, 2026-12-01, before any scoring run); eval/relevance.json and the score-search rescore and score-metrics results of 2026-12-04 are recorded as evidence.'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-010 done''. Max''s 10 M1 questions
+    frozen in eval/questions.json (commit 757b9bf, 2026-12-01, before any scoring run); eval/relevance.json and
+    the score-search rescore and score-metrics results of 2026-12-04 are recorded as evidence.'
 - id: T-011
   phase: M1
   title: Input and scope guards (R16, AC9)
@@ -229,13 +231,20 @@ tasks:
   title: Highlights, metrics, criteria and study type (R3 to R6, AC6, AC7)
   owner: Claude
   points: 3
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-01'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-012
-  next_action: Plan Tasks 7 and 8 passed their agent reviews on 2026-12-01 (evidence sentences, safe highlights,
-    criteria, metrics, study type; rulings R16 to R18). 279/279 unit tests. Max reviews at the M1 gate
+  evidence:
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47350059692
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47355693788
+  next_action: 'Done 2026-12-04 on Max''s words in the build session: ''Done as built''. The highlights, criteria
+    and study type are built and covered by CI runs 47350059692 and 47355693788. Metric value quality is out of
+    scope here: see T-019 and ISSUE-014 (SHOW_METRICS stays false, SPEC-011 D3).'
 - id: T-014
   phase: M1
   title: Results screen, table and citation counts (R7, R8, AC8)
@@ -261,7 +270,10 @@ tasks:
     ref: web/e2e/metrics-off.spec.ts
   - kind: file
     ref: web/tests/results-components.test.ts
-  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-014 done''. Plan Task 9 passed agent reviews (2 fix rounds); results.spec.ts green in CI runs 47307774524 and 47350059692. Under SPEC-011 the shipped table has Rank, Title, Year, Study type and Citations (no Sample size or Metrics columns until the M1-metrics gate, T-019).'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-014 done''. Plan Task 9 passed agent
+    reviews (2 fix rounds); results.spec.ts green in CI runs 47307774524 and 47350059692. Under SPEC-011 the shipped
+    table has Rank, Title, Year, Study type and Citations (no Sample size or Metrics columns until the M1-metrics
+    gate, T-019).'
 - id: T-015
   phase: M1
   title: Diagnostics panel and privacy notice (R17, R22, AC10)
@@ -278,7 +290,9 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-015 done''. Plan Task 10 passed its agent reviews on 2026-12-01 after 2 fix rounds: local diagnostics with per-node timings and check codes (R22), privacy notice (R17); CI run 47307774524 at commit 2909678.'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-015 done''. Plan Task 10 passed its
+    agent reviews on 2026-12-01 after 2 fix rounds: local diagnostics with per-node timings and check codes (R22),
+    privacy notice (R17); CI run 47307774524 at commit 2909678.'
 - id: T-016
   phase: M1
   title: Scoring scripts for the M1 thresholds
@@ -295,20 +309,35 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-016 done''. Plan Task 11 passed its agent reviews on 2026-12-02: scoring library, score:search and score:metrics, eval/schema.md; CI run 47307774524 at commit 2909678.'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-016 done''. Plan Task 11 passed its
+    agent reviews on 2026-12-02: scoring library, score:search and score:metrics, eval/schema.md; CI run 47307774524
+    at commit 2909678.'
 - id: M1.G
   phase: M1
   title: 'M1 gate: the search threshold is met and AC3 to AC6 and AC8 to AC10 pass with metrics off (SPEC-011 D1),
     and Max decides on the first release'
   owner: Max (datagodzilla)
   points: 1
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-04'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-010
   - T-016
   - T-018
   gate: M1 exit gate
+  evidence:
+  - kind: file
+    ref: eval/results/score-search-2026-12-04T09-29-28Z-rescore.json
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47350059692
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47355693788
+  next_action: 'Signed off 2026-12-04 on Max''s words in the build session: ''Sign off after the push'' (commits
+    09ff000 and 8218429 are on origin/main; CI run 47355693788 passed, deploy skipped). Search hitAt5 9/10 against
+    threshold 8; decisions.md section GATE-M1 signed off. Deployment (PAGES_ENABLED) stays off and the first public
+    release is Max''s call. T-017 and T-019 (M1-metrics gate) stay open.'
 - id: T-020
   phase: M2
   title: Browser model test; Max chooses the model (R12)
@@ -543,3 +572,9 @@ history:
 - date: '2026-12-04'
   task: T-016
   change: status review → done
+- date: '2026-12-04'
+  task: T-013
+  change: evidence +2; status review → done
+- date: '2026-12-04'
+  task: M1.G
+  change: evidence +3; status todo → done

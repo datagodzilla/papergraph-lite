@@ -48,6 +48,8 @@ One line per decision, linking its spec (`docs/specs/SPEC-NNN-*.md`). Record gat
 | [SPEC-011](../docs/specs/SPEC-011-publish-search-with-metrics-off.md) | 2026-12-04 | **Max (DECISION-METRICS-E2E-SWITCHON-20261204):** "Second test build" for AC6. CI builds the site twice: the normal build (`SHOW_METRICS` false) is the one tested with the new switch-off checks and the one deployed; a test-only build with metrics on runs today's metric browser tests unchanged. A test-only build flag turns metrics on, and the switch-off checks on the deployed build fail if it is set there. `SHOW_METRICS` in `web/lib/config.ts` stays `false` |
 | [SPEC-011](../docs/specs/SPEC-011-publish-search-with-metrics-off.md) | 2026-12-04 | **Max (DECISION-TRACKER-SPEC011-TASKS-20261204):** "Agent adds both". The project-tracker agent adds two M1 tasks, status todo: the `SHOW_METRICS` switch (SPEC-011 AC1 to AC7) and the M1-metrics gate (SPEC-011 D2, D6, D7). No points count until done |
 | [SPEC-011](../docs/specs/SPEC-011-publish-search-with-metrics-off.md) | 2026-12-04 | **Max (DECISION-M1G-DEPS-20261204):** "Move T-017 to T-019": M1.G depends on T-010, T-016 and T-018 (search plus the metrics-off switch, D1); T-017 stays a dependency of T-019 only. T-010 "Keep as is": stays on M1.G, judged on its search evidence; the metric labels count as dev-set work under T-019. "Yes, add M1-metrics gate": T-019 is shown as its own gate, M1-metrics, status todo (D2) |
+| [SPEC-011](../docs/specs/SPEC-011-publish-search-with-metrics-off.md) | 2026-12-04 | **Max (DECISION-M1-PICKFIRST-20261204):** "Pick and freeze first". Under D6 the third set is picked and frozen before any `metrics.ts` change; the picker gains a repeatable `--exclude-pmids` option (test-first, reviewed) so it can skip the second set as well as the development labels. The N2 and "type 2 diabetes" fixes wait until the freeze is committed |
+| [SPEC-011](../docs/specs/SPEC-011-publish-search-with-metrics-off.md) | 2026-12-04 | **Third set frozen (FREEZE-METRIC-TESTSET3-20261204):** Max ran `npm run pick:test-pmids -- --exclude-pmids ../eval/metric_test_pmids.json --out ../eval/metric_test3_pmids.json` in their own terminal at 09:38 EST (the sandbox can't reach PubMed, [ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md)). 30 PMIDs, round-robin per SPEC-010 D2a, skipping the 30 development labels and the 30 PMIDs of `metric_test_pmids.json`; 0 overlap with the second set. `eval/metric_test3_pmids.json` sha256 `724a275f31a0805e92028d869335fa37a15f024ba3349999735d4821167c18d1`. Recorded at 09:41 EST; `web/lib/evidence/metrics.ts` last committed 06:52 EST, unchanged since (D6). The file must not change; Max labels these 30 blind, and the labels file is frozen by sha256 before the one M1-metrics gate run (D7) |
 
 ### GATE-M0 signed off
 
@@ -66,3 +68,16 @@ Still open after sign-off (the sign-off doesn't answer these):
 - LangGraph and the AC2 `LANGSMITH` scan, before Task 9
 
 CI hasn't run on GitHub.
+
+### GATE-M1 signed off
+
+**2026-12-04 09:41 EST, by Max:** "Sign off after the push" (chosen in the build session's fix-it round, on the condition that the day's two commits were pushed and CI passed; both held at 09:40). Gate as defined by SPEC-011 D1: the search threshold plus AC3–AC6 and AC8–AC10 with metrics off. Evidence at sign-off:
+- Search: `eval/results/score-search-2026-12-04T09-29-28Z-rescore.json`, hitAt5 9/10 against the threshold of 8.
+- Dependencies done on Max's words: T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
+- CI on GitHub: run 47350059692 (the SPEC-011 switch and the ISSUE-015 fix) and run 47355693788 (head `8218429`), both with `web` and `python` passing; `deploy` skipped because `PAGES_ENABLED` is off.
+- T-013 "Done as built" (Max, same round): the highlights, criteria and study type stand as built; metric value quality belongs to T-019 and ISSUE-014.
+
+Still open after sign-off (the sign-off doesn't answer these):
+- The M1-metrics gate (T-019): third set frozen (FREEZE-METRIC-TESTSET3-20261204), labels, the N2 and "type 2 diabetes" fixes, then one gate run. `SHOW_METRICS` stays `false` until it passes.
+- T-017.
+- The first public release: deployment (`PAGES_ENABLED`) stays off until Max decides.
