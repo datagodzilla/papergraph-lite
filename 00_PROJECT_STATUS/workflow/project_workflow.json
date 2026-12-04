@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "PaperGraph Lite build workflow: one loop, spec to sign-off",
+    "output": "00_PROJECT_STATUS/workflow/PROJECT_WORKFLOW.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "lanes": [
+    { "id": "max", "label": "Max: approval gates", "variant": "exception" },
+    { "id": "build", "label": "Claude Code: build" },
+    { "id": "check", "label": "Checks and CI" },
+    { "id": "records", "label": "Records and sync" }
+  ],
+  "phases": [
+    { "id": "spec", "label": "Spec first", "fromCol": 0, "toCol": 0 },
+    { "id": "tdd", "label": "Test first", "fromCol": 1, "toCol": 2, "variant": "emphasis" },
+    { "id": "verify", "label": "Verify, commit, push", "fromCol": 3, "toCol": 4 },
+    { "id": "record", "label": "Record and sign off", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["draft", "accept", "red", "green", "local", "commit", "ci", "sync", "signoff"],
+  "nodes": [
+    { "id": "draft", "lane": "build", "col": 0, "type": "backend", "label": "Draft spec", "sublabel": "SPEC-NNN, options" },
+    { "id": "accept", "lane": "max", "col": 0, "type": "security", "label": "Accept spec", "sublabel": "only Max approves", "tag": "gate" },
+    { "id": "red", "lane": "build", "col": 1, "type": "backend", "label": "Failing test", "sublabel": "red, right reason" },
+    { "id": "green", "lane": "build", "col": 2, "type": "backend", "label": "Least code", "sublabel": "green, then review", "tag": "reviewer agent" },
+    { "id": "issue", "lane": "records", "col": 2, "type": "database", "label": "Issue log", "sublabel": "00_LOGS/ISSUE-NNN" },
+    { "id": "local", "lane": "check", "col": 3, "type": "backend", "label": "Local checks", "sublabel": "vitest, tsc, eslint, pytest" },
+    { "id": "commit", "lane": "max", "col": 4, "type": "security", "label": "Commit and push", "sublabel": "check-committed first", "tag": "gate" },
+    { "id": "ci", "lane": "check", "col": 4, "type": "cloud", "label": "GitHub Actions", "sublabel": "2 builds, browser tests" },
+    { "id": "deploy", "lane": "check", "col": 5, "type": "cloud", "label": "Pages deploy", "sublabel": "web/out, metrics off" },
+    { "id": "sync", "lane": "records", "col": 5, "type": "backend", "label": "Progress sync", "sublabel": "status, docs, tracker, hub" },
+    { "id": "signoff", "lane": "max", "col": 5, "type": "security", "label": "Task sign-off", "sublabel": "\"T-0NN done\" in session", "tag": "gate" }
+  ],
+  "edges": [
+    { "id": "to-accept", "from": "draft", "to": "accept", "label": "stop and ask", "variant": "security" },
+    { "id": "accepted", "from": "accept", "to": "red", "label": "accepted", "variant": "emphasis" },
+    { "id": "red-green", "from": "red", "to": "green", "variant": "emphasis" },
+    { "id": "log-issue", "from": "green", "to": "issue", "label": "2+ attempts", "variant": "dashed", "role": "branch" },
+    { "id": "green-local", "from": "green", "to": "local", "variant": "emphasis" },
+    { "id": "local-commit", "from": "local", "to": "commit", "label": "hand command", "variant": "emphasis" },
+    { "id": "commit-ci", "from": "commit", "to": "ci", "label": "push", "variant": "emphasis" },
+    { "id": "ci-deploy", "from": "ci", "to": "deploy", "label": "PAGES_ENABLED", "variant": "dashed", "role": "branch" },
+    { "id": "ci-sync", "from": "ci", "to": "sync", "label": "green", "variant": "emphasis" },
+    { "id": "sync-signoff", "from": "sync", "to": "signoff", "label": "evidence", "variant": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Max's gates (CLAUDE.md)",
+      "items": [
+        "Accepting a spec or a decision spec",
+        "Every git command, the push and turning on deployment",
+        "Anything that costs money; lowering a threshold or skipping a test",
+        "Each task and milestone gate, in Max's own words"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Done means evidence",
+      "items": [
+        "Implementer and reviewer subagents; agents never run git",
+        "make check-committed tests exactly what is committed",
+        "Browser tests run only in CI or Max's terminal",
+        "The tracker agent records a task only on Max's sign-off"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Records",
+      "items": [
+        "Problems taking 2+ attempts go to 00_LOGS/",
+        "Sync refreshes status, docs, ETL log, tracker and this hub",
+        "Metric gate is separate: M1-metrics (SPEC-011 D2)"
+      ]
+    }
+  ]
+}

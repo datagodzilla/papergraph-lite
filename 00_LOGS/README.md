@@ -124,8 +124,8 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-011](ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) | 2026-12-02 | M1 | tooling | The score scripts can't start under npm run in the sandbox | workaround | The tsx CLI opens a local socket the sandbox blocks | |
 | [ISSUE-012](ISSUE-012_check-css-passes-on-its-own-text_12032026.md) | 2026-12-03 | M1 | build | `check:css` passes on its own text | resolved | Tailwind generated classes from the check script and its test | |
 | [ISSUE-013](ISSUE-013_browser-tests-find-two-alerts_12032026.md) | 2026-12-03 | M1 | test | Five browser tests find two alerts on the page | resolved | The unscoped `getByRole("alert")` also matched the Next.js route announcer outside `<main>` | 15f478c |
-| [ISSUE-014](ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) | 2026-12-04 | M1 | eval | The metrics eval misses half the labelled values (precision 0.897, recall 0.530) | open | Not proved; likely value shapes the strict rules don't accept | |
-| [ISSUE-015](ISSUE-015_check-committed-fails-on-the-spec011-commit_12042026.md) | 2026-12-04 | M1 | test | `check-committed` fails on the SPEC-011 commit | workaround | The new CI step `npm run build:metrics-on` isn't on the web job's command list in `tests/workflows.test.ts` | |
+| [ISSUE-014](ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) | 2026-12-04 | M1 | eval | The metrics eval misses half the labelled values (precision 0.897, recall 0.530) | workaround | Not proved; likely value shapes the strict rules don't accept | |
+| [ISSUE-015](ISSUE-015_check-committed-fails-on-the-spec011-commit_12042026.md) | 2026-12-04 | M1 | test | `check-committed` fails on the SPEC-011 commit | resolved | The new CI step `npm run build:metrics-on` isn't on the web job's command list in `tests/workflows.test.ts` | c3fc2b7 |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

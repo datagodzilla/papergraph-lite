@@ -11,6 +11,12 @@
 # private, hand-made pages kept out of the public repository (DECISION-HUB-20261201)
 /00_PROJECT_STATUS/archive/
 
+# Archify receipts record absolute local paths; only the JSON source and the page are committed
+/00_PROJECT_STATUS/workflow/*.delivery.json
+/00_PROJECT_STATUS/workflow/*.finalize.json
+/00_PROJECT_STATUS/workflow/*.finalize-summary.json
+/00_PROJECT_STATUS/workflow/*.browser-check.json
+
 # secrets
 .env
 .env.*

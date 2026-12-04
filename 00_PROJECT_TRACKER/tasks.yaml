@@ -143,9 +143,10 @@ tasks:
   title: Question set (10), and metric labels for 30 abstracts
   owner: Max (datagodzilla)
   points: 2
-  status: in_progress
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-01'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-000
   evidence:
@@ -161,8 +162,7 @@ tasks:
     ref: eval/results/score-search-2026-12-04T09-29-28Z-rescore.json
   - kind: file
     ref: eval/results/score-metrics-2026-12-04T09-29-41Z.json
-  next_action: 'Part 1 done: Max''s 10 M1 questions frozen in eval/questions.json (commit 757b9bf, 2026-12-01, before
-    any scoring run). Still to do: 30 metric labels (eval/metric_labels.json) and relevance ratings after score:search'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-010 done''. Max''s 10 M1 questions frozen in eval/questions.json (commit 757b9bf, 2026-12-01, before any scoring run); eval/relevance.json and the score-search rescore and score-metrics results of 2026-12-04 are recorded as evidence.'
 - id: T-011
   phase: M1
   title: Input and scope guards (R16, AC9)
@@ -241,9 +241,10 @@ tasks:
   title: Results screen, table and citation counts (R7, R8, AC8)
   owner: Claude
   points: 3
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-01'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-013
   evidence:
@@ -251,17 +252,25 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: Plan Task 9 passed its agent reviews on 2026-12-01 after 2 fix rounds (graph, iCite with SPEC-005
-    time limit, results screen; SPEC-006 option B). 319 unit tests pass (2 check-css failures belong to Max's fix).
-    Browser tests not run yet (CI or Max). Max reviews at the M1 gate
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47350059692
+    expect: '200'
+  - kind: file
+    ref: web/e2e/results.spec.ts
+  - kind: file
+    ref: web/e2e/metrics-off.spec.ts
+  - kind: file
+    ref: web/tests/results-components.test.ts
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-014 done''. Plan Task 9 passed agent reviews (2 fix rounds); results.spec.ts green in CI runs 47307774524 and 47350059692. Under SPEC-011 the shipped table has Rank, Title, Year, Study type and Citations (no Sample size or Metrics columns until the M1-metrics gate, T-019).'
 - id: T-015
   phase: M1
   title: Diagnostics panel and privacy notice (R17, R22, AC10)
   owner: Claude
   points: 1
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-01'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-014
   evidence:
@@ -269,18 +278,16 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: 'Plan Task 10 passed its agent reviews on 2026-12-01 after 2 fix rounds: local diagnostics with per-node
-    timings and check codes (R22, ruling R20), privacy notice (R17), SPEC-004 data-notice footer. 340 unit tests
-    pass (2 check-css failures belong to Max''s fix). Browser tests (AC10, AC21) not run yet. Max reviews at the
-    M1 gate'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-015 done''. Plan Task 10 passed its agent reviews on 2026-12-01 after 2 fix rounds: local diagnostics with per-node timings and check codes (R22), privacy notice (R17); CI run 47307774524 at commit 2909678.'
 - id: T-016
   phase: M1
   title: Scoring scripts for the M1 thresholds
   owner: Claude
   points: 1
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-02'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-015
   evidence:
@@ -288,9 +295,7 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: Plan Task 11 passed its agent reviews on 2026-12-02 (scoring library, score:search and score:metrics
-    with tsx 4.23.15, eval/schema.md; exactly 10 questions, question-set fingerprint, no article text or local paths
-    saved). 399 unit tests. Max runs Step 5 (live labelled scoring) for the M1 gate
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-016 done''. Plan Task 11 passed its agent reviews on 2026-12-02: scoring library, score:search and score:metrics, eval/schema.md; CI run 47307774524 at commit 2909678.'
 - id: M1.G
   phase: M1
   title: 'M1 gate: the search threshold is met and AC3 to AC6 and AC8 to AC10 pass with metrics off (SPEC-011 D1),
@@ -439,14 +444,28 @@ tasks:
   title: 'SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7)'
   owner: Claude
   points: 2
-  status: in_progress
+  status: done
   added: '2026-12-04'
   actual_start: '2026-12-04'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-013
   - T-014
-  next_action: Implementer building it (2026-12-04). Spec docs/specs/SPEC-011-publish-search-with-metrics-off.md.
-    Done when AC1 to AC7 tests pass and review is clean; no evidence yet
+  evidence:
+  - kind: git
+    ref: e7047ac
+  - kind: git
+    ref: c3fc2b7
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47350059692
+    expect: '200'
+  - kind: file
+    ref: docs/specs/SPEC-011-publish-search-with-metrics-off.md
+  - kind: file
+    ref: 00_LOGS/ISSUE-015_check-committed-fails-on-the-spec011-commit_12042026.md
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-018 done''. AC1 to AC7 built test-first
+    and reviewed (Approved); check-committed OK on c3fc2b7; CI run 47350059692 green. Browser tests ran only in
+    CI.'
 - id: T-019
   phase: M1
   title: 'M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256
@@ -509,3 +528,18 @@ history:
 - date: '2026-12-04'
   task: T-012
   change: evidence +5; status review → done
+- date: '2026-12-04'
+  task: T-018
+  change: evidence +5; status in_progress → done
+- date: '2026-12-04'
+  task: T-014
+  change: evidence +4; status review → done
+- date: '2026-12-04'
+  task: T-010
+  change: status in_progress → done
+- date: '2026-12-04'
+  task: T-015
+  change: status review → done
+- date: '2026-12-04'
+  task: T-016
+  change: status review → done

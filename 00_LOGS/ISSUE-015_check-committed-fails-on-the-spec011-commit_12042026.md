@@ -2,15 +2,15 @@
 id: ISSUE-015
 title: check-committed fails on the SPEC-011 commit
 created: 2026-12-04 07:31 EST
-status: workaround
+status: resolved
 milestone: M1
 area: test
 workflow_step: ci
 task: T-018
 spec: SPEC-011
 command: make check-committed
-resolved:
-commit:
+resolved: 2026-12-04
+commit: c3fc2b7
 pinned_by: web/tests/workflows.test.ts
 concepts:
   - pinned CI command list
@@ -113,8 +113,11 @@ npx tsc --noEmit                         ok
 npx eslint .                             ok
 ```
 
-`make check-committed` on the follow-up commit: *not checked yet (Max's terminal).* The tests that pin it are "runs no other shell command" and "builds the metrics-on test site under the repository path" in `web/tests/workflows.test.ts`.
+Max ran `make check-committed` on the follow-up commit c3fc2b7 in their own terminal: `check-committed: OK`. After the push, GitHub Actions run 47350059692 on c3fc2b7 passed every step of the `python` and `web` jobs, including "Unit tests", "Build the metrics-on test site", "Build under the repository path" and "Browser tests" (both Playwright projects, metrics-off and metrics-on). The run before it, 47349618202 on e7047ac, had failed at "Unit tests" ("runs no other shell command"), and its deploy job was skipped: e7047ac was first pushed on its own at 09:01 EST, before the fix was committed, so CI saw the same failure `check-committed` had caught locally. Nothing went live, because deployment isn't turned on yet. The tests that pin it are "runs no other shell command" and "builds the metrics-on test site under the repository path" in `web/tests/workflows.test.ts`.
 
 ## Takeaways
 
-*To fill on close.*
+- A pinned list of CI commands is a feature, not friction: it caught an approved CI change that the test file hadn't been told about. When `ci.yml` changes, update `tests/workflows.test.ts` in the same change.
+- Test evidence counts only if it was run after the last edit. "652 passed" was true when it was taken and false by the time it was reported.
+- A reviewer reading a diff that touches `ci.yml` should open the tests that read `ci.yml`, not only the code the brief names.
+- `make check-committed` did its job: it stopped the commit before CI did, on a clean copy of exactly what was committed.

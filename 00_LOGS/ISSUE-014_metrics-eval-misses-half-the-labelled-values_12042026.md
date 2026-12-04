@@ -2,7 +2,7 @@
 id: ISSUE-014
 title: The metrics eval misses half the labelled values
 created: 2026-12-04 04:35 EST
-status: open
+status: workaround
 milestone: M1
 area: eval
 workflow_step: eval-harness
@@ -100,6 +100,8 @@ The checks, in the order they were run:
 ## Resolution
 
 *In progress (2026-12-04 06:51 EST).* SPEC-010's rule fixes went through two reviewed fix rounds; the round-2 rules are the extractor of record (SPEC-011 D5a) with two findings still open, N2 and the "type 2 diabetes" precision bug, to be fixed in the M1-metrics round. The M1 gate failed on the frozen test set (step 5). Max accepted SPEC-011: metrics are switched off (`SHOW_METRICS = false`) so search can ship, and metrics get their own gate on a third set Max labels. When the switch is built and merged this entry moves to `workaround`; it closes only when M1-metrics passes.
+
+*Workaround in place (2026-12-04 09:06 EST).* The switch is merged and green: commits e7047ac (SPEC-011) and c3fc2b7 (ISSUE-015), GitHub Actions run 47350059692 passed, including the metrics-off browser checks against the deployed build. Search ships with metrics hidden. What remains is the M1-metrics round (T-019): fix N2 and the "type 2 diabetes" precision bug, score the third set Max labels, and close this entry only if precision is at least 0.95 and recall at least 0.70.
 
 ## Verification
 
