@@ -11,14 +11,14 @@ Here is where the project stands on 2026-12-04:
 | Measure | Value |
 | -- | -- |
 | Status | **GREEN** |
-| Complete (points) | 18.0% (9 of 50) |
-| Complete (tasks) | 22.2% (6 of 27) |
-| In progress or review | 8 |
+| Complete (points) | 25.9% (14 of 54) |
+| Complete (tasks) | 27.6% (8 of 29) |
+| In progress or review | 7 |
 | Blocked | 0 |
 | Overdue | 0 |
-| Gates passed | M0 exit gate (1 of 5 gate tasks) |
+| Gates passed | M0 exit gate (1 of 6 gate tasks) |
 | Baseline finish | None (baseline v1, **proposed**) |
-| Forecast finish | 2026-12-01 (+0 days) |
+| Forecast finish | 2026-12-04 (+0 days) |
 
 ## Needs attention
 
@@ -42,6 +42,9 @@ gantt
   Build the site shell and move the reused :done, T-003, 2026-12-01, 2026-12-02
   CI and deploy workflows, with deployment :done, T-004, 2026-12-01, 2026-12-02
   M0 gate  AC1 and AC2 pass, and CI's comm :done, M0_G, 2026-12-01, 2026-12-02
+  section M1 Live search
+  Input and scope guards (R16, AC9) :done, T-011, 2026-12-01, 2026-12-05
+  PubMed client, query rules and parser (R :done, T-012, 2026-12-01, 2026-12-05
 ```
 
 ## Checklist
@@ -55,17 +58,19 @@ gantt
 - [x] **T-004** CI and deploy workflows, with deployment off; remove the template's Python app (D12, AC18) · Claude · 2 pts · done 2026-12-01
 - [x] **M0.G** M0 gate: AC1 and AC2 pass, and CI's commands pass on Max's Mac · Max (datagodzilla) · 1 pts · done 2026-12-01 · gate M0 exit gate
 
-### M1 Live search (0/18 points · gates M1 exit gate)
+### M1 Live search (5/22 points · gates M1 exit gate)
 
 - [ ] **T-010** Question set (10), and metric labels for 30 abstracts **[in progress]** · Max (datagodzilla) · 2 pts · unscheduled
-- [ ] **T-011** Input and scope guards (R16, AC9) **[review]** · Claude · 2 pts · unscheduled
-- [ ] **T-012** PubMed client, query rules and parser (R1, R2, R9, R19, AC3 to AC5) **[review]** · Claude · 3 pts · unscheduled
+- [x] **T-011** Input and scope guards (R16, AC9) · Claude · 2 pts · done 2026-12-04
+- [x] **T-012** PubMed client, query rules and parser (R1, R2, R9, R19, AC3 to AC5) · Claude · 3 pts · done 2026-12-04
 - [ ] **T-013** Highlights, metrics, criteria and study type (R3 to R6, AC6, AC7) **[review]** · Claude · 3 pts · unscheduled
 - [ ] **T-014** Results screen, table and citation counts (R7, R8, AC8) **[review]** · Claude · 3 pts · unscheduled
 - [ ] **T-015** Diagnostics panel and privacy notice (R17, R22, AC10) **[review]** · Claude · 1 pts · unscheduled
 - [ ] **T-016** Scoring scripts for the M1 thresholds **[review]** · Claude · 1 pts · unscheduled
-- [ ] **M1.G** M1 gate: SPEC-001 section 6 M1 thresholds are met, AC3 to AC10 pass, and Max decides on the first release · Max (datagodzilla) · 1 pts · unscheduled · gate M1 exit gate
+- [ ] **M1.G** M1 gate: the search threshold is met and AC3 to AC6 and AC8 to AC10 pass with metrics off (SPEC-011 D1), and Max decides on the first release · Max (datagodzilla) · 1 pts · unscheduled · gate M1 exit gate
 - [ ] **T-017** SPEC-010: metric rules fixed on the dev set, and Max's blind labels for the 30 frozen test abstracts **[in progress]** · Max (datagodzilla) · 2 pts · unscheduled
+- [ ] **T-018** SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7) **[in progress]** · Claude · 2 pts · unscheduled
+- [ ] **T-019** M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) · Max (datagodzilla) · 2 pts · unscheduled · gate M1-metrics gate
 
 ### M2 Cited answer (0/11 points · gates M2 exit gate)
 

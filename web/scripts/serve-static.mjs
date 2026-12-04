@@ -5,7 +5,8 @@ import { extname, join, resolve, sep } from "node:path";
 
 const BASE = "/papergraph-lite/";
 const PORT = Number(process.env.PORT ?? 3100);
-const OUT = resolve(process.cwd(), "out");
+// SERVE_DIR picks the build to serve: "out" is the deployed build, "out-metrics-on" the test-only one (SPEC-011).
+const OUT = resolve(process.cwd(), process.env.SERVE_DIR ?? "out");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -46,4 +47,4 @@ createServer(async (req, res) => {
   } catch {
     send(res, 404, "not found");
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`serving out/ at http://127.0.0.1:${PORT}${BASE}`));
+}).listen(PORT, "127.0.0.1", () => console.log(`serving ${OUT} at http://127.0.0.1:${PORT}${BASE}`));

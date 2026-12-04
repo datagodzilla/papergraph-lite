@@ -8,6 +8,7 @@
  *   3 invalid input, or an internal error (nothing is scored, no file is written)
  * A PubMed outage during score:search is a failed search (saved, exit 1); during score:metrics it exits 3.
  */
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 import { extractMetrics } from "@/lib/evidence/metrics";
@@ -53,18 +54,26 @@ export interface CliOutcome {
 
 const invalid = (message: string): CliOutcome => ({ exitCode: 3, lines: [`Cannot score: ${message}`], outPath: null });
 
-async function readJson(fs: FsLike, path: string, what: string, optional = false): Promise<unknown> {
+/** The file's text and its parsed JSON; `text` is null for an optional file that does not exist. */
+async function readJsonText(fs: FsLike, path: string, what: string, optional = false): Promise<{ value: unknown; text: string | null }> {
   const text = await fs.readTextIfExists(path);
   if (text === null) {
-    if (optional) return [];
+    if (optional) return { value: [], text: null };
     throw new ScoreInputError(`${what} not found at ${path}`);
   }
   try {
-    return JSON.parse(text);
+    return { value: JSON.parse(text), text };
   } catch {
     throw new ScoreInputError(`${what} at ${path} is not valid JSON`);
   }
 }
+
+async function readJson(fs: FsLike, path: string, what: string, optional = false): Promise<unknown> {
+  return (await readJsonText(fs, path, what, optional)).value;
+}
+
+/** SPEC-011 D7: sha256 (hex) of a file's content as read, so a gate run can show which inputs it used. */
+const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
 
 /** 2026-12-02T15:30:45.123Z -> 2026-12-02T15-30-45Z, safe in a file name. */
 function stamp(d: Date): string {
@@ -152,12 +161,21 @@ function foundFrom(records: PubmedRecord[]): FoundMetric[] {
 }
 
 export async function runMetricsScoring(
-  opts: { labelsPath: string; outDir: string; recordsXmlPath?: string },
+  opts: { labelsPath: string; outDir: string; recordsXmlPath?: string; pmidsPath?: string },
   deps: RunDeps,
 ): Promise<CliOutcome> {
   let labels;
+  let labelsSha256 = "";
+  let pmidsSha256: string | null = null;
   try {
-    labels = parseLabels(await readJson(deps.fs, opts.labelsPath, "labels file"));
+    const read = await readJsonText(deps.fs, opts.labelsPath, "labels file");
+    labelsSha256 = sha256(read.text ?? "");
+    labels = parseLabels(read.value);
+    if (opts.pmidsPath) {
+      const pmids = await deps.fs.readTextIfExists(opts.pmidsPath);
+      if (pmids === null) throw new ScoreInputError(`PMID list not found at ${opts.pmidsPath}`);
+      pmidsSha256 = sha256(pmids);
+    }
   } catch (e) {
     if (e instanceof ScoreInputError) return invalid(e.message);
     throw e;
@@ -186,7 +204,7 @@ export async function runMetricsScoring(
   const outPath = `${opts.outDir}/score-metrics-${stamp(deps.now())}.json`;
   await deps.fs.writeText(
     outPath,
-    JSON.stringify(buildMetricsResult({ date: deps.now().toISOString(), found, score, missingPmids }), null, 2) + "\n",
+    JSON.stringify({ ...buildMetricsResult({ date: deps.now().toISOString(), found, score, missingPmids }), labelsSha256, pmidsSha256 }, null, 2) + "\n",
   );
 
   const [pn, pd] = METRICS_THRESHOLD.precision;
@@ -195,6 +213,8 @@ export async function runMetricsScoring(
     `Metrics: ${score.papers} labelled abstracts, ${score.labelled} labelled values, ${score.found} values shown.`,
     `Precision (shown values that are correct): ${fixed(score.precision)} (${score.correct} of ${score.found}).`,
     `Recall (labelled values found): ${fixed(score.recall)} (${score.correct} of ${score.labelled}).`,
+    `Label file sha256: ${labelsSha256}`,
+    pmidsSha256 === null ? "PMID list: none given" : `PMID list sha256: ${pmidsSha256}`,
     `Threshold (SPEC-001 §6): on ${METRICS_THRESHOLD.abstracts} abstracts, precision at least ${pn / pd} and recall at least ${rn / rd}.`,
   ];
   if (missingPmids.length > 0) lines.push(`PubMed returned no record for: ${missingPmids.join(", ")}`);

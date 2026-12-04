@@ -50,6 +50,14 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm run test
+      # Test-only build with the metrics switch on (NEXT_PUBLIC_TEST_SHOW_METRICS=1), moved to web/out-metrics-on.
+      # It is never uploaded or deployed. It lets the metric browser tests keep running (SPEC-011 AC6).
+      - name: Build the metrics-on test site
+        run: npm run build:metrics-on
+        env:
+          NEXT_PUBLIC_BASE_PATH: /papergraph-lite
+      # The normal build, into web/out: the one that is deployed. The metrics-off browser tests run against it,
+      # so a deployed build with metrics on fails CI before the deploy job.
       - name: Build under the repository path
         run: npm run build
         env:

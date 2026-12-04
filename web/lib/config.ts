@@ -26,3 +26,15 @@ export const REQUEST_TIMEOUT_S = 15;
 export const RETRY_BACKOFF_MS = 1000;
 /** Sent as `tool=` on every E-utilities request (SPEC-004 D1). Never send `email` or `api_key`. */
 export const NCBI_TOOL = "papergraph-lite";
+
+/** SPEC-011 D3: paper metrics are off. Changes only by a decision row that names a passing M1-metrics result file. */
+export const SHOW_METRICS: boolean = false;
+
+/**
+ * Whether the graph and the results screen use metrics. The one place that reads the test-only build flag
+ * NEXT_PUBLIC_TEST_SHOW_METRICS=1, which the browser-test build and the unit tests set (SPEC-011, AC6). Never set it
+ * for a deployed build: the metrics-off browser tests run against that build and fail if metrics are on.
+ */
+export function metricsShown(): boolean {
+  return SHOW_METRICS || process.env.NEXT_PUBLIC_TEST_SHOW_METRICS === "1";
+}

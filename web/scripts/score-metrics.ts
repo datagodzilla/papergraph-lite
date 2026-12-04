@@ -6,7 +6,9 @@
  *   npm run score:metrics -- --records-xml <efetch.xml>
  *                                               # offline: read the records from a saved efetch file
  *
- * Options: --labels <file> --records-xml <file> --out-dir <folder>
+ * Options: --labels <file> --records-xml <file> --out-dir <folder> --pmids <file>
+ *   --pmids names the frozen PMID list; it is only hashed. The run prints and saves the sha256 of the label file
+ *   and of the PMID list (SPEC-011 D7). A missing --pmids file is exit 3.
  * Exit codes: 0 pass, 1 threshold missed, 2 incomplete, 3 invalid input or PubMed unreachable.
  */
 import { parseArgs } from "node:util";
@@ -20,10 +22,11 @@ async function main(): Promise<void> {
       labels: { type: "string", default: "../eval/metric_labels.json" },
       "records-xml": { type: "string" },
       "out-dir": { type: "string", default: "../eval/results" },
+      pmids: { type: "string" },
     },
     strict: true,
   });
-  finish(await runMetricsScoring({ labelsPath: values.labels, outDir: values["out-dir"], recordsXmlPath: values["records-xml"] }, nodeDeps()));
+  finish(await runMetricsScoring({ labelsPath: values.labels, outDir: values["out-dir"], recordsXmlPath: values["records-xml"], pmidsPath: values.pmids }, nodeDeps()));
 }
 
 main().catch((e: unknown) => {

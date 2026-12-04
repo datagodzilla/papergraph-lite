@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph/web";
 
-import { RECURSION_LIMIT, SENTENCES_PER_PAPER } from "@/lib/config";
+import { RECURSION_LIMIT, SENTENCES_PER_PAPER, metricsShown } from "@/lib/config";
 import { criteriaSentences } from "@/lib/evidence/criteria";
 import { highlightTerms, topSentences } from "@/lib/evidence/highlight";
 import { extractMetrics, type Metric } from "@/lib/evidence/metrics";
@@ -84,11 +84,18 @@ type Client = Pick<PubmedClient, "search" | "fetchRecords">;
  */
 export async function runSearch(
   input: { question: string; query?: string },
-  deps: { client: Client; /** Clock in ms; tests inject one. */ now?: () => number },
+  deps: {
+    client: Client;
+    /** Clock in ms; tests inject one. */
+    now?: () => number;
+    /** SPEC-011: with false, `extract` never reads metrics. Defaults to metricsShown(). */
+    showMetrics?: boolean;
+  },
   signal?: AbortSignal,
 ): Promise<SearchOutcome> {
   const { client } = deps;
   const now = deps.now ?? (() => performance.now());
+  const showMetrics = deps.showMetrics ?? metricsShown();
   const timings: NodeTiming[] = [];
   /** Wraps a node so its time is saved, even if it throws. */
   const timed =
@@ -165,7 +172,7 @@ export async function runSearch(
             sentences,
             top: topSentences(sentences, terms, SENTENCES_PER_PAPER),
             criteria: criteriaSentences(sentences),
-            metrics: extractMetrics(sentences),
+            metrics: showMetrics ? extractMetrics(sentences) : [],
           };
         }),
       };

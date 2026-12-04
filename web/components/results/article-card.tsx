@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
+import { metricsShown } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
 
 export function pubmedUrl(pmid: string): string {
@@ -18,10 +19,13 @@ export function ArticleCard({
   article: a,
   terms,
   citationsPending,
+  showMetrics = metricsShown(),
 }: {
   article: ArticleView;
   terms: string[];
   citationsPending: boolean;
+  /** SPEC-011: with false the card has no Metrics section at all. */
+  showMetrics?: boolean;
 }) {
   const r = a.record;
   const byId = new Map(a.sentences.map((s) => [s.id, s]));
@@ -66,23 +70,25 @@ export function ArticleCard({
             </ul>
           )}
         </section>
-        <section aria-label="Metrics">
-          <h3 className="font-medium">Metrics</h3>
-          {a.metrics.length === 0 ? (
-            <p className="text-muted-foreground">Not stated in the abstract</p>
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {a.metrics.map((m, i) => (
-                <li key={`${m.sentenceId}-${i}`}>
-                  <strong>{metricLabel(m)}</strong>
-                  <span className="block text-xs text-muted-foreground">
-                    From the abstract: <q>{byId.get(m.sentenceId)?.text ?? m.raw}</q>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        {showMetrics ? (
+          <section aria-label="Metrics">
+            <h3 className="font-medium">Metrics</h3>
+            {a.metrics.length === 0 ? (
+              <p className="text-muted-foreground">Not stated in the abstract</p>
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {a.metrics.map((m, i) => (
+                  <li key={`${m.sentenceId}-${i}`}>
+                    <strong>{metricLabel(m)}</strong>
+                    <span className="block text-xs text-muted-foreground">
+                      From the abstract: <q>{byId.get(m.sentenceId)?.text ?? m.raw}</q>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
         {a.criteria.length > 0 ? (
           <section aria-label="Criteria">
             <h3 className="font-medium">Possible inclusion or exclusion criteria</h3>

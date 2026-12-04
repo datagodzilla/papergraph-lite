@@ -168,9 +168,10 @@ tasks:
   title: Input and scope guards (R16, AC9)
   owner: Claude
   points: 2
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-01'
+  actual_finish: '2026-12-04'
   depends_on:
   - M0.G
   evidence:
@@ -180,17 +181,27 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: 'Plan Task 4 passed its agent reviews on 2026-12-01 (web/lib/guards/, 74 guard tests; 121/121 unit
-    tests). Ruling R14: only survival and prognos* need a personal word. The end-to-end AC9 check (no requests)
-    comes with the UI wiring. Max reviews at the M1 gate'
+  - kind: file
+    ref: web/tests/guards/input.test.ts
+  - kind: file
+    ref: web/tests/guards/scope.test.ts
+  - kind: file
+    ref: web/e2e/guards.spec.ts
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47329765684
+    expect: '200'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-011 done''. Evidence sheet he reviewed:
+    input.test.ts and scope.test.ts 98 passed; e2e/guards.spec.ts 4 tests green in CI runs 47307774524 and 47329765684;
+    agent review of plan Task 4 on 2026-12-01'
 - id: T-012
   phase: M1
   title: PubMed client, query rules and parser (R1, R2, R9, R19, AC3 to AC5)
   owner: Claude
   points: 3
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-01'
+  actual_finish: '2026-12-04'
   depends_on:
   - T-011
   evidence:
@@ -198,8 +209,21 @@ tasks:
     ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47307774524
   - kind: git
     ref: '2909678'
-  next_action: Plan Tasks 5 and 6 passed their agent reviews on 2026-12-01 (query rules, client, parser; SPEC-004
-    AC19; AC20 check in e2e/network.spec.ts, not run yet). 179/179 unit tests. Max reviews at the M1 gate
+  - kind: file
+    ref: web/tests/pubmed/query.test.ts
+  - kind: file
+    ref: web/tests/pubmed/parse.test.ts
+  - kind: file
+    ref: web/tests/pubmed/client.test.ts
+  - kind: file
+    ref: web/e2e/network.spec.ts
+  - kind: url
+    ref: https://github.com/datagodzilla/papergraph-lite/actions/runs/47329765684
+    expect: '200'
+  next_action: 'Done 2026-12-04 on Max''s statement in the build session: ''T-012 done''. Evidence sheet he reviewed:
+    web/tests/pubmed/ 74 passed; e2e/network.spec.ts 2 tests green in CI runs 47307774524 and 47329765684; agent
+    reviews of plan Tasks 5 and 6 on 2026-12-01; Max''s score:search run on 2026-12-04, 10 of 10 questions returned
+    results'
 - id: T-013
   phase: M1
   title: Highlights, metrics, criteria and study type (R3 to R6, AC6, AC7)
@@ -269,7 +293,8 @@ tasks:
     saved). 399 unit tests. Max runs Step 5 (live labelled scoring) for the M1 gate
 - id: M1.G
   phase: M1
-  title: 'M1 gate: SPEC-001 section 6 M1 thresholds are met, AC3 to AC10 pass, and Max decides on the first release'
+  title: 'M1 gate: the search threshold is met and AC3 to AC6 and AC8 to AC10 pass with metrics off (SPEC-011 D1),
+    and Max decides on the first release'
   owner: Max (datagodzilla)
   points: 1
   status: todo
@@ -277,7 +302,7 @@ tasks:
   depends_on:
   - T-010
   - T-016
-  - T-017
+  - T-018
   gate: M1 exit gate
 - id: T-020
   phase: M2
@@ -409,6 +434,34 @@ tasks:
     DECISION-METRICS-ROUNDROBIN-20261204, FREEZE-METRIC-TESTSET-20261204 in 00_PROJECT_TRACKER/decisions.md; frozen
     file eval/metric_test_pmids.json. Done when: Task B''s rule fixes pass review, Max''s eval/metric_labels_test.json
     exists, and score:metrics with --labels ../eval/metric_labels_test.json meets 0.95 / 0.70.'
+- id: T-018
+  phase: M1
+  title: 'SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7)'
+  owner: Claude
+  points: 2
+  status: in_progress
+  added: '2026-12-04'
+  actual_start: '2026-12-04'
+  depends_on:
+  - T-013
+  - T-014
+  next_action: Implementer building it (2026-12-04). Spec docs/specs/SPEC-011-publish-search-with-metrics-off.md.
+    Done when AC1 to AC7 tests pass and review is clean; no evidence yet
+- id: T-019
+  phase: M1
+  title: 'M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256
+    (SPEC-011 D2, D6, D7)'
+  owner: Max (datagodzilla)
+  points: 2
+  status: todo
+  added: '2026-12-04'
+  depends_on:
+  - T-017
+  - T-018
+  gate: M1-metrics gate
+  next_action: Pick third set by SPEC-010 D2/D2a skipping all 60 dev abstracts; Max labels; freeze PMID list and
+    label file by sha256 in decisions.md (D7); one gate run at precision 0.95 and recall 0.70 (D2, D6). Blocked
+    until T-017 and T-018 are done
 issues: []
 history:
 - date: '2026-12-04'
@@ -436,3 +489,23 @@ history:
 - date: '2026-12-04'
   task: T-010
   change: evidence +4
+- date: '2026-12-04'
+  task: T-018
+  change: added
+  reason: 'Max approved 2026-12-04 (DECISION-TRACKER-SPEC011-TASKS-20261204): SPEC-011'
+- date: '2026-12-04'
+  task: T-019
+  change: added
+  reason: 'Max approved 2026-12-04 (DECISION-TRACKER-SPEC011-TASKS-20261204): SPEC-011'
+- date: '2026-12-04'
+  task: T-018
+  change: status todo → in_progress
+- date: '2026-12-04'
+  task: T-019
+  change: updated
+- date: '2026-12-04'
+  task: T-011
+  change: evidence +4; status review → done
+- date: '2026-12-04'
+  task: T-012
+  change: evidence +5; status review → done
