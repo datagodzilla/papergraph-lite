@@ -6,13 +6,14 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 
 ## Status
 
-**M0 Foundation is signed off (Max, 2026-12-01); M1 Live search is fully committed and in review: plan Tasks 4 to
-11 passed their agent reviews, and Max's 10 questions and 30 metric labels are committed.** The tracker is at 18.8% (9
-of 48 points, 1 of 5 gates), because tasks in review earn no points until Max reviews them. SPEC-001 to SPEC-008 are
-accepted. The app is a Next.js static site in `web/`, with CI in `.github/workflows/ci.yml` on GitHub. CI is red at
-the browser tests on `6208fdb` (every other step passes); that failure is read and fixed before the scoring run on
-Max's Mac and the M1 gate. Nothing is deployed yet: Max turns on deployment after the M1 gate. Run
-`make check-committed` before every push. Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12032026.md`.
+**M0 Foundation is signed off (Max, 2026-12-01). In M1 Live search, search passed its threshold (9 of 10 questions)
+and the metric gate failed on its frozen test set (precision 0.943, recall 0.651), so under SPEC-011 search ships
+with metrics off and metrics get their own M1-metrics gate.** Max has marked T-010, T-014, T-015, T-016 and T-018 done, and CI is green
+on `c3fc2b7` (run 47350059692). The M1 gate now waits on Max's review of the non-metric checks and his sign-off. The
+tracker is at 42.6% (23 of 54 points, 1 of 6 gates). SPEC-001 to SPEC-011 are accepted. The app is a Next.js static
+site in `web/`, with CI in `.github/workflows/ci.yml` on GitHub. Nothing is deployed yet: Max turns on deployment
+after the M1 gate. Run `make check-committed` before every push. Current status:
+`00_PROJECT_STATUS/PROJECT_STATUS_12042026.md`.
 
 | Read | For |
 |---|---|
@@ -25,8 +26,11 @@ Max's Mac and the M1 gate. Nothing is deployed yet: Max turns on deployment afte
 | `docs/specs/SPEC-006-no-langsmith-client-in-the-site.md` | LangSmith in the site's bundle, and the key scan (amended: option B) |
 | `docs/specs/SPEC-007-cap-the-first-query-at-6-terms.md` | The 6-term cap on the first PubMed query |
 | `docs/specs/SPEC-008-more-personal-words-in-the-scope-guard.md` | More personal words in the scope guard |
+| `docs/specs/SPEC-009-hub-shows-points-per-milestone.md` | Points per milestone in the summary hub |
+| `docs/specs/SPEC-010-metric-gate-on-a-fresh-test-set.md` | The metric gate scored on a fresh, frozen test set |
+| `docs/specs/SPEC-011-publish-search-with-metrics-off.md` | Search published with metrics off; metrics get their own gate |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12032026.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12042026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |

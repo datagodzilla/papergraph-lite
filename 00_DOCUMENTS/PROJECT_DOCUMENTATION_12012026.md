@@ -3,13 +3,13 @@
 
 How it works and what was learned (SPEC-001 §12).
 
-**Bottom line:** M0 Foundation is signed off (Max, 2026-12-01), and M1 Live search is fully committed and waits for
-Max's review: plan Tasks 4 to 11 passed their agent reviews, and Max's question set and 30 metric labels are committed.
-The tracker is at 18.8% (9 of 48 points, 1 of 5 gates). CI is red at the browser tests on `6208fdb`; that failure is
-fixed before the scoring run on Max's Mac and the M1 gate. See
-[`PROJECT_STATUS_12032026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12032026.md).
+**Bottom line:** M0 Foundation is signed off (Max, 2026-12-01). In M1 Live search, search passed its threshold (9 of
+10 questions) and the metric gate failed on its frozen test set (precision 0.943, recall 0.651). Under SPEC-011, search
+ships with metrics off and metrics get their own M1-metrics gate on a third set Max labels. T-010, T-014, T-015, T-016 and T-018 are done, and CI
+is green on `c3fc2b7`; the M1 gate waits on Max's review and sign-off. The tracker is at 42.6% (23 of 54 points, 1 of 6 gates). See
+[`PROJECT_STATUS_12042026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12042026.md).
 
-![Vertical milestone line, 18.8% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 0%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12032026.png)
+![Vertical milestone line, 42.6% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 64%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12042026_0925.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
@@ -27,5 +27,5 @@ See `README.md`.
 
 ## Learning log
 
-Problems met while building are in `00_LOGS/` (ISSUE-001 to ISSUE-008 during M0, ISSUE-009 and ISSUE-010 in M1; ISSUE-001 and ISSUE-010 are resolved, the
-other eight at `workaround`).
+Problems met while building are in `00_LOGS/`: 15 entries on 2026-12-04 (ISSUE-001 to ISSUE-008 during M0,
+ISSUE-009 to ISSUE-015 in M1). 5 are resolved and 10 are at `workaround`.
