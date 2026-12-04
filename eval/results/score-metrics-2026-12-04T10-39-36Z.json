@@ -1,0 +1,883 @@
+{
+  "script": "score-metrics",
+  "date": "2026-12-04T10:39:36.532Z",
+  "threshold": {
+    "abstracts": 30,
+    "precision": 0.95,
+    "recall": 0.7
+  },
+  "missingPmids": [],
+  "found": [
+    {
+      "pmid": "22005222",
+      "kind": "n",
+      "value": 166931,
+      "unit": null
+    },
+    {
+      "pmid": "22005222",
+      "kind": "n",
+      "value": 357,
+      "unit": null
+    },
+    {
+      "pmid": "22005222",
+      "kind": "auc",
+      "value": 0.78,
+      "unit": null
+    },
+    {
+      "pmid": "35687080",
+      "kind": "n",
+      "value": 211,
+      "unit": null
+    },
+    {
+      "pmid": "35687080",
+      "kind": "follow_up",
+      "value": 378,
+      "unit": "days"
+    },
+    {
+      "pmid": "35687080",
+      "kind": "auc",
+      "value": 0.656,
+      "unit": null
+    },
+    {
+      "pmid": "35687080",
+      "kind": "auc",
+      "value": 0.723,
+      "unit": null
+    },
+    {
+      "pmid": "35687080",
+      "kind": "auc",
+      "value": 0.674,
+      "unit": null
+    },
+    {
+      "pmid": "31454273",
+      "kind": "n",
+      "value": 208,
+      "unit": null
+    },
+    {
+      "pmid": "31454273",
+      "kind": "auc",
+      "value": 0.86,
+      "unit": null
+    },
+    {
+      "pmid": "41316281",
+      "kind": "auc",
+      "value": 0.9321,
+      "unit": null
+    },
+    {
+      "pmid": "41316281",
+      "kind": "auc",
+      "value": 0.9302,
+      "unit": null
+    },
+    {
+      "pmid": "33444163",
+      "kind": "or",
+      "value": 1.1,
+      "unit": null
+    },
+    {
+      "pmid": "33444163",
+      "kind": "follow_up",
+      "value": 3.4,
+      "unit": "years"
+    },
+    {
+      "pmid": "41812192",
+      "kind": "n",
+      "value": 2760,
+      "unit": null
+    },
+    {
+      "pmid": "41812192",
+      "kind": "rr",
+      "value": 0.46,
+      "unit": null
+    },
+    {
+      "pmid": "41812192",
+      "kind": "rr",
+      "value": 0.25,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "n",
+      "value": 7000000,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.86,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.82,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.89,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.87,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.37,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.84,
+      "unit": null
+    },
+    {
+      "pmid": "39822593",
+      "kind": "hr",
+      "value": 0.72,
+      "unit": null
+    },
+    {
+      "pmid": "34003220",
+      "kind": "n",
+      "value": 458002,
+      "unit": null
+    },
+    {
+      "pmid": "34003220",
+      "kind": "n",
+      "value": 419966,
+      "unit": null
+    },
+    {
+      "pmid": "34003220",
+      "kind": "n",
+      "value": 436927,
+      "unit": null
+    },
+    {
+      "pmid": "34003220",
+      "kind": "n",
+      "value": 6497,
+      "unit": null
+    },
+    {
+      "pmid": "41014388",
+      "kind": "auc",
+      "value": 0.6,
+      "unit": null
+    },
+    {
+      "pmid": "33769473",
+      "kind": "auc",
+      "value": 0.78,
+      "unit": null
+    },
+    {
+      "pmid": "33769473",
+      "kind": "auc",
+      "value": 0.73,
+      "unit": null
+    },
+    {
+      "pmid": "33769473",
+      "kind": "auc",
+      "value": 0.74,
+      "unit": null
+    },
+    {
+      "pmid": "39901121",
+      "kind": "auc",
+      "value": 0.87,
+      "unit": null
+    },
+    {
+      "pmid": "40823588",
+      "kind": "n",
+      "value": 763,
+      "unit": null
+    },
+    {
+      "pmid": "40823588",
+      "kind": "auc",
+      "value": 0.9,
+      "unit": null
+    },
+    {
+      "pmid": "40823588",
+      "kind": "auc",
+      "value": 0.87,
+      "unit": null
+    },
+    {
+      "pmid": "30150234",
+      "kind": "n",
+      "value": 77115,
+      "unit": null
+    },
+    {
+      "pmid": "30150234",
+      "kind": "hr",
+      "value": 1,
+      "unit": null
+    },
+    {
+      "pmid": "30150234",
+      "kind": "hr",
+      "value": 0.67,
+      "unit": null
+    },
+    {
+      "pmid": "35657620",
+      "kind": "n",
+      "value": 30318,
+      "unit": null
+    },
+    {
+      "pmid": "35657620",
+      "kind": "n",
+      "value": 5053,
+      "unit": null
+    },
+    {
+      "pmid": "35657620",
+      "kind": "n",
+      "value": 25265,
+      "unit": null
+    },
+    {
+      "pmid": "35657620",
+      "kind": "n",
+      "value": 30318,
+      "unit": null
+    },
+    {
+      "pmid": "35657620",
+      "kind": "follow_up",
+      "value": 6.1,
+      "unit": "years"
+    },
+    {
+      "pmid": "35657620",
+      "kind": "hr",
+      "value": 0.68,
+      "unit": null
+    },
+    {
+      "pmid": "35657620",
+      "kind": "hr",
+      "value": 0.52,
+      "unit": null
+    },
+    {
+      "pmid": "42663303",
+      "kind": "hr",
+      "value": 0.31,
+      "unit": null
+    },
+    {
+      "pmid": "42670961",
+      "kind": "n",
+      "value": 9971,
+      "unit": null
+    },
+    {
+      "pmid": "42670961",
+      "kind": "hr",
+      "value": 0.7,
+      "unit": null
+    },
+    {
+      "pmid": "42670961",
+      "kind": "hr",
+      "value": 0.94,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "n",
+      "value": 1780,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "auc",
+      "value": 0.669,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "hr",
+      "value": 2.22,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "hr",
+      "value": 1.93,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "hr",
+      "value": 1.46,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "hr",
+      "value": 0.7,
+      "unit": null
+    },
+    {
+      "pmid": "40695135",
+      "kind": "auc",
+      "value": 0.66,
+      "unit": null
+    },
+    {
+      "pmid": "42092839",
+      "kind": "n",
+      "value": 4590,
+      "unit": null
+    },
+    {
+      "pmid": "42092839",
+      "kind": "hr",
+      "value": 1.21,
+      "unit": null
+    },
+    {
+      "pmid": "42092839",
+      "kind": "hr",
+      "value": 1.082,
+      "unit": null
+    },
+    {
+      "pmid": "42092839",
+      "kind": "auc",
+      "value": 0.823,
+      "unit": null
+    },
+    {
+      "pmid": "42935909",
+      "kind": "hr",
+      "value": 0.98,
+      "unit": null
+    },
+    {
+      "pmid": "42935909",
+      "kind": "hr",
+      "value": 0.92,
+      "unit": null
+    },
+    {
+      "pmid": "35243488",
+      "kind": "hr",
+      "value": 0.55,
+      "unit": null
+    },
+    {
+      "pmid": "35243488",
+      "kind": "hr",
+      "value": 0.59,
+      "unit": null
+    },
+    {
+      "pmid": "35243488",
+      "kind": "hr",
+      "value": 0.5,
+      "unit": null
+    },
+    {
+      "pmid": "35243488",
+      "kind": "hr",
+      "value": 0.58,
+      "unit": null
+    },
+    {
+      "pmid": "35243488",
+      "kind": "hr",
+      "value": 0.64,
+      "unit": null
+    },
+    {
+      "pmid": "35243488",
+      "kind": "hr",
+      "value": 0.82,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "n",
+      "value": 581451,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "follow_up",
+      "value": 4,
+      "unit": "years"
+    },
+    {
+      "pmid": "34932078",
+      "kind": "n",
+      "value": 227572,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "n",
+      "value": 353879,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.18,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.12,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.26,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.41,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 2.07,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.34,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.06,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.28,
+      "unit": null
+    },
+    {
+      "pmid": "34932078",
+      "kind": "hr",
+      "value": 1.13,
+      "unit": null
+    },
+    {
+      "pmid": "37291702",
+      "kind": "follow_up",
+      "value": 2.1,
+      "unit": "years"
+    },
+    {
+      "pmid": "37291702",
+      "kind": "hr",
+      "value": 0.77,
+      "unit": null
+    },
+    {
+      "pmid": "39556295",
+      "kind": "auc",
+      "value": 0.964,
+      "unit": null
+    },
+    {
+      "pmid": "41087495",
+      "kind": "auc",
+      "value": 0.956,
+      "unit": null
+    }
+  ],
+  "score": {
+    "precision": 0.9425287356321839,
+    "recall": 0.6507936507936508,
+    "correct": 82,
+    "found": 87,
+    "labelled": 126,
+    "papers": 30,
+    "ignored": 0,
+    "wrongShown": [
+      {
+        "pmid": "41014388",
+        "kind": "auc",
+        "value": 0.6,
+        "unit": null
+      },
+      {
+        "pmid": "35657620",
+        "kind": "n",
+        "value": 5053,
+        "unit": null
+      },
+      {
+        "pmid": "35657620",
+        "kind": "n",
+        "value": 25265,
+        "unit": null
+      },
+      {
+        "pmid": "34932078",
+        "kind": "n",
+        "value": 227572,
+        "unit": null
+      },
+      {
+        "pmid": "34932078",
+        "kind": "n",
+        "value": 353879,
+        "unit": null
+      }
+    ],
+    "missed": [
+      {
+        "pmid": "22005222",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 357,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.71,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.74,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.69,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.69,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "35687080",
+        "metrics": [
+          {
+            "kind": "auc",
+            "value": 0.765,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "41316281",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 316,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "39822593",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 7000000,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "34003220",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 10776276,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 3491045,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 26987366,
+            "unit": null
+          },
+          {
+            "kind": "rr",
+            "value": 0.74,
+            "unit": null
+          },
+          {
+            "kind": "rr",
+            "value": 0.91,
+            "unit": null
+          },
+          {
+            "kind": "rr",
+            "value": 0.78,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 5400000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 45403,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 12424,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 3503,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "33769473",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 36004,
+            "unit": null
+          },
+          {
+            "kind": "follow_up",
+            "value": 1.9,
+            "unit": "years"
+          },
+          {
+            "kind": "auc",
+            "value": 0.75,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.68,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.68,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "42663303",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 1803,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "42670961",
+        "metrics": [
+          {
+            "kind": "follow_up",
+            "value": 5.9,
+            "unit": "years"
+          },
+          {
+            "kind": "follow_up",
+            "value": 5.9,
+            "unit": "years"
+          }
+        ]
+      },
+      {
+        "pmid": "30802902",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 120255,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "36289292",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 30000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 30000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 60000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 90000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 120000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 150000,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 150000,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.962,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "42935909",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 20135,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 7763,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "34932078",
+        "metrics": [
+          {
+            "kind": "follow_up",
+            "value": 174,
+            "unit": "days"
+          }
+        ]
+      },
+      {
+        "pmid": "37291702",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 91018,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "37072172",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 4042,
+            "unit": null
+          },
+          {
+            "kind": "n",
+            "value": 10508,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "40312753",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 783830,
+            "unit": null
+          },
+          {
+            "kind": "auc",
+            "value": 0.591,
+            "unit": null
+          }
+        ]
+      },
+      {
+        "pmid": "39556295",
+        "metrics": [
+          {
+            "kind": "n",
+            "value": 1331934,
+            "unit": null
+          }
+        ]
+      }
+    ],
+    "complete": true,
+    "pass": false,
+    "reasons": [
+      "precision 0.943 is below 0.95",
+      "recall 0.651 is below 0.7"
+    ]
+  }
+}
