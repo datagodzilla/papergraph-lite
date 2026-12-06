@@ -277,10 +277,16 @@ const PEOPLE = `(?:${[...GROUP_WORDS, "people", "recipients", "users", "cases", 
  * and no `-ing` word. A participle is an adjective here (`1,204 hospitalized patients`); see `gapOk` for verbs.
  */
 const SIZE_WORD = String.raw`(?!(?:of|in|with|from|for|at|on|to|by|and|or|than|per|who|whose|that|which|among|about|between|within|into|across|during|after|before|without|under|over|were|was|is|are|had|has|have|aged|years?|months?|weeks?|days?|studies|trials|cohorts|sites|centres|centers|hospitals|countries|practices|groups|arms|deaths|events|visits|papers|articles|reports|records|RCTs|episodes)\b)[A-Za-z][A-Za-z-]*(?<!ing)`;
-const SIZE_WORDS = String.raw`(?:\s+${SIZE_WORD}){0,3}`;
+/** ISSUE-014: a disease or stage label (`type 2`, `stage III`) is one gap item: `312 type 2 diabetes patients`. */
+const LABEL_PAIR = String.raw`(?:type|stage|grade|class)\s+(?:\d+|[IVX]+)\b`;
+const SIZE_WORDS = String.raw`(?:\s+(?:${LABEL_PAIR}|${SIZE_WORD})){0,3}`;
+/** ISSUE-014: a number right after one of these words is part of a label (`Type 2 diabetes patients`), not a size. */
+const LABEL_BEFORE = /\b(?:type|stage|grade|class|phase)\s+$/i;
 /** A plural noun (`physicians`, `ICUs`), not `-ss`, `-us` or `-is`. */
 const PLURAL_NOUN = /^(?:[A-Za-z-]*[a-z]|[A-Z]{2,})s$/;
 const NOT_PLURAL = /(?:ss|us|is)$/; // case-sensitive: `ICUs` is plural
+/** Singular words that end in -s (`diabetes mellitus patients`), so not counted plurals (ISSUE-014 N2). */
+const SINGULAR_S = /^(?:diabetes|herpes|measles|mumps|rabies|scabies|shingles|rickets|series|species)$/i;
 /**
  * Fix C2 (round 2): a plural noun followed by more words in the gap means the number counts that noun
  * (`25 physicians prospectively recruited patients`), so the gap is refused.
@@ -290,7 +296,7 @@ const gapOk = (gap: string): boolean =>
     .trim()
     .split(/\s+/)
     .slice(0, -1)
-    .some((x) => PLURAL_NOUN.test(x) && !NOT_PLURAL.test(x));
+    .some((x) => PLURAL_NOUN.test(x) && !NOT_PLURAL.test(x) && !SINGULAR_S.test(x));
 /** `2.4 million` (group 1) or a whole number (group 2). */
 const COUNT = String.raw`(?:(\d+(?:\.\d+)?)\s+million|(${INT}))`;
 const N_EQ = new RegExp(String.raw`(?<!\w)[nN]\s*=\s*(${INT})${INT_END}`, "g");
@@ -303,7 +309,9 @@ const N_AND = new RegExp(String.raw`\s*,?\s+and\s+${COUNT}${INT_END}(${SIZE_WORD
 /** A number before a group word counts only with an enrolment cue: just before the number, or just after the group word. */
 const CUE_BEFORE =
   /(?:^|\W)(?:a total of|total of|cohort of|sample of|including|included|enrolled|recruited|comprising|involving|consisted of|data from|in total,?)\s+$|^\s*of the\s+$/i;
-const CUE_AFTER = /^\s+(?:were|was)\s+(?:included|enrolled|recruited|analy[sz]ed|studied|randomi[sz]ed)\b/i;
+/** `312 patients [with type 2 diabetes] were included`: a short `with` phrase may sit before the cue (ISSUE-014). */
+const CUE_AFTER =
+  /^\s+(?:with\s+[^.;,]{1,40}?\s+)?(?:were|was)\s+(?:included|enrolled|recruited|analy[sz]ed|studied|randomi[sz]ed)\b/i;
 /** `with` counts only right before the number and a person word: `patients with 3 admissions` is not a size. */
 const CUE_WITH = /(?:^|\W)with\s+$/i;
 /** Fix I4: `compared with 120 patients` is a comparison arm, not the study size. */
@@ -330,7 +338,7 @@ function findN(text: string, out: Found[]): void {
     const value = count(m[1], m[2]);
     if (!(value > 0) || (m[2] && BARE_YEAR.test(m[2]))) continue;
     const before = text.slice(0, m.index);
-    if (RANGE_END.test(before) || !gapOk(m[3])) continue;
+    if (RANGE_END.test(before) || LABEL_BEFORE.test(before) || !gapOk(m[3])) continue;
     const end = m.index + m[0].length;
     if (PER_GROUP.test(text.slice(end))) continue;
     const withCue = CUE_WITH.test(before) && !NOT_WITH.test(before) && !m[3] && !STAYS.test(m[4]);

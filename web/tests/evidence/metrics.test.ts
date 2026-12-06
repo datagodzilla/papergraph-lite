@@ -599,3 +599,30 @@ describe("SPEC-010 fix round 2, m4: no thousands group after a cohort, group or 
     ["In group 1 340 patients were enrolled", [w("n", 340)]],
   ]);
 });
+
+// Regression: ISSUE-014 open findings for the M1-metrics round (T-017 Task B), plus the
+// "patients with <condition>" miss found 2026-12-05. Made-up sentences only; never the frozen third set.
+describe("M1-metrics fixes: sample size around disease names (ISSUE-014)", () => {
+  describe("a number that is part of a disease or stage name is not a size (precision)", () => {
+    table([
+      ["Type 2 diabetes patients were enrolled.", []],
+      ["Stage 3 cancer patients were enrolled.", []],
+      ["A total of 312 type 2 diabetes patients were included.", [w("n", 312)]],
+    ]);
+  });
+  describe("N2: a singular disease name ending in -s inside the gap is not a counted plural (recall)", () => {
+    table([
+      ["We enrolled 500 diabetes mellitus patients.", [w("n", 500)]],
+      // Still refused (fix C2): a real plural noun in the gap counts that noun
+      ["25 physicians prospectively recruited patients.", []],
+    ]);
+  });
+  describe("an enrolment cue after `with <condition>` still cues the size (recall)", () => {
+    table([
+      ["312 patients with type 2 diabetes were included.", [w("n", 312)]],
+      ["We enrolled 500 patients with diabetes mellitus.", [w("n", 500)]],
+      // Still refused: no enrolment cue anywhere
+      ["312 patients with type 2 diabetes had higher HbA1c.", []],
+    ]);
+  });
+});
