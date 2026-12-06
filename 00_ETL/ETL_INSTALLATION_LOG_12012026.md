@@ -1,21 +1,21 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** M1's search passed its threshold (9 of 10, target at least 8 of 10), but **the metric gate failed** on the frozen SPEC-010 test set (precision 0.943 against 0.95, recall 0.651 against 0.70). SPEC-011, accepted 2026-12-04, publishes search with metrics off (`SHOW_METRICS = false`) and moves metrics to a separate M1-metrics gate (T-019) with the same thresholds. Max has marked T-010, T-014, T-015, T-016 and T-018 done. The tracker is GREEN at 42.6% (23 of 54 points): 13 of 29 tasks done, 2 in progress or review (T-013, T-017), 0 blocked, 1 of 6 gates passed (M0) and 0 DRIFT. This log is synced to HEAD `c3fc2b7` (2026-12-04, pushed). The fast checks pass (vitest 653 of 653, tsc and eslint clean, pytest 101 passed). CI run 47350059692 on `c3fc2b7` is green in both jobs, including the browser tests on the metrics-off and metrics-on builds. The `deploy` job is skipped because `PAGES_ENABLED` is off, so nothing is deployed.
+**Bottom line:** **Max signed off the M1 gate** on 2026-12-04 at 09:41 EST. Under SPEC-011 D1, that gate is the search threshold (9 of 10, target at least 8 of 10) plus AC3 to AC6 and AC8 to AC10, with metrics off (`SHOW_METRICS = false`), and Max accepted T-013 "Done as built" in the same round. Metrics wait for the separate M1-metrics gate (T-019), whose third test set of 30 PMIDs is now picked and frozen. The tracker is GREEN at 50.0% (27 of 54 points): 15 of 29 tasks done, 2 of 6 gates passed (M0 and M1), 0 DRIFT and 0 READY. This log is synced to HEAD `d82f3ee` (2026-12-04, pushed). The fast checks pass (unit tests 664 of 664, typecheck and lint clean, pytest 101 passed), and CI run 47357031352 on `d82f3ee` is green in the `web` and `python` jobs. The `deploy` job is skipped because `PAGES_ENABLED` is off, so nothing is deployed.
 
-Three steps stand before the M1 gate:
+Three steps stand before the M1-metrics gate (T-019):
 
-1. Max checks AC3 to AC6 and AC8 to AC10 on the metrics-off build and reviews T-013.
-2. Max runs the secret scan and decides on the first public release (`PAGES_ENABLED`).
-3. Max signs off M1.G.
+1. Max labels the 30 frozen abstracts of the third set.
+2. The build session fixes N2 and the "type 2 diabetes" bug (ISSUE-014), tests first.
+3. The label file is frozen by sha256, then the gate runs once.
 
-The M1-metrics gate runs separately, on a third test set that Max labels.
+The first public release (`PAGES_ENABLED`) is a separate decision, and it's Max's.
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 42.6% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 64%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12042026_0925.png)
+![Vertical milestone line, 50.0% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 82%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12052026.png)
 
-*The pointer marks M1 Live search, the current module (M1), at 42.6% overall (23 of 54 points). M0 is 100% (9 of 9 points). M1 is 14 of 22: T-010, T-011, T-012, T-014, T-015, T-016 and T-018 are done, while T-013 and T-017 are in review or in progress, and unfinished tasks earn no points. M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
+*The pointer marks M1 Live search, the current module (M1), at 50.0% overall (27 of 54 points). M0 is 100% (9 of 9 points). M1 is 18 of 22: its release gate is signed off, but T-017 and T-019, the M1-metrics work, still count under M1, and unfinished tasks earn no points. M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
 
 <!-- toc -->
 ## Contents
@@ -100,11 +100,15 @@ Since `6208fdb`, `web/package.json` gains three scripts:
 
 None of them changes a dependency version, so the versions table above still holds.
 
+From `c3fc2b7` to `d82f3ee`, no tool, version, Makefile target, `package.json` script or environment variable changed. The `pick:test-pmids` picker gained a repeatable `--exclude-pmids` option in `83d210d`, in its code rather than in `package.json`.
+
 [ci.yml](../.github/workflows/ci.yml) gains 8 lines: a step, "Build the metrics-on test site" (`npm run build:metrics-on`), runs before the normal build. The browser tests now run two projects, metrics-off and metrics-on.
 
-`.gitignore` gains two entries: `/web/next-env.d.ts` (`8a615f1`, DECISION-NEXTENV-20261201) and `/web/out-metrics-on/`, the metrics-on build's output folder (`e7047ac`).
+`.gitignore` gains three entries: `/web/next-env.d.ts` (`8a615f1`, DECISION-NEXTENV-20261201), `/web/out-metrics-on/`, the metrics-on build's output folder (`e7047ac`), and an entry for Archify receipts, which hold absolute local paths (`09ff000`).
 
 In the sandbox, `npm run score:*` can't start, because tsx's IPC socket is refused ([ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md)). The workaround is `node --import tsx scripts/score-search.ts`.
+
+The test-PMID picker can't reach PubMed from the sandbox either, because Node's fetch resolves the host itself and the sandbox gives Node no DNS ([ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md)). The workaround is that Max runs the picker in their own terminal.
 
 The repository is licensed under Apache-2.0, with a `NOTICE` file (DECISION-LICENCE-20261201, commit `6fbe7f5`).
 
@@ -128,6 +132,7 @@ These are the data sources and their rules:
 - `eval/relevance.json`: 48 ratings by Max (15 rated 2, 17 rated 1, 16 rated 0), committed in `2909678`.
 - `eval/metric_test_pmids.json`: 30 PMIDs, picked round-robin by Max's run of `npm run pick:test-pmids` at 04:58 EST on 2026-12-04 (FREEZE-METRIC-TESTSET-20261204; sha256 starts `b60fdba4`).
 - `eval/metric_labels_test.json`: 30 abstracts and 126 labelled values (45 `n`, 38 `hr`, 28 `auc`, 9 `follow_up`, 5 `rr`, 1 `or`), with 3 abstracts that have none. Claude labelled them under a one-time exception (DECISION-METRICS-TESTLABELS-EXCEPTION-20261204, SPEC-010 D3a), and a second labeller cross-checked them (Dice 0.915). Its sha256 starts `6639242a`.
+- `eval/metric_test3_pmids.json`: the third test set, 30 PMIDs picked round-robin (SPEC-010 D2a) by Max's run of `npm run pick:test-pmids` at 09:38 EST on 2026-12-04. It skips the 30 development labels and the 30 PMIDs of the second set, with 0 overlap with the second set (FREEZE-METRIC-TESTSET3-20261204; sha256 `724a275f…18d1`). Max labels it next.
 
 Under SPEC-011 D6, `eval/metric_labels_test.json` is now a development set. **With `eval/metric_labels.json` (30), that makes 60 development abstracts**, which the third test set for the M1-metrics gate must skip.
 
@@ -194,7 +199,7 @@ After sign-off, GitHub Actions passed at `d1958c6` (run 46788038671), including 
 - `web/next-env.d.ts` is in `.gitignore` (DECISION-NEXTENV-20261201, committed in `8a615f1`).
 - CI has run on GitHub and passed at `d1958c6`. Whether that run settles pytest on Python 3.11 is not recorded.
 - The 4 DRIFT tasks are fixed; the tracker reports 0 DRIFT.
-- ISSUE-001 is resolved. The [issue index](../00_LOGS/README.md) now has 15 entries: 5 resolved (ISSUE-001, ISSUE-010, ISSUE-012, ISSUE-013, ISSUE-015) and 10 at workaround status.
+- ISSUE-001 is resolved. The [issue index](../00_LOGS/README.md) now has 16 entries: 5 resolved (ISSUE-001, ISSUE-010, ISSUE-012, ISSUE-013, ISSUE-015) and 11 at workaround status.
 - LangGraph putting `LANGSMITH` text into the built site (AC2) is answered by SPEC-006: ship LangGraph without LangSmith's client and scan the site for real keys. Max accepted it per its header, and it's applied in Task 9 (see M1).
 - `check:css` could pass on its own script text, because Tailwind generated `.h-64` from the check's own text. Fixed in `a3d245c` (DECISION-CHECKCSS-FIX-20261203): `web/app/globals.css` gained `@source not` for `../scripts`, `../tests` and `../e2e`, `web/scripts/check-css.mjs` requires only `.flex{` and `.w-full{`, and the regression test `web/tests/check-css.test.ts` is committed. ISSUE-012 is resolved.
 
@@ -208,7 +213,7 @@ These are still open:
 
 SPEC-011 (ACCEPT-SPEC-011-20261204) splits that gate in two. The M1 release gate is the search threshold plus AC3 to AC6 and AC8 to AC10 with metrics off. Metrics get their own M1-metrics gate (T-019), with the thresholds unchanged, on a third test set that Max labels and freezes by sha256 before one run.
 
-**Tasks.** 7 of 11 items done, 14 of 22 points, 64%. T-010, T-011, T-012, T-014, T-015, T-016 and T-018 are done. T-013 is in review, T-017 is in progress, and M1.G and T-019 are to do. Tasks not yet done earn no points. M1.G now depends on T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
+**Tasks.** 9 of 11 items done, 18 of 22 points, 82%. T-010 to T-016, T-018 and M1.G are done. T-017 is in progress, and T-019 is to do. Tasks not yet done earn no points. M1.G now depends on T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
 
 Here are the M1 tasks from the tracker:
 
@@ -217,13 +222,13 @@ Here are the M1 tasks from the tracker:
 | T-010 | 10 questions and labels for 30 abstracts | Max | 2 | done |
 | T-011 | Input and scope guards (R16, AC9) | Claude | 2 | done |
 | T-012 | PubMed client, query rules and parser (AC3 to AC5) | Claude | 3 | done |
-| T-013 | Highlights, metrics, criteria and study type (AC6, AC7) | Claude | 3 | review |
+| T-013 | Highlights, metrics, criteria and study type (AC6, AC7) | Claude | 3 | done |
 | T-014 | Results screen, table and citation counts (AC8) | Claude | 3 | done |
 | T-015 | Diagnostics panel and privacy notice (AC10) | Claude | 1 | done |
 | T-016 | Scoring scripts for the M1 thresholds | Claude | 1 | done |
 | T-017 | SPEC-010 metric rules and test-set labels | Max | 2 | in_progress |
 | T-018 | SPEC-011 `SHOW_METRICS` switch, search published with metrics off | Claude | 2 | done |
-| M1.G | M1 gate (search, with metrics off) | Max | 1 | todo |
+| M1.G | M1 gate (search, with metrics off) | Max | 1 | done |
 | T-019 | M1-metrics gate (precision ≥ 0.95, recall ≥ 0.70 on a third set) | Max | 2 | todo |
 
 The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works through M1 in this order:
@@ -267,6 +272,10 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 - `8a615f1` (2026-12-04): `.gitignore` gains `/web/next-env.d.ts` (DECISION-NEXTENV-20261201).
 - `e7047ac` (2026-12-04): the SPEC-011 `SHOW_METRICS` switch (T-018). When it's off, the extract node skips `extractMetrics` (`metrics: []`), the cards drop the metrics section, and the table drops the Sample size and Metrics columns. A second test build runs the metric browser tests.
 - `c3fc2b7` (2026-12-04): adds `npm run build:metrics-on` to the CI command allowlist test in `web/tests/workflows.test.ts` (ISSUE-015, resolved).
+- `09ff000` (2026-12-04): records Max's sign-offs of T-010, T-014, T-015, T-016 and T-018, closes ISSUE-015 (resolved at `c3fc2b7`), moves ISSUE-014 to workaround, and adds the build-loop page in `00_PROJECT_STATUS/workflow/` (SPEC-001 §12). `.gitignore` now ignores Archify receipts, which hold absolute local paths. A record, committed by Max.
+- `8218429` (2026-12-04): progress sync of 2026-12-04 (status, README, documentation, ETL log, summary hub, matrix). A record, committed by Max.
+- `83d210d` (2026-12-04): built test-first by Claude Code's build session. The test-PMID picker (`web/lib/pick-test-pmids.ts`, `web/scripts/pick-test-pmids.ts`, tests in `web/tests/evals/pick-test-pmids.test.ts`) gains a repeatable `--exclude-pmids` option, and the commit freezes the third metric test set (SPEC-011 D6, D7). Decisions: DECISION-M1-PICKFIRST-20261204 (pick and freeze before any `metrics.ts` change) and FREEZE-METRIC-TESTSET3-20261204.
+- `d82f3ee` (2026-12-04): records the M1 gate and T-013 sign-offs, the third-set freeze and ISSUE-016. A record, committed by Max, and the current HEAD.
 
 **Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) is now done; see below.
 
@@ -280,10 +289,12 @@ On 2026-12-04, Max ran these steps:
 4. `shasum -a 256 ../eval/metric_labels_test.json`, which gave the label hash (`6639242a…`).
 5. `npm run score:metrics -- --labels ../eval/metric_labels_test.json` at 10:39Z, then the official run at 11:22Z.
 6. Every git commit and push, each ending with `make check-committed`, except the first push of `e7047ac` alone at 09:01 EST.
+7. `npm run pick:test-pmids -- --exclude-pmids ../eval/metric_test_pmids.json --out ../eval/metric_test3_pmids.json` at 09:38 EST, which froze the third set's 30 PMIDs. It ran in Max's terminal because the sandbox can't reach PubMed (ISSUE-016).
+8. The commits and pushes of `09ff000`, `8218429`, `83d210d` and `d82f3ee`. `09ff000` and `8218429` came from the build session's commit script, which ran `make check-committed` on `8218429` before pushing and stopped at the first failure. Whether `make check-committed` ran before the push of `83d210d` and `d82f3ee` is not recorded.
 
 **Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
-**Gate status and evidence.** The search threshold **passed**, 9 of 10 (target at least 8 of 10). The metric gate **failed** on the frozen SPEC-010 test set, and SPEC-011 moved metrics to the M1-metrics gate (T-019). M1.G waits for Max's sign-off.
+**Gate status and evidence.** The search threshold **passed**, 9 of 10 (target at least 8 of 10). The metric gate **failed** on the frozen SPEC-010 test set, and SPEC-011 moved metrics to the M1-metrics gate (T-019). **Max signed off M1.G on 2026-12-04 at 09:41 EST** ("Sign off after the push"), on the gate in SPEC-011 D1: the search threshold plus AC3 to AC6 and AC8 to AC10, with metrics off. Max accepted T-013 "Done as built" in the same round.
 
 The tracker (refresh 2026-12-04 09:08 EST) reports GREEN, 25.9% (14 of 54 points), 8 of 29 tasks done, 7 in progress or review, 0 blocked, 1 of 6 gates (M0) and 0 DRIFT. It lists 4 tasks as READY (T-010, T-014, T-015, T-016). After it, the tracker agent recorded T-018, T-014, T-010, T-015 and T-016 done on Max's word, which brings the tracker to 42.6% (23 of 54 points), 13 of 29 tasks done and 2 in progress or review, with no task READY. The forecast is unreliable, because baseline v1 is only proposed and has no finish date.
 
@@ -315,16 +326,26 @@ The evidence from the 2026-12-04 sync:
 - Fast checks on the working tree at 09:09: vitest 653 of 653 (22 files), tsc and eslint clean, and pytest 101 passed.
 - The issue log has 15 entries: 5 resolved and 10 at workaround. ISSUE-013 is resolved (`15f478c`), ISSUE-014 is open at workaround, and ISSUE-015 was opened and resolved (`c3fc2b7`). The ISSUE-014 and ISSUE-015 status edits are uncommitted working-tree changes by the build session.
 
-M1 sign-off is Max's and is pending. It covers the non-metric ACs, the review of T-013, the secret scan and the first public release decision.
+The evidence from the 2026-12-05 sync:
 
-**Open items.** These remain before the gate:
+- GATE-M1 is signed off. Its evidence is `eval/results/score-search-2026-12-04T09-29-28Z-rescore.json` (hit@5 9 of 10 against a threshold of 8) and CI runs 47350059692 and 47355693788.
+- CI run 47355693788 on `8218429` and CI run 47357031352 on `d82f3ee` are green in the `web` and `python` jobs. `deploy` was skipped because `PAGES_ENABLED` is off.
+- The tracker (refresh 2026-12-05) reports GREEN, 50.0% (27 of 54 points), 15 of 29 tasks done, 2 of 6 gates passed (M0 and M1), 0 DRIFT and 0 READY.
+- Fast checks at 23:04: unit tests 664 of 664 (22 files), typecheck and lint clean, and pytest 101 passed.
+- A read-only pattern secret scan of all 44 commits, run by Claude Code on 2026-12-05, found no keys, tokens, private keys, `.env` files or private email addresses.
+- The issue log has 16 entries: 5 resolved and 11 at workaround. ISSUE-016, opened 2026-12-04 at 09:37, is at workaround, and `09ff000` committed the ISSUE-014 and ISSUE-015 status edits.
+- This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12052026.md`.
+
+M1 sign-off is done. The secret scan above has run, and the first public release decision stays with Max.
+
+**Open items.** These remain after the M1 gate:
 
 - Two metric bugs, open in [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) (at workaround): N2, where "500 diabetes mellitus patients" gives no size, and a precision bug, where "312 type 2 diabetes patients" gives `n` 2.
-- The M1-metrics gate (T-019): pick a third set that skips the 60 development abstracts, have Max label it, freeze it by hash, then make one run.
+- The M1-metrics gate (T-019): the third set is picked and frozen. Max labels its 30 abstracts, then the build session fixes the two bugs above, tests first. The label file is frozen by sha256 before one gate run, and `SHOW_METRICS` stays `false`.
+- T-017 is in progress and has no evidence entries in `tasks.yaml` (T-013 now has them).
+- The first public release (`PAGES_ENABLED`) is Max's decision.
 - The component diagram needs a refresh for the `SHOW_METRICS` switch (`/archify`).
-- T-013 and T-017 have no evidence entries in `tasks.yaml` (T-018's were added when it was marked done).
-- [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md) and [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) are at workaround status.
-- The M1 gate hasn't been signed off. Max signs off M1.G after the review above.
+- [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md), [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) and [ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md) are at workaround status.
 
 ## M2 Cited Answer
 
@@ -429,17 +450,22 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-04 06:56 | `8a615f1` | Committed by Max | Ignore `web/next-env.d.ts` (DECISION-NEXTENV-20261201) | M0 (close-out) |
 | 2026-12-04 07:30 | `e7047ac` | Claude Code, committed by Max | SPEC-011 `SHOW_METRICS` switch; search published with metrics off | M1 (T-018) |
 | 2026-12-04 09:03 | `c3fc2b7` | Claude Code, committed by Max | Allow the metrics-on test build in the CI command list (ISSUE-015) | M1 (T-018) |
+| 2026-12-04 09:35 | `09ff000` | Record, committed by Max | M1 task sign-offs (T-010, T-014, T-015, T-016, T-018), ISSUE-015 closed, build workflow page | M1 |
+| 2026-12-04 09:35 | `8218429` | Record, committed by Max | Progress sync 2026-12-04: status, README, documentation, ETL log, summary hub, matrix | Repository |
+| 2026-12-04 09:41 | none | Max | Signs off the M1 gate (SPEC-011 D1, metrics off) and accepts T-013 "Done as built" | M1.G |
+| 2026-12-04 09:43 | `83d210d` | Claude Code (picker option), Max (picker run at 09:38), committed by Max | Picker skips earlier frozen sets; third metric test set frozen (SPEC-011 D6, D7) | M1-metrics (T-019) |
+| 2026-12-04 09:43 | `d82f3ee` | Record, committed by Max | M1 gate and T-013 sign-offs, third-set freeze, ISSUE-016 | M1.G |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit c3fc2b7 -->
+<!-- etl-log:last-commit d82f3ee -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max checks AC3 to AC6 and AC8 to AC10 on the metrics-off build, reviews T-013, and decides the M1 sign-off.
-2. Max commits the build session's `00_LOGS` edits and this sync's records.
-3. The project-tracker agent adds evidence to T-013 and T-017, and records what Max signs off.
-4. Max runs the secret scan and decides on the first public release (`PAGES_ENABLED`).
-5. The build session starts M1-metrics: fix N2 and the precision bug (ISSUE-014), then pick the third set for Max to label.
+1. Max labels the 30 frozen abstracts in `eval/metric_test3_pmids.json`.
+2. The build session fixes N2 and the "type 2 diabetes" bug (ISSUE-014), tests first.
+3. The label file is frozen by sha256, then the M1-metrics gate (T-019) runs once. `SHOW_METRICS` stays `false`.
+4. Max decides on the first public release (`PAGES_ENABLED`).
+5. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12052026.md`.
