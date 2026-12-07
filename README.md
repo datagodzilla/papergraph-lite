@@ -6,13 +6,14 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 
 ## Status
 
-**M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04). Search passed its threshold
-(9 of 10 questions) and ships with metrics off (SPEC-011). Metrics get their own M1-metrics gate: the third test set
-is picked and frozen, and waits for Max's labels.** CI is green on `d82f3ee` (run 47357031352). The tracker is at
-50.0% (27 of 54 points, 2 of 6 gates). SPEC-001 to SPEC-011 are accepted. The app is a Next.js static site in `web/`,
-with CI in `.github/workflows/ci.yml` on GitHub. Nothing is deployed yet: the first public release, which turns on
-deployment, is Max's decision. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12052026.md`.
+**PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and metrics off.
+M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the site on
+2026-12-06. Search passed its threshold (9 of 10 questions). Metrics get their own M1-metrics gate: the sample-size
+rule fixes are in (`6429b73`), and the frozen third test set waits for Max's labels.** CI is green on `6429b73`
+(run 47695306965), which is the deployed version. The tracker is at 50.0% (27 of 54 points, 2 of 6 gates).
+SPEC-001 to SPEC-011 are accepted. The app is a Next.js static site in `web/`, with CI in `.github/workflows/ci.yml`
+on GitHub. Every push to `main` deploys once its checks pass. Run `make check-committed` before every push. Current
+status: `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
 
 | Read | For |
 |---|---|
@@ -29,7 +30,7 @@ deployment, is Max's decision. Run `make check-committed` before every push. Cur
 | `docs/specs/SPEC-010-metric-gate-on-a-fresh-test-set.md` | The metric gate scored on a fresh, frozen test set |
 | `docs/specs/SPEC-011-publish-search-with-metrics-off.md` | Search published with metrics off; metrics get their own gate |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12052026.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
@@ -67,7 +68,7 @@ On Apple Silicon with an Intel Homebrew shell, prefix commands with `arch -arm64
 | Path | Holds |
 |---|---|
 | `web/` | The Next.js static site: `app/`, `components/`, `lib/` (including `config.ts`), unit tests in `tests/`, browser tests in `e2e/`, and build scripts |
-| `.github/workflows/ci.yml` | Checks, the Pages build, and a deploy job that stays off until Max enables it |
+| `.github/workflows/ci.yml` | Checks, the Pages build, and a deploy job that runs on every push to `main` (`PAGES_ENABLED` on since 2026-12-06) |
 | `tests/` | The Python issue-log test |
 | `docs/` | Specs, architecture and the build plan |
 | `eval/`, `data/` | Gold sets and small synthetic test inputs; only README files so far |

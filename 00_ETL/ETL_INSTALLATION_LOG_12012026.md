@@ -1,21 +1,21 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **Max signed off the M1 gate** on 2026-12-04 at 09:41 EST. Under SPEC-011 D1, that gate is the search threshold (9 of 10, target at least 8 of 10) plus AC3 to AC6 and AC8 to AC10, with metrics off (`SHOW_METRICS = false`), and Max accepted T-013 "Done as built" in the same round. Metrics wait for the separate M1-metrics gate (T-019), whose third test set of 30 PMIDs is now picked and frozen. The tracker is GREEN at 50.0% (27 of 54 points): 15 of 29 tasks done, 2 of 6 gates passed (M0 and M1), 0 DRIFT and 0 READY. This log is synced to HEAD `d82f3ee` (2026-12-04, pushed). The fast checks pass (unit tests 664 of 664, typecheck and lint clean, pytest 101 passed), and CI run 47357031352 on `d82f3ee` is green in the `web` and `python` jobs. The `deploy` job is skipped because `PAGES_ENABLED` is off, so nothing is deployed.
+**Bottom line:** **The site is live.** Max decided "Release now" on 2026-12-06, set the Pages source to GitHub Actions and `PAGES_ENABLED=true`, and re-ran CI, so `6429b73` deployed to the github-pages environment at 2026-12-07 02:00 UTC. The public site returns HTTP 200 with the privacy notice, a content security policy that allows connections only to the site, `eutils.ncbi.nlm.nih.gov` and `icite.od.nih.gov`, and no metrics shown; no live search has been run on it yet. The gates are unchanged: M0 signed off 2026-12-01, M1 signed off 2026-12-04 at 09:41 EST (metrics off), and the M1-metrics gate (T-019) not run. `6429b73` applied three sample-size fixes to the metric rules with 8 regression tests, and ISSUE-014 stays at workaround. The tracker is GREEN at 50.0% (27 of 54 points): 15 of 29 tasks done and 2 of 6 gates passed. This log is synced to HEAD `6429b73` (2026-12-06), the fast checks pass (unit tests 672 of 672, typecheck and lint clean, pytest 101 passed), and CI run 47695306965 passed the `python`, `web` and `deploy` jobs. The release decision isn't recorded in decisions.md yet.
 
 Three steps stand before the M1-metrics gate (T-019):
 
-1. Max labels the 30 frozen abstracts of the third set.
-2. The build session fixes N2 and the "type 2 diabetes" bug (ISSUE-014), tests first.
-3. The label file is frozen by sha256, then the gate runs once.
+1. Max labels the 30 frozen abstracts of the third set, blind.
+2. The label file's sha256 is recorded in decisions.md.
+3. The gate runs once (precision 0.95, recall 0.70).
 
-The first public release (`PAGES_ENABLED`) is a separate decision, and it's Max's.
+The first public release is done, and the decision record for it is still open.
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 50.0% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 82%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12052026.png)
+![Vertical milestone line, 50.0% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 82%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12062026.png)
 
-*The pointer marks M1 Live search, the current module (M1), at 50.0% overall (27 of 54 points). M0 is 100% (9 of 9 points). M1 is 18 of 22: its release gate is signed off, but T-017 and T-019, the M1-metrics work, still count under M1, and unfinished tasks earn no points. M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`.*
+*The pointer marks M1 Live search, the current module (M1), at 50.0% overall (27 of 54 points). M0 is 100% (9 of 9 points). M1 is 18 of 22: its release gate is signed off, but T-017 and T-019, the M1-metrics work, still count under M1, and unfinished tasks earn no points. M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`, as of 2026-12-06 at HEAD `6429b73`.*
 
 <!-- toc -->
 ## Contents
@@ -84,7 +84,7 @@ Every GitHub Action in [ci.yml](../.github/workflows/ci.yml) is pinned to a full
 | `actions/upload-pages-artifact` | v5.0.0 |
 | `actions/deploy-pages` | v5.0.1 |
 
-The site has no keys and no `.env` file. CI reads one repository variable, `PAGES_ENABLED`, which keeps deployment off until Max sets it to `true`, and builds with `NEXT_PUBLIC_BASE_PATH=/papergraph-lite`.
+The site has no keys and no `.env` file. CI reads one repository variable, `PAGES_ENABLED`, which kept deployment off until Max set it to `true`, and builds with `NEXT_PUBLIC_BASE_PATH=/papergraph-lite`. **Deployment is on:** on 2026-12-06 Max set the Pages source to GitHub Actions and `PAGES_ENABLED=true` in GitHub's repository settings.
 
 SPEC-011 adds `SHOW_METRICS = false` to [web/lib/config.ts](../web/lib/config.ts), so the published site shows no metrics. A test-only build flag, `NEXT_PUBLIC_TEST_SHOW_METRICS=1`, turns metrics on for the metrics-on test build and nowhere else.
 
@@ -275,7 +275,14 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 - `09ff000` (2026-12-04): records Max's sign-offs of T-010, T-014, T-015, T-016 and T-018, closes ISSUE-015 (resolved at `c3fc2b7`), moves ISSUE-014 to workaround, and adds the build-loop page in `00_PROJECT_STATUS/workflow/` (SPEC-001 §12). `.gitignore` now ignores Archify receipts, which hold absolute local paths. A record, committed by Max.
 - `8218429` (2026-12-04): progress sync of 2026-12-04 (status, README, documentation, ETL log, summary hub, matrix). A record, committed by Max.
 - `83d210d` (2026-12-04): built test-first by Claude Code's build session. The test-PMID picker (`web/lib/pick-test-pmids.ts`, `web/scripts/pick-test-pmids.ts`, tests in `web/tests/evals/pick-test-pmids.test.ts`) gains a repeatable `--exclude-pmids` option, and the commit freezes the third metric test set (SPEC-011 D6, D7). Decisions: DECISION-M1-PICKFIRST-20261204 (pick and freeze before any `metrics.ts` change) and FREEZE-METRIC-TESTSET3-20261204.
-- `d82f3ee` (2026-12-04): records the M1 gate and T-013 sign-offs, the third-set freeze and ISSUE-016. A record, committed by Max, and the current HEAD.
+- `d82f3ee` (2026-12-04): records the M1 gate and T-013 sign-offs, the third-set freeze and ISSUE-016. A record, committed by Max.
+- `940939a` (2026-12-06 13:05 EST): progress sync of 2026-12-05 (M1 signed off, 50%, status, README, documentation, ETL log, hub, matrix). A record, committed and pushed by Max with a script Claude Code wrote.
+- `6429b73` (2026-12-06 15:04 EST): sample size around disease names in the metrics rules (ISSUE-014, T-019). Claude Code applied three fixes to `web/lib/evidence/metrics.ts` at Max's request, after walking Max through them, because Max's editor saves weren't reaching the file:
+  - Singular disease words ending in -s, such as "diabetes", no longer count as plurals in the gap.
+  - A short "with <condition>" phrase may come before the enrolment cue.
+  - A number right after type, stage, grade, class or phase is a label, not a size, while "312 type 2 diabetes patients" still reads 312.
+
+  It adds 8 regression rows to `web/tests/evidence/metrics.test.ts` (5 failed before the fix, 3 are guard rows), updates ISSUE-014 (still at workaround) and adds DECISION-M1METRICS-ROUND-20261206 to decisions.md. Unit tests 672 of 672. Who committed and pushed it is not recorded. This is the current HEAD.
 
 **Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) is now done; see below.
 
@@ -291,6 +298,14 @@ On 2026-12-04, Max ran these steps:
 6. Every git commit and push, each ending with `make check-committed`, except the first push of `e7047ac` alone at 09:01 EST.
 7. `npm run pick:test-pmids -- --exclude-pmids ../eval/metric_test_pmids.json --out ../eval/metric_test3_pmids.json` at 09:38 EST, which froze the third set's 30 PMIDs. It ran in Max's terminal because the sandbox can't reach PubMed (ISSUE-016).
 8. The commits and pushes of `09ff000`, `8218429`, `83d210d` and `d82f3ee`. `09ff000` and `8218429` came from the build session's commit script, which ran `make check-committed` on `8218429` before pushing and stopped at the first failure. Whether `make check-committed` ran before the push of `83d210d` and `d82f3ee` is not recorded.
+9. The commit and push of `940939a` on 2026-12-06, with a script Claude Code wrote, which ran `make check-committed` between the commit and the push.
+
+On 2026-12-06, in GitHub's web settings as the repository owner, Max ran these steps:
+
+1. Decided "Release now", the first public release, in a fix-it round with Claude Code.
+2. Set the Pages source to GitHub Actions and the repository variable `PAGES_ENABLED=true`.
+3. Re-ran CI run 47683058411 (attempt 2): `deploy` passed, and `940939a` deployed to the github-pages environment at 2026-12-07 01:56 UTC.
+4. Re-ran CI run 47695306965 (attempt 2): `deploy` passed at 02:00:51 UTC, and `6429b73` deployed at 2026-12-07 02:00 UTC.
 
 **Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
@@ -336,14 +351,24 @@ The evidence from the 2026-12-05 sync:
 - The issue log has 16 entries: 5 resolved and 11 at workaround. ISSUE-016, opened 2026-12-04 at 09:37, is at workaround, and `09ff000` committed the ISSUE-014 and ISSUE-015 status edits.
 - This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12052026.md`.
 
-M1 sign-off is done. The secret scan above has run, and the first public release decision stays with Max.
+The evidence from the 2026-12-06 sync:
+
+- CI run 47683058411 on `940939a`: `python` and `web` passed. `deploy` was skipped on attempt 1 because `PAGES_ENABLED` was off, and passed on attempt 2, deploying at 2026-12-07 01:56 UTC.
+- CI run 47695306965 on `6429b73`: `python` and `web` passed, and `deploy` passed on attempt 2 at 02:00:51 UTC.
+- The live site, https://datagodzilla.github.io/papergraph-lite/, returns HTTP 200. Claude Code checked the page title, the privacy notice, the content security policy (connections allowed only to the site, `eutils.ncbi.nlm.nih.gov` and `icite.od.nih.gov`) and that no metrics show. No live search was run from the sandbox.
+- The gates are unchanged: M0 signed off 2026-12-01, M1 signed off 2026-12-04 at 09:41 EST, and the M1-metrics gate (T-019) not run.
+- The tracker reports GREEN, 50.0% (27 of 54 points), 15 of 29 tasks and 2 of 6 gates. M1 is 18 of 22 points (82%), with T-017 in progress and T-019 to do.
+- Fast checks re-run at 21:00 EST: unit tests 672 of 672 (22 files), typecheck and lint clean, and pytest 101 passed.
+- This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
+
+M1 sign-off is done, and Max decided the first public release ("Release now") on 2026-12-06. That decision isn't recorded in decisions.md yet.
 
 **Open items.** These remain after the M1 gate:
 
-- Two metric bugs, open in [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) (at workaround): N2, where "500 diabetes mellitus patients" gives no size, and a precision bug, where "312 type 2 diabetes patients" gives `n` 2.
-- The M1-metrics gate (T-019): the third set is picked and frozen. Max labels its 30 abstracts, then the build session fixes the two bugs above, tests first. The label file is frozen by sha256 before one gate run, and `SHOW_METRICS` stays `false`.
+- [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) stays at workaround after the three fixes in `6429b73`. The parked case "120 patients with 2 prior admissions were included." still reads `n` 2.
+- The M1-metrics gate (T-019): the third set is picked and frozen. Max labels its 30 abstracts in `eval/metric_test3_pmids.json` blind, records the label file's sha256 in decisions.md, then runs the gate once (precision 0.95, recall 0.70). `SHOW_METRICS` stays `false`.
 - T-017 is in progress and has no evidence entries in `tasks.yaml` (T-013 now has them).
-- The first public release (`PAGES_ENABLED`) is Max's decision.
+- The first public release ("Release now", 2026-12-06) isn't recorded in decisions.md yet.
 - The component diagram needs a refresh for the `SHOW_METRICS` switch (`/archify`).
 - [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md), [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) and [ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md) are at workaround status.
 
@@ -455,17 +480,23 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-04 09:41 | none | Max | Signs off the M1 gate (SPEC-011 D1, metrics off) and accepts T-013 "Done as built" | M1.G |
 | 2026-12-04 09:43 | `83d210d` | Claude Code (picker option), Max (picker run at 09:38), committed by Max | Picker skips earlier frozen sets; third metric test set frozen (SPEC-011 D6, D7) | M1-metrics (T-019) |
 | 2026-12-04 09:43 | `d82f3ee` | Record, committed by Max | M1 gate and T-013 sign-offs, third-set freeze, ISSUE-016 | M1.G |
+| 2026-12-06 13:05 | `940939a` | Record, committed and pushed by Max (script by Claude Code, `make check-committed` between commit and push) | Progress sync 2026-12-05: M1 signed off, 50%, status, README, documentation, ETL log, hub, matrix | Repository |
+| 2026-12-06 14:51 | none | Max | Decides "Release now", the first public release, in a fix-it round with Claude Code | Release |
+| 2026-12-06 15:04 | `6429b73` | Claude Code at Max's request; committer not recorded | Sample size around disease names in the metrics rules: 3 fixes, 8 regression rows (ISSUE-014, DECISION-M1METRICS-ROUND-20261206) | M1-metrics (T-019) |
+| 2026-12-06, before 20:56 | none | Max (GitHub web settings) | Sets the Pages source to GitHub Actions and `PAGES_ENABLED=true` | Release |
+| 2026-12-06 20:56 | `940939a` | Max (re-ran CI run 47683058411, attempt 2) | `deploy` passes; `940939a` deployed to github-pages | Release |
+| 2026-12-06 21:00 | `6429b73` | Max (re-ran CI run 47695306965, attempt 2) | `deploy` passes; `6429b73` deployed to github-pages, site returns HTTP 200 | Release |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit d82f3ee -->
+<!-- etl-log:last-commit 6429b73 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max labels the 30 frozen abstracts in `eval/metric_test3_pmids.json`.
-2. The build session fixes N2 and the "type 2 diabetes" bug (ISSUE-014), tests first.
-3. The label file is frozen by sha256, then the M1-metrics gate (T-019) runs once. `SHOW_METRICS` stays `false`.
-4. Max decides on the first public release (`PAGES_ENABLED`).
-5. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12052026.md`.
+1. Max runs one live search on the public site, https://datagodzilla.github.io/papergraph-lite/.
+2. The build session records the release decision in decisions.md and commits its tracker refresh.
+3. Max finishes the blind labels of the 30 frozen abstracts in `eval/metric_test3_pmids.json`, freezes the label file by its sha256 in decisions.md, and runs the M1-metrics gate (T-019) once (precision 0.95, recall 0.70). `SHOW_METRICS` stays `false`.
+4. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
+5. Max chooses the M2 browser model (T-020) when M2 starts.
