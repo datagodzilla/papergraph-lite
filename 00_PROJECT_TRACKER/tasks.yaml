@@ -463,6 +463,9 @@ tasks:
   depends_on:
   - T-010
   - T-013
+  evidence:
+  - kind: git
+    ref: 6429b73
   next_action: 'Spec docs/specs/SPEC-010-metric-gate-on-a-fresh-test-set.md (accepted 2026-12-04, amendment D2a);
     issue 00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md; decisions ACCEPT-SPEC-010-20261204,
     DECISION-METRICS-ROUNDROBIN-20261204, FREEZE-METRIC-TESTSET-20261204 in 00_PROJECT_TRACKER/decisions.md; frozen
@@ -507,9 +510,12 @@ tasks:
   - T-017
   - T-018
   gate: M1-metrics gate
-  next_action: Pick third set by SPEC-010 D2/D2a skipping all 60 dev abstracts; Max labels; freeze PMID list and
-    label file by sha256 in decisions.md (D7); one gate run at precision 0.95 and recall 0.70 (D2, D6). Blocked
-    until T-017 and T-018 are done
+  evidence:
+  - kind: git
+    ref: 6429b73
+  next_action: Max labels the 30 abstracts in eval/metric_test3_pmids.json blind; record the labels file sha256
+    in decisions.md; Max runs the one gate run (score:metrics --labels <file> --pmids ../eval/metric_test3_pmids.json),
+    thresholds 0.95 / 0.70.
 issues: []
 history:
 - date: '2026-12-04'
@@ -578,3 +584,9 @@ history:
 - date: '2026-12-04'
   task: M1.G
   change: evidence +3; status todo → done
+- date: '2026-12-06'
+  task: T-019
+  change: evidence +1
+- date: '2026-12-06'
+  task: T-017
+  change: evidence +1
