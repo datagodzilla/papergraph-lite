@@ -24,6 +24,7 @@ function article(over: Partial<ArticleView> = {}): ArticleView {
       journal: "Synthetic Journal",
       year: 2021,
       retracted: false,
+      titleSource: "article",
     },
     rank: 1,
     sentences: [S1, S2, S3],
@@ -83,5 +84,33 @@ describe("ResultsTable", () => {
     expect(headers(html)).toEqual(["Rank", "Title", "Year", "Study type", "Sample size", "Metrics", "Citations"]);
     expect(html).toContain("1,200");
     expect(html).toContain("AUC 0.71 (0.69 to 0.73)");
+  });
+});
+
+// SPEC-012 D6 (AC13, T-024): a note says when the title isn't PubMed's English title.
+describe("title note", () => {
+  const titled = (titleSource: "article" | "vernacular" | "missing", title: string) =>
+    article({ record: { ...article().record, title, titleSource } });
+  const VERN = titled("vernacular", "Étude inventée (synthétique).");
+  const MISSING = titled("missing", "Title not available in English");
+
+  it("card: 'Original-language title' or 'No English title', and nothing for a normal title", () => {
+    expect(card(false, VERN)).toContain("Original-language title");
+    expect(card(false, VERN)).toContain("Étude inventée (synthétique).");
+    expect(card(false, MISSING)).toContain("No English title");
+    expect(card(false, MISSING)).toContain("Title not available in English");
+    for (const html of [card(false), card(true)]) {
+      expect(html).not.toContain("Original-language title");
+      expect(html).not.toContain("No English title");
+    }
+  });
+
+  it("table: the same notes in the Title cell, and nothing for a normal title", () => {
+    expect(table(false, VERN)).toContain("Original-language title");
+    expect(table(false, MISSING)).toContain("No English title");
+    for (const html of [table(false), table(true)]) {
+      expect(html).not.toContain("Original-language title");
+      expect(html).not.toContain("No English title");
+    }
   });
 });

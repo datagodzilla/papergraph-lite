@@ -147,4 +147,61 @@
         <ArticleIdList><ArticleId IdType="pubmed">91999999</ArticleId></ArticleIdList></Reference></ReferenceList>
     </PubmedData>
   </PubmedArticle>
+  <!-- SPEC-012 AC12: no English title. VernacularTitle follows PublicationTypeList inside Article (pubmed_250101.dtd). -->
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000010</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2024</Year></PubDate></JournalIssue>
+          <Title>Revue Inventée de Cardiologie</Title>
+        </Journal>
+        <ArticleTitle>[Not Available].</ArticleTitle>
+        <PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+        <VernacularTitle>Étude   inventée sur l'insuffisance cardiaque (synthétique).</VernacularTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000011</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2024</Year></PubDate></JournalIssue>
+          <Title>Invented Journal Without Titles</Title>
+        </Journal>
+        <ArticleTitle> [Not Available]. </ArticleTitle>
+        <PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000012</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2025</Year></PubDate></JournalIssue>
+          <Title>Erfundene Zeitschrift</Title>
+        </Journal>
+        <ArticleTitle>[not available]</ArticleTitle>
+        <PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+        <VernacularTitle>Erfundene Studie zur Herzinsuffizienz (synthetisch).</VernacularTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <!-- SPEC-012 review nit 1: a translated article has an English title AND a VernacularTitle; the English one wins. -->
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">91000013</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet"><PubDate><Year>2025</Year></PubDate></JournalIssue>
+          <Title>Revista Inventada de Cardiología</Title>
+        </Journal>
+        <ArticleTitle>[Invented translated title on heart failure (synthetic)].</ArticleTitle>
+        <PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+        <VernacularTitle>Título inventado sobre insuficiencia cardíaca (sintético).</VernacularTitle>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
 </PubmedArticleSet>

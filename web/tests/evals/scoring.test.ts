@@ -407,6 +407,7 @@ function record(pmid: string, abstract: string): PubmedRecord {
     journal: "Journal of Invented Things",
     year: 2020,
     retracted: false,
+    titleSource: "article",
   };
 }
 function fakeClient(opts: { fail?: Set<string>; records?: Map<string, PubmedRecord>; calls?: { n: number } } = {}) {

@@ -1,4 +1,4 @@
-import { citationText, pubmedUrl } from "@/components/results/article-card";
+import { citationText, pubmedUrl, titleNote } from "@/components/results/article-card";
 import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +40,7 @@ export function ResultsTable({
           {articles.map((a) => {
             const sizes = a.metrics.filter((m) => m.kind === "n");
             const others = a.metrics.filter((m) => m.kind !== "n");
+            const note = titleNote(a.record.titleSource);
             return (
               <TableRow key={a.record.pmid} data-testid="table-row" data-pmid={a.record.pmid}>
                 <TableCell>{a.rank}</TableCell>
@@ -53,6 +54,7 @@ export function ResultsTable({
                     <HighlightedText text={a.record.title} terms={terms} />
                   </a>{" "}
                   {a.record.retracted ? <Badge variant="destructive">Retracted</Badge> : null}
+                  {note ? <span className="block text-xs text-muted-foreground">{note}</span> : null}
                 </TableCell>
                 <TableCell>{a.record.year ?? "Not stated"}</TableCell>
                 <TableCell>{a.studyType.label}</TableCell>

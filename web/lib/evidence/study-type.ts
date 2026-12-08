@@ -6,7 +6,20 @@ export interface StudyTypeResult {
 }
 
 /**
- * PubMed article types, checked first and in this order. The first entry the record carries wins.
+ * Article types that mark a paper as not a study (SPEC-012 D1). Checked before everything else, so no
+ * later rule, MeSH included, gives a guideline or an editorial a study design. Guideline comes first.
+ */
+export const NON_STUDY_TABLE: readonly (readonly [string, string])[] = [
+  ["Practice Guideline", "Guideline"],
+  ["Guideline", "Guideline"],
+  ["Consensus Development Conference", "Guideline"],
+  ["Editorial", "Commentary"],
+  ["Comment", "Commentary"],
+  ["Letter", "Commentary"],
+];
+
+/**
+ * PubMed article types, checked next and in this order. The first entry the record carries wins.
  * Labels that `reference/papergraph/frontend/lib/design.ts` also has ("Review") use its wording.
  */
 export const ARTICLE_TYPE_TABLE: readonly (readonly [string, string])[] = [
@@ -14,6 +27,10 @@ export const ARTICLE_TYPE_TABLE: readonly (readonly [string, string])[] = [
   ["Meta-Analysis", "Meta-analysis"],
   ["Systematic Review", "Systematic review"],
   ["Clinical Trial", "Clinical trial"],
+  ["Clinical Trial, Phase I", "Clinical trial"],
+  ["Clinical Trial, Phase II", "Clinical trial"],
+  ["Clinical Trial, Phase III", "Clinical trial"],
+  ["Clinical Trial, Phase IV", "Clinical trial"],
   ["Review", "Review"],
 ];
 
@@ -30,17 +47,26 @@ export const MESH_TABLE: readonly (readonly [string, string])[] = [
   ["Retrospective Studies", "Cohort study"],
 ];
 
+/** Checked after the MeSH table (SPEC-012 D2): a MeSH design term is more specific, so it wins. */
+export const OBSERVATIONAL_TYPE = ["Observational Study", "Observational study"] as const;
+
 const norm = (s: string): string => s.trim().toLowerCase();
 
-/** Label a paper from its PubMed article types, then its MeSH terms. Nothing else is read. */
+function firstMatch(have: Set<string>, table: readonly (readonly [string, string])[]): string | null {
+  for (const [key, label] of table) if (have.has(norm(key))) return label;
+  return null;
+}
+
+/**
+ * Label a paper from its PubMed article types and MeSH terms. Nothing else is read. Order: non-study
+ * types, study article types, MeSH designs, Observational Study, then "Not labelled" (SPEC-012).
+ */
 export function studyType(record: PubmedRecord): StudyTypeResult {
   const types = new Set(record.articleTypes.map(norm));
-  for (const [key, label] of ARTICLE_TYPE_TABLE) {
-    if (types.has(norm(key))) return { label, source: "article_type" };
-  }
-  const terms = new Set(record.mesh.map((m) => norm(m.name)));
-  for (const [key, label] of MESH_TABLE) {
-    if (terms.has(norm(key))) return { label, source: "mesh" };
-  }
+  const byType = firstMatch(types, NON_STUDY_TABLE) ?? firstMatch(types, ARTICLE_TYPE_TABLE);
+  if (byType) return { label: byType, source: "article_type" };
+  const byMesh = firstMatch(new Set(record.mesh.map((m) => norm(m.name))), MESH_TABLE);
+  if (byMesh) return { label: byMesh, source: "mesh" };
+  if (types.has(norm(OBSERVATIONAL_TYPE[0]))) return { label: OBSERVATIONAL_TYPE[1], source: "article_type" };
   return { label: "Not labelled", source: null };
 }

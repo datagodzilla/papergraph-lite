@@ -29,6 +29,7 @@ const RECORDS: PubmedRecord[] = [
     journal: "Synthetic Journal",
     year: 2024,
     retracted: false,
+    titleSource: "article",
   },
 ];
 

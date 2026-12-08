@@ -19,6 +19,7 @@ function record(pmid: string, abstract: string, extra: Partial<PubmedRecord> = {
     journal: "Synthetic Journal",
     year: 2024,
     retracted: false,
+    titleSource: "article",
     ...extra,
   };
 }

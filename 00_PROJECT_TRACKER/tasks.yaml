@@ -516,6 +516,26 @@ tasks:
   next_action: Max labels the 30 abstracts in eval/metric_test3_pmids.json blind; record the labels file sha256
     in decisions.md; Max runs the one gate run (score:metrics --labels <file> --pmids ../eval/metric_test3_pmids.json),
     thresholds 0.95 / 0.70.
+- id: T-024
+  phase: M1
+  title: 'SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles
+    (D1 to D6, AC7a to AC7c, AC12, AC13)'
+  owner: Claude
+  points: 2
+  status: review
+  added: '2026-12-07'
+  actual_start: '2026-12-07'
+  depends_on:
+  - T-013
+  - T-014
+  evidence:
+  - kind: file
+    ref: docs/specs/SPEC-012-more-study-types-and-readable-missing-titles.md
+  next_action: 'Built test-first 2026-12-07 (fix-it round): new tests failed before the code (23 red, 2 order guards
+    green), all pass after. Independent agent review: Approved with nits. Max chose nit 1: test for an English title
+    plus a VernacularTitle (record 91000013), mutation-checked (fails when the vernacular title is preferred). Full
+    suite 698 passed; tsc --noEmit and eslint exit 0. Nits 2 and 3 (phase-before-Review row, empty VernacularTitle)
+    not taken; nit 4 (lang attribute) out of scope. Done when Max commits the change (git evidence).'
 issues: []
 history:
 - date: '2026-12-04'
@@ -590,3 +610,13 @@ history:
 - date: '2026-12-06'
   task: T-017
   change: evidence +1
+- date: '2026-12-07'
+  task: T-024
+  change: added
+  reason: Max accepted SPEC-012 on 2026-12-07 and chose build mode in the fix-it round the same day
+- date: '2026-12-07'
+  task: T-024
+  change: evidence +1; status todo → review
+- date: '2026-12-07'
+  task: T-024
+  change: updated

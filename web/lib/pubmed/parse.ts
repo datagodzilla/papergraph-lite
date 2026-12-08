@@ -1,4 +1,4 @@
-import type { AbstractPart, PubmedRecord } from "@/lib/types";
+import type { AbstractPart, PubmedRecord, TitleSource } from "@/lib/types";
 
 /** Thrown when efetch returns something that is not a well-formed PubmedArticleSet. */
 export class PubmedFormatError extends Error {
@@ -9,6 +9,12 @@ export class PubmedFormatError extends Error {
 }
 
 const YEAR = /\b(1[89]\d\d|20\d\d)\b/;
+
+/** PubMed's ArticleTitle when an article has no English title: "[Not Available]." (SPEC-012 D5). */
+const NOT_AVAILABLE = /^\[not available\]\.?$/i;
+
+/** Shown when PubMed has neither an English nor an original-language title. */
+export const MISSING_TITLE = "Title not available in English";
 
 /** Direct children with this tag name. Never descends, so reference lists and links are not read. */
 function kids(el: Element | null | undefined, tag: string): Element[] {
@@ -46,6 +52,14 @@ function parseYear(pubDate: Element | null): number | null {
   return null;
 }
 
+/** The English title, else the VernacularTitle, else a fixed message, and where it came from. */
+function readTitle(article: Element): { title: string; titleSource: TitleSource } {
+  const title = textOf(kid(article, "ArticleTitle"));
+  if (!NOT_AVAILABLE.test(title)) return { title, titleSource: "article" };
+  const vernacular = textOf(kid(article, "VernacularTitle"));
+  return vernacular ? { title: vernacular, titleSource: "vernacular" } : { title: MISSING_TITLE, titleSource: "missing" };
+}
+
 function parseArticle(art: Element): PubmedRecord | null {
   const cit = kid(art, "MedlineCitation");
   const article = kid(cit, "Article");
@@ -73,7 +87,7 @@ function parseArticle(art: Element): PubmedRecord | null {
 
   return {
     pmid: textOf(kid(cit, "PMID")),
-    title: textOf(kid(article, "ArticleTitle")),
+    ...readTitle(article),
     abstract,
     mesh,
     keywords: kids(kid(cit, "KeywordList"), "Keyword").map(textOf).filter(Boolean),

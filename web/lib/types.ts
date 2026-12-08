@@ -10,10 +10,17 @@ export interface MeshTerm {
   name: string;
 }
 
+/**
+ * Where a record's title came from (SPEC-012 D6): PubMed's English `ArticleTitle`, the article's
+ * `VernacularTitle` when PubMed has no English title, or a fixed message when it has neither.
+ */
+export type TitleSource = "article" | "vernacular" | "missing";
+
 /** What the site keeps about one PubMed article. All text is plain text, never HTML. */
 export interface PubmedRecord {
   pmid: string;
   title: string;
+  titleSource: TitleSource;
   abstract: AbstractPart[];
   mesh: MeshTerm[];
   keywords: string[];

@@ -4,9 +4,17 @@ import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
 import { metricsShown } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
+import type { TitleSource } from "@/lib/types";
 
 export function pubmedUrl(pmid: string): string {
   return `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
+}
+
+/** A short note when the title isn't PubMed's English title (SPEC-012 D6); null otherwise. */
+export function titleNote(source: TitleSource): string | null {
+  if (source === "vernacular") return "Original-language title";
+  if (source === "missing") return "No English title";
+  return null;
 }
 
 export function citationText(a: ArticleView, pending: boolean): string {
@@ -29,6 +37,7 @@ export function ArticleCard({
 }) {
   const r = a.record;
   const byId = new Map(a.sentences.map((s) => [s.id, s]));
+  const note = titleNote(r.titleSource);
   return (
     <Card data-testid="article-card" data-pmid={r.pmid} className="w-full min-w-0">
       <CardHeader>
@@ -42,6 +51,7 @@ export function ArticleCard({
         <CardTitle className="whitespace-normal break-words text-base">
           <HighlightedText text={r.title} terms={terms} />
         </CardTitle>
+        {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
         <p className="text-sm text-muted-foreground">
           {r.journal} · {r.year ?? "Year not stated"} ·{" "}
           <a

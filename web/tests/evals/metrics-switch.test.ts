@@ -37,6 +37,7 @@ const records = new Map(
       journal: "Journal of Invented Things",
       year: 2020,
       retracted: false,
+      titleSource: "article",
     },
   ]),
 );

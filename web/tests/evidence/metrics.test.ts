@@ -184,6 +184,7 @@ function rec(over: Partial<PubmedRecord>): PubmedRecord {
     journal: "J",
     year: 2020,
     retracted: false,
+    titleSource: "article",
     ...over,
   };
 }
@@ -248,6 +249,74 @@ describe("studyType", () => {
     expect(studyType(rec({ title: "A randomized cohort study", keywords: ["cohort"] }))).toEqual({
       label: "Not labelled",
       source: null,
+    });
+  });
+});
+
+// SPEC-012 (T-024): observational studies, guidelines, commentary and trial phases. The cases in the
+// studyType block above are AC7c and stay unchanged.
+describe("studyType: SPEC-012 article types (AC7a)", () => {
+  const AT: [string[], string][] = [
+    [["Practice Guideline"], "Guideline"],
+    [["Guideline"], "Guideline"],
+    [["Consensus Development Conference"], "Guideline"],
+    [["Editorial"], "Commentary"],
+    [["Comment"], "Commentary"],
+    [["Letter"], "Commentary"],
+    [["Clinical Trial, Phase I"], "Clinical trial"],
+    [["Clinical Trial, Phase II"], "Clinical trial"],
+    [["Clinical Trial, Phase III"], "Clinical trial"],
+    [["Clinical Trial, Phase IV"], "Clinical trial"],
+    [["Observational Study"], "Observational study"],
+    [["Journal Article", "Clinical Trial, Phase III"], "Clinical trial"],
+  ];
+  for (const [types, label] of AT) {
+    it(`article types ${types.join(" + ")} -> ${label}`, () => {
+      expect(studyType(rec({ articleTypes: types }))).toEqual({ label, source: "article_type" });
+    });
+  }
+});
+
+describe("studyType: SPEC-012 order (AC7b)", () => {
+  it("a commentary type beats a MeSH design (D1)", () => {
+    expect(studyType(rec({ articleTypes: ["Editorial"], mesh: mesh("Cohort Studies") }))).toEqual({
+      label: "Commentary",
+      source: "article_type",
+    });
+  });
+
+  it("a guideline type beats a study article type (D1)", () => {
+    expect(studyType(rec({ articleTypes: ["Practice Guideline", "Systematic Review"] }))).toEqual({
+      label: "Guideline",
+      source: "article_type",
+    });
+  });
+
+  it("Guideline is checked before Commentary (D1)", () => {
+    expect(studyType(rec({ articleTypes: ["Editorial", "Practice Guideline"] }))).toEqual({
+      label: "Guideline",
+      source: "article_type",
+    });
+  });
+
+  it("a MeSH design beats Observational Study (D2)", () => {
+    expect(studyType(rec({ articleTypes: ["Observational Study"], mesh: mesh("Case-Control Studies") }))).toEqual({
+      label: "Case-control study",
+      source: "mesh",
+    });
+  });
+
+  it("Observational Study alone gives Observational study (D2)", () => {
+    expect(studyType(rec({ articleTypes: ["Journal Article", "Observational Study"], mesh: mesh("Humans") }))).toEqual({
+      label: "Observational study",
+      source: "article_type",
+    });
+  });
+
+  it("a randomized controlled trial beats Observational Study (D4)", () => {
+    expect(studyType(rec({ articleTypes: ["Observational Study", "Randomized Controlled Trial"] }))).toEqual({
+      label: "Randomized controlled trial",
+      source: "article_type",
     });
   });
 });

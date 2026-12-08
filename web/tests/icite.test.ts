@@ -20,6 +20,7 @@ function record(pmid: string): PubmedRecord {
     journal: "Synthetic Journal",
     year: 2024,
     retracted: false,
+    titleSource: "article",
   };
 }
 

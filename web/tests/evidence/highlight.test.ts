@@ -19,6 +19,7 @@ function rec(parts: { label: string | null; text: string }[], pmid = "111"): Pub
     journal: "Synthetic Journal",
     year: 2024,
     retracted: false,
+    titleSource: "article",
   };
 }
 

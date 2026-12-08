@@ -67,6 +67,7 @@ describe("parsePubmed: edge cases", () => {
   it("returns every article, and reads only article fields (not the reference list)", () => {
     expect(records.map((r) => r.pmid)).toEqual([
       "91000001", "91000002", "91000003", "91000004", "91000005", "91000006", "91000007", "91000008", "91000009",
+      "91000010", "91000011", "91000012", "91000013",
     ]);
   });
 
@@ -125,6 +126,42 @@ describe("parsePubmed: edge cases", () => {
 
   it("ignores the pmid and ids inside reference lists", () => {
     expect(by("91000009").pmid).toBe("91000009");
+  });
+});
+
+// SPEC-012 D5, D6 (AC12, T-024): PubMed writes "[Not Available]." when an article has no English title.
+describe("parsePubmed: missing English title", () => {
+  const records = parsePubmed(fixture("pubmed_edge_cases.xml"));
+  const by = (pmid: string) => records.find((r) => r.pmid === pmid)!;
+
+  it("uses the VernacularTitle, whitespace collapsed, with titleSource vernacular", () => {
+    expect(by("91000010").title).toBe("Étude inventée sur l'insuffisance cardiaque (synthétique).");
+    expect(by("91000010").titleSource).toBe("vernacular");
+  });
+
+  it("without a VernacularTitle, says so plainly, with titleSource missing", () => {
+    expect(by("91000011").title).toBe("Title not available in English");
+    expect(by("91000011").titleSource).toBe("missing");
+  });
+
+  it("catches '[not available]' in any case and without the full stop", () => {
+    expect(by("91000012").title).toBe("Erfundene Studie zur Herzinsuffizienz (synthetisch).");
+    expect(by("91000012").titleSource).toBe("vernacular");
+  });
+
+  it("leaves a normal title unchanged, with titleSource article", () => {
+    for (const pmid of ["91000001", "91000003", "91000009"]) expect(by(pmid).titleSource).toBe("article");
+    expect(by("91000003").title).toBe("Effect of invented gene on CO2 levels (synthetic)");
+    for (const r of parsePubmed(fixture("pubmed_efetch.xml"))) expect(r.titleSource).toBe("article");
+  });
+
+  it("keeps an English title over a VernacularTitle when both exist (review nit 1)", () => {
+    expect(by("91000013").title).toBe("[Invented translated title on heart failure (synthetic)].");
+    expect(by("91000013").titleSource).toBe("article");
+  });
+
+  it("never shows PubMed's placeholder text", () => {
+    for (const r of records) expect(r.title).not.toMatch(/not available\]/i);
   });
 });
 
