@@ -26,7 +26,7 @@ These tasks are blocked, overdue or due in the next 3 days:
 
 | | Task | Owner | Due | Next action |
 | -- | -- | -- | -- | -- |
-| blocked | T-019 M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) | Max (datagodzilla) |  | Parked. Resume only through a new decision on the metric approach (a spec before any more rule fixes or labels). Future idea is diagnostic-accuracy kinds (sensitivity, specificity, PPV/NPV, likelihood ratios, SROC) (DECISION-TEST3-LABEL-RULES-20261208) |
+| blocked | T-019 M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) | Max (datagodzilla) |  | Resume only through a new approach spec in M5 on a fresh set, thresholds unchanged (SPEC-013 D5). The third set is now a development set (D7). Future idea is diagnostic-accuracy kinds (DECISION-TEST3-LABEL-RULES-20261208) |
 
 ## Schedule
 
@@ -71,7 +71,7 @@ gantt
 - [x] **T-004** CI and deploy workflows, with deployment off; remove the template's Python app (D12, AC18) · Claude · 2 pts · done 2026-12-01
 - [x] **M0.G** M0 gate: AC1 and AC2 pass, and CI's commands pass on Max's Mac · Max (datagodzilla) · 1 pts · done 2026-12-01 · gate M0 exit gate
 
-### M1 Live search (22/24 points · gates M1 exit gate)
+### M1 Live search (22/22 points · gates M1 exit gate)
 
 - [x] **T-010** Question set (10), and metric labels for 30 abstracts · Max (datagodzilla) · 2 pts · done 2026-12-04
 - [x] **T-011** Input and scope guards (R16, AC9) · Claude · 2 pts · done 2026-12-04
@@ -83,7 +83,6 @@ gantt
 - [x] **M1.G** M1 gate: the search threshold is met and AC3 to AC6 and AC8 to AC10 pass with metrics off (SPEC-011 D1), and Max decides on the first release · Max (datagodzilla) · 1 pts · done 2026-12-04 · gate M1 exit gate
 - [x] **T-017** SPEC-010: metric rules fixed on the dev set, and Max's blind labels for the 30 frozen test abstracts · Max (datagodzilla) · 2 pts · done 2026-12-08
 - [x] **T-018** SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7) · Claude · 2 pts · done 2026-12-04
-- [ ] **T-019** M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) **[blocked]** · Max (datagodzilla) · 2 pts · unscheduled · gate M1-metrics gate
 - [x] **T-024** SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles (D1 to D6, AC7a to AC7c, AC12, AC13) · Claude · 2 pts · done 2026-12-08
 
 ### M2 Cited answer (0/11 points · gates M2 exit gate)
@@ -106,6 +105,10 @@ gantt
 - [ ] **T-040** Live search evals on a schedule (R24) · Claude · 2 pts · unscheduled
 - [ ] **T-041** Public /admin page (R21, AC17) · Claude · 2 pts · unscheduled
 - [ ] **M4.G** M4 gate: AC17 and AC18 pass, and the privacy notice matches the site's real requests · Max (datagodzilla) · 1 pts · unscheduled · gate M4 exit gate
+
+### M5 Metrics (new approach) (0/2 points · gates M5 exit gate)
+
+- [ ] **T-019** M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) **[blocked]** · Max (datagodzilla) · 2 pts · unscheduled · gate M1-metrics gate
 
 ## Status definitions
 

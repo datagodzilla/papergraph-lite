@@ -40,6 +40,10 @@ phases:
   name: Admin
   gates:
   - M4 exit gate
+- id: M5
+  name: Metrics (new approach)
+  gates:
+  - M5 exit gate
 tasks:
 - id: T-000
   phase: M0
@@ -501,7 +505,7 @@ tasks:
     and reviewed (Approved); check-committed OK on c3fc2b7; CI run 47350059692 green. Browser tests ran only in
     CI.'
 - id: T-019
-  phase: M1
+  phase: M5
   title: 'M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256
     (SPEC-011 D2, D6, D7)'
   owner: Max (datagodzilla)
@@ -515,11 +519,10 @@ tasks:
   evidence:
   - kind: git
     ref: 6429b73
-  blocker: Parked by Max 2026-12-08 (DECISION-PARK-T019-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897 / 0.603
-    on the third set). Metrics stay off (SHOW_METRICS false); the gate stays open and unpassed
-  next_action: Parked. Resume only through a new decision on the metric approach (a spec before any more rule fixes
-    or labels). Future idea is diagnostic-accuracy kinds (sensitivity, specificity, PPV/NPV, likelihood ratios,
-    SROC) (DECISION-TEST3-LABEL-RULES-20261208)
+  blocker: Closed as not passed by SPEC-013 D1 (ACCEPT-SPEC-013-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897
+    / 0.603 on the third set); moved from M1 to M5 (SPEC-013 D3). Metrics stay off (SHOW_METRICS false, D4)
+  next_action: Resume only through a new approach spec in M5 on a fresh set, thresholds unchanged (SPEC-013 D5).
+    The third set is now a development set (D7). Future idea is diagnostic-accuracy kinds (DECISION-TEST3-LABEL-RULES-20261208)
 - id: T-024
   phase: M1
   title: 'SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles
@@ -648,3 +651,7 @@ history:
 - date: '2026-12-08'
   task: T-017
   change: evidence +1; status in_progress → done
+- date: '2026-12-08'
+  task: T-019
+  change: phase M1 → M5 (new phase M5 Metrics (new approach)); blocker and next action updated; status stays blocked
+  reason: 'Max accepted SPEC-013 (ACCEPT-SPEC-013-20261208): D1 closed as not passed, D3 moved to M5'
