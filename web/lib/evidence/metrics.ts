@@ -130,6 +130,11 @@ function take(
 ): number {
   const value = num(valueText);
   let end = at + valueText.length;
+  // Review fix 3: `The AUCs were 0.60-0.99` is a range on every path, not only the direct one (P2).
+  if (kind === "auc") {
+    AUC_RANGE_AT.lastIndex = end;
+    if (AUC_RANGE_AT.test(text)) return -1;
+  }
   const iv = readInterval(text, end, value);
   if (iv) {
     end = iv.end;
@@ -169,14 +174,45 @@ const AUC_RE = new RegExp(`${AUC_NAME}${bracketed(AUC_NAME)}${CONNECT}(${NUM})${
 const AUC_SECOND = new RegExp(String.raw`\s+(?:vs\.?|versus|compared with)\s+(${NUM})${END}${UNIT_GUARD}`, "y");
 const AUC_DISTANT = distant(AUC_NAME, AUC_PLURAL);
 const AUC_NAMED = new RegExp(`${AUC_PLURAL}|${AUC_NAME}`);
+/** Set-2 fix P2: `AUC 0.60-0.99` is a range across studies, not a value. A bracketed interval doesn't match here. */
+const AUC_RANGE_AT = new RegExp(`${DASH}${NUM}`, "y");
+
+/**
+ * Set-2 fix F: `The AUC was 72.4% (70.1-74.6%)`, read as 0.724 (0.701 to 0.746). Two digits and one decimal,
+ * 50 to 99.9. A change such as `AUC increased by 12.5%` doesn't match, because CONNECT has no such verb.
+ * Review fixes 2 and 3: a percentage followed by a change or share word (`72.4% higher`, `55.0% of`) or by a dash
+ * and a number (`60.5%-89.9%`, a range) isn't an AUC. The interval may say `95% CI`.
+ */
+const PCT = String.raw`(\d{2})[.·](\d)`;
+const PCT_NOT_AUC = String.raw`(?!\s*(?:higher|lower|greater|smaller|larger|more|less|increase\w*|decrease\w*|reduction|improvement|of)\b)(?!${DASH}\d)`;
+const AUC_PERCENT = new RegExp(
+  String.raw`${AUC_NAME}${bracketed(AUC_NAME)}${CONNECT}${PCT}\s*%${PCT_NOT_AUC}(?:\s*\(\s*(?:95\s*%\s*CI[,:]?\s*)?${PCT}\s*%?${DASH}${PCT}\s*%\s*\))?`,
+  "g",
+);
+const pct = (whole: string | undefined, tenth: string | undefined): number | null =>
+  whole === undefined || tenth === undefined ? null : Number(`0.${whole}${tenth}`);
+
+function findAucPercent(text: string, out: Found[]): void {
+  for (const m of text.matchAll(AUC_PERCENT)) {
+    const value = pct(m[1], m[2])!;
+    if (value < 0.5) continue;
+    const lo = pct(m[3], m[4]);
+    const hi = pct(m[5], m[6]);
+    const interval: [number, number] | null = lo !== null && hi !== null && lo <= value && value <= hi ? [lo, hi] : null;
+    out.push({ start: m.index, metric: { kind: "auc", value, unit: null, interval, raw: m[0] } });
+  }
+}
 
 function findAuc(text: string, out: Found[], taken: Set<number>): void {
+  findAucPercent(text, out);
   for (const m of text.matchAll(AUC_RE)) {
     const valueText = m[1];
     const value = num(valueText);
     if (decimals(valueText) < 2 || value < 0.5 || value > 1) continue;
     const start = m.index;
     let end = start + m[0].length;
+    AUC_RANGE_AT.lastIndex = end;
+    if (AUC_RANGE_AT.test(text)) continue;
     taken.add(end - valueText.length);
     const iv = readInterval(text, end, value);
     if (iv) end = iv.end;
@@ -202,6 +238,8 @@ function findAuc(text: string, out: Found[], taken: Set<number>): void {
   findDistant(text, "auc", AUC_DISTANT, taken, out);
 }
 
+/** Review fix 6: `heart rate ratio` and its kin are vital-sign ratios, not rate ratios. */
+const NOT_VITAL = String.raw`(?<![Hh]eart |[Pp]ulse |[Rr]espiratory |[Bb]reathing )`;
 /** Kind, names (subhazard counts as hr) and plural names. */
 const RATIOS: readonly (readonly [RatioKind, string, string])[] = [
   ["or", String.raw`[Oo]dds [Rr]atio|aOR|OR`, String.raw`[Oo]dds [Rr]atios|a?ORs`],
@@ -210,13 +248,20 @@ const RATIOS: readonly (readonly [RatioKind, string, string])[] = [
     String.raw`[Hh]azard [Rr]atio|[Ss]ub-?hazard [Rr]atio|aSHR|aHR|sHR|SHR|HR`,
     String.raw`(?:[Ss]ub-?)?[Hh]azard [Rr]atios|a?HRs`,
   ],
-  ["rr", String.raw`[Rr]isk [Rr]atio|[Rr]elative [Rr]isk|aRR|RR`, String.raw`[Rr]isk [Rr]atios|[Rr]elative [Rr]isks|a?RRs`],
+  // Set-2 fix E: incidence rate ratios count as rr.
+  [
+    "rr",
+    String.raw`[Rr]isk [Rr]atio|[Rr]elative [Rr]isk|${NOT_VITAL}(?:[Ii]ncidence )?[Rr]ate [Rr]atio|aIRR|IRR|aRR|RR`,
+    String.raw`[Rr]isk [Rr]atios|[Rr]elative [Rr]isks|${NOT_VITAL}(?:[Ii]ncidence )?[Rr]ate [Rr]atios|a?IRRs|a?RRs`,
+  ],
 ];
 // A "ratio" followed by a unit is not a ratio (HR 72.5 bpm, OR 1.2 mg/day).
 const RATIO_UNIT_GUARD = UNIT_GUARD;
+/** Set-2 fix E: `relative risk at 19.5 years, 0.91`: a time point may sit between the name and the value. */
+const AT_TIME = String.raw`(?:\s+at\s+\d+(?:[.·]\d+)?\s+(?:days?|weeks?|months?|years?))?`;
 const RATIO_RES = RATIOS.map(([kind, names, plural]) => ({
   kind,
-  direct: new RegExp(String.raw`(?<!\w)(?:${names})${bracketed(names)}${CONNECT}(${NUM})${END}${RATIO_UNIT_GUARD}`, "g"),
+  direct: new RegExp(String.raw`(?<!\w)(?:${names})${bracketed(names)}${AT_TIME}${CONNECT}(${NUM})${END}${RATIO_UNIT_GUARD}`, "g"),
   far: distant(String.raw`(?<!\w)(?:${names})`, String.raw`(?<!\w)(?:${plural})`),
   named: new RegExp(String.raw`(?<!\w)(?:${plural}|${names})(?!\w)`),
 }));
@@ -299,7 +344,8 @@ const gapOk = (gap: string): boolean =>
     .some((x) => PLURAL_NOUN.test(x) && !NOT_PLURAL.test(x) && !SINGULAR_S.test(x));
 /** `2.4 million` (group 1) or a whole number (group 2). */
 const COUNT = String.raw`(?:(\d+(?:\.\d+)?)\s+million|(${INT}))`;
-const N_EQ = new RegExp(String.raw`(?<!\w)[nN]\s*=\s*(${INT})${INT_END}`, "g");
+/** `n = 412`, and (set-2 fix B) `n = 5.4 million`: group 1 is millions, group 2 a whole number. */
+const N_EQ = new RegExp(String.raw`(?<!\w)[nN]\s*=\s*(?:(\d+(?:\.\d+)?)\s+million\b|(${INT})${INT_END})`, "g");
 const N_GROUP = new RegExp(
   String.raw`(?<![\d,.·]|(?<!${TIME_WORD})\b\d+${SPACE})${COUNT}${INT_END}(${SIZE_WORDS})\s+(${PEOPLE})\b`,
   "gi",
@@ -308,7 +354,18 @@ const N_GROUP = new RegExp(
 const N_AND = new RegExp(String.raw`\s*,?\s+and\s+${COUNT}${INT_END}(${SIZE_WORDS})\s+(?:${PEOPLE}|controls)\b`, "yi");
 /** A number before a group word counts only with an enrolment cue: just before the number, or just after the group word. */
 const CUE_BEFORE =
-  /(?:^|\W)(?:a total of|total of|cohort of|sample of|including|included|enrolled|recruited|comprising|involving|consisted of|data from|in total,?)\s+$|^\s*of the\s+$/i;
+  /(?:^|\W)(?:a total of|total of|cohort of|sample of|including|included|enrolled|recruited|comprising|involving|consisted of|data from|in total,?)\s+$|^\s*of(?: the)?\s+$/i;
+/**
+ * Set-2 fix B: words that may sit between a cue and its number: `included 40 cohorts and more than 3 million
+ * patients`. Removed from the end of the text before the number, then CUE_BEFORE is tried again.
+ */
+const QUALIFIER = /\s(?:more than|over|nearly|almost|approximately|about|around)\s*$/i;
+const STUDIES_AND = /\s\d[\d,]*\s+(?:studies|trials|cohorts|registries|datasets|databases)\s+and\s*$/i;
+const cueBefore = (before: string): boolean => {
+  if (CUE_BEFORE.test(before)) return true;
+  const trimmed = before.replace(QUALIFIER, " ").replace(STUDIES_AND, " ");
+  return trimmed !== before && CUE_BEFORE.test(trimmed);
+};
 /** `312 patients [with type 2 diabetes] were included`: a short `with` phrase may sit before the cue (ISSUE-014). */
 const CUE_AFTER =
   /^\s+(?:with\s+[^.;,]{1,40}?\s+)?(?:were|was)\s+(?:included|enrolled|recruited|analy[sz]ed|studied|randomi[sz]ed)\b/i;
@@ -322,6 +379,8 @@ const RATE_IN_CLAUSE = /%|\brates?\b|\bper\b/i;
 /** `30 patients per arm`, `40 patients in each group`, `200 patients or more`: not the study size. */
 const PER_GROUP = /^\s+(?:per|each|in each|or (?:more|fewer|less|greater))\b/i;
 const STAYS = /^(?:admissions|hospitalizations)$/i;
+/** Set-2 fix C: `12 trials (` or `(14 studies, ` just before an `n =`. */
+const STUDY_COUNT_BEFORE = /\d[\d,]*\s+(?:studies|trials|cohorts|registries|RCTs)\s*[(,]\s*$/i;
 const PERSON_WORD = new RegExp(`^${PEOPLE}$`, "i");
 /** A number that ends a range: `3 to 412`, `3-412`. */
 const RANGE_END = /(?:\bto|[–—-])\s*$/i;
@@ -331,7 +390,8 @@ const count = (million: string | undefined, int: string): number =>
   million ? Math.round(Number(million) * 1e6) : Number(int.replace(/[,\s]/g, ""));
 const opens = (s: string): number => s.split("(").length - s.split(")").length;
 
-function findN(text: string, out: Found[]): void {
+/** `raw` receives every size in the sentence before duplicates are merged, for P1 (review fix 5). */
+function findN(text: string, out: Found[], raw: number[] = []): void {
   const mine: Found[] = [];
   const cuedEnds: number[] = [];
   for (const m of text.matchAll(N_GROUP)) {
@@ -343,7 +403,7 @@ function findN(text: string, out: Found[]): void {
     if (PER_GROUP.test(text.slice(end))) continue;
     const withCue = CUE_WITH.test(before) && !NOT_WITH.test(before) && !m[3] && !STAYS.test(m[4]);
     const amongCue = CUE_AMONG.test(before) && !RATE_IN_CLAUSE.test(before.split(/[,;:]/).pop() ?? "");
-    if (!CUE_BEFORE.test(before) && !CUE_AFTER.test(text.slice(end)) && !withCue && !amongCue) continue;
+    if (!cueBefore(before) && !CUE_AFTER.test(text.slice(end)) && !withCue && !amongCue) continue;
     mine.push({ start: m.index, metric: { kind: "n", value, unit: null, interval: null, raw: m[0] } });
     cuedEnds.push(end);
     N_AND.lastIndex = end;
@@ -356,16 +416,31 @@ function findN(text: string, out: Found[]): void {
   }
   const eqs: Found[] = [];
   for (const m of text.matchAll(N_EQ)) {
-    const value = Number(m[1].replace(/[,\s]/g, ""));
+    const value = count(m[1], m[2]);
     // D6(a): an `n =` inside a parenthesis after a cued size is a subgroup.
     if (cuedEnds.some((e) => e <= m.index && opens(text.slice(e, m.index)) > 0)) continue;
     if (value > 0) eqs.push({ start: m.index, metric: { kind: "n", value, unit: null, interval: null, raw: m[0] } });
   }
   // D6(b): three or more `n =` with no people word just before any of them count items, not people.
   const lastWords = (i: number) => text.slice(0, i).split(/[^A-Za-z]+/).filter(Boolean).slice(-3);
+  // Set-2 fix C: an `n =` straight after `<k> studies (` or `(<k> trials,` is a pooled size, so the list stays.
+  const afterStudyCount = (i: number) => STUDY_COUNT_BEFORE.test(text.slice(0, i));
+  // Review fix 4: with no people word, a study count keeps only the entries it leads, not the whole list. After
+  // the first `<k> studies (`, a later `, 59 (n = …` or `and 131 (n = …` repeats the count without the word and is
+  // led too; a number after any other word (`age 65 (`) or a year (`2020 (`) labels the entry instead (second review nit 1).
+  const BARE_COUNT_BEFORE = /(?:[,;]|\band)\s*(\d[\d,]*)\s*\(\s*$/;
+  const afterBareCount = (i: number) => {
+    const m = BARE_COUNT_BEFORE.exec(text.slice(0, i));
+    return m !== null && !BARE_YEAR.test(m[1]);
+  };
   if (eqs.length < 3 || eqs.some((f) => lastWords(f.start).some((x) => PERSON_WORD.test(x)))) mine.push(...eqs);
+  else {
+    const first = eqs.find((f) => afterStudyCount(f.start));
+    if (first) mine.push(...eqs.filter((f) => afterStudyCount(f.start) || (f.start > first.start && afterBareCount(f.start))));
+  }
   // The same size written twice in one sentence is one fact: keep the first in text order.
   mine.sort((x, y) => x.start - y.start);
+  raw.push(...mine.map((f) => f.metric.value));
   const seen = new Set<number>();
   for (const f of mine) {
     if (seen.has(f.metric.value)) continue;
@@ -376,23 +451,50 @@ function findN(text: string, out: Found[]): void {
 
 const FOLLOW_UP = new RegExp(
   String.raw`(?<!(?:minimum|maximum) )(?<!\w)follow[- ]up(?: (?:duration|time|period))?${CONNECT}(\d+(?:[.·]\d+)?)\s+(days?|months?|years?)\b`,
-  "gi",
+  "gid",
 );
 /** D9: `followed (up) for (a median of) 6.2 years` and `a mean 9-month follow-up` (median or mean required, fix I2). */
 const FOLLOWED = new RegExp(
   String.raw`(?<!\w)followed(?: up)? for (?:an? )?(?:(?:median|mean) (?:of )?)?(\d+(?:[.·]\d+)?)\s+(days?|months?|years?)\b`,
-  "gi",
+  "gid",
 );
 const FOLLOW_UP_COMPOUND = new RegExp(
   String.raw`(?<!\w)(?:median|mean)\s+(\d+(?:[.·]\d+)?)[- ](days?|months?|years?)[- ]follow[- ]up\b`,
-  "gi",
+  "gid",
 );
 
+/**
+ * Set-2 fix D: `after (or at) a median of 5.9 years`, `During 1.9 years,` opening a sentence, and
+ * `follow-up (median [IQR] of 174 [62-397] days)`. A bare `After 2 years,` is a time point, not a follow-up.
+ */
+const AFTER_MEDIAN = new RegExp(
+  String.raw`(?<!\w)(?:after|at) an? (?:median|mean) follow[- ]up of (\d+(?:[.·]\d+)?)\s+(days?|months?|years?)\b`,
+  "gid",
+);
+/** Review fix 1: `Relapse occurred after a median of 8 months` is a time to an event; only an opening phrase is a follow-up. */
+const AFTER_MEDIAN_OPENING = new RegExp(
+  String.raw`^\s*(?:after|at) an? (?:median|mean) of (\d+(?:[.·]\d+)?)\s+(days?|months?|years?)\b`,
+  "gid",
+);
+const DURING = new RegExp(String.raw`^\s*During (\d+(?:[.·]\d+)?)\s+(days?|months?|years?),`, "gid");
+const FOLLOW_UP_IQR = new RegExp(
+  String.raw`(?<!\w)follow[- ]up\s*\(\s*(?:median|mean)\s*(?:\[IQR\]|\(IQR\)|IQR)?\s*,?\s*(?:of\s+)?(\d+(?:[.·]\d+)?)\s*(?:\[[^\]]*\]\s*)?(days?|months?|years?)\b`,
+  "gid",
+);
+
+/**
+ * Several patterns can read the same phrase (`After a median follow-up of 6.5 years` is both AFTER_MEDIAN and
+ * FOLLOW_UP), so each number is taken once, keyed by where it starts (the `d` flag gives the position).
+ */
 function findFollowUp(text: string, out: Found[]): void {
-  for (const re of [FOLLOW_UP, FOLLOWED, FOLLOW_UP_COMPOUND]) {
+  const takenAt = new Set<number>();
+  for (const re of [FOLLOW_UP, FOLLOWED, FOLLOW_UP_COMPOUND, AFTER_MEDIAN, AFTER_MEDIAN_OPENING, DURING, FOLLOW_UP_IQR]) {
     for (const m of text.matchAll(re)) {
+      const at = m.indices?.[1]?.[0] ?? m.index;
+      if (takenAt.has(at)) continue;
       const value = num(m[1]);
       if (!(value > 0)) continue;
+      takenAt.add(at);
       const unit = `${m[2].toLowerCase().replace(/s$/, "")}s` as "days" | "months" | "years";
       out.push({ start: m.index, metric: { kind: "follow_up", value, unit, interval: null, raw: m[0] } });
     }
@@ -404,6 +506,7 @@ export function extractMetrics(sentences: EvidenceSentence[]): Metric[] {
   const all: Metric[] = [];
   // D8(d), per abstract: the kinds named so far (AUC included, fix I1), and the kind to carry once it was named as `<v>; <interval>`.
   let pmid: string | null = null;
+  const rawSizes = new Map<string, number[]>();
   let named = new Set<ValueKind>();
   let carry: RatioKind | null = null;
   for (const s of sentences) {
@@ -412,7 +515,9 @@ export function extractMetrics(sentences: EvidenceSentence[]): Metric[] {
     const taken = new Set<number>();
     findAuc(s.text, found, taken);
     findRatios(s.text, found, taken);
-    findN(s.text, found);
+    const sizes: number[] = [];
+    findN(s.text, found, sizes);
+    rawSizes.set(s.id, sizes);
     findFollowUp(s.text, found);
     for (const r of RATIO_RES) if (r.named.test(s.text)) named.add(r.kind);
     if (AUC_NAMED.test(s.text)) named.add("auc");
@@ -423,5 +528,27 @@ export function extractMetrics(sentences: EvidenceSentence[]): Metric[] {
     found.sort((a, b) => a.start - b.start);
     for (const f of found) all.push({ ...f.metric, sentenceId: s.id });
   }
-  return all;
+  return dropArmCounts(all, rawSizes);
+}
+
+/**
+ * Set-2 fix P1: two or more sizes in one sentence that add up exactly to a size found elsewhere in the
+ * same abstract are arm or subgroup counts (`drug A (n = 10,118) vs placebo (n = 20,200)` with a total of
+ * 30,318), so only the total is kept. The total may come before or after the arms. Order is unchanged.
+ */
+function dropArmCounts(all: Metric[], rawSizes: Map<string, number[]>): Metric[] {
+  const pmidOf = (sentenceId: string): string => sentenceId.slice(0, sentenceId.lastIndexOf(":"));
+  const bySentence = new Map<string, Metric[]>();
+  for (const m of all) if (m.kind === "n") bySentence.set(m.sentenceId, [...(bySentence.get(m.sentenceId) ?? []), m]);
+  const drop = new Set<Metric>();
+  for (const [sentenceId, sizes] of bySentence) {
+    // Review fix 5: count the sizes as written, so equal arms (`n = 300` twice) still add up.
+    const written = rawSizes.get(sentenceId) ?? sizes.map((m) => m.value);
+    if (written.length < 2) continue;
+    const sum = written.reduce((total, v) => total + v, 0);
+    const pmid = pmidOf(sentenceId);
+    const total = all.some((m) => m.kind === "n" && !sizes.includes(m) && pmidOf(m.sentenceId) === pmid && m.value === sum);
+    if (total) for (const m of sizes) drop.add(m);
+  }
+  return drop.size ? all.filter((m) => !drop.has(m)) : all;
 }

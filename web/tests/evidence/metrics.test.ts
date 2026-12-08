@@ -529,7 +529,8 @@ describe("SPEC-010 fix C1: a list does not cross a measure name, a unit or a rat
     ["HR 1.30 (1.10-1.50); incidence rate, 12.5 (10.1-14.9) per 1000 person-years", [w("hr", 1.3, [1.1, 1.5])]],
     ["HR 0.75 (0.60-0.90), median survival: 14.2 (12.1-16.3)", [w("hr", 0.75, [0.6, 0.9])]],
     ["OR 2.10 (1.50-2.90); NNT, 12.5 (8.1-20.3)", [w("or", 2.1, [1.5, 2.9])]],
-    ["HR 1.20 (1.05-1.37); IRR, 1.30 (1.10-1.50)", [w("hr", 1.2, [1.05, 1.37])]],
+    // DECISION-IRR-IS-RR-20261207: IRR is a ratio of its own (rr). The C1 property holds: 1.30 is not a second HR.
+    ["HR 1.20 (1.05-1.37); IRR, 1.30 (1.10-1.50)", [w("hr", 1.2, [1.05, 1.37]), w("rr", 1.3, [1.1, 1.5])]],
     ["HR 1.30 (1.10-1.50), and 4.2 (3.1-5.3) per 1000 person-years", [w("hr", 1.3, [1.1, 1.5])]],
     ["AUC 0.88 (0.84-0.92) with sensitivity, 0.81 (0.75-0.86)", [w("auc", 0.88, [0.84, 0.92])]],
     // A plain model tag still lets an AUC go without an interval
@@ -694,4 +695,198 @@ describe("M1-metrics fixes: sample size around disease names (ISSUE-014)", () =>
       ["312 patients with type 2 diabetes had higher HbA1c.", []],
     ]);
   });
+});
+
+// Regression: ISSUE-014 row 13, second-set fix round (2026-12-07, P1 and P2). Made-up sentences only;
+// never the frozen third set.
+describe("Set-2 fixes P1: arm counts that add up to a total are breakdowns, not sizes (precision)", () => {
+  const sizes = (texts: string[], pmid = "444") =>
+    extractMetrics(texts.map((t, i) => sent(t, i + 1, pmid)))
+      .filter((m) => m.kind === "n")
+      .map((m) => [m.value, m.sentenceId]);
+
+  it("drops the arm counts when the total comes first", () => {
+    expect(sizes(["A total of 30,318 patients were included.", "Drug A (n = 10,118) vs placebo (n = 20,200) were compared."]))
+      .toEqual([[30318, "444:1"]]);
+  });
+  it("drops the arm counts when the total comes after them", () => {
+    expect(sizes(["Drug A (n = 10,118) vs placebo (n = 20,200) were compared.", "Overall, 30,318 patients were included."]))
+      .toEqual([[30318, "444:2"]]);
+  });
+  it("drops them when the total is written as n = in another sentence", () => {
+    expect(sizes(["We included 600 patients (n = 600).", "Drug A (n = 250) and drug B (n = 350)."])).toEqual([[600, "444:1"]]);
+  });
+  // Still read: counts with no matching total
+  it("keeps arm counts when no total is found", () => {
+    expect(sizes(["Drug A (n = 250) vs placebo (n = 350) were compared."])).toEqual([[250, "444:1"], [350, "444:1"]]);
+  });
+  it("keeps arm counts that don't add up to the total", () => {
+    expect(sizes(["A total of 1,000 patients were included.", "Drug A (n = 250) vs placebo (n = 350) were compared."]))
+      .toEqual([[1000, "444:1"], [250, "444:2"], [350, "444:2"]]);
+  });
+  it("keeps group sizes in a pooled analysis with no total", () => {
+    expect(sizes(["Trials (4 trials, n = 458 002) and cohorts (2 studies, n = 436 927) were pooled."]))
+      .toEqual([[458002, "444:1"], [436927, "444:1"]]);
+  });
+  it("does not use a total from another abstract", () => {
+    const got = extractMetrics([sent("A total of 600 patients were included.", 1, "555"), sent("Drug A (n = 250) and drug B (n = 350).", 1, "666")]);
+    expect(got.filter((m) => m.kind === "n").map((m) => m.value)).toEqual([600, 250, 350]);
+  });
+});
+
+describe("Set-2 fixes P2: an AUC written only as a range is not a value (precision)", () => {
+  table([
+    ["Only 40% of the models reported discrimination (AUC 0.60-0.99).", []],
+    ["Discrimination varied widely (AUC 0.60–0.99).", []],
+    ["The AUC 0.60-0.99 across studies.", []],
+    // Still read: a value with its interval in brackets, and a plain value
+    ["AUC 0.71 (0.69-0.73)", [w("auc", 0.71, [0.69, 0.73])]],
+    ["AUC 0.705 (95% CI 0.69-0.72)", [w("auc", 0.705, [0.69, 0.72])]],
+    ["The AUC was 0.60.", [w("auc", 0.6)]],
+  ]);
+});
+
+// Regression: ISSUE-014 row 15, second-set recall round (2026-12-07, shapes A to F). Made-up sentences only;
+// never the frozen third set.
+describe("Set-2 fixes A: a sentence that opens with `Of <n> <people>` gives the size (recall)", () => {
+  table([
+    ["Of 1250 patients who underwent screening, 610 were assigned to drug A.", [w("n", 1250)]],
+    ["Of 2,431,560 adults with type 2 diabetes, 18,204 (0.7%) had a stroke.", [w("n", 2431560)]],
+    // Still refused: a subgroup introduced by `these`, and `of` in the middle of a sentence
+    ["Of these 40 patients, 12 relapsed.", []],
+    ["Overall, 12 of 40 patients relapsed.", []],
+  ]);
+});
+
+describe("Set-2 fixes B: sizes written in millions (recall)", () => {
+  table([
+    ["The analysis included 40 cohorts and more than 3 million patients.", [w("n", 3000000)]],
+    ["A registry study (2 cohorts, n = 2.6 million) was added.", [w("n", 2600000)]],
+  ]);
+});
+
+describe("Set-2 fixes C: `n =` after a count of studies is a pooled size, even three times (recall)", () => {
+  table([
+    [
+      "Pooled data came from 12 trials (n = 48 210), 20 cohorts (n = 1 204 556) and 6 registries (n = 310 990).",
+      [w("n", 48210), w("n", 1204556), w("n", 310990)],
+    ],
+    [
+      "Tests performed well in pooled data (14 studies, n = 45 403) (sensitivity, 0.81), (5 studies, n = 12 610) and (2 studies, n = 3504).",
+      [w("n", 45403), w("n", 12610), w("n", 3504)],
+    ],
+    // Still refused (SPEC-010 D6(b)): three counts of items with no study count before them
+    ["Common predictors were age (n = 14), sex (n = 9) and smoking (n = 7)", []],
+  ]);
+});
+
+describe("Set-2 fixes D: follow-up wording (recall)", () => {
+  table([
+    ["After a median of 4.2 years, 120 events occurred.", [w("follow_up", 4.2, null, "years")]],
+    ["During 2.5 years, 410 patients had a stroke.", [w("follow_up", 2.5, null, "years")]],
+    ["Patients had 120 000 person-years of follow-up (median [IQR] of 210 [90-400] days).", [w("follow_up", 210, null, "days")]],
+    // Still refused: a time point, not a follow-up length
+    ["After 2 years, mortality was 10%.", []],
+    ["During the first 2 years, 30 patients relapsed.", []],
+  ]);
+});
+
+// Regression (ISSUE-014, set-1 re-score 2026-12-07): AFTER_MEDIAN and FOLLOW_UP both matched one follow-up, so it came out twice.
+describe("Set-2 fixes D: one value per follow-up (regression: double match)", () => {
+  table([
+    ["After a median follow-up of 5.4 years (IQR 2.1-8.0), 310 events occurred.", [w("follow_up", 5.4, null, "years")]],
+    ["At a mean follow-up of 3·1 years, 85 events occurred.", [w("follow_up", 3.1, null, "years")]],
+    // Two different follow-ups in one sentence still give two values
+    ["After a median of 4.2 years in arm A and a median follow-up of 3.8 years in arm B, 120 events occurred.", [
+      w("follow_up", 4.2, null, "years"),
+      w("follow_up", 3.8, null, "years"),
+    ]],
+  ]);
+});
+
+describe("Set-2 fixes E: more ratio names (recall)", () => {
+  table([
+    ["Screening lowered mortality (incidence rate ratio, 0.81 [95% CI, 0.70-0.94]).", [w("rr", 0.81, [0.7, 0.94])]],
+    [
+      "Mortality fell (relative risk at 10 years, 0.88 [95% CI, 0.80-0.97]; relative risk at 20 years, 0.79 [95% CI, 0.66-0.95]).",
+      [w("rr", 0.88, [0.8, 0.97]), w("rr", 0.79, [0.66, 0.95])],
+    ],
+    // Still refused: a rate, not a ratio
+    ["The incidence rate was 0.74 per 1000 person-years.", []],
+  ]);
+});
+
+describe("Set-2 fixes F: an AUC written as a percentage (recall)", () => {
+  table([
+    ["The AUC was 72.4% (70.1-74.6%).", [w("auc", 0.724, [0.701, 0.746])]],
+    // Still refused: a change in AUC, not its value
+    ["The AUC increased by 12.5%.", []],
+  ]);
+});
+
+// Regression (ISSUE-014 row 20, T-017 independent review 2026-12-08): rules broader than their tests.
+describe("Review fixes 1: a time to an event is not a follow-up (regression: AFTER_MEDIAN)", () => {
+  table([
+    ["Relapse occurred after a median of 8.0 months.", []],
+    ["Patients were extubated at a median of 3 days.", []],
+    ["Death occurred at a mean of 14 months after diagnosis.", []],
+    // Still read: the phrase opening the sentence, or naming follow-up
+    ["After a median of 4.2 years, 120 events occurred.", [w("follow_up", 4.2, null, "years")]],
+    ["Events were counted after a median follow-up of 3.8 years.", [w("follow_up", 3.8, null, "years")]],
+  ]);
+});
+
+describe("Review fixes 2: a percentage change in AUC is not an AUC (regression: AUC_PERCENT)", () => {
+  table([
+    ["The AUC was 72.4% higher in the fed state.", []],
+    ["AUC: 55.0% of the variance was explained.", []],
+    // Still read
+    ["The AUC was 72.4% (95% CI 70.1-74.6%).", [w("auc", 0.724, [0.701, 0.746])]],
+  ]);
+});
+
+describe("Review fixes 3: an AUC range is not a value (regression: P2 paths)", () => {
+  table([
+    ["The AUCs were 0.60-0.99 across studies.", []],
+    ["Discrimination was good (AUC 60.5%-89.9%).", []],
+  ]);
+});
+
+describe("Review fixes 4: the study-count exemption covers only its own entries (regression: fix C)", () => {
+  table([
+    ["In 14 studies (n = 4000), predictors were age (n = 14), sex (n = 9) and smoking (n = 7).", [w("n", 4000)]],
+    // Second review nit 1: a number that labels an entry (an age, a stage, a year) is not a repeated study count
+    ["In 14 studies (n = 4000), predictors were age 65 (n = 14), stage 3 (n = 9) and grade 2 (n = 7).", [w("n", 4000)]],
+    ["Data came from 12 studies (n = 900) collected in 2019 (n = 300), 2020 (n = 280) and 2021 (n = 250).", [w("n", 900)]],
+    // Still read: later entries that repeat the count without the word "studies" (dev re-score, 2026-12-08)
+    [
+      "The review included 12 studies (n = 4000) on benefits, 20 (n = 9000) on accuracy, and 31 (n = 15000) on harms.",
+      [w("n", 4000), w("n", 9000), w("n", 15000)],
+    ],
+  ]);
+});
+
+describe("Review fixes 5: equal arms that add up to a total are breakdowns (regression: P1 after dedupe)", () => {
+  const sizes = (texts: string[]) =>
+    extractMetrics(texts.map((t, i) => sent(t, i + 1, "555")))
+      .filter((m) => m.kind === "n")
+      .map((m) => [m.value, m.sentenceId]);
+  it("drops two equal arm counts", () => {
+    expect(sizes(["A total of 600 patients were included.", "Drug A (n = 300) vs placebo (n = 300) were compared."]))
+      .toEqual([[600, "555:1"]]);
+  });
+  // Still read: one size alone in its sentence, even when it is half a total
+  it("keeps a single size that is half a total", () => {
+    expect(sizes(["A total of 600 patients were included.", "Drug A (n = 300) was given in the first phase."]))
+      .toEqual([[600, "555:1"], [300, "555:2"]]);
+  });
+});
+
+describe("Review fixes 6: a heart rate ratio is not a rate ratio (regression: rr names)", () => {
+  table([
+    ["The heart rate ratio was 1.25.", []],
+    ["The pulse rate ratio was 1.10.", []],
+    // Still read
+    ["Mortality fell (rate ratio, 0.81; 95% CI, 0.70-0.94).", [w("rr", 0.81, [0.7, 0.94])]],
+  ]);
 });
