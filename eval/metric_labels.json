@@ -296,6 +296,11 @@
         "kind": "n",
         "value": 37100000,
         "unit": null
+      },
+      {
+        "kind": "rr",
+        "value": 1.32,
+        "unit": null
       }
     ]
   },

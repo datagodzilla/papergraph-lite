@@ -466,11 +466,10 @@ tasks:
   evidence:
   - kind: git
     ref: 6429b73
-  next_action: 'Spec docs/specs/SPEC-010-metric-gate-on-a-fresh-test-set.md (accepted 2026-12-04, amendment D2a);
-    issue 00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md; decisions ACCEPT-SPEC-010-20261204,
-    DECISION-METRICS-ROUNDROBIN-20261204, FREEZE-METRIC-TESTSET-20261204 in 00_PROJECT_TRACKER/decisions.md; frozen
-    file eval/metric_test_pmids.json. Done when: Task B''s rule fixes pass review, Max''s eval/metric_labels_test.json
-    exists, and score:metrics with --labels ../eval/metric_labels_test.json meets 0.95 / 0.70.'
+  next_action: 'Second independent review 2026-12-08: Approved with nits; Max took nit 1 (fixed test-first), nits
+    2-8 logged as known limits (ISSUE-014 rows 22-23). Suite 752 passed. Left for done: Max re-scores both dev sets
+    with results saved in eval/results/ (npm run score:metrics; npm run score:metrics -- --labels ../eval/metric_labels_test.json
+    --pmids ../eval/metric_test_pmids.json). Offline preview: set 1 0.968 / 0.784, set 2 1.000 / 0.786.'
 - id: T-018
   phase: M1
   title: 'SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7)'
@@ -504,7 +503,7 @@ tasks:
     (SPEC-011 D2, D6, D7)'
   owner: Max (datagodzilla)
   points: 2
-  status: todo
+  status: blocked
   added: '2026-12-04'
   depends_on:
   - T-017
@@ -513,9 +512,11 @@ tasks:
   evidence:
   - kind: git
     ref: 6429b73
-  next_action: Max labels the 30 abstracts in eval/metric_test3_pmids.json blind; record the labels file sha256
-    in decisions.md; Max runs the one gate run (score:metrics --labels <file> --pmids ../eval/metric_test3_pmids.json),
-    thresholds 0.95 / 0.70.
+  blocker: Parked by Max 2026-12-08 (DECISION-PARK-T019-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897 / 0.603
+    on the third set). Metrics stay off (SHOW_METRICS false); the gate stays open and unpassed
+  next_action: Parked. Resume only through a new decision on the metric approach (a spec before any more rule fixes
+    or labels). Future idea is diagnostic-accuracy kinds (sensitivity, specificity, PPV/NPV, likelihood ratios,
+    SROC) (DECISION-TEST3-LABEL-RULES-20261208)
 - id: T-024
   phase: M1
   title: 'SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles
@@ -531,11 +532,11 @@ tasks:
   evidence:
   - kind: file
     ref: docs/specs/SPEC-012-more-study-types-and-readable-missing-titles.md
-  next_action: 'Built test-first 2026-12-07 (fix-it round): new tests failed before the code (23 red, 2 order guards
-    green), all pass after. Independent agent review: Approved with nits. Max chose nit 1: test for an English title
-    plus a VernacularTitle (record 91000013), mutation-checked (fails when the vernacular title is preferred). Full
-    suite 698 passed; tsc --noEmit and eslint exit 0. Nits 2 and 3 (phase-before-Review row, empty VernacularTitle)
-    not taken; nit 4 (lang attribute) out of scope. Done when Max commits the change (git evidence).'
+  - kind: decision
+    ref: DECISION-T024-DONE-20261208
+  next_action: 'Max approved done 2026-12-08 in the fix-it round (DECISION-T024-DONE-20261208): independent review
+    Approved with nits, nit 1 done and mutation-checked. Set to done with the git evidence once Max commits SPEC-012
+    and its code and tests, as its done-when requires.'
 issues: []
 history:
 - date: '2026-12-04'
@@ -618,5 +619,20 @@ history:
   task: T-024
   change: evidence +1; status todo → review
 - date: '2026-12-07'
+  task: T-017
+  change: updated
+- date: '2026-12-07'
   task: T-024
+  change: updated
+- date: '2026-12-08'
+  task: T-019
+  change: status todo → blocked
+- date: '2026-12-08'
+  task: T-024
+  change: evidence +1
+- date: '2026-12-08'
+  task: T-017
+  change: updated
+- date: '2026-12-08'
+  task: T-017
   change: updated
