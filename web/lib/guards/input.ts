@@ -29,7 +29,8 @@ const PATTERNS: readonly (readonly [string, RegExp])[] = [
   ["date", uni(String.raw`\b(?:DOB|date\s+of\s+birth)\b`, "ig")],
 ];
 
-function scan(text: string): InputFinding[] {
+/** Where identifiers sit in a text: kind and position only, never the matched text. Sorted and de-duplicated. */
+export function scanIdentifiers(text: string): InputFinding[] {
   const seen = new Map<string, InputFinding>();
   for (const [kind, pattern] of PATTERNS) {
     for (const m of text.matchAll(pattern)) {
@@ -44,7 +45,7 @@ function scan(text: string): InputFinding[] {
 /** Reject empty requests and requests that carry identifiers. Findings hold kind and position only. */
 export function checkInput(text: string): InputResult {
   if (!text || !text.trim()) return { ok: false, reason: "empty", findings: [] };
-  const findings = scan(text);
+  const findings = scanIdentifiers(text);
   if (findings.length > 0) return { ok: false, reason: "phi_detected", findings };
   return { ok: true, reason: null, findings: [] };
 }

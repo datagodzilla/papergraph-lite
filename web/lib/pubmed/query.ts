@@ -17,6 +17,12 @@ export const QUESTION_WORDS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 
+/** Lower-case words of a text (NFKC, letters and digits), without STOP_WORDS. Used for queries and answer checks. */
+export function tokenize(text: string): string[] {
+  const words = text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.filter((w) => !STOP_WORDS.has(w));
+}
+
 /**
  * Turn a question into fixed PubMed search queries: no model chooses them.
  *
@@ -25,8 +31,7 @@ export const QUESTION_WORDS: ReadonlySet<string> = new Set(
  * The list has at most MAX_QUERY_TRIES entries, never an empty query, and [] when no term is left.
  */
 export function buildQueries(question: string): string[] {
-  const words = question.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  const terms = words.filter((w) => !STOP_WORDS.has(w) && !QUESTION_WORDS.has(w)).slice(0, MAX_QUERY_TERMS);
+  const terms = tokenize(question).filter((w) => !QUESTION_WORDS.has(w)).slice(0, MAX_QUERY_TERMS);
   const queries: string[] = [];
   for (let n = terms.length; n >= 1 && queries.length < MAX_QUERY_TRIES; n--) {
     queries.push(terms.slice(0, n).join(" "));

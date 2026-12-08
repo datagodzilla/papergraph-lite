@@ -1,0 +1,215 @@
+import { describe, expect, it } from "vitest";
+
+import { checkAnswer, checkCitations, checkGrounding, checkNumbers } from "../../lib/answer/checks";
+import type { EvidenceSentence } from "../../lib/evidence/sentences";
+import type { Claim, Draft, VerifiedClaim } from "../../lib/answer/types";
+
+// Ported from PaperGraph tests/test_qa.py. Every sentence and ID here is invented.
+function sentence(id: string, text: string): EvidenceSentence {
+  return { id, pmid: id.split(":")[0], section: null, text };
+}
+const S1 = sentence("90000001:1", "Matched controls had a lower rate of death.");
+const S2 = sentence("90000002:1", "A second cohort reported fewer admissions.");
+const EVIDENCE = [S1, S2];
+
+function verified(text: string, sentenceText: string, id = "90000001:1"): VerifiedClaim[] {
+  return [{ text, citations: [sentence(id, sentenceText)] }];
+}
+
+describe("checkCitations", () => {
+  it("passes a claim whose IDs are in the evidence and returns the full sentences", () => {
+    const r = checkCitations([{ text: "Controls did better.", sentenceIds: ["90000001:1"] }], EVIDENCE);
+    expect(r.problems).toEqual([]);
+    expect(r.verified).toEqual([{ text: "Controls did better.", citations: [S1] }]);
+  });
+
+  it("rejects a claim with no IDs", () => {
+    const r = checkCitations([{ text: "Controls did better.", sentenceIds: [] }], EVIDENCE);
+    expect(r.problems).toEqual(["claim 1 cites no sentence"]);
+    expect(r.verified).toEqual([]);
+  });
+
+  it("rejects an ID that is not in this search", () => {
+    const r = checkCitations([{ text: "x", sentenceIds: ["90000001:1", "99999999:1"] }], EVIDENCE);
+    expect(r.problems).toEqual(["claim 1 cites sentence(s) not found in this search: 99999999:1"]);
+    expect(r.verified).toEqual([]);
+  });
+
+  it("rejects a PMID named in the claim but not cited", () => {
+    const r = checkCitations([{ text: "As PMID 90000002 shows, controls did better.", sentenceIds: ["90000001:1"] }], EVIDENCE);
+    expect(r.problems).toEqual(["claim 1 names PMID(s) it does not cite: 90000002"]);
+  });
+
+  it("accepts a named PMID that is cited", () => {
+    const r = checkCitations([{ text: "PMID: 90000001 reports it.", sentenceIds: ["90000001:1"] }], EVIDENCE);
+    expect(r.problems).toEqual([]);
+  });
+
+  it("cites a repeated ID once", () => {
+    const r = checkCitations([{ text: "x", sentenceIds: ["90000001:1", "90000001:1"] }], EVIDENCE);
+    expect(r.verified[0].citations).toEqual([S1]);
+  });
+
+  it("numbers claims from 1 and keeps the good ones", () => {
+    const claims: Claim[] = [
+      { text: "ok", sentenceIds: ["90000001:1"] },
+      { text: "bad", sentenceIds: [] },
+    ];
+    const r = checkCitations(claims, EVIDENCE);
+    expect(r.problems).toEqual(["claim 2 cites no sentence"]);
+    expect(r.verified).toHaveLength(1);
+  });
+});
+
+describe("checkGrounding", () => {
+  it("passes a question word with the same stem (matching / matched)", () => {
+    const claims = verified("Matching lowered death.", "Matched controls had a lower rate of death.");
+    expect(checkGrounding("Does matching change death?", claims)).toEqual([]);
+  });
+
+  it("flags a question word the cited sentence lacks", () => {
+    const claims = verified("Mortality was lower.", "Controls had a lower rate of events.");
+    expect(checkGrounding("What is the mortality?", claims)).toEqual([
+      "claim 1 says 'mortality' but its cited sentence does not",
+    ]);
+  });
+
+  it("passes when the claim shares no word with the question", () => {
+    expect(checkGrounding("What is the mortality?", verified("Rates were lower.", "Rates were lower."))).toEqual([]);
+  });
+});
+
+describe("checkNumbers", () => {
+  const msg = (n: string) => [`claim 1 has a number not in its cited sentences: ${n}`];
+
+  it.each([
+    ["The AUC was 0.71.", "The AUC was 0·71."],
+    ["The change was −0.12.", "The change was -0.12."],
+    ["The cohort had 1 472 819 people.", "The cohort had 1,472,819 people."],
+    ["Use was 12.5%.", "Use was 12.5 %."],
+    ["The hazard ratio was 1.10–1.52.", "The hazard ratio was 1.10–1.52."],
+  ])("passes the same value: %s", (claim, sentenceText) => {
+    expect(checkNumbers(verified(claim, sentenceText))).toEqual([]);
+  });
+
+  it("flags a changed digit", () => {
+    expect(checkNumbers(verified("The AUC was 0.72.", "The AUC was 0.71."))).toEqual(msg("0.72"));
+  });
+
+  it("flags a flipped sign", () => {
+    expect(checkNumbers(verified("The change was 0.12.", "The change was −0.12."))).toEqual(msg("0.12"));
+  });
+
+  it("reads a range as two positive numbers, never a negative", () => {
+    const r = checkNumbers(verified("The ratio was 1.10–1.52.", "The ratio was 2.00."));
+    expect(r).toEqual([...msg("1.10"), ...msg("1.52")]);
+    expect(r.join(" ")).not.toContain("-1.52");
+    expect(r.join(" ")).not.toContain("−1.52");
+  });
+
+  it("reads a minus after a bracket as a sign", () => {
+    expect(checkNumbers(verified("Change (-0.12).", "Change (−0.12)."))).toEqual([]);
+  });
+
+  it("does not check the digits of a cited PMID in the claim", () => {
+    expect(checkNumbers(verified("PMID 90000001 found 0.71.", "AUC 0.71."))).toEqual([]);
+  });
+
+  it("does not check a cited sentence ID in the claim", () => {
+    expect(checkNumbers(verified("Found 0.71 [90000001:1].", "AUC 0.71."))).toEqual([]);
+  });
+
+  it("ignores digits inside a name such as HbA1c", () => {
+    expect(checkNumbers(verified("HbA1c fell.", "HbA1c fell."))).toEqual([]);
+  });
+
+  it("accepts a number in any cited sentence", () => {
+    const claims: VerifiedClaim[] = [
+      { text: "AUC 0.71 and 0.80.", citations: [sentence("90000001:1", "AUC 0.71."), sentence("90000002:1", "AUC 0.80.")] },
+    ];
+    expect(checkNumbers(claims)).toEqual([]);
+  });
+});
+
+describe("checkAnswer", () => {
+  const good: Draft = { status: "answered", claims: [{ text: "Matched controls had fewer deaths.", sentenceIds: ["90000001:1"] }] };
+
+  it("returns the verified claims when every check passes", () => {
+    expect(checkAnswer("Does matching reduce death?", good, EVIDENCE)).toEqual({
+      ok: true,
+      claims: [{ text: "Matched controls had fewer deaths.", citations: [S1] }],
+    });
+  });
+
+  it("treats not_enough_evidence as a citation failure with no claims", () => {
+    expect(checkAnswer("q", { status: "not_enough_evidence", claims: [] }, EVIDENCE)).toEqual({
+      ok: false,
+      failed: "citation",
+      problems: ["no claims"],
+    });
+  });
+
+  it("fails an answered draft with no claims", () => {
+    expect(checkAnswer("q", { status: "answered", claims: [] }, EVIDENCE)).toMatchObject({ ok: false, failed: "citation" });
+  });
+
+  it("fails on citation first", () => {
+    const draft: Draft = { status: "answered", claims: [{ text: "Mortality was 0.99. You should act.", sentenceIds: [] }] };
+    expect(checkAnswer("mortality?", draft, EVIDENCE)).toEqual({ ok: false, failed: "citation", problems: ["claim 1 cites no sentence"] });
+  });
+
+  it("fails on grounding before number", () => {
+    const draft: Draft = { status: "answered", claims: [{ text: "Mortality was 0.99.", sentenceIds: ["90000001:1"] }] };
+    expect(checkAnswer("What about mortality?", draft, EVIDENCE)).toMatchObject({ ok: false, failed: "grounding" });
+  });
+
+  it("fails on number before output", () => {
+    const draft: Draft = { status: "answered", claims: [{ text: "Matched controls had 5 deaths. We recommend it.", sentenceIds: ["90000001:1"] }] };
+    expect(checkAnswer("matched?", draft, EVIDENCE)).toMatchObject({ ok: false, failed: "number" });
+  });
+
+  it("fails on output last, with reason codes as problems", () => {
+    const draft: Draft = { status: "answered", claims: [{ text: "Matched controls had fewer deaths; we recommend it.", sentenceIds: ["90000001:1"] }] };
+    expect(checkAnswer("matched?", draft, EVIDENCE)).toEqual({ ok: false, failed: "output", problems: ["advice:recommend"] });
+  });
+});
+
+describe("checkNumbers fix round 1", () => {
+  const msg = (n: string) => `claim 1 has a number not in its cited sentences: ${n}`;
+  const run = (claim: string, sentenceText: string) => checkNumbers(verified(claim, sentenceText));
+
+  it("groups thin and narrow no-break spaces (F1)", () => {
+    expect(run("The cohort had 1,472,819 people.", "The cohort had 1\u2009472\u2009819 people.")).toEqual([]);
+    expect(run("The cohort had 1,472,819 people.", "The cohort had 1\u202f472\u202f819 people.")).toEqual([]);
+    expect(run("The cohort had 1\u00a0472\u00a0819 people.", "The cohort had 1,472,819 people.")).toEqual([]);
+  });
+
+  it("reads leading-dot decimals (F2)", () => {
+    expect(run("P = .03.", "P = .03.")).toEqual([]);
+    expect(run("P = .04.", "P = .03.")).toEqual([msg("0.04")]);
+    expect(run("P = ·04.", "P = ·03.")).toEqual([msg("0.04")]);
+    expect(run("P = ·03.", "P = .03.")).toEqual([]);
+  });
+
+  it("reads a dash before a number as a minus unless a digit comes directly before it (F3)", () => {
+    expect(run("r was 0.45.", "r=\u22120.45.")).toEqual([msg("0.45")]);
+    expect(run("r was \u22120.12.", "r was 0.12.")).toEqual([msg("-0.12")]);
+    expect(run("β=-0.12.", "β=-0.12.")).toEqual([]);
+    expect(run("CI [\u22120.30; \u22120.10].", "CI 1.00.")).toEqual([msg("-0.30"), msg("-0.10")]);
+    expect(run("CI \u22120.30\u2013\u22120.10.", "CI 1.00.")).toEqual([msg("-0.30"), msg("-0.10")]);
+    expect(run("HR 1.10\u20131.52.", "HR 2.00.")).toEqual([msg("1.10"), msg("1.52")]);
+  });
+
+  it("ignores a bare or bracketed cited PMID but checks an uncited number (F4)", () => {
+    expect(run("Study 90000001 found 0.71.", "AUC 0.71.")).toEqual([]);
+    expect(run("Found 0.71 [90000001].", "AUC 0.71.")).toEqual([]);
+    expect(run("Study 90000009 found 0.71.", "AUC 0.71.")).toEqual([msg("90000009")]);
+  });
+
+  it("removes cited IDs longest first", () => {
+    const claims: VerifiedClaim[] = [
+      { text: "Found 0.71 [90000001:12].", citations: [sentence("90000001:1", "AUC 0.71."), sentence("90000001:12", "AUC 0.71.")] },
+    ];
+    expect(checkNumbers(claims)).toEqual([]);
+  });
+});
