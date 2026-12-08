@@ -75,7 +75,7 @@ const MINUS = "-\u2212\u2012\u2013\u2014";
 // then digits (grouped by a space or comma in threes, or plain) with an optional decimal part, or a
 // leading-dot decimal such as .03.
 const NUMBER = new RegExp(
-  `(?:(?<![\\p{L}\\p{N}%])([${MINUS}]))?(?<![\\p{L}\\p{N}.\\u00b7])` +
+  `(?:(?<![\\p{L}\\p{N}])([${MINUS}]))?(?<![\\p{L}\\p{N}.\\u00b7])` +
     `(?:(\\p{Nd}{1,3}(?:[ ,]\\p{Nd}{3}(?!\\p{Nd}))+|\\p{Nd}+)(?:[.\\u00b7](\\p{Nd}+))?|[.\\u00b7](\\p{Nd}+))`,
   "gu",
 );
@@ -95,7 +95,10 @@ function extractNumbers(text: string, ignore: string[]): Num[] {
   for (const id of [...new Set(ignore)].sort((a, b) => b.length - a.length)) t = dropExact(t, id);
   const out: Num[] = [];
   for (const m of t.matchAll(NUMBER)) {
-    const negative = m[1] !== undefined;
+    // A dash right after a percent is a range dash only when the number also ends in a percent: 50%–60%.
+    const start = m.index ?? 0;
+    const percentRange = /%\s?$/.test(t.slice(0, start)) && /^\s?%/.test(t.slice(start + m[0].length));
+    const negative = m[1] !== undefined && !percentRange;
     const body = m[4] !== undefined ? `0.${digits(m[4])}` : digits(m[2]) + (m[3] !== undefined ? `.${digits(m[3])}` : "");
     out.push({ value: (negative ? -1 : 1) * Number(body), shown: `${negative ? "-" : ""}${body}` });
   }
