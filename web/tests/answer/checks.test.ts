@@ -213,3 +213,25 @@ describe("checkNumbers fix round 1", () => {
     expect(checkNumbers(claims)).toEqual([]);
   });
 });
+
+describe("checkNumbers percent ranges", () => {
+  const msg = (n: string) => `claim 1 has a number not in its cited sentences: ${n}`;
+  const run = (claim: string, sentenceText: string) => checkNumbers(verified(claim, sentenceText));
+
+  it("a percent range keeps both numbers positive (regression: 50%–60%)", () => {
+    expect(run("Use was 50% and 60%.", "Use was 50%–60%.")).toEqual([]);
+    expect(run("Use was 50% and 60%.", "Use was 50% – 60%.")).toEqual([]);
+    expect(run("Use was 50 % and 60 %.", "Use was 50 %–60 %.")).toEqual([]);
+    expect(run("between 50% and 60%", "Use was 50%–60%.")).toEqual([]);
+    expect(run("Use was 50% and -60%.", "Use was 50%–60%.")).toEqual([msg("-60")]);
+  });
+
+  it("keeps the other sign rules", () => {
+    expect(run("rose by 5% −0.3", "rose by 5% −0.3")).toEqual([]);
+    expect(run("rose by 5% 0.3", "rose by 5% −0.3")).toEqual([msg("0.3")]);
+    expect(run("r=0.45", "r=−0.45")).toEqual([msg("0.45")]);
+    expect(run("HR 1.10 to 1.52", "HR 1.10–1.52")).toEqual([]);
+    expect(run("COVID-19", "COVID-19")).toEqual([]);
+    expect(run("COVID 19", "COVID-19")).toEqual([]);
+  });
+});

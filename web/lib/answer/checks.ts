@@ -75,7 +75,7 @@ const MINUS = "-\u2212\u2012\u2013\u2014";
 // then digits (grouped by a space or comma in threes, or plain) with an optional decimal part, or a
 // leading-dot decimal such as .03.
 const NUMBER = new RegExp(
-  `(?:(?<![\\p{L}\\p{N}])([${MINUS}]))?(?<![\\p{L}\\p{N}.\\u00b7])` +
+  `(?:(?<![\\p{L}\\p{N}%])([${MINUS}]))?(?<![\\p{L}\\p{N}.\\u00b7])` +
     `(?:(\\p{Nd}{1,3}(?:[ ,]\\p{Nd}{3}(?!\\p{Nd}))+|\\p{Nd}+)(?:[.\\u00b7](\\p{Nd}+))?|[.\\u00b7](\\p{Nd}+))`,
   "gu",
 );
