@@ -356,10 +356,16 @@ tasks:
   title: Citation, grounding, number and output checks (R14, AC11)
   owner: Claude
   points: 3
-  status: todo
+  status: review
   added: '2026-12-01'
+  actual_start: '2026-12-08'
   depends_on:
   - M1.G
+  evidence:
+  - kind: git
+    ref: cac568a
+  next_action: Built and reviewed twice in M2 Task 1 (one fix round). Open follow-up from Max's fix-it round 2026-12-08
+    is the percent-range fix (50%–60% read as a negative 60), then the final M2 whole-branch review
 - id: T-022
   phase: M2
   title: Graph, limits and answer screen (R12 to R15, AC12, AC13)
@@ -655,3 +661,6 @@ history:
   task: T-019
   change: phase M1 → M5 (new phase M5 Metrics (new approach)); blocker and next action updated; status stays blocked
   reason: 'Max accepted SPEC-013 (ACCEPT-SPEC-013-20261208): D1 closed as not passed, D3 moved to M5'
+- date: '2026-12-08'
+  task: T-021
+  change: evidence +1; status todo → review

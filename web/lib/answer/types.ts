@@ -22,3 +22,9 @@ export interface VerifiedClaim {
 
 /** The result of every answer check: the verified claims, or the first check that failed and why. */
 export type Checked = { ok: true; claims: VerifiedClaim[] } | { ok: false; failed: CheckName; problems: string[] };
+
+/** One message sent to the answer model. */
+export interface ChatMessage {
+  role: "system" | "user";
+  content: string;
+}
