@@ -8,12 +8,12 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 
 **PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and metrics off.
 M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the site on
-2026-12-06. Search passed its threshold (9 of 10 questions). Metrics get their own M1-metrics gate: the sample-size
-rule fixes are in (`6429b73`), and the frozen third test set waits for Max's labels.** CI is green on `6429b73`
-(run 47695306965), which is the deployed version. The tracker is at 50.0% (27 of 54 points, 2 of 6 gates).
-SPEC-001 to SPEC-011 are accepted. The app is a Next.js static site in `web/`, with CI in `.github/workflows/ci.yml`
-on GitHub. Every push to `main` deploys once its checks pass. Run `make check-committed` before every push. Current
-status: `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
+2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate failed on the third fresh set
+(precision 0.897, recall 0.603 against 0.95 and 0.70), so Max parked it and metrics stay off. Max approved the M2
+build plan (cited answer in the browser) on 2026-12-08; no M2 code yet.** The tracker is at 55.4% (31 of 56 points,
+2 of 6 gates). SPEC-001 to SPEC-012 are accepted. The app is a Next.js static site in `web/`, with CI in
+`.github/workflows/ci.yml` on GitHub. Every push to `main` deploys once its checks pass. Run `make check-committed`
+before every push. Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12082026.md`.
 
 | Read | For |
 |---|---|
@@ -29,8 +29,10 @@ status: `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
 | `docs/specs/SPEC-009-hub-shows-points-per-milestone.md` | Points per milestone in the summary hub |
 | `docs/specs/SPEC-010-metric-gate-on-a-fresh-test-set.md` | The metric gate scored on a fresh, frozen test set |
 | `docs/specs/SPEC-011-publish-search-with-metrics-off.md` | Search published with metrics off; metrics get their own gate |
+| `docs/specs/SPEC-012-more-study-types-and-readable-missing-titles.md` | More study types and readable missing titles |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md` | **Start here when you come back to the project:** the current status |
+| `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12082026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |

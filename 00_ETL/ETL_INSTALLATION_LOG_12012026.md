@@ -1,21 +1,21 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **The site is live.** Max decided "Release now" on 2026-12-06, set the Pages source to GitHub Actions and `PAGES_ENABLED=true`, and re-ran CI, so `6429b73` deployed to the github-pages environment at 2026-12-07 02:00 UTC. The public site returns HTTP 200 with the privacy notice, a content security policy that allows connections only to the site, `eutils.ncbi.nlm.nih.gov` and `icite.od.nih.gov`, and no metrics shown; no live search has been run on it yet. The gates are unchanged: M0 signed off 2026-12-01, M1 signed off 2026-12-04 at 09:41 EST (metrics off), and the M1-metrics gate (T-019) not run. `6429b73` applied three sample-size fixes to the metric rules with 8 regression tests, and ISSUE-014 stays at workaround. The tracker is GREEN at 50.0% (27 of 54 points): 15 of 29 tasks done and 2 of 6 gates passed. This log is synced to HEAD `6429b73` (2026-12-06), the fast checks pass (unit tests 672 of 672, typecheck and lint clean, pytest 101 passed), and CI run 47695306965 passed the `python`, `web` and `deploy` jobs. The release decision isn't recorded in decisions.md yet.
+**Bottom line:** **The M1-metrics work is parked, and M2 is next.** The M1-metrics gate (T-019) ran once on the third fresh set on 2026-12-08 and failed: precision 0.897 (70 of 78) and recall 0.603 (70 of 116), against 0.95 and 0.70 (GATE-M1-METRICS-FAIL-20261208). Max parked T-019 and chose "go to M2" (DECISION-PARK-T019-20261208), so metrics return only through a new decision on the extraction approach, `SHOW_METRICS` stays `false` and the thresholds are unchanged. T-017 is done (`6429b73`, `8e46e89`), T-024 is done (`d22dfbb`, SPEC-012), and Max approved the 7-task M2 build plan (APPROVAL-M2-PLAN-20261208, `0c89710`). The tracker is AMBER (was GREEN) at 55.4% (31 of 56 points): 17 of 30 tasks done, 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). This log is synced to HEAD `0c89710` (2026-12-08), and the fast checks pass (unit tests 752 of 752, typecheck and lint clean, pytest 101 passed). The local `origin/main` ref is at `d22dfbb`, so `2e1adef`, `8e46e89` and `0c89710` look unpushed, and CI and the deploy weren't checkable from the sandbox.
 
-Three steps stand before the M1-metrics gate (T-019):
+Three steps come next:
 
-1. Max labels the 30 frozen abstracts of the third set, blind.
-2. The label file's sha256 is recorded in decisions.md.
-3. The gate runs once (precision 0.95, recall 0.70).
+1. Max commits the tracker edits and this sync's records, pushes the 3 local commits and confirms CI and the deploy.
+2. The build session starts M2 Task 1 (T-021), subagent-driven and tests first.
+3. After M2 Tasks 2 and 3, Max chooses the browser model (T-020, SPEC-013).
 
-The first public release is done, and the decision record for it is still open.
+The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 50.0% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 82%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12062026.png)
+![Vertical milestone line, 55.4% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 92%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12082026.png)
 
-*The pointer marks M1 Live search, the current module (M1), at 50.0% overall (27 of 54 points). M0 is 100% (9 of 9 points). M1 is 18 of 22: its release gate is signed off, but T-017 and T-019, the M1-metrics work, still count under M1, and unfinished tasks earn no points. M2 is 0 of 11, M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`, as of 2026-12-06 at HEAD `6429b73`.*
+*The pointer marks M1 Live search, the furthest milestone with progress (M1), at 55.4% overall (31 of 56 points). M0 is 100% (9 of 9 points). M1 is 22 of 24: T-019 (2 points) is blocked and parked but still counts under M1, and unfinished tasks earn no points. M2 is 0 of 11 (next, plan approved), M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`, as of 2026-12-08 at 08:40 EST.*
 
 <!-- toc -->
 ## Contents
@@ -110,6 +110,10 @@ In the sandbox, `npm run score:*` can't start, because tsx's IPC socket is refus
 
 The test-PMID picker can't reach PubMed from the sandbox either, because Node's fetch resolves the host itself and the sandbox gives Node no DNS ([ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md)). The workaround is that Max runs the picker in their own terminal.
 
+From `6429b73` to `0c89710`, no package, Makefile target, CI step or `pyproject` setting changed. The approved M2 plan adds `@mlc-ai/web-llm` 0.2.89 in M2 Task 2, but it's planned only and not installed yet.
+
+The metric scoring in this round used the same sandbox workaround. The tsx CLI fails with EPERM, so the scripts ran with `node --import tsx` from `web/`, and the PubMed records were fetched with curl and scored offline with `--records-xml`.
+
 The repository is licensed under Apache-2.0, with a `NOTICE` file (DECISION-LICENCE-20261201, commit `6fbe7f5`).
 
 ## Project Data Requirements
@@ -133,6 +137,9 @@ These are the data sources and their rules:
 - `eval/metric_test_pmids.json`: 30 PMIDs, picked round-robin by Max's run of `npm run pick:test-pmids` at 04:58 EST on 2026-12-04 (FREEZE-METRIC-TESTSET-20261204; sha256 starts `b60fdba4`).
 - `eval/metric_labels_test.json`: 30 abstracts and 126 labelled values (45 `n`, 38 `hr`, 28 `auc`, 9 `follow_up`, 5 `rr`, 1 `or`), with 3 abstracts that have none. Claude labelled them under a one-time exception (DECISION-METRICS-TESTLABELS-EXCEPTION-20261204, SPEC-010 D3a), and a second labeller cross-checked them (Dice 0.915). Its sha256 starts `6639242a`.
 - `eval/metric_test3_pmids.json`: the third test set, 30 PMIDs picked round-robin (SPEC-010 D2a) by Max's run of `npm run pick:test-pmids` at 09:38 EST on 2026-12-04. It skips the 30 development labels and the 30 PMIDs of the second set, with 0 overlap with the second set (FREEZE-METRIC-TESTSET3-20261204; sha256 `724a275f…18d1`). Max labels it next.
+- `eval/metric_labels_test3.json`: the third set's labels, frozen with 116 values (34 `auc`, 42 `hr`, 37 `n`, 2 `or`, 1 `follow_up`) under FREEZE-METRIC-LABELS-TEST3-20261208. The labels' sha256 starts `0368c1f6`, and the PMIDs' sha256 (`724a275f…`) is unchanged.
+- `eval/metric_labels.json` (set 1) gains `rr` 1.32 for one PMID (DECISION-SET1-IRR-LABEL-20261207).
+- `eval/schema.md` now says that IRR, aIRR and other rate ratios are labelled `rr`, and that `n` is the total size of each population studied, never an arm or subgroup size (DECISION-TEST3-LABEL-RULES-20261208).
 
 Under SPEC-011 D6, `eval/metric_labels_test.json` is now a development set. **With `eval/metric_labels.json` (30), that makes 60 development abstracts**, which the third test set for the M1-metrics gate must skip.
 
@@ -141,6 +148,9 @@ The scoring runs wrote these result files to `eval/results/`:
 - `score-search-2026-12-04T09-29-28Z-rescore.json`: search PASS, 9 of 10 hit@5.
 - `score-metrics-2026-12-04T09-29-41Z.json`: development set, precision 0.897 and recall 0.530.
 - `score-metrics-2026-12-04T10-39-36Z.json` and `score-metrics-2026-12-04T11-22-46Z.json`: test set, both precision 0.943 (82 of 87) and recall 0.651 (82 of 126), FAIL. The 11:22Z run is the official one.
+- `score-metrics-2026-12-07T11-09-25Z`, `T11-09-42Z` and `T11-24-21Z`: development-set re-scores during the set-2 fix rounds (T-017).
+- `score-metrics-2026-12-08T13-09-24Z.json`: the one M1-metrics gate run on the third set, precision 0.897 (70 of 78) and recall 0.603 (70 of 116), FAIL (T-019).
+- `score-metrics-2026-12-08T13-34-17Z` and `T13-34-24Z`: development sets re-scored after the T-017 review fixes, set 1 at 0.968 precision and 0.784 recall, set 2 at 1.000 and 0.786.
 
 Max's labelling review pages are in a git-ignored `evals/` folder. The T-010 templates (`eval/templates/`, `web/tests/evals/templates.test.ts`) are committed in `a264d38`.
 
@@ -213,7 +223,7 @@ These are still open:
 
 SPEC-011 (ACCEPT-SPEC-011-20261204) splits that gate in two. The M1 release gate is the search threshold plus AC3 to AC6 and AC8 to AC10 with metrics off. Metrics get their own M1-metrics gate (T-019), with the thresholds unchanged, on a third test set that Max labels and freezes by sha256 before one run.
 
-**Tasks.** 9 of 11 items done, 18 of 22 points, 82%. T-010 to T-016, T-018 and M1.G are done. T-017 is in progress, and T-019 is to do. Tasks not yet done earn no points. M1.G now depends on T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
+**Tasks.** 11 of 12 items done, 22 of 24 points, 92%. T-010 to T-018, T-024 and M1.G are done. T-019 is blocked, parked by Max (DECISION-PARK-T019-20261208). Tasks not yet done earn no points. M1.G now depends on T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
 
 Here are the M1 tasks from the tracker:
 
@@ -226,10 +236,11 @@ Here are the M1 tasks from the tracker:
 | T-014 | Results screen, table and citation counts (AC8) | Claude | 3 | done |
 | T-015 | Diagnostics panel and privacy notice (AC10) | Claude | 1 | done |
 | T-016 | Scoring scripts for the M1 thresholds | Claude | 1 | done |
-| T-017 | SPEC-010 metric rules and test-set labels | Max | 2 | in_progress |
+| T-017 | SPEC-010 metric rules and test-set labels | Max | 2 | done |
 | T-018 | SPEC-011 `SHOW_METRICS` switch, search published with metrics off | Claude | 2 | done |
 | M1.G | M1 gate (search, with metrics off) | Max | 1 | done |
-| T-019 | M1-metrics gate (precision ≥ 0.95, recall ≥ 0.70 on a third set) | Max | 2 | todo |
+| T-019 | M1-metrics gate (precision ≥ 0.95, recall ≥ 0.70 on a third set) | Max | 2 | blocked |
+| T-024 | SPEC-012 study types for observational studies, guidelines and commentary; readable missing English titles | Claude | 2 | done |
 
 The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works through M1 in this order:
 
@@ -282,7 +293,13 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
   - A short "with <condition>" phrase may come before the enrolment cue.
   - A number right after type, stage, grade, class or phase is a label, not a size, while "312 type 2 diabetes patients" still reads 312.
 
-  It adds 8 regression rows to `web/tests/evidence/metrics.test.ts` (5 failed before the fix, 3 are guard rows), updates ISSUE-014 (still at workaround) and adds DECISION-M1METRICS-ROUND-20261206 to decisions.md. Unit tests 672 of 672. Who committed and pushed it is not recorded. This is the current HEAD.
+  It adds 8 regression rows to `web/tests/evidence/metrics.test.ts` (5 failed before the fix, 3 are guard rows), updates ISSUE-014 (still at workaround) and adds DECISION-M1METRICS-ROUND-20261206 to decisions.md. Unit tests 672 of 672. Who committed and pushed it is not recorded.
+- `225a1f4` (2026-12-06 21:12 EST): progress sync of 2026-12-06 (site live on `6429b73`, status, README, documentation, ETL log, hub, matrix). A record, committed by Max.
+- `7d18a51` (2026-12-06 23:51 EST): records the first public release decision (DECISION-RELEASE-1-20261206) and the tracker evidence for T-017 and T-019. A record, committed by Max.
+- `d22dfbb` (2026-12-08 08:23 EST, SPEC-012, T-024): observational studies, guidelines and commentary get study-type labels, and missing English titles read clearly, with tests. Claude Code, committed by Max.
+- `2e1adef` (2026-12-08 08:36 EST): freezes the third-set labels (FREEZE-METRIC-LABELS-TEST3-20261208), records the gate fail and the park, and adds the IRR-as-`rr` and sample-size label rules (DECISION-TEST3-LABEL-RULES-20261208, DECISION-SET1-IRR-LABEL-20261207). A record, committed by Max.
+- `8e46e89` (2026-12-08 08:36 EST, T-017): six metric rule fixes plus nit 1 after two independent reviews (ISSUE-014 rows 17 to 23). Unit tests 752. Claude Code, committed by Max.
+- `0c89710` (2026-12-08 08:36 EST): the M2 build plan (see M2). Claude Code wrote the plan, committed by Max. This is the current HEAD.
 
 **Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) is now done; see below.
 
@@ -306,6 +323,14 @@ On 2026-12-06, in GitHub's web settings as the repository owner, Max ran these s
 2. Set the Pages source to GitHub Actions and the repository variable `PAGES_ENABLED=true`.
 3. Re-ran CI run 47683058411 (attempt 2): `deploy` passed, and `940939a` deployed to the github-pages environment at 2026-12-07 01:56 UTC.
 4. Re-ran CI run 47695306965 (attempt 2): `deploy` passed at 02:00:51 UTC, and `6429b73` deployed at 2026-12-07 02:00 UTC.
+
+On 2026-12-08, Max ran these steps:
+
+1. The one M1-metrics gate run on the third set at 13:09Z (08:09 EST), which failed (GATE-M1-METRICS-FAIL-20261208). It used the rules as they were before `8e46e89`, the uncommitted set-2 rounds with 733 tests.
+2. In the same round, parked T-019 and chose "go to M2" (DECISION-PARK-T019-20261208), approved T-024 as done (DECISION-T024-DONE-20261208), and approved the M2 plan, subagent-driven (APPROVAL-M2-PLAN-20261208, DECISION-MAX-ANSWER-TOKENS-20261208).
+3. The tracker commands that set T-024 and T-017 to done in `tasks.yaml`. These edits aren't committed yet.
+
+Who ran the development-set re-scores of 2026-12-07 (11:09Z to 11:24Z) and 2026-12-08 (13:34Z) is not recorded.
 
 **Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
@@ -361,14 +386,25 @@ The evidence from the 2026-12-06 sync:
 - Fast checks re-run at 21:00 EST: unit tests 672 of 672 (22 files), typecheck and lint clean, and pytest 101 passed.
 - This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
 
-M1 sign-off is done, and Max decided the first public release ("Release now") on 2026-12-06. That decision isn't recorded in decisions.md yet.
+The evidence from the 2026-12-08 sync:
+
+- The M1-metrics gate (T-019) **failed** on the third fresh set: precision 0.897 (70 of 78) and recall 0.603 (70 of 116), against 0.95 and 0.70 (GATE-M1-METRICS-FAIL-20261208, `eval/results/score-metrics-2026-12-08T13-09-24Z.json`). The earlier sets failed at 0.897 and 0.530, and at 0.943 and 0.651.
+- Max parked T-019 (DECISION-PARK-T019-20261208). Metrics return only through a new decision on the extraction approach, `SHOW_METRICS` stays `false`, and the thresholds are unchanged. A future idea is diagnostic-accuracy kinds: sensitivity, specificity, PPV and NPV, likelihood ratios and SROC.
+- T-017 is done (evidence `6429b73`, `8e46e89`), and T-024 is done (`d22dfbb`).
+- The tracker reports AMBER (was GREEN), 55.4% (31 of 56 points), 17 of 30 tasks done, 1 blocked (T-019) and 2 of 6 gates (M0, M1). T-024 added 2 points to M1.
+- Fast checks at 08:40 EST: unit tests 752 of 752 (22 files), typecheck and lint clean, and pytest 101 passed.
+- The issue log has 16 entries: 5 resolved and 11 at workaround.
+- The local `origin/main` ref is at `d22dfbb`, so `2e1adef`, `8e46e89` and `0c89710` look unpushed. CI and the deploy weren't checkable from the sandbox.
+- This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12082026.md`.
+
+M1 sign-off is done, and the first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 **Open items.** These remain after the M1 gate:
 
-- [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) stays at workaround after the three fixes in `6429b73`. The parked case "120 patients with 2 prior admissions were included." still reads `n` 2.
-- The M1-metrics gate (T-019): the third set is picked and frozen. Max labels its 30 abstracts in `eval/metric_test3_pmids.json` blind, records the label file's sha256 in decisions.md, then runs the gate once (precision 0.95, recall 0.70). `SHOW_METRICS` stays `false`.
-- T-017 is in progress and has no evidence entries in `tasks.yaml` (T-013 now has them).
-- The first public release ("Release now", 2026-12-06) isn't recorded in decisions.md yet.
+- [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) stays at workaround after the fixes in `6429b73` and `8e46e89`. The parked case "120 patients with 2 prior admissions were included." still reads `n` 2, and nits 2 to 8 and shapes G to I are logged known limits.
+- The M1-metrics gate (T-019) is blocked: it failed on the third set and Max parked it. Metrics come back only through a new decision on the extraction approach, spec first. `SHOW_METRICS` stays `false`.
+- The `next_action` notes on T-017 and T-024 in `tasks.yaml` are stale.
+- The tracker edits and this sync's records aren't committed, and 3 commits (`2e1adef`, `8e46e89`, `0c89710`) look unpushed.
 - The component diagram needs a refresh for the `SHOW_METRICS` switch (`/archify`).
 - [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md), [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) and [ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md) are at workaround status.
 
@@ -376,11 +412,19 @@ M1 sign-off is done, and Max decided the first public release ("Release now") on
 
 **Goal and gate criteria.** WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.
 
-**Tasks.** 0 of 5 items including the gate, 0 of 11 points, 0%.
+**Tasks.** 0 of 5 items including the gate, 0 of 11 points, 0%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208), and no code is written yet.
 
-**Tools installed or used.** Not started.
+**Tools installed or used.** Not started. The plan adds `@mlc-ai/web-llm` 0.2.89 in Task 2; it isn't installed yet.
 
-**Build steps by Claude Code.** Not started.
+**Build steps by Claude Code.** Not started. `0c89710` commits the [M2 build plan](../docs/superpowers/plans/M2_BUILD_PLAN_12082026.md), which runs subagent-driven in this order:
+
+1. Task 1: `checks.ts` and the output guard (T-021).
+2. Task 2: select, prompt and `model.ts`, adding `@mlc-ai/web-llm` 0.2.89.
+3. Task 3: the model trial and SPEC-013, then a stop for Max's model choice (T-020).
+4. Task 4: `runAnswer` (T-022).
+5. Task 5: the answer panel and browser tests (T-022).
+6. Task 6: the LangSmith payload and evals (T-023).
+7. Task 7: the M2 gate, then a stop.
 
 **Steps run in Max's terminal.** Not started.
 
@@ -388,7 +432,7 @@ M1 sign-off is done, and Max decided the first public release ("Release now") on
 
 **Gate status and evidence.** Not started.
 
-**Open items.** Not started.
+**Open items.** Max chooses the browser model after Tasks 2 and 3 (T-020, SPEC-013). DECISION-MAX-ANSWER-TOKENS-20261208 is recorded with the plan approval.
 
 ## M3 Better Ranking and Concepts
 
@@ -486,17 +530,28 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-06, before 20:56 | none | Max (GitHub web settings) | Sets the Pages source to GitHub Actions and `PAGES_ENABLED=true` | Release |
 | 2026-12-06 20:56 | `940939a` | Max (re-ran CI run 47683058411, attempt 2) | `deploy` passes; `940939a` deployed to github-pages | Release |
 | 2026-12-06 21:00 | `6429b73` | Max (re-ran CI run 47695306965, attempt 2) | `deploy` passes; `6429b73` deployed to github-pages, site returns HTTP 200 | Release |
+| 2026-12-06 21:12 | `225a1f4` | Record, committed by Max | Progress sync 2026-12-06: site live on `6429b73`, status, README, documentation, ETL log, hub, matrix | Repository |
+| 2026-12-06 23:51 | `7d18a51` | Record, committed by Max | First public release decision recorded (DECISION-RELEASE-1-20261206); tracker evidence for T-017 and T-019 | Release |
+| 2026-12-07 06:09–06:24 (11:09Z–11:24Z) | none | not recorded | Development-set metric re-scores during the set-2 fix rounds (`eval/results/score-metrics-2026-12-07T11-09-25Z`, `T11-09-42Z`, `T11-24-21Z`) | M1-metrics (T-017) |
+| 2026-12-08 08:09 (13:09Z) | none | Max | The one M1-metrics gate run on the third set: precision 0.897 (70/78), recall 0.603 (70/116) vs 0.95/0.70, FAIL (GATE-M1-METRICS-FAIL-20261208; `eval/results/score-metrics-2026-12-08T13-09-24Z.json`). Rules as before `8e46e89` (uncommitted set-2 rounds, 733 tests) | M1-metrics (T-019) |
+| 2026-12-08, same round | none | Max | Parks T-019 and chooses "go to M2" (DECISION-PARK-T019-20261208); approves T-024 done (DECISION-T024-DONE-20261208); approves the M2 plan, subagent-driven (APPROVAL-M2-PLAN-20261208, DECISION-MAX-ANSWER-TOKENS-20261208) | M1-metrics, M1, M2 |
+| 2026-12-08 08:23 | `d22dfbb` | Claude Code, committed by Max | SPEC-012: observational studies, guidelines and commentary labelled; readable missing English titles; tests | M1 (T-024) |
+| 2026-12-08 08:34 (13:34Z) | none | not recorded | Development sets re-scored after the T-017 review fixes: set 1 0.968/0.784, set 2 1.000/0.786 (`eval/results/score-metrics-2026-12-08T13-34-17Z`, `T13-34-24Z`) | M1-metrics (T-017) |
+| 2026-12-08 08:36 | `2e1adef` | Record, committed by Max | Third-set labels frozen (FREEZE-METRIC-LABELS-TEST3-20261208, 116 values, labels sha256 `0368c1f6…`, PMIDs sha256 `724a275f…` unchanged); gate fail and park recorded; IRR-as-`rr` and sample-size label rules (DECISION-TEST3-LABEL-RULES-20261208, DECISION-SET1-IRR-LABEL-20261207) | M1-metrics (T-019) |
+| 2026-12-08 08:36 | `8e46e89` | Claude Code, committed by Max | T-017 metric rule fixes after two independent reviews (six fixes plus nit 1, ISSUE-014 rows 17–23); unit tests 752 | M1-metrics (T-017) |
+| 2026-12-08 08:36 | `0c89710` | Claude Code (plan), committed by Max | M2 build plan, 7 tasks (`docs/superpowers/plans/M2_BUILD_PLAN_12082026.md`), approved | M2 |
+| 2026-12-08 (Max's tracker commands) | none (uncommitted) | Max | T-024 and T-017 set to done in `tasks.yaml` | M1 |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit 6429b73 -->
+<!-- etl-log:last-commit 0c89710 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max runs one live search on the public site, https://datagodzilla.github.io/papergraph-lite/.
-2. The build session records the release decision in decisions.md and commits its tracker refresh.
-3. Max finishes the blind labels of the 30 frozen abstracts in `eval/metric_test3_pmids.json`, freezes the label file by its sha256 in decisions.md, and runs the M1-metrics gate (T-019) once (precision 0.95, recall 0.70). `SHOW_METRICS` stays `false`.
-4. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12062026.md`.
-5. Max chooses the M2 browser model (T-020) when M2 starts.
+1. Max commits the tracker edits and this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12082026.md`, pushes the 3 local commits (`2e1adef`, `8e46e89`, `0c89710`) and confirms CI and the deploy.
+2. The build session starts M2 Task 1 (T-021), subagent-driven and tests first.
+3. The build session runs M2 Tasks 2 and 3, then Max chooses the browser model (T-020, SPEC-013).
+4. The project-tracker agent refreshes the stale `next_action` notes on T-017 and T-024, with Max's go-ahead.
+5. Later, Max decides whether metrics come back under a new extraction approach, spec first.
