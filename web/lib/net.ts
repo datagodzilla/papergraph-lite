@@ -38,7 +38,8 @@ export function cspContent(): string {
   return [
     "default-src 'self'",
     // Next.js puts inline scripts in static pages, so 'unsafe-inline' is needed here.
-    "script-src 'self' 'unsafe-inline'",
+    // SPEC-015 D1: 'wasm-unsafe-eval' lets the answer model's WebAssembly library compile. 'unsafe-eval' stays out.
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

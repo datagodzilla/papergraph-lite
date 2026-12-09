@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SHOW_METRICS, metricsShown } from "@/lib/config";
+import { prebuiltAppConfig } from "@mlc-ai/web-llm";
+
+import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, SHOW_METRICS, metricsShown } from "@/lib/config";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -31,5 +33,19 @@ describe("metricsShown()", () => {
   it("is true when the test-only flag is 1", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_METRICS", "1");
     expect(metricsShown()).toBe(true);
+  });
+});
+
+// SPEC-014 AC1: the pinned answer model and its download estimate.
+describe("answer model (SPEC-014 D1, D2)", () => {
+  it("pins Llama-3.2-3B and the 1800 MB estimate", () => {
+    expect(ANSWER_MODEL_ID).toBe("Llama-3.2-3B-Instruct-q4f16_1-MLC");
+    expect(ANSWER_MODEL_DOWNLOAD_MB).toBe(1800);
+  });
+  it("is a model the installed web-llm package lists, with the SPEC-014 weights and library hosts", () => {
+    const entry = prebuiltAppConfig.model_list.find((m) => m.model_id === ANSWER_MODEL_ID);
+    expect(entry).toBeDefined();
+    expect(new URL(entry!.model).origin).toBe("https://huggingface.co");
+    expect(new URL(entry!.model_lib).origin).toBe("https://raw.githubusercontent.com");
   });
 });

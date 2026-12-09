@@ -4,7 +4,16 @@
 export const ALLOWED_ORIGINS: readonly string[] = [
   "https://eutils.ncbi.nlm.nih.gov",
   "https://icite.od.nih.gov",
+  // SPEC-014 D3: the answer model's weights, its WebGPU library, and the Hugging Face download host the trial saw.
+  "https://huggingface.co",
+  "https://raw.githubusercontent.com",
+  "https://us.aws.cdn.hf.co",
 ];
+
+/** SPEC-014 D1: the answer model, an id from `prebuiltAppConfig.model_list` of @mlc-ai/web-llm 0.2.89. */
+export const ANSWER_MODEL_ID = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
+/** SPEC-014 D2: the first-download estimate shown on the answer button (measured 1817.5 MB, rounded). */
+export const ANSWER_MODEL_DOWNLOAD_MB = 1800;
 
 export const RETMAX = 100;
 export const MAX_QUERY_TRIES = 3;

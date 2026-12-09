@@ -27,6 +27,12 @@ describe("allowedFetch", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("rejects look-alikes of the answer-model hosts (SPEC-014 D3)", async () => {
+    await expect(allowedFetch("https://huggingface.co.evil.test/x")).rejects.toThrow(OriginNotAllowedError);
+    await expect(allowedFetch("https://cdn.hf.co/x")).rejects.toThrow(OriginNotAllowedError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("rejects a URL that cannot be parsed", async () => {
     await expect(allowedFetch("not a url")).rejects.toThrow(OriginNotAllowedError);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -73,13 +79,21 @@ describe("cspContent", () => {
   it("lists every allowed origin in connect-src and locks down objects", () => {
     const csp = cspContent();
     for (const o of ALLOWED_ORIGINS) expect(csp).toContain(o);
+    // SPEC-014 D3: the three answer-model origins the trial recorded, and nothing else.
     expect(ALLOWED_ORIGINS).toEqual([
       "https://eutils.ncbi.nlm.nih.gov",
       "https://icite.od.nih.gov",
+      "https://huggingface.co",
+      "https://raw.githubusercontent.com",
+      "https://us.aws.cdn.hf.co",
     ]);
-    expect(csp).toMatch(/connect-src 'self' https:\/\/eutils\.ncbi\.nlm\.nih\.gov https:\/\/icite\.od\.nih\.gov(;|$)/);
+    expect(csp).toMatch(
+      /connect-src 'self' https:\/\/eutils\.ncbi\.nlm\.nih\.gov https:\/\/icite\.od\.nih\.gov https:\/\/huggingface\.co https:\/\/raw\.githubusercontent\.com https:\/\/us\.aws\.cdn\.hf\.co(;|$)/,
+    );
     expect(csp).toContain("object-src 'none'");
-    expect(csp).toContain("script-src 'self' 'unsafe-inline'");
+    // SPEC-015 D1: WebAssembly may compile (the answer model's library); JavaScript eval stays blocked.
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';");
+    expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain("default-src 'self'");
   });
 });
