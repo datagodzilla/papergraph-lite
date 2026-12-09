@@ -257,3 +257,69 @@ describe("failed checks block deployment (R23)", () => {
     });
   }
 });
+
+// T-022 follow-up: the scripted answer model must never reach a deployed build. Only scripts/build-fake-model.mjs sets
+// NEXT_PUBLIC_TEST_FAKE_MODEL, so no workflow may set it, and only web/out is uploaded.
+const FAKE_FLAG = "NEXT_PUBLIC_TEST_FAKE_MODEL";
+
+/** Where a workflow sets the flag: any env block (workflow, job or step) or a run command that names it. */
+function flagSetters(wf: Workflow & { env?: Record<string, unknown> }): string[] {
+  const found: string[] = [];
+  if (wf.env && FAKE_FLAG in wf.env) found.push("workflow env");
+  for (const [name, j] of Object.entries(jobsOf(wf))) {
+    const jobEnv = (j as Job & { env?: Record<string, unknown> }).env;
+    if (jobEnv && FAKE_FLAG in jobEnv) found.push(`job ${name} env`);
+    for (const s of j.steps ?? []) {
+      if (s.env && FAKE_FLAG in s.env) found.push(`job ${name} step env`);
+      if ((s.run ?? "").includes(FAKE_FLAG)) found.push(`job ${name} step run`);
+    }
+  }
+  return found;
+}
+
+/** The `path` of every Pages-artifact upload step in a workflow. */
+function uploadPaths(wf: Workflow): string[] {
+  return allSteps(wf)
+    .filter((s) => s.uses?.startsWith("actions/upload-pages-artifact@"))
+    .map((s) => String(s.with?.path));
+}
+
+describe("the scripted answer model stays out of deployed builds", () => {
+  it("no workflow sets NEXT_PUBLIC_TEST_FAKE_MODEL at workflow, job or step level", () => {
+    for (const { file, wf } of all) expect(flagSetters(wf), file).toEqual([]);
+  });
+  it("only scripts/build-fake-model.mjs sets it", () => {
+    const script = readFileSync(path.resolve(here, "..", "scripts", "build-fake-model.mjs"), "utf8");
+    expect(script).toContain(`${FAKE_FLAG}: "1"`);
+  });
+  it("every Pages upload sends only web/out", () => {
+    const paths = all.flatMap(({ wf }) => uploadPaths(wf));
+    expect(paths.length).toBeGreaterThan(0);
+    expect(paths).toEqual(paths.map(() => "web/out"));
+  });
+
+  // The checks above pass on today's workflow, so these prove they can fail: the same helpers on deliberately bad YAML.
+  const bad = parse(`
+env:
+  NEXT_PUBLIC_TEST_FAKE_MODEL: "1"
+jobs:
+  web:
+    env:
+      NEXT_PUBLIC_TEST_FAKE_MODEL: "1"
+    steps:
+      - run: NEXT_PUBLIC_TEST_FAKE_MODEL=1 npm run build
+      - env:
+          NEXT_PUBLIC_TEST_FAKE_MODEL: "1"
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/out-fake-model
+`) as Workflow;
+  it("the flag check catches a workflow, job, step env and an inline run command", () => {
+    expect(flagSetters(bad)).toEqual(["workflow env", "job web env", "job web step run", "job web step env"]);
+  });
+  it("the upload check catches an upload of out-fake-model", () => {
+    expect(uploadPaths(bad)).toEqual(["web/out-fake-model"]);
+    expect(uploadPaths(bad)).not.toEqual(["web/out"]);
+  });
+});

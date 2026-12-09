@@ -1,0 +1,45 @@
+// R17 follow-up (Task 5 minors): the privacy notice names every model host and the download size from config.
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { PrivacyNotice } from "@/components/privacy-notice";
+import { ALLOWED_ORIGINS, ANSWER_MODEL_DOWNLOAD_MB } from "@/lib/config";
+
+const PUBMED_SERVICES = ["eutils.ncbi.nlm.nih.gov", "icite.od.nih.gov"];
+const notice = () => renderToStaticMarkup(createElement(PrivacyNotice, { id: "n" }));
+
+describe("PrivacyNotice model hosts and size", () => {
+  afterEach(() => {
+    vi.doUnmock("@/lib/config");
+    vi.resetModules();
+  });
+
+  it("names every allowed origin that is not PubMed or iCite, including us.aws.cdn.hf.co", () => {
+    const hosts = ALLOWED_ORIGINS.map((o) => new URL(o).hostname).filter((h) => !PUBMED_SERVICES.includes(h));
+    expect(hosts).toContain("us.aws.cdn.hf.co");
+    const html = notice();
+    for (const h of hosts) expect(html, h).toContain(h);
+  });
+
+  it("states the size from ANSWER_MODEL_DOWNLOAD_MB", () => {
+    expect(notice()).toContain(`about ${(ANSWER_MODEL_DOWNLOAD_MB / 1000).toFixed(1)} GB`);
+  });
+
+  it("follows config: a changed size and a new model host show up without editing the notice", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/config", async (orig) => {
+      const real = await orig<typeof import("@/lib/config")>();
+      return {
+        ...real,
+        ANSWER_MODEL_DOWNLOAD_MB: 2500,
+        ALLOWED_ORIGINS: [...real.ALLOWED_ORIGINS, "https://models.example.test"],
+      };
+    });
+    const { PrivacyNotice: Fresh } = await import("@/components/privacy-notice");
+    const html = renderToStaticMarkup(createElement(Fresh, { id: "n" }));
+    expect(html).toContain("about 2.5 GB");
+    expect(html).not.toContain("1.8 GB");
+    expect(html).toContain("models.example.test");
+  });
+});

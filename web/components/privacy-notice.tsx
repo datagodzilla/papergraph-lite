@@ -1,3 +1,10 @@
+import { ALLOWED_ORIGINS, ANSWER_MODEL_DOWNLOAD_MB } from "@/lib/config";
+
+/** The two origins that are not model hosts; every other allowed origin serves the answer model's files. */
+const SEARCH_HOSTS = ["eutils.ncbi.nlm.nih.gov", "icite.od.nih.gov"];
+const MODEL_HOSTS = ALLOWED_ORIGINS.map((o) => new URL(o).hostname).filter((h) => !SEARCH_HOSTS.includes(h));
+const MODEL_SIZE_GB = (ANSWER_MODEL_DOWNLOAD_MB / 1000).toFixed(1);
+
 /** What the site sends and to whom (SPEC-001 R17), including where the optional answer model is downloaded from. */
 export function PrivacyNotice({ id }: { id: string }) {
   return (
@@ -9,8 +16,8 @@ export function PrivacyNotice({ id }: { id: string }) {
         exactly as written.
       </p>
       <p>
-        The short answer is optional. Only after you click its button, the model files (about 1.8 GB) are downloaded
-        from Hugging Face (huggingface.co) and GitHub (raw.githubusercontent.com), and those services can see your IP
+        The short answer is optional. Only after you click its button, the model files (about {MODEL_SIZE_GB} GB) are
+        downloaded from Hugging Face and GitHub hosts ({MODEL_HOSTS.join(", ")}), and those services can see your IP
         address. Your question, the abstracts and the answer are not sent to them. Built with Llama.
       </p>
     </div>

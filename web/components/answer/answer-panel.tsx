@@ -86,21 +86,26 @@ function Panel({
 
   const running = state.phase === "running";
   return (
-    <section aria-label="Short answer" className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+    <section aria-label="Short answer" className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" onClick={write} disabled={running || !webGpu}>
+        <Button
+          variant="outline"
+          onClick={write}
+          disabled={running || !webGpu}
+          className="h-auto max-w-full py-1.5 text-left whitespace-normal"
+        >
           Write a short answer (downloads about {ANSWER_MODEL_DOWNLOAD_MB} MB)
         </Button>
         <span className="text-xs text-muted-foreground">Built with Llama</span>
       </div>
       {!webGpu ? (
-        <p className="text-muted-foreground">
+        <p className="break-words text-muted-foreground">
           This browser has no WebGPU, so it can&apos;t write an answer. The results below are unchanged.
         </p>
       ) : null}
       <div aria-live="polite">
         {state.phase === "running" ? (
-          <p role="status" className="text-muted-foreground">
+          <p role="status" className="break-words text-muted-foreground">
             {state.progress === null
               ? "Working on the answer…"
               : state.progress < 1
@@ -123,7 +128,7 @@ function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
       <p className="text-xs font-medium">{ANSWER_LABEL}</p>
       <ul className="flex flex-col gap-2">
         {outcome.claims.map((c, i) => (
-          <li key={i}>
+          <li key={i} className="break-words">
             {c.text}{" "}
             {c.citations.map((s) => (
               <a key={s.id} href={`#s-${s.id}`} className="mr-1 text-xs underline underline-offset-4">

@@ -245,7 +245,7 @@ test("AC10: diagnostics keep timings and codes, never the question, the query or
 
   const stored = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download" }).click();
+  await page.getByTestId("diagnostics").getByRole("button", { name: "Download" }).click();
   const file = await (await download).createReadStream();
   const chunks: Buffer[] = [];
   for await (const c of file) chunks.push(Buffer.from(c));

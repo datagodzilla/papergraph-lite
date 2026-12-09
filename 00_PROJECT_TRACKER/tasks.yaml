@@ -390,10 +390,19 @@ tasks:
   title: Graph, limits and answer screen (R12 to R15, AC12, AC13)
   owner: Claude
   points: 3
-  status: todo
+  status: review
   added: '2026-12-01'
+  actual_start: '2026-12-08'
   depends_on:
   - T-021
+  evidence:
+  - kind: git
+    ref: 2338c8f
+  - kind: git
+    ref: bc2ecfd
+  next_action: Built and reviewed in M2 Tasks 4 (2338c8f) and 5 (bc2ecfd, review clean after one fix round). Waits
+    for Max's e2e and check:css run, the two pre-deploy minors (CDN host in the privacy notice, fake-model switch
+    guard), and the final M2 whole-branch review
 - id: T-023
   phase: M2
   title: LangSmith answer evals (R24, AC14)
@@ -702,3 +711,6 @@ history:
 - date: '2026-12-09'
   task: T-020
   change: evidence +5; status in_progress → done
+- date: '2026-12-09'
+  task: T-022
+  change: evidence +2; status todo → review

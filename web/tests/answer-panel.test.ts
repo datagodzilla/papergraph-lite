@@ -112,6 +112,14 @@ describe("AnswerPanel: before the click (R12)", () => {
     expect(h.calls).toHaveLength(0);
   });
 
+  it("the answer button can wrap its long label, so it cannot push the page sideways at 375 px", async () => {
+    await render();
+    const cls = button().className.split(/\s+/);
+    expect(cls).toContain("whitespace-normal");
+    expect(cls).not.toContain("whitespace-nowrap");
+    expect(cls).toContain("h-auto");
+  });
+
   it("does not create the model until the click", async () => {
     const createModel = vi.fn(() => model);
     await act(async () => root.render(createElement(AnswerPanel, { question: "q", articles: [article()], createModel })));
