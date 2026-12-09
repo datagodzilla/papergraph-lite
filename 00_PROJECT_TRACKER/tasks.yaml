@@ -347,16 +347,26 @@ tasks:
   title: Browser model test; Max chooses the model (R12)
   owner: Claude
   points: 2
-  status: in_progress
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-08'
+  actual_finish: '2026-12-09'
   depends_on:
   - M1.G
   evidence:
   - kind: git
     ref: 2a677e6
-  next_action: M2 Task 2 built and reviewed (evidence selection, prompt, model interface). Task 3 trial script is
-    being written; Max runs the trial and chooses the model in SPEC-014
+  - kind: file
+    ref: eval/results/model-trial-2026-12-09T13-01-05Z.json
+  - kind: file
+    ref: docs/specs/SPEC-014-llama-3-2-3b-as-the-answer-model.md
+  - kind: decision
+    ref: ACCEPT-SPEC-014-20261209
+  - kind: git
+    ref: 1194ca1
+  - kind: git
+    ref: 5b044b2
+  next_action: Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC (SPEC-014 accepted 2026-12-09)
 - id: T-021
   phase: M2
   title: Citation, grounding, number and output checks (R14, AC11)
@@ -689,3 +699,6 @@ history:
 - date: '2026-12-08'
   task: T-021
   change: updated
+- date: '2026-12-09'
+  task: T-020
+  change: evidence +5; status in_progress → done
