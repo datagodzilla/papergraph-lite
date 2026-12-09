@@ -1,0 +1,307 @@
+// @vitest-environment jsdom
+// Task 5 (T-022): the answer panel, SPEC-001 R12 R14 R15 R20, SPEC-014 AC3, SPEC-016 AC1.
+// runAnswer is replaced by a controllable stub: these tests check what the panel shows for each outcome.
+import { createElement, act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { AnswerPanel } from "@/components/answer/answer-panel";
+import { ArticleCard } from "@/components/results/article-card";
+import { PrivacyNotice } from "@/components/privacy-notice";
+import { createFakeModel } from "@/lib/answer/model";
+import { ANSWER_MODEL_DOWNLOAD_MB } from "@/lib/config";
+import type { AnswerOutcome, ArticleView } from "@/lib/graph";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const webLlm = vi.hoisted(() => ({ created: 0 }));
+vi.mock("@/lib/answer/model", async (orig) => {
+  const real = await orig<typeof import("@/lib/answer/model")>();
+  return {
+    ...real,
+    createWebLlmModel: () => {
+      webLlm.created += 1;
+      return real.createFakeModel([]);
+    },
+  };
+});
+
+const h = vi.hoisted(() => ({
+  runAnswer: null as null | ((input: unknown, deps: { onProgress?: (f: number) => void }, signal?: AbortSignal) => Promise<unknown>),
+  calls: [] as { question: string; signal?: AbortSignal }[],
+}));
+vi.mock("@/lib/graph", async (orig) => {
+  const real = await orig<typeof import("@/lib/graph")>();
+  return {
+    ...real,
+    runAnswer: (input: { question: string }, deps: { onProgress?: (f: number) => void }, signal?: AbortSignal) => {
+      h.calls.push({ question: input.question, signal });
+      return h.runAnswer!(input, deps, signal);
+    },
+  };
+});
+
+const LABEL = "Written by a small AI model from abstracts. No person has reviewed it.";
+const S1 = { id: "90:1", pmid: "90", section: null, text: "Asthma readmission was studied in 1200 patients." };
+const S2 = { id: "90:2", pmid: "90", section: null, text: "Secret claim sentence two." };
+const timings: AnswerOutcome["timings"] = [];
+
+function article(): ArticleView {
+  return {
+    record: {
+      pmid: "90",
+      title: "Synthetic asthma paper",
+      abstract: [{ label: null, text: `${S1.text} ${S2.text}` }],
+      mesh: [],
+      keywords: [],
+      articleTypes: [],
+      journal: "Synthetic Journal",
+      year: 2021,
+      retracted: false,
+      titleSource: "article",
+    },
+    rank: 1,
+    sentences: [S1, S2],
+    top: [S1, S2],
+    criteria: [],
+    metrics: [],
+    studyType: { label: "Unclassified", source: null },
+    citations: null,
+  } as unknown as ArticleView;
+}
+
+let host: HTMLElement;
+let root: Root;
+const model = createFakeModel([]);
+const render = (props: { question?: string; articles?: ArticleView[] } = {}) =>
+  act(async () => {
+    root.render(
+      createElement(AnswerPanel, {
+        question: props.question ?? "asthma readmission",
+        articles: props.articles ?? [article()],
+        createModel: () => model,
+      }),
+    );
+  });
+const button = () => host.querySelector("button") as HTMLButtonElement;
+const click = () => act(async () => button().click());
+const settle = () => act(async () => {});
+
+beforeEach(() => {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  h.calls.length = 0;
+  h.runAnswer = async () => ({ status: "not_enough_evidence", timings });
+  vi.stubGlobal("navigator", { gpu: {} });
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+});
+
+describe("AnswerPanel: before the click (R12)", () => {
+  it("the button gives the download size and says Built with Llama; nothing runs", async () => {
+    await render();
+    expect(button().textContent).toBe(`Write a short answer (downloads about ${ANSWER_MODEL_DOWNLOAD_MB} MB)`);
+    expect(button().textContent).toContain("1800 MB");
+    expect(button().disabled).toBe(false);
+    expect(host.textContent).toContain("Built with Llama");
+    expect(h.calls).toHaveLength(0);
+  });
+
+  it("does not create the model until the click", async () => {
+    const createModel = vi.fn(() => model);
+    await act(async () => root.render(createElement(AnswerPanel, { question: "q", articles: [article()], createModel })));
+    expect(createModel).not.toHaveBeenCalled();
+    await click();
+    expect(createModel).toHaveBeenCalledTimes(1);
+  });
+
+  it("without WebGPU the button is disabled and says so", async () => {
+    vi.stubGlobal("navigator", {});
+    await render();
+    expect(button().disabled).toBe(true);
+    expect(host.textContent).toContain("WebGPU");
+    expect(h.calls).toHaveLength(0);
+  });
+});
+
+describe("AnswerPanel: outcomes (R14, R15, SPEC-016 AC1)", () => {
+  it("an answer shows the exact label and each citation as a link to #s-<sentence id>", async () => {
+    h.runAnswer = async () => ({
+      status: "answered",
+      timings,
+      claims: [{ text: "Readmission was studied.", citations: [S1, S2] }],
+    });
+    await render();
+    await click();
+    expect(host.textContent).toContain(LABEL);
+    expect(host.textContent).toContain("Readmission was studied.");
+    const hrefs = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["#s-90:1", "#s-90:2"]);
+  });
+
+  it.each([
+    ["citation", "Answer held back: citation check"],
+    ["grounding", "Answer held back: grounding check"],
+    ["number", "Answer held back: number check"],
+    ["output", "Answer held back: safety check"],
+  ])("held back by the %s check shows %s and no claim text", async (check, text) => {
+    h.runAnswer = async () => ({ status: "held_back", check, timings });
+    await render();
+    await click();
+    expect(host.textContent).toContain(text);
+    expect(host.textContent).not.toContain(LABEL);
+    expect(host.querySelectorAll("a")).toHaveLength(0);
+  });
+
+  it.each(["no_webgpu", "out_of_memory", "load_failed", "timeout", "unreadable"])(
+    "model_error %s shows No answer this time. and nothing else about it",
+    async (code) => {
+      h.runAnswer = async () => ({ status: "model_error", code, timings });
+      await render();
+      await click();
+      expect(host.textContent).toContain("No answer this time.");
+      expect(host.textContent).not.toContain(code);
+      expect(host.textContent).not.toContain(LABEL);
+    },
+  );
+
+  it("a run that throws a non-cancel error also shows No answer this time.", async () => {
+    h.runAnswer = async () => {
+      throw new Error("boom with secret text");
+    };
+    await render();
+    await click();
+    expect(host.textContent).toContain("No answer this time.");
+    expect(host.textContent).not.toContain("secret text");
+  });
+
+  it("not_enough_evidence shows exactly the SPEC-016 text and no claim text", async () => {
+    await render();
+    await click();
+    expect(host.textContent).toContain("Not enough evidence in these abstracts to answer.");
+    expect(host.textContent).not.toContain(LABEL);
+    expect(host.querySelectorAll("a")).toHaveLength(0);
+  });
+});
+
+describe("AnswerPanel: running and cancelling", () => {
+  it("shows download progress as a percent while loading", async () => {
+    let finish!: (o: unknown) => void;
+    h.runAnswer = (_i, deps) => {
+      deps.onProgress?.(0.42);
+      return new Promise((r) => (finish = r));
+    };
+    await render();
+    await click();
+    expect(host.textContent).toContain("42%");
+    expect(button().disabled).toBe(true);
+    await act(async () => finish({ status: "not_enough_evidence", timings }));
+  });
+
+  it("new props while generating abort the old run and remove the old answer", async () => {
+    let first = true;
+    h.runAnswer = (_i, _d, signal) => {
+      if (!first) return Promise.resolve({ status: "not_enough_evidence", timings });
+      first = false;
+      return new Promise((_res, rej) => signal?.addEventListener("abort", () => rej(new DOMException("x", "AbortError"))));
+    };
+    await render({ question: "first question" });
+    await click();
+    const oldSignal = h.calls[0].signal!;
+    expect(oldSignal.aborted).toBe(false);
+    await render({ question: "second question" });
+    await settle();
+    expect(oldSignal.aborted).toBe(true);
+    expect(host.textContent).not.toContain("No answer this time.");
+    expect(button().disabled).toBe(false); // back to the idle button
+  });
+
+  it("new props remove a finished answer", async () => {
+    h.runAnswer = async () => ({ status: "held_back", check: "grounding", timings });
+    await render({ question: "one" });
+    await click();
+    expect(host.textContent).toContain("Answer held back: grounding check");
+    await render({ question: "two" });
+    expect(host.textContent).not.toContain("Answer held back");
+  });
+
+  it("the same papers with new citation counts (a new array) do not cancel or clear the answer", async () => {
+    h.runAnswer = async () => ({ status: "held_back", check: "grounding", timings });
+    await render({ question: "one", articles: [article()] });
+    await click();
+    await render({ question: "one", articles: [{ ...article(), citations: 7 }] });
+    expect(host.textContent).toContain("Answer held back: grounding check");
+  });
+
+  it("an AbortError the visitor did not cause shows No answer this time. and frees the button", async () => {
+    h.runAnswer = async () => {
+      throw new DOMException("not from the visitor", "AbortError");
+    };
+    await render();
+    await click();
+    expect(host.textContent).toContain("No answer this time.");
+    expect(button().disabled).toBe(false);
+  });
+
+  it("running with no progress report says something true, not Starting", async () => {
+    let finish!: (o: unknown) => void;
+    h.runAnswer = () => new Promise((r) => (finish = r));
+    await render();
+    await click();
+    expect(host.textContent).toContain("Working on the answer…");
+    expect(host.textContent).not.toContain("Starting");
+    await act(async () => finish({ status: "not_enough_evidence", timings }));
+  });
+
+  it("the page's model is built once, across clicks and across panels (one engine on the GPU)", async () => {
+    const second = document.createElement("div");
+    document.body.appendChild(second);
+    const root2 = createRoot(second);
+    const props = { question: "asthma readmission", articles: [article()] };
+    await act(async () => {
+      root.render(createElement(AnswerPanel, props));
+      root2.render(createElement(AnswerPanel, props));
+    });
+    expect(webLlm.created).toBe(0); // nothing is built before a click (R12)
+    await click();
+    await click(); // second click on the same panel
+    await act(async () => (second.querySelector("button") as HTMLButtonElement).click());
+    expect(h.calls).toHaveLength(3);
+    expect(webLlm.created).toBe(1);
+    await act(async () => root2.unmount());
+    second.remove();
+  });
+
+  it("unmounting aborts the run", async () => {
+    h.runAnswer = (_i, _d, signal) => new Promise((_r, rej) => signal?.addEventListener("abort", () => rej(new DOMException("x", "AbortError"))));
+    await render();
+    await click();
+    const sig = h.calls[0].signal!;
+    await act(async () => root.unmount());
+    expect(sig.aborted).toBe(true);
+    root = createRoot(host); // so afterEach can unmount
+  });
+});
+
+describe("citation targets and notices", () => {
+  it("the article card gives each evidence sentence an element with id s-<sentence id>", () => {
+    const html = renderToStaticMarkup(
+      createElement(ArticleCard, { article: article(), terms: [], citationsPending: false, showMetrics: false }),
+    );
+    expect(html).toContain('id="s-90:1"');
+    expect(html).toContain('id="s-90:2"');
+  });
+
+  it("the privacy notice says Built with Llama and names the model hosts (SPEC-014 AC3, R17)", () => {
+    const html = renderToStaticMarkup(createElement(PrivacyNotice, { id: "n" }));
+    expect(html).toContain("Built with Llama");
+    expect(html).toContain("huggingface.co");
+    expect(html).toContain("raw.githubusercontent.com");
+    expect(html).toMatch(/after you click/i);
+  });
+});

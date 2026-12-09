@@ -56,6 +56,12 @@ jobs:
         run: npm run build:metrics-on
         env:
           NEXT_PUBLIC_BASE_PATH: /papergraph-lite
+      # Test-only build with the scripted answer model (NEXT_PUBLIC_TEST_FAKE_MODEL=1), moved to web/out-fake-model.
+      # Never uploaded or deployed. Only e2e/answer.spec.ts runs against it.
+      - name: Build the fake-model test site
+        run: npm run build:fake-model
+        env:
+          NEXT_PUBLIC_BASE_PATH: /papergraph-lite
       # The normal build, into web/out: the one that is deployed. The metrics-off browser tests run against it,
       # so a deployed build with metrics on fails CI before the deploy job.
       - name: Build under the repository path

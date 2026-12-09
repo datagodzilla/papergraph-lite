@@ -219,6 +219,33 @@ describe("createWebLlmModel", () => {
       expect(await m.generate(msgs, { maxTokens: 1 })).toBe("ok");
     });
 
+    it("a caller that aborted stops receiving progress; the others keep receiving it", async () => {
+      vi.stubGlobal("navigator", { gpu: {} });
+      let report!: (p: { progress: number }) => void;
+      let finish!: () => void;
+      const gate = new Promise<void>((r) => (finish = r));
+      state.create = async (_id: string, cfg: { initProgressCallback: (p: { progress: number }) => void }) => {
+        report = cfg.initProgressCallback;
+        await gate;
+        return { unload: vi.fn(async () => {}) };
+      };
+      const m = createWebLlmModel("m");
+      const ctl = new AbortController();
+      const first: number[] = [];
+      const second: number[] = [];
+      const a = m.load((f) => first.push(f), ctl.signal);
+      const b = m.load((f) => second.push(f));
+      await vi.waitFor(() => expect(report).toBeTypeOf("function"));
+      report({ progress: 0.2 });
+      ctl.abort();
+      report({ progress: 0.6 });
+      finish();
+      await expect(a).rejects.toMatchObject({ name: "AbortError" });
+      await b;
+      expect(first).toEqual([0.2]);
+      expect(second).toEqual([0.2, 0.6]);
+    });
+
     it("when every caller aborted, the engine is unloaded", async () => {
       const { unload, finish } = setup();
       const m = createWebLlmModel("m");

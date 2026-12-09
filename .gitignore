@@ -36,6 +36,7 @@ node_modules/
 .next/
 /web/out/
 /web/out-metrics-on/
+/web/out-fake-model/
 /web/next-env.d.ts
 *.tsbuildinfo
 test-results/

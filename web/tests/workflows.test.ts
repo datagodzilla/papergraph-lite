@@ -201,6 +201,8 @@ describe("ci.yml web job", () => {
     "npm run test",
     // SPEC-011 AC6 (DECISION-METRICS-E2E-SWITCHON-20261204): the test-only metrics-on site, never uploaded.
     "npm run build:metrics-on",
+    // T-022 (SPEC-001 AC13): the test-only site with the scripted answer model, never uploaded.
+    "npm run build:fake-model",
     "npm run build",
     "npm run check:css",
     "npx playwright install --with-deps chromium",
@@ -230,6 +232,9 @@ describe("ci.yml web job", () => {
   });
   it("builds the metrics-on test site under the repository path", () => {
     expect(stepsOf("web")[indexOf("npm run build:metrics-on")]?.env?.NEXT_PUBLIC_BASE_PATH).toBe("/papergraph-lite");
+  });
+  it("builds the fake-model test site under the repository path", () => {
+    expect(stepsOf("web")[indexOf("npm run build:fake-model")]?.env?.NEXT_PUBLIC_BASE_PATH).toBe("/papergraph-lite");
   });
   it("uploads web/out as the Pages artifact", () => {
     expect(uploadAt()).toBeGreaterThanOrEqual(0);

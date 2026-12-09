@@ -1,0 +1,138 @@
+"use client";
+
+import * as React from "react";
+
+import { createScriptedModel } from "@/components/answer/test-model";
+import { Button } from "@/components/ui/button";
+import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
+import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, fakeModelEnabled } from "@/lib/config";
+import { ANSWER_LABEL, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
+
+/** Fixed visitor-facing text (SPEC-001 §5, SPEC-016). Never built from model output (R14). */
+const HELD_BACK: Record<Extract<AnswerOutcome, { status: "held_back" }>["check"], string> = {
+  citation: "Answer held back: citation check",
+  grounding: "Answer held back: grounding check",
+  number: "Answer held back: number check",
+  output: "Answer held back: safety check",
+};
+const NO_ANSWER = "No answer this time.";
+const NOT_ENOUGH = "Not enough evidence in these abstracts to answer.";
+
+type State =
+  | { phase: "idle" }
+  | { phase: "running"; progress: number | null }
+  | { phase: "done"; outcome: AnswerOutcome | "failed" };
+
+/**
+ * The page's one model. Every click and every panel shares it, so the ~1.8 GB engine is loaded onto the GPU once and
+ * the shared-load logic in createWebLlmModel applies. Creating it downloads nothing; only load() does (R12).
+ */
+let shared: AnswerModel | null = null;
+function defaultModel(): AnswerModel {
+  return (shared ??= fakeModelEnabled() ? createScriptedModel() : createWebLlmModel(ANSWER_MODEL_ID));
+}
+
+const noSubscription = () => () => {};
+
+/**
+ * The opt-in answer under the results (R12). Nothing is created or downloaded before the click. A different
+ * question or different papers start a fresh panel, which cancels a running answer and drops the old one. The same
+ * papers with new citation counts (a new array) do not.
+ */
+export function AnswerPanel(props: {
+  question: string;
+  articles: ArticleView[];
+  /** Tests pass a fake; the page uses WebLLM (or the scripted model in the browser-test build). */
+  createModel?: () => AnswerModel;
+}) {
+  const papers = props.articles.map((a) => a.record.pmid).join(",");
+  return <Panel key={`${props.question}\u0000${papers}`} {...props} />;
+}
+
+function Panel({
+  question,
+  articles,
+  createModel = defaultModel,
+}: {
+  question: string;
+  articles: ArticleView[];
+  createModel?: () => AnswerModel;
+}) {
+  const [state, setState] = React.useState<State>({ phase: "idle" });
+  // Server and first client render assume WebGPU; the browser's real answer follows without an effect.
+  const webGpu = React.useSyncExternalStore(noSubscription, hasWebGpu, () => true);
+  const controller = React.useRef<AbortController | null>(null);
+
+  // Leaving the page or starting a fresh panel cancels the run.
+  React.useEffect(() => () => controller.current?.abort(), []);
+
+  const write = async () => {
+    controller.current?.abort();
+    const ctl = new AbortController();
+    controller.current = ctl;
+    setState({ phase: "running", progress: null });
+    try {
+      const outcome = await runAnswer(
+        { question, articles },
+        { model: createModel(), onProgress: (f) => !ctl.signal.aborted && setState({ phase: "running", progress: f }) },
+        ctl.signal,
+      );
+      if (!ctl.signal.aborted) setState({ phase: "done", outcome });
+    } catch {
+      if (ctl.signal.aborted) return; // the visitor cancelled (a new search or leaving); any other failure is shown
+      setState({ phase: "done", outcome: "failed" });
+    }
+  };
+
+  const running = state.phase === "running";
+  return (
+    <section aria-label="Short answer" className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" onClick={write} disabled={running || !webGpu}>
+          Write a short answer (downloads about {ANSWER_MODEL_DOWNLOAD_MB} MB)
+        </Button>
+        <span className="text-xs text-muted-foreground">Built with Llama</span>
+      </div>
+      {!webGpu ? (
+        <p className="text-muted-foreground">
+          This browser has no WebGPU, so it can&apos;t write an answer. The results below are unchanged.
+        </p>
+      ) : null}
+      <div aria-live="polite">
+        {state.phase === "running" ? (
+          <p role="status" className="text-muted-foreground">
+            {state.progress === null
+              ? "Working on the answer…"
+              : state.progress < 1
+                ? `Downloading the model: ${Math.round(state.progress * 100)}%`
+                : "Writing the answer… 100% downloaded"}
+          </p>
+        ) : null}
+        {state.phase === "done" ? <Outcome outcome={state.outcome} /> : null}
+      </div>
+    </section>
+  );
+}
+
+function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
+  if (outcome === "failed" || outcome.status === "model_error") return <p role="status">{NO_ANSWER}</p>;
+  if (outcome.status === "held_back") return <p role="status">{HELD_BACK[outcome.check]}</p>;
+  if (outcome.status === "not_enough_evidence") return <p role="status">{NOT_ENOUGH}</p>;
+  return (
+    <div className="flex flex-col gap-2" data-testid="answer">
+      <p className="text-xs font-medium">{ANSWER_LABEL}</p>
+      <ul className="flex flex-col gap-2">
+        {outcome.claims.map((c, i) => (
+          <li key={i}>
+            {c.text}{" "}
+            {c.citations.map((s) => (
+              <a key={s.id} href={`#s-${s.id}`} className="mr-1 text-xs underline underline-offset-4">
+                [{s.id}]
+              </a>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

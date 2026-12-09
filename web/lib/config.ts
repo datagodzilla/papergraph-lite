@@ -47,3 +47,12 @@ export const SHOW_METRICS: boolean = false;
 export function metricsShown(): boolean {
   return SHOW_METRICS || process.env.NEXT_PUBLIC_TEST_SHOW_METRICS === "1";
 }
+
+/**
+ * Whether the answer button uses the scripted test model instead of WebLLM. The one place that reads the test-only
+ * build flag NEXT_PUBLIC_TEST_FAKE_MODEL=1, which only the browser-test build sets (scripts/build-fake-model.mjs).
+ * Never set it for a deployed build.
+ */
+export function fakeModelEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_TEST_FAKE_MODEL === "1";
+}

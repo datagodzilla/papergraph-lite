@@ -137,6 +137,7 @@ export function createWebLlmModel(modelId: string): AnswerModel {
         if (!left) {
           left = true;
           entry.active -= 1;
+          entry.progress.delete(onProgress); // a caller that cancelled hears no more progress
         }
       };
       signal?.addEventListener("abort", leave, { once: true });

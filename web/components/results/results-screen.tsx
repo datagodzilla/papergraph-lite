@@ -6,6 +6,7 @@ import { ArticleCard } from "@/components/results/article-card";
 import { Filters, NO_FILTERS, applyFilters, type Filters as FilterState } from "@/components/results/filters";
 import { ResultsTable } from "@/components/results/results-table";
 import { QueryEditor, SearchForm } from "@/components/results/search-form";
+import { AnswerPanel } from "@/components/answer/answer-panel";
 import { DiagnosticsPanel } from "@/components/diagnostics-panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -141,6 +142,7 @@ export function ResultsScreen() {
             filters={filters}
             onFilters={setFilters}
             busy={busy}
+            question={view.question}
             onRunQuery={(query) => start({ question: view.question, query })}
           />
         ) : null}
@@ -158,6 +160,7 @@ function OkResults({
   filters,
   onFilters,
   busy,
+  question,
   onRunQuery,
 }: {
   outcome: Extract<SearchOutcome, { status: "ok" }>;
@@ -166,6 +169,7 @@ function OkResults({
   filters: FilterState;
   onFilters: (f: FilterState) => void;
   busy: boolean;
+  question: string;
   onRunQuery: (q: string) => void;
 }) {
   const shown = applyFilters(outcome.articles, filters);
@@ -183,6 +187,7 @@ function OkResults({
         </p>
       ) : (
         <>
+          <AnswerPanel question={question} articles={outcome.articles} />
           <p className="text-sm" data-testid="summary">
             PubMed order · {outcome.search.count.toLocaleString("en-US")} papers found · showing {shown.length} of{" "}
             {outcome.articles.length}

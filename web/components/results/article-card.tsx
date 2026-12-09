@@ -73,7 +73,7 @@ export function ArticleCard({
           ) : (
             <ul className="list-disc pl-5">
               {a.top.map((s) => (
-                <li key={s.id}>
+                <li key={s.id} id={`s-${s.id}`}>
                   <HighlightedText text={s.text} terms={terms} />
                 </li>
               ))}
