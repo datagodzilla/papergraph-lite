@@ -372,8 +372,9 @@ tasks:
     ref: cac568a
   - kind: git
     ref: 7d40199
-  next_action: Built and reviewed twice in M2 Task 1 (one fix round). Open follow-up from Max's fix-it round 2026-12-08
-    is the percent-range fix (50%–60% read as a negative 60), then the final M2 whole-branch review
+  next_action: 'Built and reviewed in M2 Task 1 (cac568a); number-check follow-ups committed: percent ranges (7d40199)
+    and a minus glued to a percent (22f1b7c). Waits for Max''s done decision; the final M2 whole-branch review is
+    still owed'
 - id: T-022
   phase: M2
   title: Graph, limits and answer screen (R12 to R15, AC12, AC13)
@@ -487,10 +488,8 @@ tasks:
     ref: 6429b73
   - kind: git
     ref: 8e46e89
-  next_action: 'Second independent review 2026-12-08: Approved with nits; Max took nit 1 (fixed test-first), nits
-    2-8 logged as known limits (ISSUE-014 rows 22-23). Suite 752 passed. Left for done: Max re-scores both dev sets
-    with results saved in eval/results/ (npm run score:metrics; npm run score:metrics -- --labels ../eval/metric_labels_test.json
-    --pmids ../eval/metric_test_pmids.json). Offline preview: set 1 0.968 / 0.784, set 2 1.000 / 0.786.'
+  next_action: 'None. Done 2026-12-08: both development sets re-scored after the review fixes (eval/results/score-metrics-2026-12-08T13-34-17Z.json
+    and 13-34-24Z.json; set 1 0.968 / 0.784, set 2 1.000 / 0.786). Nits 2-8 are known limits (ISSUE-014 rows 22-23)'
 - id: T-018
   phase: M1
   title: 'SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7)'
@@ -559,9 +558,7 @@ tasks:
     ref: DECISION-T024-DONE-20261208
   - kind: git
     ref: d22dfbb
-  next_action: 'Max approved done 2026-12-08 in the fix-it round (DECISION-T024-DONE-20261208): independent review
-    Approved with nits, nit 1 done and mutation-checked. Set to done with the git evidence once Max commits SPEC-012
-    and its code and tests, as its done-when requires.'
+  next_action: None. Done 2026-12-08 (DECISION-T024-DONE-20261208), committed in d22dfbb
 issues: []
 history:
 - date: '2026-12-04'
@@ -683,3 +680,12 @@ history:
 - date: '2026-12-08'
   task: T-021
   change: evidence +1
+- date: '2026-12-08'
+  task: T-017
+  change: updated
+- date: '2026-12-08'
+  task: T-024
+  change: updated
+- date: '2026-12-08'
+  task: T-021
+  change: updated
