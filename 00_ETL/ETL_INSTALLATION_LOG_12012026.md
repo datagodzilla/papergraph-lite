@@ -1,21 +1,21 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **The M1-metrics work is parked, and M2 is next.** The M1-metrics gate (T-019) ran once on the third fresh set on 2026-12-08 and failed: precision 0.897 (70 of 78) and recall 0.603 (70 of 116), against 0.95 and 0.70 (GATE-M1-METRICS-FAIL-20261208). Max parked T-019 and chose "go to M2" (DECISION-PARK-T019-20261208), so metrics return only through a new decision on the extraction approach, `SHOW_METRICS` stays `false` and the thresholds are unchanged. T-017 is done (`6429b73`, `8e46e89`), T-024 is done (`d22dfbb`, SPEC-012), and Max approved the 7-task M2 build plan (APPROVAL-M2-PLAN-20261208, `0c89710`). The tracker is AMBER (was GREEN) at 55.4% (31 of 56 points): 17 of 30 tasks done, 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). This log is synced to HEAD `0c89710` (2026-12-08), and the fast checks pass (unit tests 752 of 752, typecheck and lint clean, pytest 101 passed). The local `origin/main` ref is at `d22dfbb`, so `2e1adef`, `8e46e89` and `0c89710` look unpushed, and CI and the deploy weren't checkable from the sandbox.
+**Bottom line:** **M2 is under way, and the metrics work has moved to M5.** SPEC-013 (ACCEPT-SPEC-013-20261208, `3e8bfb5`) closed the M1-metrics gate as not passed: it ran once on the third fresh set on 2026-12-08 and failed at precision 0.897 (70 of 78) and recall 0.603 (70 of 116), against 0.95 and 0.70 (GATE-M1-METRICS-FAIL-20261208). The thresholds are unchanged, `SHOW_METRICS` stays `false`, M1 is complete with search only (22 of 22 points), and T-019 (2 points) moved to the new M5 phase, still blocked, so metrics return only through a new approach spec on a fresh set. In M2, T-021 (answer checks, AC11; `cac568a`, `7d40199`) is in review and waiting for Max, and T-020 (the browser model; `2a677e6`) is in progress but can't be done before Max's model choice in SPEC-014, so no M2 task is done yet (0 of 11 points). The tracker (refresh 09:13 EST) is AMBER at 55.4% (31 of 56 points): 17 of 30 tasks done, 2 in progress or review, 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). This log is synced to HEAD `7d40199` (2026-12-08), which Max committed and pushed, and the fast checks pass on exactly that commit (unit tests 839 of 839, typecheck and lint clean, pytest 98 passed and 3 skipped). CI for `2a677e6` and `7d40199` and the live site weren't checked.
 
 Three steps come next:
 
-1. Max commits the tracker edits and this sync's records, pushes the 3 local commits and confirms CI and the deploy.
-2. The build session starts M2 Task 1 (T-021), subagent-driven and tests first.
-3. After M2 Tasks 2 and 3, Max chooses the browser model (T-020, SPEC-013).
+1. The M2 session finishes Task 3 (the browser model trial) and the next number-check fix, which keeps "5%−0.3" negative.
+2. Max reviews T-021 and chooses the browser model in SPEC-014 (T-020).
+3. Max commits this sync's records and confirms CI for `2a677e6` and `7d40199`.
 
 The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 55.4% complete overall, pointer at M1 Live search. M0 Foundation 100%; M1 Live search 92%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%.](00_IMAGES/milestones_12082026.png)
+![Vertical milestone line, 55.4% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12082026_0914.png)
 
-*The pointer marks M1 Live search, the furthest milestone with progress (M1), at 55.4% overall (31 of 56 points). M0 is 100% (9 of 9 points). M1 is 22 of 24: T-019 (2 points) is blocked and parked but still counts under M1, and unfinished tasks earn no points. M2 is 0 of 11 (next, plan approved), M3 0 of 7 and M4 0 of 5. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`, as of 2026-12-08 at 08:40 EST.*
+*The pointer was passed explicitly at M2 Cited answer: the build is in M2, although no M2 task is done yet. Overall progress is 55.4% (31 of 56 points). M0 is 100% (9 of 9 points). M1 is 22 of 22, because SPEC-013 D3 moved T-019 (2 points) to M5. M2 is 0 of 11 (T-021 in review, T-020 in progress), M3 0 of 7 and M4 0 of 5. "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`, as of 2026-12-08 at 09:13 EST.*
 
 <!-- toc -->
 ## Contents
@@ -28,6 +28,7 @@ The milestone line shows where the build stands:
 - [M2 Cited Answer](#m2-cited-answer)
 - [M3 Better Ranking and Concepts](#m3-better-ranking-and-concepts)
 - [M4 Admin](#m4-admin)
+- [M5 Metrics (New Approach)](#m5-metrics-new-approach)
 - [Build Steps by Date](#build-steps-by-date)
 - [Next Steps](#next-steps)
 
@@ -69,6 +70,7 @@ These are the runtimes and packages the build uses:
 | `typescript`, `eslint` | `^5`, `^9` (ranges) | `web/package.json` | Type check, lint |
 | `@types/node` | `^22` (range; approved, D10) | `web/package.json` | Node types for `vitest` 5.1.2 |
 | `tsx` | 4.23.15 | `web/package.json` (devDependency, exact pin) | Runs `score:search` and `score:metrics` (DECISION-TS-RUNNER-20261202) |
+| `@mlc-ai/web-llm` | 0.2.89 (`2a677e6`) | `web/package.json` | The in-browser answer model runtime (M2, T-020); the model choice is still open (SPEC-014) |
 | `pytest` | 9.1.1 | `requirements-dev.txt` | Python tests |
 | `PyYAML`, `markdown-it-py` | 6.0.3, 4.3.0 (committed in `f879131`) | `requirements-dev.txt` | Summary hub (SPEC-003) |
 
@@ -110,7 +112,9 @@ In the sandbox, `npm run score:*` can't start, because tsx's IPC socket is refus
 
 The test-PMID picker can't reach PubMed from the sandbox either, because Node's fetch resolves the host itself and the sandbox gives Node no DNS ([ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md)). The workaround is that Max runs the picker in their own terminal.
 
-From `6429b73` to `0c89710`, no package, Makefile target, CI step or `pyproject` setting changed. The approved M2 plan adds `@mlc-ai/web-llm` 0.2.89 in M2 Task 2, but it's planned only and not installed yet.
+From `6429b73` to `0c89710`, no package, Makefile target, CI step or `pyproject` setting changed. The approved M2 plan listed `@mlc-ai/web-llm` 0.2.89 for M2 Task 2 as planned only.
+
+From `0c89710` to `7d40199`, the only change is `@mlc-ai/web-llm` 0.2.89, pinned in `web/package.json` with its lock file in `2a677e6` (M2 Task 2). No Makefile target, CI step or `pyproject` setting changed.
 
 The metric scoring in this round used the same sandbox workaround. The tsx CLI fails with EPERM, so the scripts ran with `node --import tsx` from `web/`, and the PubMed records were fetched with curl and scored offline with `--records-xml`.
 
@@ -143,6 +147,8 @@ These are the data sources and their rules:
 
 Under SPEC-011 D6, `eval/metric_labels_test.json` is now a development set. **With `eval/metric_labels.json` (30), that makes 60 development abstracts**, which the third test set for the M1-metrics gate must skip.
 
+SPEC-013 D7 makes the third set (`eval/metric_test3_pmids.json` and `eval/metric_labels_test3.json`) a development set too, like the first two. Its labels and PMIDs stay frozen, and a new metrics approach in M5 needs a fresh set (D5).
+
 The scoring runs wrote these result files to `eval/results/`:
 
 - `score-search-2026-12-04T09-29-28Z-rescore.json`: search PASS, 9 of 10 hit@5.
@@ -151,6 +157,7 @@ The scoring runs wrote these result files to `eval/results/`:
 - `score-metrics-2026-12-07T11-09-25Z`, `T11-09-42Z` and `T11-24-21Z`: development-set re-scores during the set-2 fix rounds (T-017).
 - `score-metrics-2026-12-08T13-09-24Z.json`: the one M1-metrics gate run on the third set, precision 0.897 (70 of 78) and recall 0.603 (70 of 116), FAIL (T-019).
 - `score-metrics-2026-12-08T13-34-17Z` and `T13-34-24Z`: development sets re-scored after the T-017 review fixes, set 1 at 0.968 precision and 0.784 recall, set 2 at 1.000 and 0.786.
+- `score-metrics-2026-12-08T13-57-00Z.json`: a diagnostic, not a gate run, precision 0.897 and recall 0.603, the same as the 13:09Z gate run (SPEC-013 D6).
 
 Max's labelling review pages are in a git-ignored `evals/` folder. The T-010 templates (`eval/templates/`, `web/tests/evals/templates.test.ts`) are committed in `a264d38`.
 
@@ -221,9 +228,9 @@ These are still open:
 
 **Goal and gate criteria.** Deliver search, cards, highlights, metrics, the table and diagnostics: the first working app. The gate requires the M1 thresholds in SPEC-001 §6 and AC3 to AC10, after which Max decides on the first public release.
 
-SPEC-011 (ACCEPT-SPEC-011-20261204) splits that gate in two. The M1 release gate is the search threshold plus AC3 to AC6 and AC8 to AC10 with metrics off. Metrics get their own M1-metrics gate (T-019), with the thresholds unchanged, on a third test set that Max labels and freezes by sha256 before one run.
+SPEC-011 (ACCEPT-SPEC-011-20261204) splits that gate in two. The M1 release gate is the search threshold plus AC3 to AC6 and AC8 to AC10 with metrics off. Metrics get their own M1-metrics gate (T-019), with the thresholds unchanged, on a third test set that Max labels and freezes by sha256 before one run. SPEC-013 (ACCEPT-SPEC-013-20261208) later closed the M1-metrics gate as not passed, with the thresholds unchanged, and moved T-019 to M5 (see [M5 Metrics (New Approach)](#m5-metrics-new-approach)).
 
-**Tasks.** 11 of 12 items done, 22 of 24 points, 92%. T-010 to T-018, T-024 and M1.G are done. T-019 is blocked, parked by Max (DECISION-PARK-T019-20261208). Tasks not yet done earn no points. M1.G now depends on T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
+**Tasks.** 11 of 11 items done, 22 of 22 points, 100%. T-010 to T-018, T-024 and M1.G are done. T-019 was blocked and parked by Max (DECISION-PARK-T019-20261208), and SPEC-013 D3 then moved it, with its 2 points, to M5. Its row is removed from the table below. Tasks not yet done earn no points. M1.G now depends on T-010, T-016 and T-018 (DECISION-M1G-DEPS-20261204).
 
 Here are the M1 tasks from the tracker:
 
@@ -239,7 +246,6 @@ Here are the M1 tasks from the tracker:
 | T-017 | SPEC-010 metric rules and test-set labels | Max | 2 | done |
 | T-018 | SPEC-011 `SHOW_METRICS` switch, search published with metrics off | Claude | 2 | done |
 | M1.G | M1 gate (search, with metrics off) | Max | 1 | done |
-| T-019 | M1-metrics gate (precision ≥ 0.95, recall ≥ 0.70 on a third set) | Max | 2 | blocked |
 | T-024 | SPEC-012 study types for observational studies, guidelines and commentary; readable missing English titles | Claude | 2 | done |
 
 The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works through M1 in this order:
@@ -299,7 +305,12 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 - `d22dfbb` (2026-12-08 08:23 EST, SPEC-012, T-024): observational studies, guidelines and commentary get study-type labels, and missing English titles read clearly, with tests. Claude Code, committed by Max.
 - `2e1adef` (2026-12-08 08:36 EST): freezes the third-set labels (FREEZE-METRIC-LABELS-TEST3-20261208), records the gate fail and the park, and adds the IRR-as-`rr` and sample-size label rules (DECISION-TEST3-LABEL-RULES-20261208, DECISION-SET1-IRR-LABEL-20261207). A record, committed by Max.
 - `8e46e89` (2026-12-08 08:36 EST, T-017): six metric rule fixes plus nit 1 after two independent reviews (ISSUE-014 rows 17 to 23). Unit tests 752. Claude Code, committed by Max.
-- `0c89710` (2026-12-08 08:36 EST): the M2 build plan (see M2). Claude Code wrote the plan, committed by Max. This is the current HEAD.
+- `0c89710` (2026-12-08 08:36 EST): the M2 build plan (see M2). Claude Code wrote the plan, committed by Max.
+- `29978ae` (2026-12-08 08:48 EST): the 08:40 progress sync of 2026-12-08 (status, README, documentation, ETL log with marker `0c89710`, summary hub, matrix, tracker refresh). A record, committed by Max.
+- `cac568a` (2026-12-08 09:00 EST, M2 Task 1, T-021, AC11): answer checks (citation, grounding, number and output checks), answer types and the output guard (see M2). Claude Code (M2 session), committed by Max.
+- `3e8bfb5` (2026-12-08 09:07 EST, SPEC-013): closes the M1-metrics gate as not passed and moves T-019 to M5 (see M5 Metrics (New Approach)). It adds the spec `docs/specs/SPEC-013-close-the-m1-metrics-gate-as-not-passed.md`, two decision rows (ACCEPT-SPEC-013-20261208 and the D6 diagnostic row) and the score file `eval/results/score-metrics-2026-12-08T13-57-00Z.json`. CI run 48077726101 passed. Claude Code, committed by Max.
+- `2a677e6` (2026-12-08 09:11 EST, M2 Task 2, T-020): evidence selection, the prompt builder and the model interface, with tests; adds `@mlc-ai/web-llm` 0.2.89 and sets T-021 to review (see M2). Claude Code (M2 session), committed by Max.
+- `7d40199` (2026-12-08 09:13 EST, T-021): the number check reads a percent range such as "50%–60%" as two positive numbers, not as a negative 60, with tests. Claude Code (M2 session), committed by Max. This is the current HEAD.
 
 **Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) is now done; see below.
 
@@ -328,9 +339,17 @@ On 2026-12-08, Max ran these steps:
 
 1. The one M1-metrics gate run on the third set at 13:09Z (08:09 EST), which failed (GATE-M1-METRICS-FAIL-20261208). It used the rules as they were before `8e46e89`, the uncommitted set-2 rounds with 733 tests.
 2. In the same round, parked T-019 and chose "go to M2" (DECISION-PARK-T019-20261208), approved T-024 as done (DECISION-T024-DONE-20261208), and approved the M2 plan, subagent-driven (APPROVAL-M2-PLAN-20261208, DECISION-MAX-ANSWER-TOKENS-20261208).
-3. The tracker commands that set T-024 and T-017 to done in `tasks.yaml`. These edits aren't committed yet.
+3. The tracker commands that set T-024 and T-017 to done in `tasks.yaml`. They were committed in `29978ae`.
 
 Who ran the development-set re-scores of 2026-12-07 (11:09Z to 11:24Z) and 2026-12-08 (13:34Z) is not recorded.
+
+After the 08:40 sync, Max ran these steps on 2026-12-08:
+
+1. Accepted SPEC-013 ("accept SPEC-013 as written", ACCEPT-SPEC-013-20261208) and confirmed it ("Yes, accepted; do it").
+2. Ran the SPEC-013 commit script: commit, `make check-committed`, push.
+3. Committed and pushed M2 Tasks 1 and 2 and the percent-range fix (`cac568a`, `2a677e6`, `7d40199`).
+4. Chose to fold T-020 (in progress, evidence `2a677e6`, actual start 2026-12-08) and T-021 (evidence `7d40199`) into this sync.
+5. Chose to add the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019, and to park the M5 approach spec until after M4.
 
 **Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
@@ -397,14 +416,27 @@ The evidence from the 2026-12-08 sync:
 - The local `origin/main` ref is at `d22dfbb`, so `2e1adef`, `8e46e89` and `0c89710` look unpushed. CI and the deploy weren't checkable from the sandbox.
 - This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12082026.md`.
 
+The evidence from the 2026-12-08 09:14 sync:
+
+- SPEC-013 (accepted by Max, ACCEPT-SPEC-013-20261208, committed in `3e8bfb5`) closes the M1-metrics gate as not passed, with the thresholds unchanged (D1). M1 is complete with search only (D2), T-019 (2 points) moves to the new M5 phase and stays blocked (D3), `SHOW_METRICS` stays `false` (D4), metrics resume only through a new approach spec in M5 on a fresh set (D5), the 13:57Z score file is a diagnostic (D6), and the third set becomes a development set (D7).
+- The diagnostic score file `eval/results/score-metrics-2026-12-08T13-57-00Z.json` reads precision 0.897 and recall 0.603, the same as the 13:09Z gate run. It isn't a gate run.
+- The tracker (refresh 09:13 EST, after this sync's tracker edits) reports AMBER, 55.4% (31 of 56 points), 17 of 30 tasks done, 2 in progress or review (T-020 in progress, T-021 in review), 1 blocked (T-019), 2 of 6 gates (M0, M1) and 0 DRIFT.
+- Phases: M0 9 of 9, M1 22 of 22 (100%), M2 0 of 11, M3 0 of 7, M4 0 of 5, and M5 "Metrics (new approach)" 0 of 2 (gate "M5 exit gate").
+- The tracker lists T-021 (in review, waiting for Max) and T-020 as READY. T-020's READY is false: its only evidence is the commit, and it can't be done before Max's model choice in SPEC-014. T-019 is pending, no longer a false READY.
+- Fast checks on exactly `7d40199` (`scripts/check_committed.sh`): unit tests 839 of 839 (27 files), typecheck and lint clean, pytest 98 passed and 3 skipped. `make check-committed`: OK (`7d40199`).
+- CI run 48077726101 passed. CI for `2a677e6` and `7d40199`, and the live site, weren't checked.
+- All five commits since the marker (`29978ae`, `cac568a`, `3e8bfb5`, `2a677e6`, `7d40199`) were committed and pushed by Max.
+- This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md`, and its milestone image is `00_ETL/00_IMAGES/milestones_12082026_0914.png`.
+
 M1 sign-off is done, and the first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 **Open items.** These remain after the M1 gate:
 
 - [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) stays at workaround after the fixes in `6429b73` and `8e46e89`. The parked case "120 patients with 2 prior admissions were included." still reads `n` 2, and nits 2 to 8 and shapes G to I are logged known limits.
-- The M1-metrics gate (T-019) is blocked: it failed on the third set and Max parked it. Metrics come back only through a new decision on the extraction approach, spec first. `SHOW_METRICS` stays `false`.
+- The M1-metrics gate (T-019) was closed as not passed (SPEC-013 D1) and moved to M5, still blocked (D3). Metrics come back only through a new approach spec in M5 on a fresh set (D5). `SHOW_METRICS` stays `false` and the thresholds are unchanged.
 - The `next_action` notes on T-017 and T-024 in `tasks.yaml` are stale.
-- The tracker edits and this sync's records aren't committed, and 3 commits (`2e1adef`, `8e46e89`, `0c89710`) look unpushed.
+- This 09:14 sync's records (the status file, the milestone images, the tracker refresh and this log) aren't committed yet.
+- CI for `2a677e6` and `7d40199` isn't checked.
 - The component diagram needs a refresh for the `SHOW_METRICS` switch (`/archify`).
 - [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md), [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) and [ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md) are at workaround status.
 
@@ -412,27 +444,32 @@ M1 sign-off is done, and the first public release decision is now recorded (DECI
 
 **Goal and gate criteria.** WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.
 
-**Tasks.** 0 of 5 items including the gate, 0 of 11 points, 0%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208), and no code is written yet.
+**Tasks.** 0 of 5 items including the gate, 0 of 11 points, 0%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208), and the build is under way: T-020 is in progress (evidence `2a677e6`, actual start 2026-12-08), T-021 is in review (evidence `cac568a`, `7d40199`; waiting for Max), and T-022 and T-023 are to do. No M2 task is done yet, so no points are earned.
 
-**Tools installed or used.** Not started. The plan adds `@mlc-ai/web-llm` 0.2.89 in Task 2; it isn't installed yet.
+**Tools installed or used.** `@mlc-ai/web-llm` 0.2.89, added to `web/package.json` with its lock file in `2a677e6` (M2 Task 2). The browser model itself isn't chosen yet (T-020, SPEC-014).
 
-**Build steps by Claude Code.** Not started. `0c89710` commits the [M2 build plan](../docs/superpowers/plans/M2_BUILD_PLAN_12082026.md), which runs subagent-driven in this order:
+**Build steps by Claude Code.** `0c89710` commits the [M2 build plan](../docs/superpowers/plans/M2_BUILD_PLAN_12082026.md), which runs subagent-driven. Tasks 1 and 2 are committed, Task 3 is being written, and Tasks 4 to 7 haven't started:
 
-1. Task 1: `checks.ts` and the output guard (T-021).
-2. Task 2: select, prompt and `model.ts`, adding `@mlc-ai/web-llm` 0.2.89.
-3. Task 3: the model trial and SPEC-013, then a stop for Max's model choice (T-020).
-4. Task 4: `runAnswer` (T-022).
-5. Task 5: the answer panel and browser tests (T-022).
-6. Task 6: the LangSmith payload and evals (T-023).
-7. Task 7: the M2 gate, then a stop.
+1. Task 1: `checks.ts` and the output guard (T-021). Done in `cac568a` (AC11): the citation, grounding, number and output checks in `web/lib/answer/checks.ts`, answer types, the output guard `web/lib/guards/output.ts`, small input-guard and `query.ts` changes, and tests in `web/tests/answer/checks.test.ts` and `web/tests/guards/output.test.ts`. `7d40199` then fixes the number check so "50%–60%" no longer reads as a negative 60, with tests.
+2. Task 2: select, prompt and `model.ts`, adding `@mlc-ai/web-llm` 0.2.89. Done in `2a677e6` (T-020): evidence selection (`select.ts`), the prompt builder (`prompt.ts`) and the model interface (`model.ts`), with tests. The same commit sets T-021 to review.
+3. Task 3: the model trial, then a stop for Max's model choice (T-020, SPEC-014). In progress and uncommitted: files under `web/e2e/model-trial/`, `web/tests/fixtures/answer_trial.json` and `web/tests/answer/trial-fixture.test.ts`. A further number-check fix ("5%−0.3" must stay negative) is next from the M2 session.
+4. Task 4: `runAnswer` (T-022). Not started.
+5. Task 5: the answer panel and browser tests (T-022). Not started.
+6. Task 6: the LangSmith payload and evals (T-023). Not started.
+7. Task 7: the M2 gate, then a stop. Not started.
 
-**Steps run in Max's terminal.** Not started.
+**Steps run in Max's terminal.** Max committed and pushed M2 Tasks 1 and 2 and the percent-range fix, and chose to fold T-020 and T-021 into this sync. The dated steps are under M1.
 
-**Data loaded.** Not started.
+**Data loaded.** None.
 
-**Gate status and evidence.** Not started.
+**Gate status and evidence.** The M2 gate hasn't run. Evidence so far: fast checks on exactly `7d40199` (whole project): unit tests 839 of 839 (27 files), typecheck and lint clean, pytest 98 passed and 3 skipped, and `make check-committed` OK. CI for `2a677e6` and `7d40199` isn't checked.
 
-**Open items.** Max chooses the browser model after Tasks 2 and 3 (T-020, SPEC-013). DECISION-MAX-ANSWER-TOKENS-20261208 is recorded with the plan approval.
+**Open items.** These remain:
+
+- Max chooses the browser model after Task 3 (T-020, SPEC-014). The tracker shows T-020 as READY, but that is false: its only evidence is the commit, and it can't be done before the choice.
+- T-021 is in review, waiting for Max.
+- The next number-check fix ("5%−0.3" must stay negative), then Tasks 4 to 7.
+- DECISION-MAX-ANSWER-TOKENS-20261208 is recorded with the plan approval.
 
 ## M3 Better Ranking and Concepts
 
@@ -469,6 +506,32 @@ M1 sign-off is done, and the first public release decision is now recorded (DECI
 **Gate status and evidence.** Not started.
 
 **Open items.** Not started.
+
+## M5 Metrics (New Approach)
+
+**Goal and gate criteria.** The tracker phase "Metrics (new approach)", with the gate "M5 exit gate". SPEC-013 D3 moved T-019, the metrics gate, here from M1. The thresholds are unchanged (precision ≥ 0.95, recall ≥ 0.70), and metrics resume only through a new approach spec on a fresh set (D5).
+
+**Tasks.** 0 of 2 points, 0%.
+
+Here is the M5 task from the tracker:
+
+| ID | Task | Owner | Points | Status |
+| -- | -- | -- | --: | -- |
+| T-019 | M1-metrics gate (precision ≥ 0.95, recall ≥ 0.70 on a third set), moved from M1 by SPEC-013 D3 | Max | 2 | blocked |
+
+The tracker lists T-019 as pending, no longer a false READY.
+
+**Tools installed or used.** Not started.
+
+**Build steps by Claude Code.** Not started.
+
+**Steps run in Max's terminal.** Max accepted SPEC-013 (ACCEPT-SPEC-013-20261208), chose to add the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019, and parked the M5 approach spec until after M4.
+
+**Data loaded.** None. SPEC-013 D7 makes the third set a development set, so a new approach needs a fresh set (D5).
+
+**Gate status and evidence.** The M5 exit gate hasn't run. The last attempt, the M1-metrics gate, closed as not passed under SPEC-013 D1: precision 0.897 (70 of 78) and recall 0.603 (70 of 116) (GATE-M1-METRICS-FAIL-20261208). The 13:57Z score file reads the same and is a diagnostic, not a gate run (D6). `SHOW_METRICS` stays `false` (D4).
+
+**Open items.** The approach spec for metrics is parked until after M4, and it has to name a fresh set. The earlier idea of adding diagnostic-accuracy kinds (sensitivity, specificity, PPV and NPV, likelihood ratios and SROC) is for that spec.
 
 ## Build Steps by Date
 
@@ -540,18 +603,26 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-08 08:36 | `2e1adef` | Record, committed by Max | Third-set labels frozen (FREEZE-METRIC-LABELS-TEST3-20261208, 116 values, labels sha256 `0368c1f6…`, PMIDs sha256 `724a275f…` unchanged); gate fail and park recorded; IRR-as-`rr` and sample-size label rules (DECISION-TEST3-LABEL-RULES-20261208, DECISION-SET1-IRR-LABEL-20261207) | M1-metrics (T-019) |
 | 2026-12-08 08:36 | `8e46e89` | Claude Code, committed by Max | T-017 metric rule fixes after two independent reviews (six fixes plus nit 1, ISSUE-014 rows 17–23); unit tests 752 | M1-metrics (T-017) |
 | 2026-12-08 08:36 | `0c89710` | Claude Code (plan), committed by Max | M2 build plan, 7 tasks (`docs/superpowers/plans/M2_BUILD_PLAN_12082026.md`), approved | M2 |
-| 2026-12-08 (Max's tracker commands) | none (uncommitted) | Max | T-024 and T-017 set to done in `tasks.yaml` | M1 |
+| 2026-12-08 (Max's tracker commands) | committed in `29978ae` | Max | T-024 and T-017 set to done in `tasks.yaml` | M1 |
+| 2026-12-08 08:48 | `29978ae` | Record, committed by Max | Progress sync of 2026-12-08 08:40: status, README, documentation, ETL log (marker `0c89710`), summary hub, matrix, tracker refresh | Repository |
+| 2026-12-08, after 08:40 | none | Max | Accepts SPEC-013 ("accept SPEC-013 as written", ACCEPT-SPEC-013-20261208), confirmed "Yes, accepted; do it" | M1-metrics, M5 |
+| 2026-12-08 09:00 | `cac568a` | Claude Code (M2 session), committed by Max | Answer checks, answer types and output guard (T-021, AC11), plan Task 1 | M2 (T-021) |
+| 2026-12-08 09:07 | `3e8bfb5` | Claude Code, committed by Max | SPEC-013 closes the M1-metrics gate as not passed; two decision rows; diagnostic score file `eval/results/score-metrics-2026-12-08T13-57-00Z.json` (0.897/0.603); T-019 moved from M1 to M5, still blocked; CI run 48077726101 passed | M1, M5 (T-019) |
+| 2026-12-08 09:11 | `2a677e6` | Claude Code (M2 session), committed by Max | Evidence selection, prompt builder and model interface (T-020), plan Task 2; adds `@mlc-ai/web-llm` 0.2.89; T-021 set to review | M2 (T-020) |
+| 2026-12-08 09:13 | `7d40199` | Claude Code (M2 session), committed by Max | Percent-range fix in the number check ("50%–60%" no longer reads as a negative 60), with tests | M2 (T-021) |
+| 2026-12-08, this sync | none | Max | Folds T-020 (in progress, evidence `2a677e6`, actual start 2026-12-08) and T-021 (evidence `7d40199`) into the sync; adds the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019; parks the M5 approach spec until after M4 | M2, M5 |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit 0c89710 -->
+<!-- etl-log:last-commit 7d40199 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max commits the tracker edits and this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12082026.md`, pushes the 3 local commits (`2e1adef`, `8e46e89`, `0c89710`) and confirms CI and the deploy.
-2. The build session starts M2 Task 1 (T-021), subagent-driven and tests first.
-3. The build session runs M2 Tasks 2 and 3, then Max chooses the browser model (T-020, SPEC-013).
-4. The project-tracker agent refreshes the stale `next_action` notes on T-017 and T-024, with Max's go-ahead.
-5. Later, Max decides whether metrics come back under a new extraction approach, spec first.
+1. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md`, and confirms CI for `2a677e6` and `7d40199`.
+2. The M2 session finishes Task 3 (the browser model trial) and the next number-check fix ("5%−0.3" must stay negative).
+3. Max reviews T-021 and chooses the browser model in SPEC-014 (T-020).
+4. The M2 session builds Tasks 4 to 7 (`runAnswer`, the answer panel and browser tests, the LangSmith payload and evals, the M2 gate).
+5. The project-tracker agent refreshes the stale `next_action` notes on T-017 and T-024, with Max's go-ahead.
+6. Later, after M4, Max decides on the M5 metrics approach spec, which needs a fresh set.

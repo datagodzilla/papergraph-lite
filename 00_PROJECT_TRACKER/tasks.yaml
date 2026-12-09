@@ -347,10 +347,16 @@ tasks:
   title: Browser model test; Max chooses the model (R12)
   owner: Claude
   points: 2
-  status: todo
+  status: in_progress
   added: '2026-12-01'
+  actual_start: '2026-12-08'
   depends_on:
   - M1.G
+  evidence:
+  - kind: git
+    ref: 2a677e6
+  next_action: M2 Task 2 built and reviewed (evidence selection, prompt, model interface). Task 3 trial script is
+    being written; Max runs the trial and chooses the model in SPEC-014
 - id: T-021
   phase: M2
   title: Citation, grounding, number and output checks (R14, AC11)
@@ -364,6 +370,8 @@ tasks:
   evidence:
   - kind: git
     ref: cac568a
+  - kind: git
+    ref: 7d40199
   next_action: Built and reviewed twice in M2 Task 1 (one fix round). Open follow-up from Max's fix-it round 2026-12-08
     is the percent-range fix (50%–60% read as a negative 60), then the final M2 whole-branch review
 - id: T-022
@@ -525,6 +533,8 @@ tasks:
   evidence:
   - kind: git
     ref: 6429b73
+  - kind: decision
+    ref: GATE-M5-METRICS-PASS
   blocker: Closed as not passed by SPEC-013 D1 (ACCEPT-SPEC-013-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897
     / 0.603 on the third set); moved from M1 to M5 (SPEC-013 D3). Metrics stay off (SHOW_METRICS false, D4)
   next_action: Resume only through a new approach spec in M5 on a fresh set, thresholds unchanged (SPEC-013 D5).
@@ -664,3 +674,12 @@ history:
 - date: '2026-12-08'
   task: T-021
   change: evidence +1; status todo → review
+- date: '2026-12-08'
+  task: T-019
+  change: evidence +1
+- date: '2026-12-08'
+  task: T-020
+  change: evidence +1; status todo → in_progress
+- date: '2026-12-08'
+  task: T-021
+  change: evidence +1
