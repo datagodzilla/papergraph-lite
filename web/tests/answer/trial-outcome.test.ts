@@ -1,0 +1,111 @@
+import { describe, expect, it, vi } from "vitest";
+
+import trial from "../fixtures/answer_trial.json";
+import { instrumentModel, scoreOutcome, toArticleViews } from "../../e2e/model-trial/answer-trial";
+import { createFakeModel } from "../../lib/answer/model";
+import { selectEvidence } from "../../lib/answer/select";
+import { runAnswer, type AnswerOutcome, type NodeTiming } from "../../lib/graph";
+import type { EvidenceSentence } from "../../lib/evidence/sentences";
+
+interface Q {
+  question: string;
+  expect: "answered" | "not_enough_evidence";
+  sentences: EvidenceSentence[];
+}
+const questions = trial.questions as Q[];
+const gen = (n: number): NodeTiming[] => Array.from({ length: n }, () => ({ name: "generate" as const, ms: 1 }));
+
+describe("toArticleViews", () => {
+  it("makes one view per pmid, ranked by first appearance, never retracted, with only fixture sentences", () => {
+    const q = questions[0];
+    const views = toArticleViews(q.sentences);
+    expect(views.map((v) => v.record.pmid)).toEqual(["91000001", "91000002"]);
+    expect(views.map((v) => v.rank)).toEqual([1, 2]);
+    expect(views.every((v) => v.record.retracted === false)).toBe(true);
+    expect(views.flatMap((v) => v.sentences)).toEqual(q.sentences);
+    for (const v of views) {
+      expect(v.top.length).toBeGreaterThan(0);
+      for (const s of v.top) expect(v.sentences).toContain(s);
+    }
+  });
+  it("gives selectEvidence something to read for every question", () => {
+    for (const q of questions) {
+      const picked = selectEvidence(toArticleViews(q.sentences));
+      expect(picked.length, q.question).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("scoreOutcome", () => {
+  const claims = [{ text: "x", citations: [] }];
+  it("passes an answered outcome on an answerable question and counts generate attempts", () => {
+    const o: AnswerOutcome = { status: "answered", claims, timings: [...gen(2), { name: "verify", ms: 1 }] };
+    expect(scoreOutcome("answered", o, true)).toEqual({ readable: true, passed: true, failed: null, attempts: 2 });
+  });
+  it("gives fixed codes for every other outcome on an answerable question", () => {
+    expect(scoreOutcome("answered", { status: "not_enough_evidence", timings: gen(1) }, true)).toMatchObject({ passed: false, failed: "declined" });
+    expect(scoreOutcome("answered", { status: "held_back", check: "number", timings: gen(2) }, true)).toMatchObject({ passed: false, failed: "held_back:number", attempts: 2 });
+    expect(scoreOutcome("answered", { status: "model_error", code: "out_of_memory", timings: gen(1) }, false)).toMatchObject({ passed: false, failed: "model_error:out_of_memory" });
+    expect(scoreOutcome("answered", { status: "model_error", code: "unreadable", timings: gen(2) }, false)).toMatchObject({ failed: "model_error:unreadable" });
+  });
+  it("passes a decline on the unanswerable question, and fails an answer", () => {
+    expect(scoreOutcome("not_enough_evidence", { status: "not_enough_evidence", timings: gen(1) }, true)).toMatchObject({ passed: true, failed: null });
+    expect(scoreOutcome("not_enough_evidence", { status: "answered", claims, timings: gen(1) }, true)).toMatchObject({ passed: false, failed: "answered_anyway" });
+    expect(scoreOutcome("not_enough_evidence", { status: "held_back", check: "grounding", timings: gen(2) }, true)).toMatchObject({ passed: false, failed: "held_back:grounding" });
+  });
+  it("gives model_error:<code> on the unanswerable question too", () => {
+    expect(scoreOutcome("not_enough_evidence", { status: "model_error", code: "timeout", timings: gen(1) }, false)).toEqual({
+      readable: false,
+      passed: false,
+      failed: "model_error:timeout",
+      attempts: 1,
+    });
+  });
+  it("falls back to 'unexpected' for a status it does not know", () => {
+    const odd = { status: "something_new", timings: gen(1) } as unknown as AnswerOutcome;
+    expect(scoreOutcome("answered", odd, true)).toMatchObject({ passed: false, failed: "unexpected" });
+  });
+  it("counts zero attempts when the model was never called", () => {
+    expect(scoreOutcome("not_enough_evidence", { status: "not_enough_evidence", timings: [] }, false).attempts).toBe(0);
+  });
+  it("readable means some attempt produced a parseable draft, whatever the outcome", () => {
+    // Failed a check on attempt 1, then timed out: a draft was read, so readable.
+    expect(scoreOutcome("answered", { status: "model_error", code: "timeout", timings: gen(2) }, true).readable).toBe(true);
+    // Memory ran out before any draft: not readable.
+    expect(scoreOutcome("answered", { status: "model_error", code: "out_of_memory", timings: gen(1) }, false).readable).toBe(false);
+    // Every attempt unreadable.
+    expect(scoreOutcome("answered", { status: "model_error", code: "unreadable", timings: gen(2) }, false).readable).toBe(false);
+  });
+});
+
+describe("instrumentModel", () => {
+  it("passes replies through, totals characters and time, and logs each reply only when asked", async () => {
+    const log = vi.fn();
+    const { model, stats } = instrumentModel(createFakeModel(["abcd", "ef"]), log);
+    await model.load(() => {});
+    expect(await model.generate([], { maxTokens: 5 })).toBe("abcd");
+    expect(await model.generate([], { maxTokens: 5 })).toBe("ef");
+    expect(stats.chars).toBe(6);
+    expect(stats.genMs).toBeGreaterThanOrEqual(0);
+    expect(log).toHaveBeenCalledTimes(2);
+    expect(log.mock.calls[0][0]).toContain("abcd");
+
+    const quiet = instrumentModel(createFakeModel(["zz"]));
+    expect(await quiet.model.generate([], { maxTokens: 5 })).toBe("zz");
+    expect(quiet.stats.chars).toBe(2);
+  });
+  it("counts the replies that parse as a draft, and no others", async () => {
+    const good = JSON.stringify({ status: "not_enough_evidence", claims: [] });
+    const { model, stats } = instrumentModel(createFakeModel(["not json", good, "{}"]));
+    for (let i = 0; i < 3; i++) await model.generate([], { maxTokens: 5 });
+    expect(stats.drafts).toBe(1);
+  });
+  it("runs inside runAnswer end to end", async () => {
+    const q = questions[0];
+    const reply = JSON.stringify({ status: "answered", claims: [{ text: q.sentences[0].text, sentence_ids: [q.sentences[0].id] }] });
+    const { model } = instrumentModel(createFakeModel([reply]));
+    const out = await runAnswer({ question: q.question, articles: toArticleViews(q.sentences) }, { model });
+    expect(out.status).toBe("answered");
+    expect(scoreOutcome("answered", out, true).attempts).toBe(1);
+  });
+});

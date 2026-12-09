@@ -1,0 +1,245 @@
+{
+  "note": "Synthetic. Every study, number and PMID is invented for the model trial (T-020). No real abstracts.",
+  "questions": [
+    {
+      "question": "Does metformin lower the risk of cardiovascular events in adults with type 2 diabetes?",
+      "expect": "answered",
+      "sentences": [
+        {
+          "id": "91000001:1",
+          "pmid": "91000001",
+          "section": "BACKGROUND",
+          "text": "Cardiovascular disease is a leading cause of death in adults with type 2 diabetes."
+        },
+        {
+          "id": "91000001:2",
+          "pmid": "91000001",
+          "section": "METHODS",
+          "text": "We followed 4210 adults with type 2 diabetes in a synthetic registry for a median of 6 years."
+        },
+        {
+          "id": "91000001:3",
+          "pmid": "91000001",
+          "section": "RESULTS",
+          "text": "Metformin use was associated with a hazard ratio of 0.82 (95% CI 0.71-0.94) for major cardiovascular events."
+        },
+        {
+          "id": "91000001:4",
+          "pmid": "91000001",
+          "section": "RESULTS",
+          "text": "The absolute risk of an event was 14% in users and 18% in non-users."
+        },
+        {
+          "id": "91000002:1",
+          "pmid": "91000002",
+          "section": "RESULTS",
+          "text": "In a second invented cohort, metformin users had a hazard ratio of 0.88 for hospital admission for heart failure."
+        },
+        {
+          "id": "91000002:2",
+          "pmid": "91000002",
+          "section": "CONCLUSIONS",
+          "text": "The authors judged the association consistent across age groups, with residual confounding still possible."
+        }
+      ]
+    },
+    {
+      "question": "Which method did the study use to balance patient groups?",
+      "expect": "answered",
+      "sentences": [
+        {
+          "id": "91000011:1",
+          "pmid": "91000011",
+          "section": "METHODS",
+          "text": "We used 1:1 propensity score matching with a caliper of 0.2 standard deviations."
+        },
+        {
+          "id": "91000011:2",
+          "pmid": "91000011",
+          "section": "METHODS",
+          "text": "Balance was judged by standardized mean differences below 0.1 for all covariates."
+        },
+        {
+          "id": "91000011:3",
+          "pmid": "91000011",
+          "section": "RESULTS",
+          "text": "After matching, 1890 pairs remained from an initial 3120 treated patients."
+        },
+        {
+          "id": "91000011:4",
+          "pmid": "91000011",
+          "section": "LIMITATIONS",
+          "text": "Unmeasured confounding could not be excluded."
+        },
+        {
+          "id": "91000012:1",
+          "pmid": "91000012",
+          "section": "METHODS",
+          "text": "A different invented study applied inverse probability weighting instead of matching."
+        },
+        {
+          "id": "91000012:2",
+          "pmid": "91000012",
+          "section": "RESULTS",
+          "text": "Weighted groups had a mean age of 61.4 years in both arms."
+        }
+      ]
+    },
+    {
+      "question": "What was the change in systolic blood pressure with the intervention?",
+      "expect": "answered",
+      "sentences": [
+        {
+          "id": "91000021:1",
+          "pmid": "91000021",
+          "section": "BACKGROUND",
+          "text": "Home blood pressure programs are widely proposed for primary care."
+        },
+        {
+          "id": "91000021:2",
+          "pmid": "91000021",
+          "section": "METHODS",
+          "text": "This invented trial randomized 640 adults to a nurse-led program or usual care for 12 months."
+        },
+        {
+          "id": "91000021:3",
+          "pmid": "91000021",
+          "section": "RESULTS",
+          "text": "Mean systolic blood pressure changed by -6.4 mmHg in the program arm and by -1.8 mmHg in the usual care arm."
+        },
+        {
+          "id": "91000021:4",
+          "pmid": "91000021",
+          "section": "RESULTS",
+          "text": "The between-group difference was -4.6 mmHg (95% CI -7.9 to -1.3)."
+        },
+        {
+          "id": "91000021:5",
+          "pmid": "91000021",
+          "section": "RESULTS",
+          "text": "Dropout was 9% in both arms."
+        },
+        {
+          "id": "91000021:6",
+          "pmid": "91000021",
+          "section": "CONCLUSIONS",
+          "text": "The program lowered blood pressure modestly over one year."
+        }
+      ]
+    },
+    {
+      "question": "How accurate was the model at predicting 30-day readmission?",
+      "expect": "answered",
+      "sentences": [
+        {
+          "id": "91000031:1",
+          "pmid": "91000031",
+          "section": "METHODS",
+          "text": "We trained a gradient boosting model on 22000 synthetic discharges and tested it on 5500 held-out discharges."
+        },
+        {
+          "id": "91000031:2",
+          "pmid": "91000031",
+          "section": "RESULTS",
+          "text": "The area under the curve was 0.74 on the test set."
+        },
+        {
+          "id": "91000031:3",
+          "pmid": "91000031",
+          "section": "RESULTS",
+          "text": "Calibration slope was 0.93, and the model overestimated risk in the highest decile."
+        },
+        {
+          "id": "91000031:4",
+          "pmid": "91000031",
+          "section": "RESULTS",
+          "text": "At a threshold giving 80% sensitivity, specificity was 52%."
+        },
+        {
+          "id": "91000031:5",
+          "pmid": "91000031",
+          "section": "LIMITATIONS",
+          "text": "Data came from one invented health system, and external validation was not done."
+        },
+        {
+          "id": "91000032:1",
+          "pmid": "91000032",
+          "section": "RESULTS",
+          "text": "A simpler invented score reached an area under the curve of 0.68 in the same setting."
+        }
+      ]
+    },
+    {
+      "question": "How long did patients with early-stage disease live without progression after surgery?",
+      "expect": "answered",
+      "sentences": [
+        {
+          "id": "91000041:1",
+          "pmid": "91000041",
+          "section": "METHODS",
+          "text": "This invented cohort study included 980 patients with stage I disease treated with surgery alone."
+        },
+        {
+          "id": "91000041:2",
+          "pmid": "91000041",
+          "section": "RESULTS",
+          "text": "Median progression-free survival was 74 months (range 8-141)."
+        },
+        {
+          "id": "91000041:3",
+          "pmid": "91000041",
+          "section": "RESULTS",
+          "text": "Five-year progression-free survival was 68%."
+        },
+        {
+          "id": "91000041:4",
+          "pmid": "91000041",
+          "section": "RESULTS",
+          "text": "Patients older than 70 years had a hazard ratio of 1.3 for progression compared with younger patients."
+        },
+        {
+          "id": "91000041:5",
+          "pmid": "91000041",
+          "section": "CONCLUSIONS",
+          "text": "Longer follow-up is needed to describe late recurrence."
+        }
+      ]
+    },
+    {
+      "question": "Does vitamin D supplementation reduce the rate of hip fracture?",
+      "expect": "not_enough_evidence",
+      "sentences": [
+        {
+          "id": "91000051:1",
+          "pmid": "91000051",
+          "section": "BACKGROUND",
+          "text": "Hospital pharmacies keep many supplements in stock for inpatients."
+        },
+        {
+          "id": "91000051:2",
+          "pmid": "91000051",
+          "section": "METHODS",
+          "text": "We surveyed 310 pharmacists in an invented network about stock levels and ordering routines."
+        },
+        {
+          "id": "91000051:3",
+          "pmid": "91000051",
+          "section": "RESULTS",
+          "text": "Median stock covered 21 days of expected use, and 37% of sites reported at least one shortage."
+        },
+        {
+          "id": "91000051:4",
+          "pmid": "91000051",
+          "section": "CONCLUSIONS",
+          "text": "Ordering routines varied widely between sites."
+        },
+        {
+          "id": "91000051:5",
+          "pmid": "91000051",
+          "section": "LIMITATIONS",
+          "text": "The survey did not collect any patient outcomes."
+        }
+      ]
+    }
+  ]
+}
