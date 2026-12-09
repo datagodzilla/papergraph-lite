@@ -1,0 +1,45 @@
+{
+  "script": "model-trial",
+  "pipeline": "runAnswer",
+  "evidence": "first_3_per_paper_fixture_order",
+  "date": "2026-12-09T12:49:36.221Z",
+  "web_llm_version": "0.2.89",
+  "questions": 6,
+  "models": [
+    {
+      "model_id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "load_seconds": 97.1,
+      "speed": {
+        "chars_per_second": 27.9,
+        "unit": "characters per second (the model interface does not report token usage)"
+      },
+      "readable_share": 0.8333333333333334,
+      "pass_all_checks_share": 0.5,
+      "failed_checks": [
+        null,
+        "held_back:grounding",
+        "model_error:unreadable",
+        "model_error:unreadable",
+        null,
+        null
+      ],
+      "attempts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "first_try_pass_share": 0.16666666666666666,
+      "transferred_bytes": 878029701,
+      "transferred_mb": 878,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://us.aws.cdn.hf.co",
+        "local harness server"
+      ],
+      "cache": "cold"
+    }
+  ]
+}

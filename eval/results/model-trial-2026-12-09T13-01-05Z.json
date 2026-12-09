@@ -1,0 +1,150 @@
+{
+  "script": "model-trial",
+  "pipeline": "runAnswer",
+  "evidence": "first_3_per_paper_fixture_order",
+  "date": "2026-12-09T13:01:05.440Z",
+  "web_llm_version": "0.2.89",
+  "questions": 6,
+  "models": [
+    {
+      "model_id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "load_seconds": 17.79,
+      "speed": {
+        "chars_per_second": 51.6,
+        "unit": "characters per second (the model interface does not report token usage)"
+      },
+      "readable_share": 0.8333333333333334,
+      "pass_all_checks_share": 0.5,
+      "failed_checks": [
+        null,
+        "held_back:grounding",
+        "model_error:unreadable",
+        "model_error:unreadable",
+        null,
+        null
+      ],
+      "attempts": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "first_try_pass_share": 0.16666666666666666,
+      "transferred_bytes": 8951235,
+      "transferred_mb": 9,
+      "request_origins": [
+        "local harness server"
+      ],
+      "cache": "warm"
+    },
+    {
+      "model_id": "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+      "load_seconds": 136.73,
+      "speed": {
+        "chars_per_second": 47,
+        "unit": "characters per second (the model interface does not report token usage)"
+      },
+      "readable_share": 1,
+      "pass_all_checks_share": 0.6666666666666666,
+      "failed_checks": [
+        null,
+        null,
+        null,
+        "declined",
+        "declined",
+        null
+      ],
+      "attempts": [
+        2,
+        2,
+        1,
+        2,
+        2,
+        1
+      ],
+      "first_try_pass_share": 0.3333333333333333,
+      "transferred_bytes": 1817473802,
+      "transferred_mb": 1817.5,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://us.aws.cdn.hf.co",
+        "local harness server"
+      ],
+      "cache": "cold"
+    },
+    {
+      "model_id": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+      "load_seconds": 152.3,
+      "speed": {
+        "chars_per_second": 16.7,
+        "unit": "characters per second (the model interface does not report token usage)"
+      },
+      "readable_share": 1,
+      "pass_all_checks_share": 0.16666666666666666,
+      "failed_checks": [
+        "declined",
+        "declined",
+        "declined",
+        "declined",
+        "declined",
+        null
+      ],
+      "attempts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "first_try_pass_share": 0.16666666666666666,
+      "transferred_bytes": 1754713096,
+      "transferred_mb": 1754.7,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://raw.githubusercontent.com",
+        "https://us.aws.cdn.hf.co",
+        "local harness server"
+      ],
+      "cache": "cold"
+    },
+    {
+      "model_id": "Phi-3.5-mini-instruct-q4f16_1-MLC",
+      "load_seconds": 189.1,
+      "speed": {
+        "chars_per_second": 82.1,
+        "unit": "characters per second (the model interface does not report token usage)"
+      },
+      "readable_share": 0.5,
+      "pass_all_checks_share": 0.5,
+      "failed_checks": [
+        "model_error:unreadable",
+        null,
+        "model_error:unreadable",
+        "model_error:unreadable",
+        null,
+        null
+      ],
+      "attempts": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "first_try_pass_share": 0,
+      "transferred_bytes": 2166708444,
+      "transferred_mb": 2166.7,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://raw.githubusercontent.com",
+        "https://us.aws.cdn.hf.co",
+        "local harness server"
+      ],
+      "cache": "cold"
+    }
+  ]
+}

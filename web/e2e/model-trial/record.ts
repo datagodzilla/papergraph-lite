@@ -14,6 +14,34 @@ export function errorCode(err: unknown): string {
   return "unknown";
 }
 
+/** What the spec saw happen to the page while it waited on page.evaluate. */
+export interface PageEvents {
+  crashed: boolean;
+  closed: boolean;
+  /** The main frame navigated (or reloaded) after the trial started, which destroys page.evaluate's context. */
+  navigated: boolean;
+}
+
+/**
+ * The code for an error caught around page.evaluate. A crashed or closed page rejects with a plain Error, which
+ * errorCode can only call "Error" (ISSUE-017), so the page's own events name it instead.
+ */
+export function outerErrorCode(err: unknown, events: PageEvents): string {
+  if (events.crashed) return "PageCrash";
+  if (events.closed) return "PageClosed";
+  if (events.navigated) return "PageNavigated";
+  return errorCode(err);
+}
+
+/** How many times one model's trial may reopen a lost page. Weights already fetched stay cached across resumes. */
+export const RESUME_LIMIT = 3;
+const RESUMABLE = new Set(["PageNavigated", "PageClosed", "PageCrash"]);
+
+/** Whether to reopen the harness and load again: the page was lost (not a model failure) and resumes remain. */
+export function shouldResume(code: string, resumesSoFar: number): boolean {
+  return RESUMABLE.has(code) && resumesSoFar < RESUME_LIMIT;
+}
+
 /** Total of the sizes that are real, non-negative numbers (Playwright reports -1 when a size is unknown). */
 export function sumBytes(sizes: Array<number | null | undefined>): number {
   let total = 0;
@@ -39,10 +67,16 @@ export interface TrialOutcome {
   failed: Array<string | null>;
   /** Generate attempts per question (runAnswer pipeline); absent in single-shot results. */
   attempts?: number[];
+  /** Whether the weights were already cached before load (hasModelInCache). */
+  cache?: CacheState;
+  /** Times the trial page was reopened after it was lost mid-run (ISSUE-017); absent when it never was. */
+  resumes?: number;
 }
 export interface TrialFailure {
   model_id: string;
   error: string;
+  cache?: CacheState;
+  resumes?: number;
 }
 
 function origins(seen: string[], local: string): string[] {
@@ -56,7 +90,12 @@ export function buildModelRecord(
   bytes: number,
   localOrigin: string,
 ): Record<string, unknown> {
-  const common = { transferred_bytes: bytes, request_origins: origins(seenOrigins, localOrigin) };
+  const common = {
+    transferred_bytes: bytes,
+    request_origins: origins(seenOrigins, localOrigin),
+    ...(outcome.cache ? { cache: outcome.cache } : {}),
+    ...(outcome.resumes ? { resumes: outcome.resumes } : {}),
+  };
   const transferred_mb = Number((bytes / 1_000_000).toFixed(1));
   if ("error" in outcome) return { model_id: outcome.model_id, error: outcome.error, transferred_mb, ...common };
   return {
@@ -79,6 +118,8 @@ export function buildModelRecord(
     transferred_bytes: bytes,
     transferred_mb,
     request_origins: common.request_origins,
+    ...(outcome.cache ? { cache: outcome.cache } : {}),
+    ...(outcome.resumes ? { resumes: outcome.resumes } : {}),
   };
 }
 
@@ -136,4 +177,37 @@ export function buildResults(
     questions,
     models,
   };
+}
+
+/** Most time one model's load may take. A cold 886 MB download at 0.66 MB/s is about 22 minutes. On expiry: `LoadTimeout`. */
+export const LOAD_DEADLINE_MS = 30 * 60_000;
+
+/** A question's own deadline: runAnswer's timeout (ANSWER_TIMEOUT_S) plus a minute. On expiry: `run_error:QuestionHang`. */
+export function questionDeadlineMs(answerTimeoutS: number): number {
+  return answerTimeoutS * 1000 + 60_000;
+}
+
+// Worst case for one model is LOAD_DEADLINE_MS + 6 * questionDeadlineMs(90) = 30 + 15 = 45 minutes. The model deadline and the
+// Playwright test timeout stay above it, so a stage hang is recorded by its own deadline first.
+/** Playwright's timeout for one model's test. */
+export const PER_MODEL_TIMEOUT_MS = 55 * 60_000;
+/** The whole-model deadline, five minutes under the test timeout. */
+export const PER_MODEL_DEADLINE_MS = PER_MODEL_TIMEOUT_MS - 5 * 60_000;
+
+/** `name: message` plus the first stack lines. For the terminal under MODEL_TRIAL_DEBUG=1 only; never stored. */
+export function errorDetail(err: unknown, stackLines = 3): string {
+  if (!(err instanceof Error)) return `non-error: ${String(err)}`;
+  const head = `${err.name}: ${err.message}`;
+  const frames = (err.stack ?? "")
+    .split("\n")
+    .filter((l) => /^\s+at /.test(l))
+    .slice(0, stackLines);
+  return [head, ...frames].join("\n");
+}
+
+export type CacheState = "warm" | "cold" | "unknown";
+
+/** hasModelInCache's answer as a fixed word; null when it could not be asked. */
+export function cacheWord(inCache: boolean | null): CacheState {
+  return inCache === null ? "unknown" : inCache ? "warm" : "cold";
 }

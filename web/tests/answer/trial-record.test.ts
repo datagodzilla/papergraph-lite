@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import path from "node:path";
 
+import trial from "../fixtures/answer_trial.json";
+import { cacheDir, harnessPort, runLogPath } from "../../e2e/model-trial/paths";
+import { ANSWER_TIMEOUT_S } from "../../lib/config";
 import { ModelError } from "../../lib/answer/model";
-import { buildModelRecord, errorCode, buildResults, mergeRecords, modelsFrom, originOf, sumBytes, unknownIds, withDeadline } from "../../e2e/model-trial/record";
+import { buildModelRecord, errorCode, outerErrorCode, RESUME_LIMIT, shouldResume, buildResults, cacheWord, errorDetail, LOAD_DEADLINE_MS, PER_MODEL_DEADLINE_MS, PER_MODEL_TIMEOUT_MS, questionDeadlineMs, mergeRecords, modelsFrom, originOf, sumBytes, unknownIds, withDeadline } from "../../e2e/model-trial/record";
 
 describe("errorCode", () => {
   it("uses the ModelError code", () => {
@@ -156,5 +160,132 @@ describe("buildResults", () => {
       questions: 6,
       models: [{ model_id: "a" }],
     });
+  });
+});
+
+describe("stage deadlines", () => {
+  it("gives a question its own timeout plus a minute, and a load thirty minutes", () => {
+    expect(questionDeadlineMs(90)).toBe(150_000);
+    expect(LOAD_DEADLINE_MS).toBe(30 * 60_000);
+  });
+  it("keeps the model deadline and the test timeout above the worst case: load plus one deadline per question", () => {
+    const worst = LOAD_DEADLINE_MS + trial.questions.length * questionDeadlineMs(ANSWER_TIMEOUT_S);
+    expect(worst).toBe(45 * 60_000);
+    expect(PER_MODEL_DEADLINE_MS).toBe(50 * 60_000);
+    expect(PER_MODEL_TIMEOUT_MS).toBe(55 * 60_000);
+    expect(PER_MODEL_DEADLINE_MS).toBeGreaterThan(worst);
+    expect(PER_MODEL_TIMEOUT_MS).toBeGreaterThan(PER_MODEL_DEADLINE_MS);
+  });
+  it("records a hang as a fixed code", async () => {
+    vi.useFakeTimers();
+    try {
+      for (const name of ["LoadTimeout", "QuestionHang"]) {
+        const caught = withDeadline(new Promise<never>(() => {}), 1000, name).catch((e: unknown) => e);
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(errorCode(await caught)).toBe(name);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("errorDetail", () => {
+  it("gives name, message and the first stack lines", () => {
+    const e = new TypeError("boom");
+    e.stack = "TypeError: boom\n    at a (x.js:1)\n    at b (x.js:2)\n    at c (x.js:3)\n    at d (x.js:4)";
+    expect(errorDetail(e, 2)).toBe("TypeError: boom\n    at a (x.js:1)\n    at b (x.js:2)");
+  });
+  it("handles errors with no stack and values that are not errors", () => {
+    const e = new Error("m");
+    e.stack = undefined;
+    expect(errorDetail(e)).toBe("Error: m");
+    expect(errorDetail("plain")).toBe("non-error: plain");
+  });
+});
+
+describe("cache state", () => {
+  it("maps hasModelInCache to a fixed word", () => {
+    expect(cacheWord(true)).toBe("warm");
+    expect(cacheWord(false)).toBe("cold");
+    expect(cacheWord(null)).toBe("unknown");
+  });
+  it("is recorded on success and on error records, and absent when not known to the caller", () => {
+    const ok = {
+      model_id: "m", load_seconds: 1, questions: 2, readable: 2, passed: 1, chars_per_second: 5, failed: [null, "declined"],
+      cache: "warm" as const,
+    };
+    expect(buildModelRecord(ok, [], 0, "http://x")).toMatchObject({ cache: "warm" });
+    expect(buildModelRecord({ model_id: "m", error: "LoadTimeout", cache: "cold" }, [], 0, "http://x")).toMatchObject({ cache: "cold", error: "LoadTimeout" });
+    expect(buildModelRecord({ model_id: "m", error: "Error" }, [], 0, "http://x")).not.toHaveProperty("cache");
+  });
+});
+
+describe("paths", () => {
+  it("uses MODEL_TRIAL_CACHE_DIR when set, else a fixed folder under the temp dir", () => {
+    expect(cacheDir("/data/cache", "/tmp/x")).toBe("/data/cache");
+    expect(cacheDir(undefined, "/tmp/x")).toBe("/tmp/x/papergraph-model-trial-cache");
+    expect(cacheDir("", "/tmp/x")).toBe("/tmp/x/papergraph-model-trial-cache");
+  });
+  it("uses a fixed harness port so the browser's cache origin is the same on every run", () => {
+    expect(harnessPort(undefined)).toBe(harnessPort(undefined));
+    expect(harnessPort(undefined)).toBeGreaterThan(1024);
+    expect(harnessPort("52000")).toBe(52000);
+    expect(harnessPort("junk")).toBe(harnessPort(undefined));
+  });
+});
+
+// Regression, ISSUE-017: a page that crashed or closed under page.evaluate was recorded as a bare "Error".
+describe("outerErrorCode (regression: ISSUE-017 bare Error)", () => {
+  const closedErr = new Error("page.evaluate: Target page, context or browser has been closed");
+  it("names a crashed page PageCrash", () => {
+    expect(outerErrorCode(closedErr, { crashed: true, closed: true, navigated: false })).toBe("PageCrash");
+  });
+  it("names a page closed before the trial finished PageClosed", () => {
+    expect(outerErrorCode(closedErr, { crashed: false, closed: true, navigated: false })).toBe("PageClosed");
+  });
+  it("names a page that navigated away under the trial PageNavigated (log: Execution context was destroyed)", () => {
+    const nav = new Error("page.evaluate: Execution context was destroyed, most likely because of a navigation.");
+    expect(outerErrorCode(nav, { crashed: false, closed: false, navigated: true })).toBe("PageNavigated");
+    expect(outerErrorCode(nav, { crashed: true, closed: false, navigated: true })).toBe("PageCrash");
+  });
+  it("falls back to errorCode when the page is still open", () => {
+    const t = new Error("slow");
+    t.name = "TrialTimeout";
+    expect(outerErrorCode(t, { crashed: false, closed: false, navigated: false })).toBe("TrialTimeout");
+    expect(outerErrorCode(new Error("x"), { crashed: false, closed: false, navigated: false })).toBe("Error");
+  });
+});
+
+describe("runLogPath", () => {
+  it("is one fixed file under the temp dir, outside the repository", () => {
+    expect(runLogPath("/tmp/x")).toBe(path.join("/tmp/x", "papergraph-model-trial-last-run.log"));
+  });
+});
+
+// Regression, ISSUE-017: the trial page was reloaded or closed mid-download (PageNavigated, PageClosed). The weights
+// fetched so far stay in the browser cache, so the trial reopens the page and loads again, a bounded number of times.
+describe("shouldResume (regression: ISSUE-017 page lost mid-download)", () => {
+  it("allows three resumes", () => {
+    expect(RESUME_LIMIT).toBe(3);
+  });
+  it("resumes after the page navigated, closed or crashed, while resumes remain", () => {
+    expect(shouldResume("PageNavigated", 0)).toBe(true);
+    expect(shouldResume("PageClosed", 2)).toBe(true);
+    expect(shouldResume("PageCrash", 1)).toBe(true);
+  });
+  it("stops at the limit", () => {
+    expect(shouldResume("PageClosed", 3)).toBe(false);
+  });
+  it("never resumes other failures", () => {
+    for (const code of ["LoadTimeout", "TrialTimeout", "Error", "load_failed", "unknown"]) expect(shouldResume(code, 0)).toBe(false);
+  });
+});
+
+describe("buildModelRecord resumes", () => {
+  it("records how many times the page was reopened, and only when it was", () => {
+    const fail = { model_id: "m", error: "PageClosed", resumes: 3 };
+    expect(buildModelRecord(fail, [], 0, "http://127.0.0.1:1").resumes).toBe(3);
+    expect("resumes" in buildModelRecord({ model_id: "m", error: "PageClosed" }, [], 0, "http://127.0.0.1:1")).toBe(false);
   });
 });

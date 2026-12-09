@@ -14,6 +14,6 @@ export default defineConfig({
   fullyParallel: false,
   retries: 0,
   reporter: "list",
-  timeout: 45 * 60_000, // per test, and there is one test per model: a cold multi-GB download, load and up to 12 generations (6 questions, 2 attempts each)
-  projects: [{ name: "model-trial" }], // the spec launches its own Chrome profile per model
+  timeout: 55 * 60_000, // per test, one test per model: a cold download (30 min deadline), then up to 6 questions at 2.5 min (see record.ts)
+  projects: [{ name: "model-trial" }], // the spec launches Chrome itself, on one shared profile (the model cache)
 });

@@ -127,7 +127,7 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-014](ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) | 2026-12-04 | M1 | eval | The metrics eval misses half the labelled values (precision 0.897, recall 0.530) | workaround | Not proved; likely value shapes the strict rules don't accept | |
 | [ISSUE-015](ISSUE-015_check-committed-fails-on-the-spec011-commit_12042026.md) | 2026-12-04 | M1 | test | `check-committed` fails on the SPEC-011 commit | resolved | The new CI step `npm run build:metrics-on` isn't on the web job's command list in `tests/workflows.test.ts` | c3fc2b7 |
 | [ISSUE-016](ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md) | 2026-12-04 | M1 | env | The test-PMID picker can't reach PubMed from the sandbox | workaround | Node's `fetch` resolves the host itself and the sandbox gives Node no DNS | |
-| [ISSUE-017](ISSUE-017_model-trial-fails-with-bare-error-or-hangs-at-load_12082026.md) | 2026-12-08 | M2 | eval | The model trial fails with a bare "Error" or hangs at load | open | Hang: slow Hugging Face download (~0.66 MB/s) re-done on every run; bare "Error" not yet explained | |
+| [ISSUE-017](ISSUE-017_model-trial-fails-with-bare-error-or-hangs-at-load_12082026.md) | 2026-12-08 | M2 | eval | The model trial fails with a bare "Error" or hangs at load | workaround | Hang: slow download re-done on every run (shared cache fixes it). Bare "Error": Chrome lost the page mid-download, cause unknown (disk 97% full, cache evicted); now named PageClosed/PageNavigated/PageCrash and auto-resumed up to 3 times | |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

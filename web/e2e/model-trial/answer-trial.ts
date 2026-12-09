@@ -84,12 +84,16 @@ export function instrumentModel(
   log?: (line: string) => void,
 ): { model: AnswerModel; stats: { chars: number; genMs: number; drafts: number } } {
   const stats = { chars: 0, genMs: 0, drafts: 0 };
+  let calls = 0;
   const model: AnswerModel = {
     load: (onProgress, signal) => inner.load(onProgress, signal),
     async generate(messages, opts) {
+      const n = (calls += 1);
+      log?.(stageLine({ kind: "attempt_start", n }));
       const t0 = performance.now();
       const reply = await inner.generate(messages, opts);
       stats.genMs += performance.now() - t0;
+      log?.(stageLine({ kind: "attempt_end", n, seconds: (performance.now() - t0) / 1000 }));
       stats.chars += reply.length;
       if (parseDraft(reply)) stats.drafts += 1;
       log?.(`reply: ${reply}`);
@@ -97,4 +101,50 @@ export function instrumentModel(
     },
   };
   return { model, stats };
+}
+
+export type StageEvent =
+  | { kind: "load_start" }
+  | { kind: "load_done"; seconds: number }
+  | { kind: "question_start"; n: number }
+  | { kind: "question_done"; n: number; code: string; attempts: number; seconds: number }
+  | { kind: "attempt_start"; n: number }
+  | { kind: "attempt_end"; n: number; seconds: number };
+
+/** A fixed stage line for the terminal (MODEL_TRIAL_DEBUG=1). Never holds reply text. */
+export function stageLine(e: StageEvent): string {
+  switch (e.kind) {
+    case "load_start":
+      return "load start";
+    case "load_done":
+      return `load done ${e.seconds.toFixed(1)}s`;
+    case "question_start":
+      return `q${e.n} start`;
+    case "question_done":
+      return `q${e.n} done ${e.code} attempts=${e.attempts} ${e.seconds.toFixed(1)}s`;
+    case "attempt_start":
+      return `attempt ${e.n} start`;
+    case "attempt_end":
+      return `attempt ${e.n} end ${e.seconds.toFixed(1)}s`;
+  }
+}
+
+/**
+ * A load-progress callback for the terminal (MODEL_TRIAL_DEBUG=1). Logs the first report whatever its value, then
+ * once each time the percentage reaches a new 10-point step, so a stalled download and a hang after 100% differ.
+ */
+export function makeProgressReporter(log: (line: string) => void): (fraction: number) => void {
+  let lastStep: number | null = null;
+  return (fraction) => {
+    if (typeof fraction !== "number" || Number.isNaN(fraction)) return;
+    const pct = Math.floor(Math.min(1, Math.max(0, fraction)) * 100);
+    const step = Math.floor(pct / 10) * 10;
+    if (lastStep === null) {
+      lastStep = step;
+      log(`load ${pct}%`);
+    } else if (step > lastStep) {
+      lastStep = step;
+      log(`load ${step}%`);
+    }
+  };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import trial from "../fixtures/answer_trial.json";
-import { instrumentModel, scoreOutcome, toArticleViews } from "../../e2e/model-trial/answer-trial";
+import { instrumentModel, makeProgressReporter, scoreOutcome, stageLine, toArticleViews } from "../../e2e/model-trial/answer-trial";
 import { createFakeModel } from "../../lib/answer/model";
 import { selectEvidence } from "../../lib/answer/select";
 import { runAnswer, type AnswerOutcome, type NodeTiming } from "../../lib/graph";
@@ -87,8 +87,12 @@ describe("instrumentModel", () => {
     expect(await model.generate([], { maxTokens: 5 })).toBe("ef");
     expect(stats.chars).toBe(6);
     expect(stats.genMs).toBeGreaterThanOrEqual(0);
-    expect(log).toHaveBeenCalledTimes(2);
-    expect(log.mock.calls[0][0]).toContain("abcd");
+    const lines = log.mock.calls.map((c) => c[0] as string);
+    expect(lines.filter((l) => l.startsWith("reply:"))).toHaveLength(2);
+    expect(lines.find((l) => l.startsWith("reply:"))).toContain("abcd");
+    // each attempt logs its start and its end around the reply
+    expect(lines.filter((l) => l.startsWith("attempt 1 "))).toHaveLength(2);
+    expect(lines.filter((l) => l.startsWith("attempt 2 "))).toHaveLength(2);
 
     const quiet = instrumentModel(createFakeModel(["zz"]));
     expect(await quiet.model.generate([], { maxTokens: 5 })).toBe("zz");
@@ -107,5 +111,45 @@ describe("instrumentModel", () => {
     const out = await runAnswer({ question: q.question, articles: toArticleViews(q.sentences) }, { model });
     expect(out.status).toBe("answered");
     expect(scoreOutcome("answered", out, true).attempts).toBe(1);
+  });
+});
+
+describe("stageLine", () => {
+  it("formats fixed stage lines with no reply text", () => {
+    expect(stageLine({ kind: "load_start" })).toBe("load start");
+    expect(stageLine({ kind: "load_done", seconds: 31.456 })).toBe("load done 31.5s");
+    expect(stageLine({ kind: "question_start", n: 2 })).toBe("q2 start");
+    expect(stageLine({ kind: "question_done", n: 2, code: "held_back:number", attempts: 2, seconds: 12.04 })).toBe(
+      "q2 done held_back:number attempts=2 12.0s",
+    );
+    expect(stageLine({ kind: "question_done", n: 3, code: "passed", attempts: 1, seconds: 4 })).toBe("q3 done passed attempts=1 4.0s");
+    expect(stageLine({ kind: "attempt_start", n: 1 })).toBe("attempt 1 start");
+    expect(stageLine({ kind: "attempt_end", n: 1, seconds: 7.25 })).toBe("attempt 1 end 7.3s");
+  });
+});
+
+describe("makeProgressReporter", () => {
+  it("logs the first report whatever its value, then once per 10-point step", () => {
+    const log = vi.fn();
+    const report = makeProgressReporter(log);
+    report(0.04); // first: always logged
+    report(0.05);
+    report(0.09);
+    report(0.1);
+    report(0.19);
+    report(0.25);
+    report(0.255);
+    report(1);
+    report(1);
+    expect(log.mock.calls.map((c) => c[0])).toEqual(["load 4%", "load 10%", "load 20%", "load 100%"]);
+  });
+  it("jumps over skipped steps with one line, clamps, and ignores values that are not numbers", () => {
+    const log = vi.fn();
+    const report = makeProgressReporter(log);
+    report(0.5);
+    report(Number.NaN);
+    report(-3);
+    report(7);
+    expect(log.mock.calls.map((c) => c[0])).toEqual(["load 50%", "load 100%"]);
   });
 });
