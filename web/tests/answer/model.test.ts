@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ModelError, createFakeModel, createWebLlmModel, hasWebGpu } from "../../lib/answer/model";
+import { ModelError, createFakeModel, createWebLlmModel, hasWebGpu, modelErrorCode } from "../../lib/answer/model";
 
 const state = vi.hoisted(() => ({ loaded: 0, create: null as null | ((...a: never[]) => unknown) }));
 vi.mock("@mlc-ai/web-llm", () => {
@@ -17,6 +17,45 @@ describe("createFakeModel", () => {
     expect(await m.generate(msgs, { maxTokens: 10 })).toBe("one");
     expect(await m.generate(msgs, { maxTokens: 10 })).toBe("two");
     await expect(m.generate(msgs, { maxTokens: 10 })).rejects.toThrow();
+  });
+});
+
+describe("createFakeModel: abort and failure options (Task 4 carry-ins)", () => {
+  it("a hanging fake never resolves but rejects with AbortError when aborted", async () => {
+    const m = createFakeModel([], { hang: true });
+    const ctl = new AbortController();
+    const p = m.generate(msgs, { maxTokens: 10, signal: ctl.signal });
+    ctl.abort();
+    await expect(p).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("a fake given an already-aborted signal rejects with AbortError", async () => {
+    const m = createFakeModel(["one"]);
+    const ctl = new AbortController();
+    ctl.abort();
+    await expect(m.generate(msgs, { maxTokens: 10, signal: ctl.signal })).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("can fail on load or on generate with the error it is given", async () => {
+    const boom = new Error("boom");
+    await expect(createFakeModel([], { loadError: boom }).load(() => {})).rejects.toBe(boom);
+    await expect(createFakeModel(["x"], { generateError: boom }).generate(msgs, { maxTokens: 1 })).rejects.toBe(boom);
+  });
+});
+
+describe("modelErrorCode", () => {
+  const named = (name: string) => Object.assign(new Error("x"), { name });
+  it("keeps a ModelError's own code", () => {
+    expect(modelErrorCode(new ModelError("no_webgpu"))).toBe("no_webgpu");
+  });
+  it("maps WebLLM error names and out-of-memory wording", () => {
+    expect(modelErrorCode(named("DeviceLostError"))).toBe("out_of_memory");
+    expect(modelErrorCode(named("WebGPUNotAvailableError"))).toBe("no_webgpu");
+    expect(modelErrorCode(new Error("Failed to allocate buffer"))).toBe("out_of_memory");
+  });
+  it("maps anything else to load_failed", () => {
+    expect(modelErrorCode(new Error("network"))).toBe("load_failed");
+    expect(modelErrorCode("odd")).toBe("load_failed");
   });
 });
 
@@ -137,6 +176,63 @@ describe("createWebLlmModel", () => {
       };
     };
     await expect(createWebLlmModel("m").load(() => {}, ctl.signal)).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  describe("overlapping loads share one engine", () => {
+    function setup() {
+      vi.stubGlobal("navigator", { gpu: {} });
+      let finish!: () => void;
+      const gate = new Promise<void>((r) => (finish = r));
+      const unload = vi.fn(async () => {});
+      const engine = { unload, chat: { completions: { create: vi.fn(async () => ({ choices: [{ message: { content: "ok" } }] })) } }, interruptGenerate: vi.fn() };
+      const create = vi.fn(async () => {
+        await gate;
+        return engine;
+      });
+      state.create = create;
+      return { create, unload, finish };
+    }
+
+    it("two load() calls in flight create one engine", async () => {
+      const { create, finish } = setup();
+      const m = createWebLlmModel("m");
+      const a = m.load(() => {});
+      const b = m.load(() => {});
+      finish();
+      await Promise.all([a, b]);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(await m.generate(msgs, { maxTokens: 1 })).toBe("ok");
+    });
+
+    it("aborting the first caller does not unload the engine the second is waiting for", async () => {
+      const { create, unload, finish } = setup();
+      const m = createWebLlmModel("m");
+      const ctl = new AbortController();
+      const a = m.load(() => {}, ctl.signal);
+      const b = m.load(() => {});
+      ctl.abort();
+      finish();
+      await expect(a).rejects.toMatchObject({ name: "AbortError" });
+      await expect(b).resolves.toBeUndefined();
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(unload).not.toHaveBeenCalled();
+      expect(await m.generate(msgs, { maxTokens: 1 })).toBe("ok");
+    });
+
+    it("when every caller aborted, the engine is unloaded", async () => {
+      const { unload, finish } = setup();
+      const m = createWebLlmModel("m");
+      const c1 = new AbortController();
+      const c2 = new AbortController();
+      const a = m.load(() => {}, c1.signal);
+      const b = m.load(() => {}, c2.signal);
+      c1.abort();
+      c2.abort();
+      finish();
+      await expect(a).rejects.toMatchObject({ name: "AbortError" });
+      await expect(b).rejects.toMatchObject({ name: "AbortError" });
+      expect(unload).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("a second load() keeps the first engine and does not create another", async () => {

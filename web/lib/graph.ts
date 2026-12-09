@@ -1,12 +1,25 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph/web";
 
-import { RECURSION_LIMIT, SENTENCES_PER_PAPER, metricsShown } from "@/lib/config";
+import { checkCitations, checkGrounding, checkNumbers } from "@/lib/answer/checks";
+import { modelErrorCode, type AnswerModel, type ModelErrorCode } from "@/lib/answer/model";
+import { buildMessages, parseDraft, stripMarkers } from "@/lib/answer/prompt";
+import { selectEvidence } from "@/lib/answer/select";
+import type { CheckName, Draft, VerifiedClaim } from "@/lib/answer/types";
+import {
+  ANSWER_TIMEOUT_S,
+  MAX_ANSWER_TOKENS,
+  MAX_SYNTH_ATTEMPTS,
+  RECURSION_LIMIT,
+  SENTENCES_PER_PAPER,
+  metricsShown,
+} from "@/lib/config";
 import { criteriaSentences } from "@/lib/evidence/criteria";
 import { highlightTerms, topSentences } from "@/lib/evidence/highlight";
 import { extractMetrics, type Metric } from "@/lib/evidence/metrics";
 import { splitSentences, type EvidenceSentence } from "@/lib/evidence/sentences";
 import { studyType } from "@/lib/evidence/study-type";
 import { checkInput } from "@/lib/guards/input";
+import { checkOutput } from "@/lib/guards/output";
 import { checkScope } from "@/lib/guards/scope";
 import { PubmedUnavailableError, type PubmedClient, type SearchResult } from "@/lib/pubmed/client";
 import { buildQueries } from "@/lib/pubmed/query";
@@ -26,7 +39,17 @@ export interface ArticleView {
 }
 
 /** The graph's node names. Fixed words, safe to keep in diagnostics. */
-export type NodeName = "input_guard" | "build_query" | "search" | "fetch" | "rank" | "extract";
+export type NodeName =
+  | "input_guard"
+  | "build_query"
+  | "search"
+  | "fetch"
+  | "rank"
+  | "extract"
+  | "select_evidence"
+  | "generate"
+  | "verify"
+  | "output_guard";
 
 /** How long each node that ran took, in run order. A run that stops or fails ends at the node that did it. */
 export interface NodeTiming {
@@ -59,6 +82,35 @@ const State = Annotation.Root({
   articles: Annotation<ArticleView[]>(),
 });
 type S = typeof State.State;
+
+/**
+ * Wraps a node so its time is saved in `timings`, even if the node throws. `closeOpen` saves the nodes still
+ * running right now (for a timeout or cancel, when the graph stops waiting before a node settles); a node that
+ * was closed this way adds nothing when it settles later.
+ */
+function makeTimed(now: () => number, timings: NodeTiming[]) {
+  const running = new Set<{ name: NodeName; t0: number; closed: boolean }>();
+  const timed =
+    <A extends unknown[], R>(name: NodeName, fn: (...a: A) => R | Promise<R>) =>
+    async (...a: A): Promise<R> => {
+      const r = { name, t0: now(), closed: false };
+      running.add(r);
+      try {
+        return await fn(...a);
+      } finally {
+        running.delete(r);
+        if (!r.closed) timings.push({ name, ms: Math.max(0, now() - r.t0) });
+      }
+    };
+  const closeOpen = () => {
+    for (const r of running) {
+      r.closed = true;
+      timings.push({ name: r.name, ms: Math.max(0, now() - r.t0) });
+    }
+    running.clear();
+  };
+  return Object.assign(timed, { closeOpen });
+}
 
 function guard(text: string): Stopped | undefined {
   const input = checkInput(text);
@@ -97,17 +149,7 @@ export async function runSearch(
   const now = deps.now ?? (() => performance.now());
   const showMetrics = deps.showMetrics ?? metricsShown();
   const timings: NodeTiming[] = [];
-  /** Wraps a node so its time is saved, even if it throws. */
-  const timed =
-    <A extends unknown[], R>(name: NodeName, fn: (...a: A) => R | Promise<R>) =>
-    async (...a: A): Promise<R> => {
-      const t0 = now();
-      try {
-        return await fn(...a);
-      } finally {
-        timings.push({ name, ms: Math.max(0, now() - t0) });
-      }
-    };
+  const timed = makeTimed(now, timings);
 
   const graph = new StateGraph(State)
     .addNode("input_guard", timed("input_guard", (s: S) => {
@@ -194,4 +236,162 @@ export async function runSearch(
   if (out.stopped) return { ...out.stopped, timings };
   if (out.failed || !out.found) return { status: "error", code: "pubmed_unavailable", timings };
   return { status: "ok", search: out.found, articles: out.articles, timings };
+}
+
+/** R15: every shown answer carries this label. */
+export const ANSWER_LABEL = "Written by a small AI model from abstracts. No person has reviewed it.";
+
+export type AnswerOutcome =
+  | { status: "answered"; claims: VerifiedClaim[]; timings: NodeTiming[] }
+  | { status: "not_enough_evidence"; timings: NodeTiming[] }
+  | { status: "held_back"; check: CheckName; timings: NodeTiming[] }
+  | { status: "model_error"; code: ModelErrorCode | "timeout" | "unreadable"; timings: NodeTiming[] };
+
+/** Fixed text sent back when a reply was not the JSON shape asked for. */
+const UNREADABLE_FEEDBACK = "Your reply was not the JSON object asked for. Return only that JSON.";
+/** Most problems sent back on a retry. */
+const MAX_FEEDBACK_PROBLEMS = 5;
+
+interface Failure {
+  check: CheckName | "unreadable";
+  problems: string[];
+}
+
+const AnswerState = Annotation.Root({
+  question: Annotation<string>(),
+  articles: Annotation<ArticleView[]>(),
+  evidence: Annotation<EvidenceSentence[]>(),
+  attempts: Annotation<number>(),
+  feedback: Annotation<string | null>(),
+  draft: Annotation<Draft | null>(),
+  verified: Annotation<VerifiedClaim[] | null>(),
+  failed: Annotation<Failure | null>(),
+  modelCode: Annotation<ModelErrorCode | null>(),
+});
+type A = typeof AnswerState.State;
+
+/** The state update for a failed check. Problems are cleaned of marker text before they can be sent back. */
+function failure(check: Failure["check"], problems: string[]) {
+  const feedback = problems.slice(0, MAX_FEEDBACK_PROBLEMS).map(stripMarkers).join("; ");
+  return { failed: { check, problems } as Failure, feedback };
+}
+
+/**
+ * Run the answer half of the graph (SPEC-001 §5), after a search:
+ * select_evidence -> generate -> verify -> output_guard, with generate retried after any failed check while
+ * attempts remain (MAX_SYNTH_ATTEMPTS). No evidence ends the run before the model is loaded. The model loads
+ * once, inside the first generate; ANSWER_TIMEOUT_S starts when that load finishes and covers every attempt.
+ * A cancel rejects with AbortError; model trouble, a timeout and held-back answers are outcomes.
+ */
+export async function runAnswer(
+  input: { question: string; articles: ArticleView[] },
+  deps: {
+    model: AnswerModel;
+    /** Clock in ms; tests inject one. */
+    now?: () => number;
+    /** Download progress, 0 to 1, passed to the model's load. */
+    onProgress?: (fraction: number) => void;
+  },
+  signal?: AbortSignal,
+): Promise<AnswerOutcome> {
+  const { model } = deps;
+  const now = deps.now ?? (() => performance.now());
+  const cancelled = () => new DOMException("The answer was cancelled", "AbortError");
+  if (signal?.aborted) throw cancelled();
+
+  const timings: NodeTiming[] = [];
+  const timed = makeTimed(now, timings);
+  // One controller for the whole run: the visitor's cancel and the timeout both abort it.
+  const inner = new AbortController();
+  const onCancel = () => inner.abort();
+  signal?.addEventListener("abort", onCancel, { once: true });
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const armTimer = () => {
+    if (timer !== undefined) return;
+    timer = setTimeout(() => {
+      timedOut = true;
+      inner.abort();
+    }, ANSWER_TIMEOUT_S * 1000);
+  };
+  let loading: Promise<void> | undefined;
+  const loadOnce = () => (loading ??= model.load(deps.onProgress ?? (() => {}), inner.signal));
+
+  const retryOrEnd = (s: A) => (s.attempts < MAX_SYNTH_ATTEMPTS ? "generate" : END);
+
+  const graph = new StateGraph(AnswerState)
+    .addNode("select_evidence", timed("select_evidence", (s: A) => ({ evidence: selectEvidence(s.articles) })))
+    .addNode("generate", timed("generate", async (s: A) => {
+      try {
+        await loadOnce();
+        armTimer();
+        const messages = buildMessages(input.question, s.evidence, s.feedback ?? undefined, s.failed?.check);
+        const text = await model.generate(messages, { maxTokens: MAX_ANSWER_TOKENS, signal: inner.signal });
+        const attempts = s.attempts + 1;
+        const draft = parseDraft(text);
+        if (!draft) return { attempts, draft: null, ...failure("unreadable", [UNREADABLE_FEEDBACK]) };
+        return { attempts, draft, failed: null };
+      } catch (e) {
+        if (inner.signal.aborted) throw e; // a cancel or the timeout: runAnswer decides which
+        return { modelCode: modelErrorCode(e) };
+      }
+    }))
+    .addNode("verify", timed("verify", (s: A) => {
+      const claims = s.draft?.claims ?? [];
+      if (claims.length === 0) return failure("citation", ["no claims"]);
+      const { verified, problems } = checkCitations(claims, s.evidence);
+      if (problems.length > 0) return failure("citation", problems);
+      const grounding = checkGrounding(s.question, verified);
+      if (grounding.length > 0) return failure("grounding", grounding);
+      const numbers = checkNumbers(verified);
+      if (numbers.length > 0) return failure("number", numbers);
+      return { verified, failed: null };
+    }))
+    .addNode("output_guard", timed("output_guard", (s: A) => {
+      const out = checkOutput((s.verified ?? []).map((c) => c.text).join("\n"));
+      return out.ok ? { failed: null } : failure("output", out.reasons);
+    }))
+    .addEdge(START, "select_evidence")
+    .addConditionalEdges("select_evidence", (s: A) => (s.evidence.length === 0 ? END : "generate"))
+    .addConditionalEdges("generate", (s: A) => {
+      if (s.modelCode) return END;
+      if (s.failed) return retryOrEnd(s);
+      return s.draft?.status === "answered" ? "verify" : END;
+    })
+    .addConditionalEdges("verify", (s: A) => (s.failed ? retryOrEnd(s) : "output_guard"))
+    .addConditionalEdges("output_guard", (s: A) => (s.failed ? retryOrEnd(s) : END))
+    .compile();
+
+  let out: A;
+  try {
+    out = await graph.invoke(
+      {
+        question: input.question,
+        articles: input.articles,
+        evidence: [],
+        attempts: 0,
+        feedback: null,
+        draft: null,
+        verified: null,
+        failed: null,
+        modelCode: null,
+      },
+      { recursionLimit: RECURSION_LIMIT, signal: inner.signal },
+    );
+  } catch (e) {
+    timed.closeOpen();
+    if (signal?.aborted) throw cancelled();
+    if (timedOut) return { status: "model_error", code: "timeout", timings: [...timings] };
+    throw e;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    signal?.removeEventListener("abort", onCancel);
+  }
+  if (signal?.aborted) throw cancelled();
+
+  if (out.modelCode) return { status: "model_error", code: out.modelCode, timings: [...timings] };
+  if (out.failed?.check === "unreadable") return { status: "model_error", code: "unreadable", timings: [...timings] };
+  if (out.failed) return { status: "held_back", check: out.failed.check, timings: [...timings] };
+  if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings] };
+  return { status: "answered", claims: out.verified ?? [], timings: [...timings] };
 }

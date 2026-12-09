@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { SearchOutcome } from "@/lib/graph";
+import type { AnswerOutcome, SearchOutcome } from "@/lib/graph";
 import { stepsFor } from "@/lib/run-steps";
 
 const t = (...names: string[]) => names.map((name, i) => ({ name, ms: i + 1 })) as never;
@@ -34,6 +34,57 @@ describe("stepsFor (R22)", () => {
   it("every name and code is a short code word", () => {
     const steps = stepsFor({ status: "ok", timings: t(...ALL) } as unknown as SearchOutcome);
     for (const s of steps) {
+      expect(s.name).toMatch(/^[a-z0-9_]{1,40}$/);
+      expect(s.code).toMatch(/^[a-z0-9_]{1,40}$/);
+    }
+  });
+});
+
+describe("stepsFor: answer outcomes (T-022)", () => {
+  const A = ["select_evidence", "generate", "verify", "output_guard"];
+  const run = (o: unknown) => stepsFor(o as AnswerOutcome);
+
+  it("an answered run is ok on every node", () => {
+    expect(run({ status: "answered", claims: [], timings: t(...A) }).map((s) => s.code)).toEqual(["ok", "ok", "ok", "ok"]);
+  });
+
+  it("an answered run that needed a retry shows retry on the first attempt", () => {
+    const steps = run({ status: "answered", claims: [], timings: t("select_evidence", "generate", "verify", "generate", "verify", "output_guard") });
+    expect(steps.map((s) => s.code)).toEqual(["ok", "ok", "retry", "ok", "ok", "ok"]);
+  });
+
+  it("no evidence puts not_enough_evidence on select_evidence", () => {
+    expect(run({ status: "not_enough_evidence", timings: t("select_evidence") })).toEqual([
+      { name: "select_evidence", ms: 1, code: "not_enough_evidence" },
+    ]);
+  });
+
+  it("a model that says not enough ends on generate with that code", () => {
+    expect(run({ status: "not_enough_evidence", timings: t("select_evidence", "generate") }).map((s) => s.code)).toEqual([
+      "ok",
+      "not_enough_evidence",
+    ]);
+  });
+
+  it("a held-back run marks the failed first attempt retry and the last node with the check", () => {
+    const steps = run({ status: "held_back", check: "citation", timings: t("select_evidence", "generate", "verify", "generate", "verify") });
+    expect(steps.map((s) => s.code)).toEqual(["ok", "ok", "retry", "ok", "citation"]);
+    const out = run({ status: "held_back", check: "output", timings: t(...A, "generate", "verify", "output_guard") });
+    expect(out.map((s) => s.code)).toEqual(["ok", "ok", "ok", "retry", "ok", "ok", "output"]);
+  });
+
+  it("a model error puts its code on the last node", () => {
+    expect(run({ status: "model_error", code: "timeout", timings: t("select_evidence", "generate") }).map((s) => s.code)).toEqual([
+      "ok",
+      "timeout",
+    ]);
+    expect(
+      run({ status: "model_error", code: "unreadable", timings: t("select_evidence", "generate", "generate") }).map((s) => s.code),
+    ).toEqual(["ok", "retry", "unreadable"]);
+  });
+
+  it("every name and code is a short code word", () => {
+    for (const s of run({ status: "held_back", check: "number", timings: t(...A) })) {
       expect(s.name).toMatch(/^[a-z0-9_]{1,40}$/);
       expect(s.code).toMatch(/^[a-z0-9_]{1,40}$/);
     }

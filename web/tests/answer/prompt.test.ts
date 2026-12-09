@@ -71,6 +71,25 @@ describe("buildMessages", () => {
     expect(buildMessages("q", E)[1].content).not.toContain(RETRY_HEADER);
   });
 
+  it("names the failed check in the header and gives a matching instruction", () => {
+    const want = {
+      citation: [/CITATION CHECK/, /Cite only sentence_id/],
+      grounding: [/GROUNDING CHECK/, /words that appear in the sentences you cite/],
+      number: [/NUMBER CHECK/, /numbers exactly as written/],
+      output: [/OUTPUT CHECK/, /personal identifiers or advice/],
+      unreadable: [/COULD NOT BE READ/, /only with the JSON/],
+    } as const;
+    for (const [check, [header, line]] of Object.entries(want)) {
+      const user = buildMessages("q", E, "a problem", check as keyof typeof want)[1].content;
+      expect(user, check).toMatch(header);
+      expect(user, check).toMatch(line);
+      if (check !== "citation") {
+        expect(user, check).not.toContain(RETRY_HEADER);
+        expect(user, check).not.toMatch(/Cite only sentence_id/);
+      }
+    }
+  });
+
   it("system prompt says sentences, never chunks, and states the JSON shape", () => {
     expect(SYSTEM_PROMPT).not.toMatch(/chunk/i);
     expect(SYSTEM_PROMPT).toContain("sentence_id");

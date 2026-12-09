@@ -19,16 +19,35 @@ export interface AnswerModel {
   generate(messages: ChatMessage[], opts: { maxTokens: number; signal?: AbortSignal }): Promise<string>;
 }
 
+export interface FakeModelOptions {
+  /** generate() never resolves; it rejects with AbortError once its signal aborts. For timeout tests. */
+  hang?: boolean;
+  /** load() rejects with this error. */
+  loadError?: Error;
+  /** generate() rejects with this error. */
+  generateError?: Error;
+}
+
 /** A model that returns its replies in order and throws once they run out. For tests. */
-export function createFakeModel(replies: string[]): AnswerModel {
+export function createFakeModel(replies: string[], opts: FakeModelOptions = {}): AnswerModel {
   let next = 0;
   return {
-    async load(onProgress) {
+    async load(onProgress, signal) {
+      if (signal?.aborted) throw abortError();
+      if (opts.loadError) throw opts.loadError;
       onProgress(1);
     },
-    async generate() {
-      if (next >= replies.length) throw new Error("fake model: no replies left");
-      return replies[next++];
+    generate(_messages, { signal }) {
+      return new Promise<string>((resolve, reject) => {
+        if (signal?.aborted) return reject(abortError());
+        if (opts.hang) {
+          signal?.addEventListener("abort", () => reject(abortError()), { once: true });
+          return;
+        }
+        if (opts.generateError) return reject(opts.generateError);
+        if (next >= replies.length) return reject(new Error("fake model: no replies left"));
+        resolve(replies[next++]);
+      });
     },
   };
 }
@@ -55,6 +74,7 @@ const NAME_TO_CODE: Record<string, ModelErrorCode> = {
 const OUT_OF_MEMORY_TEXT = /out of memory|\boom\b|failed to allocate/i;
 
 function codeFor(err: unknown): ModelErrorCode {
+  if (err instanceof ModelError) return err.code;
   if (err instanceof Error) {
     const named = NAME_TO_CODE[err.name];
     if (named) return named;
@@ -63,32 +83,69 @@ function codeFor(err: unknown): ModelErrorCode {
   return "load_failed";
 }
 
+/** The fixed code for any error from load() or generate(): by WebLLM's error name, then memory wording. */
+export function modelErrorCode(err: unknown): ModelErrorCode {
+  return codeFor(err);
+}
+
 /**
  * The browser model. `@mlc-ai/web-llm` is reached only through the dynamic import inside load(), so nothing
  * downloads or runs until the visitor has clicked.
  */
 export function createWebLlmModel(modelId: string): AnswerModel {
   let engine: MLCEngineInterface | null = null;
+  /** The load in flight, shared by every caller. `active` counts callers that have not aborted. */
+  let pending: { promise: Promise<void>; active: number; progress: Set<(fraction: number) => void> } | null = null;
   return {
     async load(onProgress, signal) {
       if (engine) return;
       if (!hasWebGpu()) throw new ModelError("no_webgpu");
       if (signal?.aborted) throw abortError();
-      try {
-        const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
-        const created = await CreateMLCEngine(modelId, {
-          initProgressCallback: (p) => onProgress(p.progress),
-        });
-        if (signal?.aborted) {
-          // CreateMLCEngine takes no signal, so the download finished anyway: free it.
-          await created.unload().catch(() => {});
-          throw abortError();
-        }
-        engine = created;
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") throw err;
-        throw new ModelError(codeFor(err));
+      if (!pending) {
+        const entry = {
+          active: 0,
+          progress: new Set<(fraction: number) => void>(),
+          promise: undefined as unknown as Promise<void>,
+        };
+        entry.promise = (async () => {
+          try {
+            const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
+            const created = await CreateMLCEngine(modelId, {
+              initProgressCallback: (p) => entry.progress.forEach((f) => f(p.progress)),
+            });
+            if (entry.active === 0) {
+              // CreateMLCEngine takes no signal, so the download finished anyway and nobody wants it: free it.
+              await created.unload().catch(() => {});
+              throw abortError();
+            }
+            engine = created;
+          } catch (err) {
+            if (err instanceof DOMException && err.name === "AbortError") throw err;
+            throw new ModelError(codeFor(err));
+          } finally {
+            if (pending === entry) pending = null;
+          }
+        })();
+        pending = entry;
       }
+      // A second caller joins the load in flight instead of starting another engine.
+      const entry = pending;
+      entry.active += 1;
+      entry.progress.add(onProgress);
+      let left = false;
+      const leave = () => {
+        if (!left) {
+          left = true;
+          entry.active -= 1;
+        }
+      };
+      signal?.addEventListener("abort", leave, { once: true });
+      try {
+        await entry.promise;
+      } finally {
+        signal?.removeEventListener("abort", leave);
+      }
+      if (signal?.aborted) throw abortError(); // this caller cancelled; the engine stays for the others
     },
     async generate(messages, opts) {
       if (!engine) throw new ModelError("load_failed", "model not loaded");
