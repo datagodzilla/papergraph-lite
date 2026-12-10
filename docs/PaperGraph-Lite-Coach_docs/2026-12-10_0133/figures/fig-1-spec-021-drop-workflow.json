@@ -1,0 +1,24 @@
+{
+  "type": "flow",
+  "width": 1100,
+  "alt": "SPEC-021 workflow: choose evidence, draft the answer, check every claim's citations, then drop each claim that fails grounding; the kept claims go on, a retry happens only when no claim is left, and the run ends answered in full, answered with claims left out, or held back on grounding",
+  "gap": 76,
+  "titleSize": 17,
+  "bodySize": 14,
+  "nodes": [
+    {"title": "Choose evidence", "body": "`select_evidence`\nup to 8 sentences + IDs", "fill": "light"},
+    {"title": "Draft the answer", "body": "`generate`\nclaims + sentence IDs"},
+    {"title": "Check citations", "body": "`verify`\nevery claim's IDs", "fill": "kraft"},
+    {"title": "Drop ungrounded claims", "body": "`groundingGaps`\nkeeps supported claims", "fill": "clay"}
+  ],
+  "links": ["sentences", "claims", "checked"],
+  "loop": {"from": 3, "to": 1, "label": "retry if none left", "above": true},
+  "detail": {
+    "under": 3, "branch": true, "title": "How the answer ends (kept claims still pass the number check and output_guard)", "titleSize": 16, "bodySize": 14,
+    "nodes": [
+      {"title": "All claims kept", "body": "`answered`\n`droppedClaims` 0"},
+      {"title": "Some claims dropped", "body": "`answered`, `droppedClaims` N\n*Left out N statements its sources did not support.*"},
+      {"title": "None left after 2 tries", "body": "`held_back:grounding`\n*Answer held back: grounding check*"}
+    ]
+  }
+}

@@ -25,6 +25,46 @@ The project's four learning goals (SPEC-001 §0) anchor every mode:
 Pick the mode from what Max asks. "How does X work", "how is X used" and "explain X" are Mode 2, and
 "walk me through X" is Mode 3. If it is still unclear, offer the five in one line.
 
+## Session record (every mode, every turn)
+
+Each coach session is kept in `docs/PaperGraph-Lite-Coach_docs/<YYYY-MM-DD_HHMM>/`: one Markdown file per
+topic, holding each reply exactly as Max saw it, a `SESSION_LOG_<mmddyyyy>.md` that lists every reply, and
+the session's figures in `figures/`. `scripts/coach_session.py` does the file work. Run it from the
+project root:
+
+1. **Open the session** on the first coach turn of a conversation:
+   `python3 -I .claude/skills/papergraph-lite-coach/scripts/coach_session.py start`. It prints the
+   session folder; name it in one line at the end of that first reply. Use that folder for every
+   later coach turn in this conversation, and never start a second one in it unless Max asks. If the
+   conversation was summarized and the folder is no longer in it, start a new folder and say so in one
+   line.
+2. **Save each reply before showing it.** Write the final reply, exactly as you will show it, to
+   `coach_reply.md` in the session's scratchpad directory (its absolute path; the Write tool doesn't
+   expand `$TMPDIR`). Then run
+   `python3 -I .claude/skills/papergraph-lite-coach/scripts/coach_session.py save <session folder> --slug <slug> --title '<title>' --mode '<Mode N: name>' --asked '<Max's request>' --source <absolute path of coach_reply.md>`
+   and show the same reply. This syncs the record on every turn, so it is current while the session
+   is still running.
+   - `--slug` names the topic, in lower case with hyphens: `mode2-spec-021`, `quiz-l2`, `quiz-mixed`,
+     `walk-runanswer`, `recap-issue-019`, `eval-answers-12-10-05-40`. A follow-up on the same topic (Max's
+     answer to a quiz item, the next item in the same area, a walk's next section, an issue's second
+     turn, a code-level request) reuses its slug, so the reply is appended to the same file. A new
+     topic gets a new slug and a new file; in Mode 1 a new area (`L2` to `mixed`, or to a spec) is a
+     new topic.
+   - `--title` is the heading of a new topic file ("SPEC-021 explained", "Quiz: L2", "Walk:
+     runAnswer"); on later turns it is ignored and may be left out. `--mode` is recorded on every turn.
+   - Pass Max's request as typed, in single quotes; write any single quote inside it as `'\''`. The
+     script puts it on one line in the log.
+3. **Catch up** if a reply was not saved (a save failed, or a turn was interrupted). At the start of the
+   next coach turn, save the missing reply from this conversation first, with `--late`.
+4. If a save fails, show the reply with one line at the end saying so and why. The next turn's catch-up
+   saves the reply as it was meant to be shown.
+
+The script rewrites project-root links so they work from inside the session folder, and replaces
+local absolute paths with `<local path>`. The folder is in the public repository, so a reply still
+never holds abstract text, keys or private email addresses. In Mode 1 the saved file holds only what
+Max saw: a question's answer reaches the file with the turn that reveals it. The session files stay
+uncommitted until Max commits them.
+
 ## Mode 1: quiz
 
 Source: `references/QUIZ_BANK_12092026.md`. Each item is tied to a spec, decision or acceptance criterion
@@ -68,7 +108,14 @@ a checked link.
   closest sections and say in one line which you used.
 - Then search the code (`web/`) for the identifiers they name, to find every file the topic touches, not
   only the file named.
-- Read the code before describing it, because the references can lag it.
+- Read the code before describing it, because the references can lag it. Read it to be accurate, then
+  explain at the level of the design: pieces, data, flow and decisions.
+
+**Altitude.** The goal is that Max understands the architecture and design: which pieces take part, what
+passes between them, who decides what, and why the project chose this design. Code-level detail (quoted
+code lines, expressions, line numbers, function-by-function traces, test-by-test tables) appears only in
+the code-level part below, and only when Max asks for code. "With details" or "in depth" means more depth
+in parts 4 and 5, not code.
 
 **The answer has these eight parts, in this order, each under its own heading:**
 
@@ -89,7 +136,7 @@ a checked link.
    - **Dana's visit:** a story of 4 to 8 sentences. Dana is a fictional clinical data scientist checking
      published evidence before she plans a study; say she is fictional. Follow her from typing her
      question to what she sees on screen at the point where this topic acts. Use the same question as the
-     worked example in part 7. Details the code doesn't fix, such as her reasons, are illustrative; say
+     walk-through in part 4. Details the code doesn't fix, such as her reasons, are illustrative; say
      so. She is never a patient, and the story gives no real study result as fact.
    - **Where this sits in her visit:** this table, with a last column `This topic`. Mark the one stage
      where the topic's own logic runs `**You are here**`, and any other stage it affects `Also here
@@ -158,133 +205,211 @@ a checked link.
    - The test for each bullet: could Max, having forgotten the project, repeat it to a colleague?
 
    If Max asks for the short version, leave this part out.
-3. **At a glance.** One rendered diagram that captures the topic, drawn as a Mermaid flowchart that
-   fits the screen, plus a chart when the topic has recorded numbers. A Mermaid code block in the
-   answer shows only code in the chat, so the diagram is drawn by a tool, not pasted.
+3. **At a glance.** One figure that captures the topic, drawn with the diagram kit from the
+   `anthropic-doc-visuals` skill and embedded as a PNG, plus a bar chart when the topic has recorded
+   numbers. Max's chat shows embedded PNG images. It doesn't show the Mermaid Chart widget, easel
+   charts or Mermaid code blocks as pictures, so never use those for this part.
 
-   **What the diagram shows:**
-   - the path through the code that the topic sits on, top to bottom, using the real node and function
-     names from the code read in this session. Which path depends on where the topic lives:
+   **What the figure shows:**
+   - the flow the topic sits on, left to right, as the pieces of the design: graph steps by their real
+     names, and the main component of each (one function or script), not internal helpers. One
+     exception: when the topic is a function inside a graph step (a check, a retry note), that function
+     gets its own node right after the step that calls it. Which flow depends on where the topic lives:
      - **In the graph** (a node, a check, a guard, the query rules): cover the half of the graph the
        topic is in (search or answer), from its entry to its outcomes, not both halves.
      - **Outside the graph** (an eval, a build or deploy script, CI, the model trial, a `score:*`
-       command): each command Max types, in order, and under each the main functions it calls. End with
+       command): each command Max types, in order, and in each node's body the main functions it calls. End with
        Max's own step after the run (reading a file, a decision spec) when there is one. Tag each file
        read or written by what happens to it: `gitignored` (a `.gitignore` rule matches it), `outside
        the repo` (temp folders, the model cache), or otherwise `committed`, meaning Max commits it. Don't
        run git for this. If the command fails without an earlier
        step, such as a build, make that step the first node, labelled `(needed first)`; if none is
        needed, leave it out.
-   - the topic's own nodes highlighted with the `topic` class: in the graph, the node or check; outside
-     it, each command Max types and the one function that holds the topic's own logic. Shared code the
-     topic only reuses (such as `runAnswer` in an eval) stays plain.
-   - each branch labelled with its condition, in a few words (`fail`, `yes: retry`, `attempts below 2?`)
-   - every outcome the topic can lead to, as end nodes with the code's own values: a status string where
-     one exists (`held_back:grounding`), otherwise `status (reason)`, such as `stopped (no_topic)`. When
-     outcomes come in layers (a whole run, then each question), give each layer its own node. Write an
-     open-ended code as a word, such as `failed:code`.
+   - the topic's own nodes highlighted by fill: `clay` for the one node that holds the topic's own logic
+     (exactly one); `kraft` for the graph step that calls it (in the graph) or for each command Max
+     types (outside it); `light` for the entry; and the default `manilla` for everything else, including
+     shared code the topic only reuses (such as `runAnswer` in an eval)
+   - a retry or repeat as the flow's `loop`, its label saying the condition in a few words (`one retry
+     (attempts below 2)`), and the main path's arrows labelled with what passes along them where it
+     helps (`links`: `8 sentences`, `claims + IDs`)
+   - every outcome the topic can lead to, as nodes of a `detail` panel with `branch: true`, under the
+     node the outcomes leave from. Steps after the topic (such as `output_guard`) go in the body of the
+     outcome node they lead to, as in the example below. Each node's title is in plain words, and its
+     body the code's own value, a
+     status string where one exists (`held_back:grounding`), otherwise `status (reason)`, such as
+     `stopped (no_topic)`, plus the message the visitor sees where there is one. When outcomes come in
+     layers (a whole run, then each question), say so in the panel's title and give each layer its own
+     node. Write an open-ended code as a word, such as `failed:code`.
 
-   **Fitting the screen:**
-   - `flowchart TD` only, never `LR`: the main path runs down one column, and side branches (a retry, a
-     failure) sit one node to the side
-   - at most 12 nodes and no subgraphs
-   - each node label at most 3 lines of about 24 characters, broken with `<br/>`; a long command breaks
-     across lines. Edge labels at most 3 words
-   - every label in double quotes, without `<`, `>`, `&`, `◄` or `—` (write "below", "at least", "and")
-   - the topic's nodes styled with
-     `classDef topic fill:#f5e6d3,stroke:#b5651d,stroke-width:2px` and `class <ids> topic`
+   **Fitting the chat:**
+   - `type: "flow"`: the main path runs left to right, with at most 6 nodes (`width` 1100 for up to 5
+     nodes, 1300 for 6); a retry is a `loop` with `above: true`, so the `detail` panel fits underneath
+   - a `detail` panel of at most 3 nodes: the outcomes, or the inside of one step
+   - `titleSize` 17 and `bodySize` 14 in the flow, and `titleSize` 16 and `bodySize` 14 in its
+     `detail`, so the text reads at the size of the chat's own text, in normal weight
+   - `gap` 76 when the arrows have labels, 56 when they don't (the kit wraps an arrow label at the gap's
+     width)
+   - each node title at most 4 plain words ("Check the answer"); each body at most 2 lines as rendered,
+     the code name in backticks first, then what it produces in about 25 characters. Arrow labels at
+     most 2 words. No arrows or stars typed into labels: the kit draws the arrows
+   - for a topic that is a comparison rather than a flow (for example, the four checks side by side),
+     use `type: "cards"` with 2 to 4 cards instead. For a topic that is both (the model trial runs a
+     flow to compare models), draw the flow and put the comparison in part 5
 
    **Drawing it:**
-   1. Call `mcp__claude_ai_Mermaid_Chart__validate_and_render_mermaid_diagram` with the code and a short
-      title (load it first with ToolSearch if it is deferred). The tool draws the diagram for Max.
-   2. Its result is too large for the chat and is saved to a file. Read only two values from that file
-      with one short `python3` command: `valid`, and the width in the SVG's `viewBox`.
-   3. If `valid` is false or the width is over 800, shorten labels or move a branch and draw it again, at
-      most three times in all.
-   4. Don't paste the Mermaid code into the answer. Under the diagram, write one line starting
-      **Rule:** with the topic's rule in plain words, then one sentence telling Max what to notice.
-   5. If the tool isn't available, or the diagram is still invalid or too wide after three tries, use a
-      ` ```text ` diagram instead (at most 25 lines and 100 characters wide) and say why in one line.
+   1. Write the spec as `<session folder>/figures/fig-<n>-<topic>-<name>.json` (see Session record),
+      with `<n>` counting the session's figures and `<topic>` in lower case with hyphens
+      (`fig-1-spec-020-retry-workflow.json`). If an earlier session's `figures/` (or the older
+      `00_IMAGES/coach-*` folders) has a spec for the same topic and figure, copy it into this session's
+      `figures/` and reuse it when it still matches the code, or edit it. Give the spec an `alt` that
+      says what the figure shows.
+   2. From the project root, render it:
+      `node ~/.claude/skills/anthropic-doc-visuals/kit/render.mjs <session folder>/figures/fig-<n>-<topic>-<name>.json`.
+      It writes the `.svg` and `.png` beside the spec.
+   3. Look at the PNG with the Read tool. Check that every label is whole and readable, that nothing
+      overlaps or wraps into a cramped column, and that the `clay` node is the topic. If not, shorten
+      labels, widen the `gap`, or move a node into the `detail` panel, and render again, at most three
+      renders in all. If the third still has a flaw, embed it anyway and name the flaw in one line.
+   4. Embed it in the answer: a lead-in sentence ending in a colon, then
+      `![<the spec's alt>](<session folder>/figures/fig-<n>-<topic>-<name>.png)` (paths relative to the
+      project root, as for every file link; the save script rewrites them for the session file), then
+      an italic caption that says what the figure shows in one
+      sentence (`*Figure 1. When a claim fails grounding, the retry note names where each word is.*`),
+      then a clickable link to the PNG. After the link, write one line starting **Rule:** with the
+      topic's rule in plain words, then one sentence telling Max what to notice. Every number, status
+      string and ID drawn in the figure also appears in the text: in that sentence, or in a short table
+      after it. Name `<name>` after what the figure shows (`retry-workflow`, `live-runs`).
+   5. If the render fails (Node missing, or the kit's font runtime missing), use a ` ```text ` diagram
+      instead (at most 25 lines and 100 characters wide) and say in one line why.
 
-   **The chart:** when a spec, the issue log or a committed result file records numbers for the topic
-   (coverage before and after, outcomes per run), also draw them with `mcp__easel__chart` (load it with
-   ToolSearch if deferred), and name the source under it. Put "simulated" in the series name of any
-   simulated figure. Never chart numbers from tests.
+   Figures stay uncommitted until Max commits them, with the rest of the session record; the last line
+   of part 3 names the `figures/` folder. The repository is public, so a spec never holds abstract
+   text, keys or local paths.
 
-   For a topic that is a comparison rather than a flow (for example, the four checks side by side), use a
-   small table instead of the diagram. For a topic that is both (the model trial runs a flow to compare
-   models), draw the flow and put the comparison in part 7. Example, for grounding (in the graph; drawn
-   valid at 785 wide):
+   **The chart:** when a spec, the issue log or a result file in `eval/results/` states numbers for the
+   topic (coverage before and after, outcomes per run), also draw them as a bar chart, because the kit
+   has no chart type. A count you would have to infer from an absence (no run shows the outcome) doesn't
+   count; say so in one line instead:
+   1. Write `<session folder>/figures/fig-<n>-<topic>-<name>.chart.json` with `title`, `yLabel`, `yMax`,
+      `categories` (`\n` breaks a label onto two lines), `series` (one or two `{name, values}`; two get
+      a legend), an optional `line` (`{value, label}`, a dashed reference line such as a gate) and
+      `source`, which names where the numbers come from.
+   2. Render it from the project root with
+      `python3 -I .claude/skills/papergraph-lite-coach/scripts/bar_chart.py <the .chart.json>`, read the
+      PNG with the Read tool, and embed it as in step 4 above.
+   3. Give the same numbers in a table next to the chart. Put "simulated" in the name of any simulated
+      series. Never chart numbers from tests.
 
-   ```mermaid
-   flowchart TD
-       Q["Dana's question"] --> SE["select_evidence<br/>up to 8 sentences"]
-       SE --> G["generate<br/>claims + sentence IDs"]
-       G --> C1["citation<br/>IDs from this search"]
-       C1 -- pass --> C2["grounding<br/>question words in<br/>the cited sentence"]
-       C2 -- pass --> C3["number<br/>same sign and value"]
-       C3 -- pass --> OG["output_guard"]
-       OG --> A["answered"]
-       C2 -- fail --> R{"attempts<br/>below 2?"}
-       R -- "yes: retry" --> G
-       R -- no --> HB["held_back:<br/>grounding"]
-       classDef topic fill:#f5e6d3,stroke:#b5651d,stroke-width:2px
-       class C2 topic
+   Example, for SPEC-020's retry note (in the graph; rendered and checked at 1100 wide):
+
+   ```json
+   {
+     "type": "flow",
+     "width": 1100,
+     "alt": "SPEC-020 workflow: choose evidence, draft the answer, check it; when a claim fails grounding, the retry note names where each missing word is and the model tries once more; the run ends answered or held back on grounding",
+     "gap": 56,
+     "titleSize": 17,
+     "bodySize": 14,
+     "nodes": [
+       {"title": "Choose evidence", "body": "`select_evidence`\nup to 8 sentences with IDs", "fill": "light"},
+       {"title": "Draft the answer", "body": "`generate`\nthe model writes claims + sentence IDs"},
+       {"title": "Check the answer", "body": "`verify`\ncitation, then grounding", "fill": "kraft"},
+       {"title": "Name where each word is", "body": "`groundingRetryLine`\nup to 3 sentence IDs per missing word, or *leave it out*", "fill": "clay"}
+     ],
+     "loop": {"from": 3, "to": 1, "label": "one retry (attempts below 2)", "above": true},
+     "detail": {
+       "under": 2, "branch": true, "title": "How the check ends", "titleSize": 16, "bodySize": 14,
+       "nodes": [
+         {"title": "Claims grounded", "body": "number check, `output_guard`\nthen `answered`"},
+         {"title": "Still failing after 2 tries", "body": "`held_back:grounding`\n*Answer held back: grounding check*"}
+       ]
+     }
+   }
    ```
 
-   **Rule:** every question word a claim uses (stemmed) appears in a sentence that claim cites.
+   **Rule:** when a claim's word isn't in the sentences it cites, the retry note says which sentences
+   hold that word, or that none does.
 
-   For a topic outside the graph, the same shape runs down the commands: for the live answer eval, the
-   nodes are `npm run build:answers-eval (needed first)`, the `ANSWER_EVAL=1 npx playwright test …`
-   command, `runQuestion` per question, the outcome node, `answers-UTC.json (gitignored)`,
-   `npm run eval:answers`, `answers-summary-UTC.json (committed)` and Max's comparison with the gate.
+   For a topic outside the graph, the same shape runs along the commands: for the live answer eval, the
+   nodes are `npm run build:answers-eval` (tagged needed first), the `ANSWER_EVAL=1 npx playwright test …`
+   command, `runQuestion` per question, `npm run eval:answers` and Max's comparison with the gate, with a
+   `detail` panel for the outcome and the files: `answers-UTC.json (gitignored)` and
+   `answers-summary-UTC.json (committed)`.
 
    If Max asks for a richer visual, offer an Archify explainer page in one line; don't make one unasked.
-4. **The problem it solves (CCAR-F lens).** Give the CCAR-F domain by number and name, and quote the
-   lens file's own wording for the decision it practises. Then give the failure this topic prevents. If
-   the lens file marks the fit as loose, call it the "closest domain" and say why in one line. If it says
-   there is no close domain, say so in one line and keep only the problem.
-5. **Why it matters in agentic AI.** What goes wrong in an agentic or RAG application without it, and
-   the general pattern it stands for (for example, code-enforced gates between steps).
-6. **Anthropic best practice.** The practice in one or two sentences, with its link from the lens file.
-   Then a short clinical example at the level of the idea, with no code. Dana, the clinical data
-   scientist, asks a clinical evidence question, the same one as in part 2's story. Choose a question
-   whose path through the code a test or the code itself confirms, because part 7 traces it. The lens
-   file's Dana seed is a suggestion, not a requirement. Show what goes wrong without the practice and what
-   the practice changes. The code trace belongs in part 7. Use synthetic sentences, never real abstract text,
-   and state no real study result as fact. Don't describe a Claude API feature as something this project
-   calls. If the topic's path runs through the model, say how the practice carries over to Llama in
-   WebLLM; if no model is on it (search, scoring, guards), say the practice doesn't depend on a model.
-7. **How PaperGraph Lite implements it.** The detailed technical part, in this order:
-   - the decision and its spec ID
-   - the mechanism step by step, quoting the code lines that show it
-   - a worked example with Dana that traces the part 6 question from input to output through the code
-     (function by function), following the same path as the part 3 diagram
-   - a table of every place the topic appears (file, what it does there), with tests
-   - the current status: any issue touching it whose status in `00_LOGS/README.md` isn't `resolved`
-     (so `open` and `workaround` both count). Mention uncommitted
-     changes only if the session's starting git status shows them. Don't run git to find out. If a file
-     the topic uses is modified and you can't tell whether the change touches the topic, say so in one
-     line and note that you described the working copy.
-   - search counts and other live numbers: quote one only where a spec records it, and label numbers
-     from tests as synthetic
-   - where the code, the references and the specs disagree (trust the code), and an offer to correct the
-     reference
-   - the misconception to watch for
-8. **Check your understanding.** One comprehension question, then offer a quiz item on the same topic
-   by ID and title only (say if it is `Reviewed: no`). Keep the worked example's numbers different from
-   that item's scenario, so the explanation doesn't give its answer away. If the bank has no item on the
-   topic, say so and offer to draft one for Max's review, marked `Reviewed: no`. End with one line
-   offering to save part 2 as a study note (see Ground rules), so it outlasts the conversation.
+4. **How the work flows.** The design view of the topic, in this order:
+   - **The pieces:** a table of at most 6 rows with these columns: Piece, Its job (one line), What it
+     may not do, Lives in. Pieces are graph steps, modules, scripts, the model, the page, and Max where
+     Max acts. Link each file once; no line numbers.
+   - **What passes between them:** for each hand-off on the main path, the data by its plain name and
+     its type name, such as "the evidence: up to 8 sentences with IDs (`EvidenceSentence[]`)".
+   - **Who decides what:** which decisions code makes, which the model makes, and which Max makes (for
+     example, accepting a spec or signing off a gate).
+   - **A walk-through:** Dana's question from part 2, step by step through the pieces, saying what each
+     one produces, at the level of the part 3 diagram. Use synthetic sentences, never real abstract
+     text, and state no real study result as fact. Choose an example that a test or the code confirms,
+     and say which.
+5. **Design decisions and trade-offs.** From the topic's specs, in this order:
+   - the decisions as short rules ("when X, do Y, not Z"), each with its spec and decision number
+   - the options the spec considered, as a table with these columns: Option, Why it was tempting, Why it
+     lost (or "chosen"). Take these from the spec's own options table; don't invent options.
+   - what the choice costs and how it can be rolled back, from the spec's Consequences
+   - what the spec leaves out on purpose
+   - how the design follows the project's architecture rules where it does: one fixed graph, checks in
+     code, a model with no tools, budgets in `web/lib/config.ts`, spec before code, one change at a time
+6. **The pattern behind it.** One short section:
+   - the CCAR-F domain by number and name, quoting the lens file's wording for the decision it practises.
+     If the lens file marks the fit as loose, call it the "closest domain" and say why in one line; if it
+     says there is no close domain, say so and keep only the pattern.
+   - the general agentic or RAG pattern the topic stands for, and what goes wrong without it
+   - the Anthropic best practice in one or two sentences, with its link from the lens file. If the topic's
+     flow runs through the model, say in one line how it carries over to Llama in WebLLM; if not, say it
+     doesn't depend on a model. Don't describe a Claude API feature as something this project calls.
+7. **Where it stands and how it got here.**
+   - The project path the topic followed, as one chain with each step's ID or result and its status
+     (done, in progress, not started): problem (issue) → decision spec → tests → code → live run → gate.
+   - Any issue touching it whose status in `00_LOGS/README.md` isn't `resolved` (so `open` and
+     `workaround` both count).
+   - Live numbers only where a spec, an issue or a committed result file records them.
+   - Uncommitted changes only if the session's starting git status, or a git command run earlier in the
+     session, showed them. Don't run git to find out. If such a change alters how the topic works, say
+     how in one line, and say which version you described.
+   - Where the code, the references and the specs disagree (trust the code), with an offer to correct the
+     reference.
+   - The misconception to watch for, stated at the level of the design.
+8. **Check your understanding.**
+   - One question about the design or the flow (why this step exists, what would break without it, what
+     a piece may not do), not about a code line.
+   - Offer a quiz item on the same topic by ID and title only (say if it is `Reviewed: no`). Keep the
+     walk-through's numbers different from that item's scenario, so the explanation doesn't give its
+     answer away. If the bank has no item on the topic, say so and offer to draft one for Max's review,
+     marked `Reviewed: no`.
+   - One line offering the code-level view (below) or a Mode 3 walk.
+   - One line offering to save part 2 as a study note (see Ground rules).
+
+**Code level, only when Max asks.** When Max asks for code ("with code", "code-level", "show the
+implementation", "function by function", "line by line"), add a part titled **Code level** between parts 7
+and 8:
+
+- the mechanism step by step, quoting the code lines that show it
+- the part 4 walk-through traced function by function
+- a table of every place the topic appears (file, what it does there), with its tests
+- numbers from tests, labelled as synthetic
+
+Without such a request, leave this part out and offer it in part 8.
 
 **How to write it:**
 
 - Weight the parts unevenly:
-  - Part 1 and parts 4 to 6 are short, a paragraph or two each.
+  - Parts 1 and 6 are short, a paragraph or a few bullets each.
   - Part 2 is long: the plain-language explanation, with no code.
-  - Part 3 is the diagram and one sentence.
-  - Part 7 carries the technical detail.
-  - Part 8 is one question, one quiz offer and one study-note offer.
+  - Part 3 is the figure with its caption and link, the Rule line, one sentence (plus a short table
+    when the figure's facts need one), the chart when there is one, and the folder line.
+  - Parts 4 and 5 carry the substance: the architecture and the design.
+  - Part 7 is the chain and a few bullets.
+  - Part 8 is one question and three one-line offers.
+- Outside the code-level part, name pieces, data and decisions, and link files at file level. Don't
+  quote code lines, expressions or line numbers there.
 - Explain Feynman-style: plain words, one idea at a time.
 - Link files as markdown links relative to the project root.
 - Where no source covers a detail (for example, the exact message shown for an error you didn't trace),
@@ -328,19 +453,21 @@ line, and the issues worth studying, with the lesson each teaches.
   and the quiz offers. If the issue is open and its Root Cause
   or Takeaways section is still a placeholder, say so and give the latest Approach rows as the current
   understanding, labelled as not yet settled.
-- Include one diagram, drawn and checked exactly as in Mode 2 part 3 (a Mermaid flowchart through the
-  Mermaid Chart tool, the same fit rules, the text fallback), followed by one sentence on what to notice.
-  Add a chart when the issue or milestone records numbers per run. The diagram shows:
-  - **Milestone:** its tasks in order, each with its ID and status from `tasks.yaml` (`[x]`, `[~]`,
-    `[ ]`), joined by arrows into the gate box, which lists the gate's thresholds and says who signs it
-    off. Mark the task the milestone is waiting on with `◄── blocking`.
-  - **Spec:** the decisions as boxes (`D1`, `D2` …) with their status (built, held, proposed), each with an
-    arrow to the code file or test it changes.
-  - **Issue:** symptom → attempts → root cause → resolution → verification, with the issue's open or
-    closed status on the last line. When the attempts don't fit, group them into phases, one line each,
-    with the Approach step range and the phase's result, in the form
-    `steps <first>–<last>: <what was done or changed> → <result or finding>`. For an open issue, write
-    the boxes that have no entry yet as `not settled` or `pending`, with one line on where things stand.
+- Include one figure, drawn, checked and embedded exactly as in Mode 2 part 3 (a kit figure rendered
+  to PNG, the same fit rules, the text fallback), followed by one sentence on what to notice. Add a bar
+  chart, as in part 3, when the issue or milestone records numbers per run. The figure shows:
+  - **Milestone:** a `flow` of its tasks in order, each with its ID and status from `tasks.yaml` (`[x]`,
+    `[~]`, `[ ]`), ending in the gate node, which lists the gate's thresholds and says who signs it off.
+    When there are more than 5 tasks, group them into at most 5 nodes. Give the task the milestone is
+    waiting on the `clay` fill and the tag `blocking`.
+  - **Spec:** `cards`, one per decision (`D1`, `D2` …), each with its status (built, held, proposed) and
+    the code file or test it changes as bullets.
+  - **Issue:** a `flow` of five nodes, symptom, attempts, root cause, resolution and verification, with
+    the issue's open or closed status in the last node's body. Put the attempts in a `detail` panel under
+    the attempts node, grouped into at most 3 phases, each with the Approach step range and the phase's
+    result in the form `steps <first>-<last>: <what was done or changed>, then <result or finding>`. For
+    an open issue, write the nodes that have no entry yet as `not settled` or `pending`, with one line
+    on where things stand.
 - Offer two quiz items on the topic when the bank has them.
 
 ## Mode 5: read an eval result
@@ -381,7 +508,9 @@ The result files are in `eval/results/`. Their formats and the thresholds they a
 ## Ground rules
 
 - Read-only by default: the coach explains and asks; it doesn't edit code, specs or the tracker, and it
-  runs no git command. Writing to the quiz bank happens only when Max asks.
+  runs no git command. Writing to the quiz bank happens only when Max asks. The files it does write are
+  the session record (replies, log and figures, in `docs/PaperGraph-Lite-Coach_docs/`) and an accepted
+  study note, all left for Max to commit.
 - A study note is written only when Max accepts the offer at the end of Mode 2. It goes to
   `00_DOCUMENTS/<TOPIC>_EXPLAINED_mmddyyyy.md`, with a `*Created:*` line under its heading; take both
   from one `date "+%m%d%Y %Y-%m-%d %H:%M %Z"` call. It holds part 2 only, with no abstract text, keys

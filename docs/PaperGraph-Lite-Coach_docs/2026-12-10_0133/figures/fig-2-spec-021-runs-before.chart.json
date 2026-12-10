@@ -1,0 +1,11 @@
+{
+  "title": "The two gate runs before SPEC-021 (gate: at least 7 answered, in two runs)",
+  "yLabel": "Questions (of 10)",
+  "yMax": 10,
+  "categories": ["Run 1\n12-10 05:09", "Run 2\n12-10 05:18"],
+  "series": [
+    {"name": "Answered", "values": [3, 2]},
+    {"name": "Held back: grounding", "values": [5, 8]}
+  ],
+  "source": "Source: SPEC-021 Context and ISSUE-019 row 21 (run 1: 2 more questions failed in the search)"
+}
