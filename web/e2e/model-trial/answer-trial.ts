@@ -21,10 +21,11 @@ export interface ScoredOutcome {
 
 /**
  * Minimal ArticleViews from a question's synthetic sentences, one per pmid in order of first appearance.
- * selectEvidence reads `rank`, `record.retracted` and `top`. The app builds `top` from the sentences that
- * match the search terms (which need PubMed's query translation, not available here), at most SENTENCES_PER_PAPER;
- * the trial takes the first SENTENCES_PER_PAPER of each paper in fixture order, so the cap is the app's and the
- * model is not starved by term matching. The rest are safe empty values.
+ * selectEvidence reads `rank`, `record.retracted`, `sentences` (its cover pass, given the question; SPEC-018 D1)
+ * and `top` (its fill pass). The app builds `top` from the sentences that match the search terms (which need
+ * PubMed's query translation, not available here), at most SENTENCES_PER_PAPER; the trial takes the first
+ * SENTENCES_PER_PAPER of each paper in fixture order, so the cap is the app's and the model is not starved by
+ * term matching. `sentences` holds every fixture sentence of the paper. The rest are safe empty values.
  */
 export function toArticleViews(sentences: EvidenceSentence[]): ArticleView[] {
   const byPmid = new Map<string, EvidenceSentence[]>();
