@@ -106,13 +106,13 @@ overflow-wrap:anywhere}
 .doc a:visited{color:var(--link);opacity:.85}
 </style></head><body><main>
 <h1>PaperGraph Lite: Project Summary</h1>
-<p class="meta">Generated 2026-12-09 22:39 · HEAD <code>0455109</code> from <code>PROJECT_STATUS_12092026.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
+<p class="meta">Generated 2026-12-09 23:52 · HEAD <code>c17830e</code> from <code>PROJECT_STATUS_12092026_2342.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
 <nav class="tabs" role="tablist" aria-label="Records"><button role="tab" id="btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button><button role="tab" id="btn-traceability" aria-controls="tab-traceability" aria-selected="false">Traceability matrix</button><button role="tab" id="btn-status" aria-controls="tab-status" aria-selected="false">Project status</button><button role="tab" id="btn-documentation" aria-controls="tab-documentation" aria-selected="false">Project documentation</button><button role="tab" id="btn-tracker" aria-controls="tab-tracker" aria-selected="false">Project tracker</button><button role="tab" id="btn-etl" aria-controls="tab-etl" aria-selected="false">ETL documentation</button><button role="tab" id="btn-workflow" aria-controls="tab-workflow" aria-selected="false">Build workflow</button><button role="tab" id="btn-lessons" aria-controls="tab-lessons" aria-selected="false">Lessons learnt</button></nav>
-<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>Search is public with metrics off. The cited answer is built and on the page. Its live eval answers too few questions for the M2 gate.</strong></p></div><div class="kpis"><div class="kpi"><b>2 of 6</b>milestones completed</div><div class="kpi"><b>M2 Cited answer</b>current milestone</div><div class="kpi"><b>16 · 2 · 6</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>33 done · 6 in review · 17 to do, of 56 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). The test-first gaps in Tasks 1 and 2 are still open</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1). Search 9 of 10. Released 2026-12-06 (DECISION-RELEASE-1-20261206). Complete with search only (SPEC-013 D2)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-progress"><h3>M2 Cited answer <span class="here">we are here</span></h3><span class="pill s-progress">In progress</span><div class="state">In progress. T-020 done (SPEC-014). T-021 and T-022 in review. The live eval (T-023) is committed, and it now records the words grounding held back on (SPEC-017 D3). Gate not run: the best eval so far answered 4 of 10</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:1"></span><span class="seg s-progress" style="flex:2"></span><span class="seg s-todo" style="flex:1"></span></div><div class="counts">1 completed · 2 in progress · 1 not completed · 25% of 4</div><div class="counts">2 done · 6 in review · 3 to do, of 11 points</div></div><div class="card c-todo"><h3>M3 Better ranking and concepts</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:3"></span></div><div class="counts">0 completed · 0 in progress · 3 not completed · 0% of 3</div><div class="counts">0 done · 0 in review · 7 to do, of 7 points</div></div><div class="card c-todo"><h3>M4 Admin</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:2"></span></div><div class="counts">0 completed · 0 in progress · 2 not completed · 0% of 2</div><div class="counts">0 done · 0 in review · 5 to do, of 5 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach)</h3><span class="pill s-todo">Not completed</span><div class="state">Not run. The M1-metrics gate it replaces closed as not passed (0.897 / 0.603, GATE-M1-METRICS-FAIL-20261208). T-019 blocked</div><div class="bar" aria-hidden="true"></div><div class="counts">0 completed · 0 in progress · 0 not completed · 0% of 0</div><div class="counts">0 done · 0 in review · 2 to do, of 2 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence and adds a short cited answer, written by a model in the visitor's browser.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and what they report, and traces every value to a sentence in an abstract. It needs no server, no paid API and no keys.</li><li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side retrieval with checks.</li></ul><h2>What happens next</h2><ol><li>M2 session</li><li>Max</li><li>Max</li><li>Project-tracker agent</li><li>Max, later</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12092026.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12092026.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
-<p><em>Created: 2026-12-09 22:30 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>M2 has a working cited answer, but it doesn't pass its gate yet. Max chose Llama-3.2-3B (SPEC-014), and the answer panel, the live answer eval and a first ISSUE-019 fix are committed. The live eval answers 2 to 4 of 10 questions, and the gate needs at least 7 of 10 on two runs. The grounding check holds back most answers. Max chose &quot;Prove it first&quot;, so the eval now records the words grounding held back on (SPEC-017 D3, <code>0455109</code>), and Max decides the grounding rule after one more run.</strong> The tracker is AMBER at 58.9% (33 of 56 points, 18 of 30 tasks, 2 of 6 gates). This status describes <code>0455109</code>. Eight commits are not pushed yet.</p>
+<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>The public site is search-only again. The switch that keeps the answer off failed its first CI run, so deploys stay off. The cited answer is built but far from its gate.</strong></p></div><div class="kpis"><div class="kpi"><b>2 of 6</b>milestones completed</div><div class="kpi"><b>M2 Cited answer</b>current milestone</div><div class="kpi"><b>16 · 3 · 5</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>33 done · 6 in review · 17 to do, of 56 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, <code>decisions.md</code> GATE-M0). The test-first gaps in Tasks 1 and 2 are still open</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1). Search 9 of 10. Released 2026-12-06 (DECISION-RELEASE-1-20261206). The live site is the search-only <code>a17043b</code> build, redeployed 2026-12-10 04:01 UTC</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-progress"><h3>M2 Cited answer <span class="here">we are here</span></h3><span class="pill s-progress">In progress</span><div class="state">In progress. T-020 done. T-021, T-022 and T-023 built, waiting for Max. Gate not run: the best live run answered 4 of 10, the latest 1 of 10. The answer is switched off on the public site (SPEC-019)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:1"></span><span class="seg s-progress" style="flex:3"></span></div><div class="counts">1 completed · 3 in progress · 0 not completed · 25% of 4</div><div class="counts">2 done · 6 in review · 3 to do, of 11 points</div></div><div class="card c-todo"><h3>M3 Better ranking and concepts</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:3"></span></div><div class="counts">0 completed · 0 in progress · 3 not completed · 0% of 3</div><div class="counts">0 done · 0 in review · 7 to do, of 7 points</div></div><div class="card c-todo"><h3>M4 Admin</h3><span class="pill s-todo">Not completed</span><div class="state">Not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:2"></span></div><div class="counts">0 completed · 0 in progress · 2 not completed · 0% of 2</div><div class="counts">0 done · 0 in review · 5 to do, of 5 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach)</h3><span class="pill s-todo">Not completed</span><div class="state">Not run. The M1-metrics gate it replaces closed as not passed (0.897 / 0.603, GATE-M1-METRICS-FAIL-20261208). T-019 blocked</div><div class="bar" aria-hidden="true"></div><div class="counts">0 completed · 0 in progress · 0 not completed · 0% of 0</div><div class="counts">0 done · 0 in review · 2 to do, of 2 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence and adds a short cited answer, written by a model in the visitor's browser.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and what they report, and traces every value to a sentence in an abstract. It needs no server, no paid API and no keys.</li><li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side retrieval with checks.</li></ul><h2>What happens next</h2><ol><li>M2 session</li><li>Max</li><li>Max, with the M2 session</li><li>Max</li><li>Max, later</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12092026_2342.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12092026_2342.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
+<p><em>Created: 2026-12-09 23:42 EST</em></p>
+<p><strong>Bottom line:</strong> <strong>The cited answer is back off the public site, and the M2 gate is still far away.</strong> The 22:53 push deployed the answer by mistake (ISSUE-020). Max rolled the site back to search only at 04:01 UTC and turned deploys off, and SPEC-019 (<code>add75fa</code>) now keeps the answer off every deployed build with a <code>SHOW_ANSWER</code> switch. On M2, the evidence fix (SPEC-018, <code>ac71f24</code>) didn't help: its one live run answered 1 of 10. A diagnosis then found that the evidence already holds 33 of the 35 held-back words, so the model cites the wrong sentence. SPEC-020 (<code>09f3691</code>) tells the retry where each word is, and no live run has tested it yet. The tracker is AMBER at 58.9% (33 of 56 points, 18 of 30 tasks, 2 of 6 gates). This status describes <code>09f3691</code>.</p>
 <p><img src="00_IMAGES/milestones_12092026.png" alt="Vertical milestone line, 58.9% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 18%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%." /></p>
-<p><em>Figure 1. The pointer marks M2, the milestone being built. It is set explicitly, but it falls where the tracker's own pointer would. M2 shows 2 of 11 points because only T-020 is done; T-021 and T-022 are in review and count 0 until Max's done decision. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> as refreshed at 22:29 on 2026-12-09.</em></p>
+<p><em>Figure 1. The pointer marks M2, the milestone being built. Points haven't changed since the 2026-12-09 22:30 status, so this figure reuses its image. M2 shows 2 of 11 points: T-020 is done, while T-021, T-022 and T-023 count 0 until Max's done decisions. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> as refreshed at 23:43 on 2026-12-09.</em></p>
 <p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-09.</p>
 <table>
 <thead>
@@ -120,7 +120,7 @@ overflow-wrap:anywhere}
 <th>Module</th>
 <th>Goal</th>
 <th>Exit gate</th>
-<th>State (2026-12-09)</th>
+<th>State (2026-12-09 23:42)</th>
 </tr>
 </thead>
 <tbody>
@@ -134,13 +134,13 @@ overflow-wrap:anywhere}
 <td><strong>M1 Live search</strong></td>
 <td>Search, cards, highlights, criteria, table and diagnostics, published with metrics off (T-010 to T-016, T-018, T-024)</td>
 <td>Search threshold in SPEC-001 §6 (at least 8 of 10 questions with a relevant paper in the top 5), and AC3 to AC6 and AC8 to AC10 with metrics off (SPEC-011 D1). Then Max decides on the first public release</td>
-<td>Signed off 2026-12-04 (Max, GATE-M1). Search 9 of 10. Released 2026-12-06 (DECISION-RELEASE-1-20261206). Complete with search only (SPEC-013 D2)</td>
+<td>Signed off 2026-12-04 (Max, GATE-M1). Search 9 of 10. Released 2026-12-06 (DECISION-RELEASE-1-20261206). The live site is the search-only <code>a17043b</code> build, redeployed 2026-12-10 04:01 UTC</td>
 </tr>
 <tr>
 <td><strong>M2 Cited answer</strong></td>
 <td>WebLLM model test, graph, checks and LangSmith evals (T-020 to T-023)</td>
 <td>Every answer shown passes all the checks, at least 7 of 10 questions get an answer, and Max finds no unsupported claims (SPEC-001 §6). The 7 of 10 must hold on two live runs (DECISION-ISSUE019-FIX-20261209). AC11 to AC14</td>
-<td><strong>In progress. T-020 done (SPEC-014). T-021 and T-022 in review. The live eval (T-023) is committed, and it now records the words grounding held back on (SPEC-017 D3). Gate not run: the best eval so far answered 4 of 10</strong></td>
+<td><strong>In progress. T-020 done. T-021, T-022 and T-023 built, waiting for Max. Gate not run: the best live run answered 4 of 10, the latest 1 of 10. The answer is switched off on the public site (SPEC-019)</strong></td>
 </tr>
 <tr>
 <td>M3 Better ranking and concepts</td>
@@ -163,11 +163,12 @@ overflow-wrap:anywhere}
 </tbody>
 </table>
 <p>A gate is a milestone's &quot;done when&quot; from SPEC-001 §7, as changed by SPEC-011 and SPEC-013. In <code>tasks.yaml</code>, a gate task carries it: <code>M0.G</code> to <code>M4.G</code>, and T-019 for the metrics gate. The project has no <code>reports/gates/</code> folder. A gate passes only when Max writes a <code>### GATE-M&lt;n&gt; signed off</code> line in <code>00_PROJECT_TRACKER/decisions.md</code>, and a failed gate stays open. The goals and gates are restated from SPEC-001 §6 and §7, SPEC-011, SPEC-013 and DECISION-ISSUE019-FIX-20261209. The State column is a snapshot; <code>decisions.md</code> is the source of truth.</p>
-<p><strong>Current module, M2:</strong> no gate run yet. Live answer eval runs so far (summaries in <code>eval/results/</code>, all committed by <code>0455109</code>):</p>
+<p><strong>Current module, M2:</strong> no gate run yet. All live answer eval runs so far (summaries in <code>eval/results/</code>, model Llama-3.2-3B-Instruct-q4f16_1-MLC):</p>
 <table>
 <thead>
 <tr>
 <th>Run (UTC)</th>
+<th>Code</th>
 <th>Answered</th>
 <th>Held back by grounding</th>
 <th>Other</th>
@@ -176,37 +177,64 @@ overflow-wrap:anywhere}
 <tbody>
 <tr>
 <td>12-09 19:30</td>
+<td>before <code>0290582</code></td>
 <td>3 of 10</td>
 <td>3</td>
 <td>2 no answer, 1 not enough evidence</td>
 </tr>
 <tr>
 <td>12-09 21:54</td>
+<td>before <code>440618a</code></td>
 <td>2 of 10</td>
 <td>4</td>
 <td>3 no answer, 1 not enough evidence</td>
 </tr>
 <tr>
 <td>12-09 22:49</td>
+<td>ISSUE-019 fix</td>
 <td>2 of 10</td>
 <td>7</td>
-<td>1 held back by citation</td>
+<td>1 citation</td>
 </tr>
 <tr>
 <td>12-09 23:18</td>
+<td>ISSUE-019 fix</td>
 <td>4 of 10</td>
 <td>6</td>
 <td>none</td>
 </tr>
 <tr>
 <td>12-10 01:37</td>
+<td>ISSUE-019 fix</td>
 <td>4 of 10</td>
 <td>6</td>
 <td>none</td>
 </tr>
+<tr>
+<td>12-10 03:39</td>
+<td><code>0455109</code> (missing words)</td>
+<td>3 of 10</td>
+<td>4</td>
+<td>2 citation, 1 search failed</td>
+</tr>
+<tr>
+<td>12-10 03:45</td>
+<td><code>0455109</code></td>
+<td>3 of 10</td>
+<td>6</td>
+<td>1 citation</td>
+</tr>
+<tr>
+<td>12-10 03:58</td>
+<td>SPEC-018 (<code>ac71f24</code>)</td>
+<td>1 of 10</td>
+<td>7</td>
+<td>1 citation, 1 search failed</td>
+</tr>
 </tbody>
 </table>
-<p>The ISSUE-019 fix (<code>440618a</code>) removed the unreadable drafts with JSON-schema decoding. Grounding is now the only thing holding answers back. A sixth run's full answers file (03:21 UTC) has no summary; full answers files are gitignored. SPEC-017 (proposed, committed in <code>0455109</code>) would loosen the grounding rule (D1). Max held D1, D2 and D4 back until the missing-word evidence is in (DECISION-PROVE-IT-FIRST-20261209). D3 is committed in <code>0455109</code>. It records the missing words for each held-back question in memory, and the summary leaves them out. The next live run is the evidence Max asked for.</p>
+<p>A run at 03:37 UTC stopped after one question when its page was lost (<code>failed:page_lost</code>); its summary is uncommitted. The &quot;Code&quot; column for the first five runs is the fix the run tested, as recorded in ISSUE-019.</p>
+<p>Each step of ISSUE-019 ruled out a cause. The 03:39 run's missing words showed that SPEC-017 D1 would free only one question, so Max held D1 and chose &quot;Diagnose first&quot; (DECISION-DIAGNOSE-FIRST-20261209). SPEC-018 then made the evidence cover the question's content words, and its run answered fewer questions. The diagnosis of that run (ISSUE-019 row 19) found 33 of the 35 held-back words in at least one evidence sentence. That rules selection out and rules in the step where each claim picks its citation. SPEC-020 changes the retry message, naming the sentence IDs that hold each missing word. The next live run, on <code>09f3691</code>, tests that.</p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="status-contents">Contents</h2>
 <ul>
@@ -221,21 +249,21 @@ overflow-wrap:anywhere}
 </ul>
 <p>&lt;!-- /toc --&gt;</p>
 <h2 id="status-status">Status</h2>
-<p><strong>Search is public with metrics off. The cited answer is built and on the page. Its live eval answers too few questions for the M2 gate.</strong></p>
+<p><strong>The public site is search-only again. The switch that keeps the answer off failed its first CI run, so deploys stay off. The cited answer is built but far from its gate.</strong></p>
 <ul>
 <li><strong>Tracker:</strong> AMBER, because T-019 is blocked.
 <ul>
 <li>58.9% of points (33 of 56) and 18 of 30 tasks done.</li>
-<li>2 tasks in review (T-021, T-022) and 1 blocked (T-019).</li>
+<li>3 tasks in progress or review (T-021, T-022, T-023) and 1 blocked (T-019).</li>
 <li>2 of 6 gates passed (M0, M1).</li>
 </ul>
 </li>
-<li><strong>Evidence:</strong> 0 DRIFT and 2 READY (T-021 and T-022, both in review and waiting for Max's done decision).</li>
+<li><strong>Evidence:</strong> 0 DRIFT and 3 READY (T-021, T-022, T-023). T-023's READY is false: it can't be done before the M2 gate runs.</li>
 <li><strong>Forecast:</strong> not reliable. It says 2026-12-09 because baseline v1 is only proposed and has no finish date.</li>
-<li><strong>This status describes:</strong> <code>0455109</code> (2026-12-09 22:32 EST). Max committed it during this sync, so the sync moved from <code>440618a</code> to it.
+<li><strong>This status describes:</strong> <code>09f3691</code> (2026-12-09 23:40 EST), pushed to <code>origin/main</code>.
 <ul>
-<li><code>main</code> is 8 commits ahead of <code>origin/main</code> (<code>1194ca1</code> to <code>0455109</code> are not pushed), so CI has not run on them. CI passed on the pushed head <code>a17043b</code> (run 48209810031).</li>
-<li><code>scripts/check_committed.sh 0455109</code> reports 1 failure in 1,049 unit tests, and 98 pytest tests passed with 3 skipped. See Tracker Problems to Fix, item 1: the failing test passes in the repository (11 of 11).</li>
+<li><code>scripts/check_committed.sh 09f3691</code>: unit tests 1,073 of 1,073, lint and typecheck clean, pytest 98 passed with 3 skipped.</li>
+<li>CI run 48473857266 on <code>09f3691</code> <strong>failed</strong>: python passed, and the web job failed at &quot;Browser tests&quot;. The deploy job was skipped. It is the first CI run of <code>add75fa</code> (SPEC-019's browser guard), because <code>add75fa</code> and <code>09f3691</code> were pushed together. 1 of 52 browser tests failed: <code>e2e/metrics-off.spec.ts:141</code> found &quot;Built with Llama&quot; on the deployed page (expected 0, received 1). The text comes from the privacy notice (<code>web/components/privacy-notice.tsx:21</code>), which ignores <code>SHOW_ANSWER</code>; the panel and the button were correctly absent. Per SPEC-019 D3 the code is wrong, not the test. Nothing was deployed.</li>
 </ul>
 </li>
 </ul>
@@ -246,18 +274,13 @@ overflow-wrap:anywhere}
 <li><strong>Inputs:</strong> live public PubMed (NCBI E-utilities) and NIH iCite, called from the visitor's browser and allowlisted in <code>web/lib/config.ts</code>.
 <ul>
 <li>Requests name the tool and carry no email or key (SPEC-004), and each has a 15 s limit (SPEC-005).</li>
-<li>The answer model, Llama-3.2-3B-Instruct-q4f16_1-MLC, loads from the hosts that SPEC-014 and SPEC-015 allow.</li>
+<li>The answer model, Llama-3.2-3B-Instruct-q4f16_1-MLC, loads from the hosts SPEC-014 and SPEC-015 allow, and only in test and eval builds until M2 passes (SPEC-019).</li>
 <li>Tests and fixtures are synthetic (SPEC-002 D7). No patient data.</li>
 </ul>
 </li>
-<li><strong>Outputs:</strong> a static Next.js site at https://datagodzilla.github.io/papergraph-lite/.
-<ul>
-<li>It has ranked article cards, study-type labels, a comparison table (cards only on phones), local diagnostics and a privacy notice. Metrics stay hidden (SPEC-011, SPEC-013 D4).</li>
-<li>M2 adds an opt-in cited answer. Later milestones add a MeSH-to-OMOP file (standard <code>concept_id</code> values), an <code>/admin</code> page and, in M5, metrics through a new approach.</li>
-</ul>
-</li>
-<li><strong>How it gets built:</strong> spec first, then failing tests, then code, in build mode. For M2, each plan task gets a fresh subagent and then a fresh reviewer (APPROVAL-M2-PLAN-20261208). One fixed LangGraph.js graph runs in the browser. WebLLM only writes the answer from the sentences chosen for it, and code checks every claim.</li>
-<li><strong>Who decides:</strong> Max accepts specs, approves plans, signs off every gate, labels gold data, decides releases and runs every git command. Agents never commit, push, deploy, lower a threshold or weaken a test.</li>
+<li><strong>Outputs:</strong> a static Next.js site at https://datagodzilla.github.io/papergraph-lite/, with ranked article cards, study-type labels, a comparison table (cards only on phones), local diagnostics and a privacy notice. Metrics stay hidden (SPEC-011, SPEC-013 D4) and so does the answer (SPEC-019). Later milestones add a MeSH-to-OMOP file (standard <code>concept_id</code> values), an <code>/admin</code> page and, in M5, metrics through a new approach.</li>
+<li><strong>How it gets built:</strong> spec first, then failing tests, then code, in build mode, with a fresh reviewer for each task. One fixed LangGraph.js graph runs in the browser. WebLLM only writes the answer from the sentences chosen for it, and code checks every claim.</li>
+<li><strong>Who decides:</strong> Max accepts specs, approves plans, signs off every gate, labels gold data, decides releases, runs every git command and controls deploys. Agents never commit, push, deploy, lower a threshold or weaken a test.</li>
 <li><strong>Who uses the result:</strong> visitors to the public demo, and Max's portfolio as a worked example of browser-side retrieval with checks.</li>
 <li><strong>Out of scope:</strong> clinical decisions, patient data, MIMIC or other credentialed data, storing or redistributing article text, and answers without retrieved evidence.</li>
 </ul>
@@ -272,39 +295,39 @@ overflow-wrap:anywhere}
 <tbody>
 <tr>
 <td>Public site</td>
-<td>Live at https://datagodzilla.github.io/papergraph-lite/ since 2026-12-07, with search only. Not re-checked from the sandbox in this sync. The M2 commits aren't pushed or deployed</td>
+<td>Search only, the <code>a17043b</code> build, redeployed 2026-12-10 04:01 UTC. None of its 9 JS chunks names the answer model (checked after the rollback). Deploys are off</td>
 </tr>
 <tr>
-<td>M1 release scope</td>
-<td>Signed off with metrics off: guards, PubMed client and parser, highlights, criteria and study type, results screen and table, diagnostics, privacy notice, scoring scripts, study types and readable missing titles</td>
+<td>Answer switch (SPEC-019)</td>
+<td><code>SHOW_ANSWER = false</code> in <code>web/lib/config.ts</code> (<code>add75fa</code>). Only the fake-model and answer-eval test builds turn it on. Its unit tests pass. In its first CI run (48473857266) the panel and the button were absent, but the privacy notice still says &quot;Built with Llama&quot; and names the model hosts, so the guard failed</td>
 </tr>
 <tr>
 <td>Answer model (T-020, done)</td>
-<td>Llama-3.2-3B-Instruct-q4f16_1-MLC, chosen by Max from a 4-model trial (ACCEPT-SPEC-014-20261209). The content security policy allows WebAssembly (SPEC-015)</td>
+<td>Llama-3.2-3B-Instruct-q4f16_1-MLC (ACCEPT-SPEC-014-20261209). WebAssembly allowed (SPEC-015)</td>
 </tr>
 <tr>
-<td>Answer checks (T-021, in review)</td>
-<td>Citation, grounding, number and output checks in <code>web/lib/answer/checks.ts</code>, with follow-ups for percent ranges (<code>7d40199</code>) and a minus sign glued to a percent (<code>22f1b7c</code>)</td>
+<td>Answer checks (T-021, review)</td>
+<td>Citation, grounding, number and output checks in <code>web/lib/answer/checks.ts</code>. Since <code>09f3691</code>, a grounding retry names the sentence IDs that hold each missing word (SPEC-020)</td>
 </tr>
 <tr>
-<td>Graph and answer panel (T-022, in review)</td>
-<td><code>runAnswer</code> (<code>2338c8f</code>) and the answer panel with a cited answer, one shared model and fixed messages (<code>bc2ecfd</code>, SPEC-016). Fixes from <code>6d94fcc</code>: the button wraps at 375 px, the privacy notice lists every model host, and a fake-model guard</td>
+<td>Graph, evidence and panel (T-022, review)</td>
+<td><code>runAnswer</code>, the answer panel and fixed messages. Since <code>ac71f24</code>, evidence selection first covers the question's content words (SPEC-018)</td>
 </tr>
 <tr>
-<td>Live answer eval (T-023 code)</td>
-<td><code>0290582</code>: per-question results and a committed summary, plus the LangSmith payload. JSON-schema decoding and retry fixes in <code>440618a</code>. Missing-word capture for grounding hold-backs in <code>0455109</code> (SPEC-017 D3). Best result so far is 4 of 10 answered</td>
+<td>Live answer eval (T-023, in progress)</td>
+<td>Per-question results, a committed summary, missing words for grounding hold-backs (SPEC-017 D3), and LangSmith upload when the key is exported (DECISION-LANGSMITH-UPLOADS-20261209). 8 complete runs, best 4 of 10</td>
 </tr>
 <tr>
 <td>Metric extraction</td>
-<td>Code and tests kept. Gate closed as not passed (0.897 / 0.603). Not shown to visitors (<code>SHOW_METRICS</code> is <code>false</code>)</td>
+<td>Code and tests kept. Gate closed as not passed (0.897 / 0.603). Hidden (<code>SHOW_METRICS</code> false)</td>
 </tr>
 <tr>
-<td>Fast checks on <code>0455109</code></td>
-<td>Unit tests: 1,048 of 1,049 in the clean copy (the one failure is explained in Tracker Problems to Fix, item 1). Pytest: 98 passed, 3 skipped. Lint and typecheck clean (no failure line from either)</td>
+<td>Fast checks on <code>09f3691</code></td>
+<td>Unit tests 1,073 of 1,073 (38 files), lint and typecheck clean, pytest 98 passed and 3 skipped</td>
 </tr>
 <tr>
 <td>Issue log</td>
-<td>19 entries in <code>00_LOGS/</code>: 6 resolved, 12 at <code>workaround</code>, 1 open (ISSUE-019)</td>
+<td>20 entries: 6 resolved, 13 at <code>workaround</code> (now including ISSUE-020), 1 open (ISSUE-019)</td>
 </tr>
 <tr>
 <td>Ranking model, OMOP file, admin, metrics</td>
@@ -314,37 +337,31 @@ overflow-wrap:anywhere}
 </table>
 <h2 id="status-how-far-weve-come">How Far We've Come</h2>
 <ul>
-<li><strong>Committed since the last status (2026-12-08 09:14, at <code>7d40199</code>):</strong> 12 commits, from <code>22f1b7c</code> to <code>0455109</code>.
+<li><strong>Committed since the last status (2026-12-09 22:30, at <code>0455109</code>):</strong> 5 commits, from <code>9b6ec1e</code> to <code>09f3691</code>.
 <ul>
-<li><code>22f1b7c</code>: the minus-before-percent fix (T-021).</li>
-<li><code>2338c8f</code>, <code>48b7554</code>: <code>runAnswer</code> (T-022, M2 Task 4) and the model trial through it (T-020).</li>
-<li><code>3608830</code>, <code>a17043b</code>: the 09:14 progress records, ISSUE-017 and refreshed tracker notes.</li>
-<li><code>1194ca1</code>, <code>5b044b2</code>, <code>64b39ef</code>: the model trial survives a lost page (ISSUE-017 workaround), 4-model results, the Llama-3.2-3B pin and the WebAssembly CSP change, and T-020 done.</li>
-<li><code>bc2ecfd</code>, <code>6d94fcc</code>: the answer panel (T-022, SPEC-016) and its fixes (ISSUE-018, resolved).</li>
-<li><code>0290582</code>, <code>440618a</code>: the live answer eval (T-023) and the ISSUE-019 fix.</li>
-<li><code>0455109</code>: SPEC-017 (proposed) and its D3 missing-word capture, three more eval summaries, and two decision rows.</li>
+<li><code>9b6ec1e</code>: the 22:30 progress records.</li>
+<li><code>32ad1dd</code>: SPEC-018 proposed from the diagnosis, and the <code>answers-guards</code> test fixed to work without <code>.git</code>, so <code>make check-committed</code> passes again.</li>
+<li><code>ac71f24</code>: SPEC-018, evidence that covers the question's content words.</li>
+<li><code>add75fa</code>: SPEC-019, the <code>SHOW_ANSWER</code> switch, with ISSUE-020 and the CI guard.</li>
+<li><code>09f3691</code>: SPEC-020, a grounding retry that names where each missing word is.</li>
 </ul>
 </li>
+<li><strong>Live site:</strong> the 03:56 UTC deploy of <code>9b6ec1e</code> put the opt-in answer on the public site. Max re-ran CI run 48209810031 (<code>a17043b</code>), which redeployed search only at 04:01 UTC, then set <code>PAGES_ENABLED</code> to false (ISSUE-020).</li>
 <li><strong>Gates:</strong> none passed or run.</li>
-<li><strong>Decisions committed since the last status:</strong>
-<ul>
-<li>ACCEPT-SPEC-014-20261209 (the model), ACCEPT-SPEC-015-20261209 (WebAssembly in the CSP) and ACCEPT-SPEC-016-20261209 (the &quot;not enough evidence&quot; message).</li>
-<li>DECISION-ISSUE019-FIX-20261209: JSON-schema decoding, a prompt and retry fix, and the 7 of 10 threshold must hold on two runs.</li>
-<li>DECISION-LANGSMITH-UPLOADS-20261209 (LangSmith uploads approved) and DECISION-PROVE-IT-FIRST-20261209 (SPEC-017 D1 held until the missing words are in).</li>
-<li>DECISION-PARK-T019-20261208 and DECISION-MAX-ANSWER-TOKENS-20261208.</li>
-</ul>
-</li>
+<li><strong>Decisions since the last status:</strong> DECISION-DIAGNOSE-FIRST-20261209 (SPEC-017 D1 held, diagnose first), ACCEPT-SPEC-018-20261209, ACCEPT-SPEC-019-20261209 and ACCEPT-SPEC-020-20261209.</li>
+<li><strong>Tracker:</strong> T-023 moved to in progress with evidence <code>0290582</code>, <code>440618a</code> and <code>0455109</code>, and T-022's note refreshed. Both are Max's choices from the 23:45 fix-it round.</li>
 </ul>
 <h2 id="status-what-isnt-built-yet">What Isn't Built Yet</h2>
 <ul>
 <li><strong>M2 (T-021 to T-023, M2.G):</strong>
 <ul>
-<li>Max runs the live eval once on <code>0455109</code>, reads the missing words, and then decides SPEC-017 D1 or records that the gate is not met.</li>
-<li>The M2 gate needs two live runs at 7 of 10 or better, and Max's review of every shown answer.</li>
-<li>The final whole-branch review of M2 is still owed.</li>
+<li>A live eval run on <code>09f3691</code> to measure SPEC-020.</li>
+<li>Two gate runs at 7 of 10 or better, then Max's review of every shown answer.</li>
+<li>The final whole-branch review of M2, then Max's done decisions on T-021 to T-023.</li>
+<li>Turning the answer on (<code>SHOW_ANSWER</code> true) needs a decision row naming both passing gate runs and Max's review (SPEC-019 D1).</li>
 </ul>
 </li>
-<li><strong>M5 (T-019):</strong> waits for a new approach spec, after M4 in phase order (DECISION-PARK-T019-20261208).</li>
+<li><strong>M5 (T-019):</strong> waits for a new approach spec, after M4 (DECISION-PARK-T019-20261208).</li>
 <li><strong>M3 and M4:</strong> MedCPT, the OMOP file (T-031 needs Max's licence decision) and <code>/admin</code>.</li>
 <li><strong>Carried over:</strong>
 <ul>
@@ -357,30 +374,30 @@ overflow-wrap:anywhere}
 </ul>
 <h2 id="status-tracker-problems-to-fix">Tracker Problems to Fix</h2>
 <ol>
-<li><strong><code>check_committed.sh</code> fails on a correct commit.</strong> <code>tests/evals/answers-guards.test.ts</code> (&quot;ignores a full answers file&quot;) runs <code>git check-ignore</code>. The script tests a <code>git archive</code> copy with no <code>.git</code> folder, so git exits 128 and the test fails. The same test passes in the repository (11 of 11), and the committed <code>.gitignore</code> has the rule. Until the test or the script is fixed, Max's pre-push check will fail on every commit, because it uses <code>make check-committed</code>. The same failure shows on <code>440618a</code> and <code>0455109</code>. The M2 session owns the test and has been told. <code>scripts/check_committed.sh</code> is off limits to agents.</li>
-<li><strong>READY, T-021 and T-022:</strong> both are in review with their evidence holding, and they wait for Max's done decision. The final M2 whole-branch review is still listed in both notes.</li>
-<li><strong>STALE NOTE, T-022:</strong> <code>next_action</code> still lists the two pre-deploy minors (CDN host in the privacy notice, fake-model guard), and <code>6d94fcc</code> fixed both.</li>
-<li><strong>STALE NOTE, T-023:</strong> status <code>todo</code> with no evidence, but its eval code is committed (<code>0290582</code>, <code>440618a</code>, <code>0455109</code>) and has run 5 times. It should be <code>in_progress</code> with that evidence.</li>
-<li><strong>Unpushed commits:</strong> 8 commits after <code>a17043b</code> (<code>1194ca1</code> to <code>0455109</code>) aren't on <code>origin/main</code>, so CI hasn't checked them.</li>
+<li><strong>READY, T-021 and T-022:</strong> in review with their evidence holding. Both wait for the final M2 whole-branch review and Max's done decision.</li>
+<li><strong>False READY, T-023:</strong> in progress, and its three commits exist, so the tracker calls it READY. It can't be done before the M2 gate runs.</li>
+<li><strong>CI fails on <code>09f3691</code>, and deploys are off:</strong> run 48473857266 failed at &quot;Browser tests&quot;. <code>PAGES_ENABLED</code> stays false: Max chose to turn deploys back on only after CI passes, and it hasn't. The failing guard is caused by the privacy notice's model paragraph, which must show only when the answer is on (SPEC-019 D3). The M2 session fixes it test-first.</li>
+<li><strong>STALE NOTE, SPEC-017:</strong> still &quot;proposed&quot; with D1, D2 and D4 held. The diagnosis moved the work to SPEC-018 and SPEC-020, and D3 is built. The spec needs Max's closing decision: accept D3 alone, withdraw D1, or keep holding it.</li>
+<li><strong>Inert answer code in the public bundle:</strong> with <code>SHOW_ANSWER</code> false, nothing renders or loads the answer, but its code still ships in the JS. The SPEC-019 review parked it as Minor 4.</li>
 <li><strong>The forecast isn't meaningful:</strong> baseline v1 is <code>proposed</code> and has no finish date.</li>
 </ol>
 <h2 id="status-known-limits">Known Limits</h2>
 <ul>
-<li><strong>The answer rate is too low for the gate:</strong> 2 to 4 of 10. Runs at temperature 0 still differ on some questions, which is why the gate needs two runs.</li>
-<li><strong>Answer quality isn't judged yet:</strong> no shown answer has been reviewed by Max. The &quot;no unsupported claims&quot; part of the gate is still open.</li>
-<li><strong>Browser runs happen only on Max's Mac:</strong> the model trial and the live eval need a real browser with WebGPU, so their results come only from Max's terminal.</li>
-<li><strong>Not checked in this sync:</strong> the live site, and CI for the 8 unpushed commits. Node in the sandbox can't reach PubMed.</li>
+<li><strong>The answer rate is low and noisy:</strong> 1 to 4 of 10 across eight runs at temperature 0. One run per change can't separate a fix from run-to-run noise.</li>
+<li><strong>Search failures happen during live runs:</strong> 2 of the last 3 complete runs had one <code>search_failed</code>, and one run lost its page. Both count against the gate.</li>
+<li><strong>Answer quality isn't judged yet:</strong> Max hasn't reviewed any shown answer.</li>
+<li><strong>Browser runs happen only on Max's Mac:</strong> the live eval and the browser tests need a real browser, so local results come from Max's terminal and CI.</li>
 <li><strong>Search score:</strong> it covers 10 questions and one day's PubMed results, and live results change.</li>
 <li><strong>Metrics:</strong> the metric rules failed on three fresh sets. A return needs a new approach and a fresh set (SPEC-013 D5).</li>
-<li><strong>Issue log:</strong> 12 of the 19 entries are still at <code>workaround</code>.</li>
+<li><strong>Issue log:</strong> 13 of the 20 entries are still at <code>workaround</code>.</li>
 </ul>
 <h2 id="status-next-steps">Next Steps</h2>
 <ol>
-<li><strong>M2 session:</strong> fix the <code>answers-guards</code> test so it passes in <code>check_committed.sh</code>'s copy (item 1 above).</li>
-<li><strong>Max:</strong> commit this sync's records, then push, so CI runs on the 8 unpushed commits. Until item 1 is fixed, <code>make check-committed</code> fails on that one test, so check CI's result after the push.</li>
-<li><strong>Max:</strong> run the live answer eval once on <code>0455109</code>, read the missing words, then decide SPEC-017 D1 or record that the M2 gate is not met.</li>
-<li><strong>Project-tracker agent:</strong> with Max's go-ahead, set T-023 to <code>in_progress</code> with <code>0290582</code>, <code>440618a</code> and <code>0455109</code> as evidence, and refresh the stale note on T-022.</li>
-<li><strong>Max, later:</strong> the T-021 and T-022 done decisions after the final M2 review, and the M5 approach spec after M4.</li>
+<li><strong>M2 session:</strong> show the privacy notice's model paragraph only when <code>answerShown()</code> is true, test-first. <strong>Max</strong> commits and pushes, and keeps <code>PAGES_ENABLED</code> false until CI is green, then turns it back on.</li>
+<li><strong>Max:</strong> run the live answer eval on <code>09f3691</code> to measure SPEC-020, and export the (rotated) LangSmith key for that run.</li>
+<li><strong>Max, with the M2 session:</strong> decide SPEC-017's status (D3 built; D1, D2 and D4 held).</li>
+<li><strong>Max:</strong> commit this sync's records, including the T-023 and T-022 tracker changes.</li>
+<li><strong>Max, later:</strong> the T-021 to T-023 done decisions after the final M2 review, and the M5 approach spec after M4.</li>
 </ol>
 </article></section><section role="tabpanel" id="tab-documentation" aria-labelledby="btn-documentation" hidden><p class="meta">Source: <a href="../00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md" target="_blank" rel="noopener"><code>00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md</code></a></p><article class="doc"><h1 id="doc-papergraph-lite-documentation">PaperGraph Lite documentation</h1>
 <p><em>Created: 2026-12-01</em></p>
@@ -389,11 +406,13 @@ overflow-wrap:anywhere}
 metrics off. M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the
 site on 2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate closed as not passed
 (SPEC-013) and moved to M5 &quot;Metrics (new approach)&quot;, so metrics stay off. M2 (cited answer in the browser) has its
-model, Llama-3.2-3B (SPEC-014), and the answer panel, live answer eval and a first ISSUE-019 fix are committed.
-The eval answers 2 to 4 of 10 questions against the gate's 7 of 10 on two runs, because the grounding check holds
-most answers back; Max chose to record the missing words before deciding the rule, and the eval records them from
-<code>0455109</code> (SPEC-017 D3; D1, the looser rule, is held). The tracker is at 58.9% (33 of 56 points, 2 of 6 gates). See
-<a href="PROJECT_STATUS_12092026.md"><code>PROJECT_STATUS_12092026.md</code></a>.</p>
+model, Llama-3.2-3B (SPEC-014), and the answer panel and live answer eval are built. The eval answers 1 to 4 of 10
+questions against the gate's 7 of 10 on two runs. A diagnosis found the evidence holds almost every word the
+grounding check misses, so the model cites the wrong sentence; SPEC-020 (<code>09f3691</code>) makes the retry name the right
+ones. A push on 2026-12-09 deployed the answer by mistake (ISSUE-020); Max rolled the site back to search only, and
+<code>SHOW_ANSWER</code> (SPEC-019) now keeps the answer off until M2 passes. The tracker is at 58.9% (33 of 56 points, 2 of 6
+gates). See
+<a href="PROJECT_STATUS_12092026_2342.md"><code>PROJECT_STATUS_12092026_2342.md</code></a>.</p>
 <p><img src="00_IMAGES/milestones_12092026.png" alt="Vertical milestone line, 58.9% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 18%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%." /></p>
 <h2 id="doc-concepts-one-feynman-paragraph-per-learning-goal-in-the-owners-words">Concepts (one Feynman paragraph per learning goal, in the owner's words)</h2>
 <h2 id="doc-architecture">Architecture</h2>
@@ -408,17 +427,17 @@ limits (<code>web/lib/config.ts</code>, <code>web/lib/net.ts</code>) and CI.</p>
 ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</code>.</p>
 </article></section><section role="tabpanel" id="tab-tracker" aria-labelledby="btn-tracker" hidden><p class="meta"><a href="../00_PROJECT_TRACKER/dashboard.html" target="_blank" rel="noopener">Open Project tracker in a new tab</a></p><iframe title="Project tracker" data-src="../00_PROJECT_TRACKER/dashboard.html"></iframe></section><section role="tabpanel" id="tab-etl" aria-labelledby="btn-etl" hidden><div class="subnav"><a href="#etl-log">Installation log</a><a href="#etl-guide">Architecture guide</a></div><div id="etl-log"><p class="meta">Source: <a href="../00_ETL/ETL_INSTALLATION_LOG_12012026.md" target="_blank" rel="noopener"><code>00_ETL/ETL_INSTALLATION_LOG_12012026.md</code></a></p><article class="doc"><h1 id="log-papergraph-lite-build-and-installation-log">PaperGraph Lite: Build and Installation Log</h1>
 <p><em>Created: 2026-12-01 20:15 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>M2 has its browser model and a built cited answer, and the M2 gate is next.</strong> Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC from the 4-model trial (ACCEPT-SPEC-014-20261209), so T-020 is done (<code>64b39ef</code>). <code>runAnswer</code> (<code>2338c8f</code>) and the answer panel (<code>bc2ecfd</code>, <code>6d94fcc</code>) are built, and T-022 has joined T-021 in review. The live answer eval (T-023; <code>0290582</code>, <code>440618a</code>, <code>0455109</code>) has run five times and answered 2 to 4 of 10 questions, against a gate of at least 7 of 10 on two runs (DECISION-ISSUE019-FIX-20261209). The tracker (refresh 2026-12-09 22:29 EST) is AMBER at 58.9% (33 of 56 points): 18 of 30 tasks done, 2 in review (T-021, T-022), 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). It still shows T-023 as to do, which is stale. This log is synced to HEAD <code>0455109</code> (2026-12-09 22:32 EST), which Max committed. Only <code>a17043b</code> and earlier are pushed, so <code>main</code> is 8 commits ahead of <code>origin/main</code> and CI hasn't run on <code>22f1b7c</code> to <code>0455109</code>. The fast checks on exactly <code>0455109</code> pass except one false failure: unit tests 1,048 of 1,049, typecheck and lint clean, pytest 98 passed and 3 skipped. The failing test, <code>answers-guards.test.ts</code>, calls <code>git check-ignore</code> in a copy with no <code>.git</code>, and it passes in the repository.</p>
+<p><strong>Bottom line:</strong> <strong>M2's cited answer is built but kept off the public site, and CI on HEAD is red.</strong> When Max pushed <code>1194ca1</code> to <code>9b6ec1e</code>, CI run 48467822263 deployed the opt-in answer at 03:56:02 UTC on 2026-12-10, before the M2 gate (ISSUE-020). Max rolled the site back to the search-only <code>a17043b</code> (deployed 04:01:39 UTC) and set <code>PAGES_ENABLED</code> to false, and <code>add75fa</code> adds the <code>SHOW_ANSWER</code> switch, off, so the answer stays off until M2 (SPEC-019). CI run 48473857266 on <code>09f3691</code> failed at &quot;Browser tests&quot;, the first CI run of the browser guard that <code>add75fa</code> adds. One of 52 browser tests failed: the privacy notice still says &quot;Built with Llama&quot;, because it ignores <code>SHOW_ANSWER</code> (SPEC-019 AC3). The live answer eval has now completed eight runs and answered 1 to 4 of 10 questions, against the gate's 7 of 10 on two runs. SPEC-018 (<code>ac71f24</code>) answered 1 of 10 on its one run, and the diagnosis found 33 of the 35 held-back words in the evidence, so SPEC-020 (<code>09f3691</code>) targets the claim-to-citation step. The tracker (refresh 2026-12-09 23:43 EST) is AMBER at 58.9% (33 of 56 points): 18 of 30 tasks done, 3 in progress or review (T-021 and T-022 in review, T-023 in progress), 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). This log is synced to HEAD <code>09f3691</code> (2026-12-09 23:40 EST), which Max committed and pushed. <code>scripts/check_committed.sh</code> passes on <code>09f3691</code>: unit tests 1,073 (38 files), pytest 98 passed and 3 skipped.</p>
 <p>Three steps come next:</p>
 <ol>
-<li>The M2 session fixes the answers-guards false failure.</li>
-<li>Max commits this sync, pushes the 8 commits and checks CI.</li>
-<li>Max runs the live eval once on <code>0455109</code>, reads the words grounding held back on, then decides SPEC-017 D1 or records the gate miss.</li>
+<li>The M2 session fixes the privacy notice test-first, so it follows <code>SHOW_ANSWER</code> and the failing browser test from CI run 48473857266 passes. Once CI is green, Max turns <code>PAGES_ENABLED</code> back on.</li>
+<li>Max runs the live answer eval on <code>09f3691</code> to measure SPEC-020, with the rotated LangSmith key exported.</li>
+<li>Max decides SPEC-017's status.</li>
 </ol>
 <p>The first public release decision is now recorded (DECISION-RELEASE-1-20261206).</p>
 <p>The milestone line shows where the build stands:</p>
 <p><img src="../00_ETL/00_IMAGES/milestones_12092026.png" alt="Vertical milestone line, 58.9% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 18%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%." /></p>
-<p><em>The pointer is at M2 Cited answer, the current module. Overall progress is 58.9% (33 of 56 points). M0 is 100% (9 of 9 points) and M1 is 100% (22 of 22). M2 is 2 of 11 (18%): T-020 is done, T-021 and T-022 are in review, and T-023 and the M2 gate are to do in the tracker. M3 is 0 of 7 and M4 0 of 5. &quot;M5 Metrics&quot; is the phase &quot;Metrics (new approach)&quot;, shortened for the figure, at 0 of 2. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code>, as of the tracker refresh on 2026-12-09 at 22:29 EST.</em></p>
+<p><em>The pointer is at M2 Cited answer, the current module. Overall progress is 58.9% (33 of 56 points). M0 is 100% (9 of 9 points) and M1 is 100% (22 of 22). M2 is 2 of 11 (18%): T-020 is done, T-021 and T-022 are in review, T-023 is in progress, and the M2 gate is to do. M3 is 0 of 7 and M4 0 of 5. &quot;M5 Metrics&quot; is the phase &quot;Metrics (new approach)&quot;, shortened for the figure, at 0 of 2. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code>, as of the tracker refresh on 2026-12-09 at 23:43 EST; the numbers haven't changed since the figure was drawn.</em></p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="log-contents">Contents</h2>
 <ul>
@@ -606,7 +625,8 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 </tr>
 </tbody>
 </table>
-<p>The site has no keys and no <code>.env</code> file. CI reads one repository variable, <code>PAGES_ENABLED</code>, which kept deployment off until Max set it to <code>true</code>, and builds with <code>NEXT_PUBLIC_BASE_PATH=/papergraph-lite</code>. <strong>Deployment is on:</strong> on 2026-12-06 Max set the Pages source to GitHub Actions and <code>PAGES_ENABLED=true</code> in GitHub's repository settings.</p>
+<p>The site has no keys and no <code>.env</code> file. CI reads one repository variable, <code>PAGES_ENABLED</code>, which kept deployment off until Max set it to <code>true</code>, and builds with <code>NEXT_PUBLIC_BASE_PATH=/papergraph-lite</code>. (Superseded by the 2026-12-10 change below) <strong>Deployment is on:</strong> on 2026-12-06 Max set the Pages source to GitHub Actions and <code>PAGES_ENABLED=true</code> in GitHub's repository settings.</p>
+<p><strong>Deployment is off again.</strong> On 2026-12-10 at about 04:02 UTC, after the ISSUE-020 rollback, Max set the repository variable <code>PAGES_ENABLED</code> to false. It stays off until CI is green on the fix for the browser test that failed in run 48473857266.</p>
 <p>SPEC-011 adds <code>SHOW_METRICS = false</code> to <a href="../web/lib/config.ts">web/lib/config.ts</a>, so the published site shows no metrics. A test-only build flag, <code>NEXT_PUBLIC_TEST_SHOW_METRICS=1</code>, turns metrics on for the metrics-on test build and nowhere else.</p>
 <p>The Makefile gains <code>check-committed</code> (<code>scripts/check_committed.sh</code>, commit <code>8b74647</code>). It runs lint, typecheck and unit tests on <code>git archive HEAD</code>, so it checks exactly what's committed, but it doesn't run the production build or the browser tests. Commit <code>cf2e90e</code> made it run pytest too and list every uncommitted file.</p>
 <p>Since <code>6208fdb</code>, <code>web/package.json</code> gains three scripts:</p>
@@ -672,6 +692,7 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 </tbody>
 </table>
 <p>In the same range, <a href="../.github/workflows/ci.yml">ci.yml</a> gains one step, &quot;Build the fake-model test site&quot; (<code>npm run build:fake-model</code>), and only <code>e2e/answer.spec.ts</code> uses it. Two Playwright configs are new, <code>web/playwright.model-trial.config.ts</code> and <code>web/playwright.answers-live.config.ts</code>, and both run on Max's Mac in a browser with WebGPU. Three environment variable names are new: <code>NEXT_PUBLIC_TEST_FAKE_MODEL</code> (test build only), <code>NEXT_PUBLIC_ANSWER_EVAL_HOOK</code> (eval build only, from <code>0455109</code>) and <code>LANGSMITH_API_KEY</code>. Only <code>web/scripts/eval-upload.ts</code> reads <code>LANGSMITH_API_KEY</code>, from the environment; it is never a <code>NEXT_PUBLIC_*</code> name, the upload is skipped when no key is set, and <code>web/.env.langsmith</code> is gitignored. <code>.gitignore</code> also ignores the full answer files <code>eval/results/answers-*.json</code>, keeping their summaries, and <code>/web/out-answers-eval/</code> (<code>0455109</code>).</p>
+<p>From <code>0455109</code> to <code>09f3691</code>, no package, Makefile target or <a href="../.github/workflows/ci.yml">ci.yml</a> step changed. SPEC-019 (<code>add75fa</code>) adds <code>SHOW_ANSWER = false</code> to <a href="../web/lib/config.ts">web/lib/config.ts</a>, so the public build shows no answer until M2. One environment variable name is new, the test-only build flag <code>NEXT_PUBLIC_TEST_SHOW_ANSWER</code>, and only <code>web/scripts/build-fake-model.mjs</code> and <code>web/scripts/build-answers-eval.mjs</code> set it (SPEC-019 D2, D4). <code>web/playwright.answers-live.config.ts</code> changed with it.</p>
 <p>The metric scoring in this round used the same sandbox workaround. The tsx CLI fails with EPERM, so the scripts ran with <code>node --import tsx</code> from <code>web/</code>, and the PubMed records were fetched with curl and scored offline with <code>--records-xml</code>.</p>
 <p>The repository is licensed under Apache-2.0, with a <code>NOTICE</code> file (DECISION-LICENCE-20261201, commit <code>6fbe7f5</code>).</p>
 <h2 id="log-project-data-requirements">Project Data Requirements</h2>
@@ -1091,7 +1112,22 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 <p><code>440618a</code> (2026-12-09 19:30 EST, T-022, T-023): the ISSUE-019 fix, with JSON-schema decoding (<code>response_format</code>), grounded wording and previous claims on retry, and retry reasons in diagnostics (DECISION-ISSUE019-FIX-20261209). Claude Code (M2 session), committed by Max.</p>
 </li>
 <li>
-<p><code>0455109</code> (2026-12-09 22:32 EST, T-023): the live eval records the words grounding held back on (SPEC-017 D3; SPEC-017 is proposed), with 3 more answer summaries and the decisions DECISION-LANGSMITH-UPLOADS-20261209 and DECISION-PROVE-IT-FIRST-20261209. Claude Code (M2 session), committed by Max. This is the current HEAD.</p>
+<p><code>0455109</code> (2026-12-09 22:32 EST, T-023): the live eval records the words grounding held back on (SPEC-017 D3; SPEC-017 is proposed), with 3 more answer summaries and the decisions DECISION-LANGSMITH-UPLOADS-20261209 and DECISION-PROVE-IT-FIRST-20261209. Claude Code (M2 session), committed by Max.</p>
+</li>
+<li>
+<p><code>32ad1dd</code> (2026-12-09 22:51 EST, T-023): proposes SPEC-018 from the ISSUE-019 evidence diagnosis, and <code>tests/evals/answers-guards.test.ts</code> now works without <code>.git</code>, so <code>scripts/check_committed.sh</code> passes again. It also commits the 03:39Z answer summary. Claude Code (M2 session), committed by Max.</p>
+</li>
+<li>
+<p><code>9b6ec1e</code> (2026-12-09 22:52 EST): progress sync of 2026-12-09 22:30 (status, README, documentation, ETL log with marker <code>0455109</code>, hub, matrix, tracker refresh). A record, committed by Max.</p>
+</li>
+<li>
+<p><code>ac71f24</code> (2026-12-09 22:58 EST, SPEC-018, T-022): evidence selection first covers the question's content words (ISSUE-019). Claude Code (M2 session), committed by Max.</p>
+</li>
+<li>
+<p><code>add75fa</code> (2026-12-09 23:05 EST, SPEC-019, T-022): the <code>SHOW_ANSWER</code> switch, set to false, keeps the answer off the public site until M2; the test builds turn it on, and a browser guard in <code>e2e/metrics-off.spec.ts</code> checks it (ISSUE-020). Claude Code (M2 session), committed by Max.</p>
+</li>
+<li>
+<p><code>09f3691</code> (2026-12-09 23:40 EST, SPEC-020, T-021): a grounding retry names the sentence IDs that hold each missing word (ISSUE-019). It also commits the 03:45Z and 03:58Z answer summaries. Claude Code (M2 session), committed by Max. This is the current HEAD.</p>
 </li>
 </ul>
 <p><strong>Steps run in Max's terminal.</strong> Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) is now done; see below.</p>
@@ -1132,11 +1168,20 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 </ol>
 <p>After the 09:14 sync, Max ran these steps on 2026-12-08 and 2026-12-09:</p>
 <ol>
-<li>Committed all 13 commits from <code>22f1b7c</code> to <code>0455109</code>, and pushed only through <code>a17043b</code>.</li>
+<li>Committed all 13 commits from <code>22f1b7c</code> to <code>0455109</code>, and pushed only through <code>a17043b</code>. (Superseded: Max pushed <code>1194ca1</code> to <code>9b6ec1e</code> on 2026-12-09; see the steps after the 22:30 sync below.)</li>
 <li>Ran the model trial (the Playwright model-trial config) in a browser with WebGPU on Max's Mac, because it can't run in the sandbox.</li>
 <li>Chose Llama-3.2-3B-Instruct-q4f16_1-MLC from the 4-model trial (ACCEPT-SPEC-014-20261209, from <code>eval/results/model-trial-2026-12-09T13-01-05Z.json</code>), and accepted SPEC-015 (CSP <code>script-src</code> allows <code>'wasm-unsafe-eval'</code> for the answer model) and SPEC-016 (the &quot;Not enough evidence in these abstracts to answer.&quot; message).</li>
 <li>Ran the live answer eval five times on Max's Mac (see M2). <code>npm run eval:answers</code> exists, but the exact commands aren't recorded.</li>
 <li>Recorded DECISION-ISSUE019-FIX-20261209 (the M2 gate's 7 of 10 must hold on two live runs), DECISION-LANGSMITH-UPLOADS-20261209 (LangSmith uploads approved) and DECISION-PROVE-IT-FIRST-20261209 (SPEC-017 D1, D2 and D4 held until the missing-word evidence is in; D3 built on its own).</li>
+</ol>
+<p>After the 2026-12-09 22:30 sync, Max ran these steps on 2026-12-09 and 2026-12-10:</p>
+<ol>
+<li>Committed <code>32ad1dd</code> to <code>09f3691</code>, and pushed <code>1194ca1</code> to <code>9b6ec1e</code> (10 commits) at about 22:53 EST. CI run 48467822263 passed <code>python</code>, <code>web</code> and <code>deploy</code>, and the deploy published the opt-in answer at 03:56:02 UTC (ISSUE-020).</li>
+<li>Rolled the site back by re-running CI run 48209810031 (<code>a17043b</code>, search-only). <code>PAGES_ENABLED</code> had been turned off too early, so the first attempt's deploy would have skipped; Max turned it back on, the re-run deployed at 04:01:39 UTC, and then Max set <code>PAGES_ENABLED</code> to false. Afterwards none of the 9 JS chunks on the live site names the answer model. A third attempt of 48209810031 skipped its deploy, which is harmless.</li>
+<li>Pushed <code>ac71f24</code> to <code>09f3691</code> (3 commits). CI run 48473857266 on <code>09f3691</code>: <code>python</code> passed, <code>web</code> failed at &quot;Browser tests&quot; and <code>deploy</code> was skipped. 1 of 52 browser tests failed, <code>e2e/metrics-off.spec.ts:141</code> (SPEC-019 AC3): the privacy notice still shows &quot;Built with Llama&quot;.</li>
+<li>Ran the live answer eval four more times on Max's Mac with the answers-eval build, at 03:37, 03:39, 03:45 and 03:58 UTC on 2026-12-10 (see M2). The LangSmith upload was skipped because the key wasn't exported.</li>
+<li>Recorded DECISION-DIAGNOSE-FIRST-20261209 (SPEC-017 D1 held; diagnose first, relayed from the M0/M1 session at about 22:50 EST), and accepted SPEC-018 (ACCEPT-SPEC-018-20261209, about 22:51 EST), SPEC-019 (ACCEPT-SPEC-019-20261209, about 23:00 EST) and SPEC-020 (ACCEPT-SPEC-020-20261209). SPEC-017 stays proposed.</li>
+<li>Set T-023 to in progress (evidence <code>0290582</code>, <code>440618a</code>, <code>0455109</code>; actual start 2026-12-09), with T-022's <code>next_action</code> refreshed. Both edits are uncommitted in <code>tasks.yaml</code> until this sync is committed.</li>
 </ol>
 <p><strong>Data loaded.</strong> None into a database. The gold set counts are under <a href="#log-project-data-requirements">Project Data Requirements</a>.</p>
 <p><strong>Gate status and evidence.</strong> The search threshold <strong>passed</strong>, 9 of 10 (target at least 8 of 10). The metric gate <strong>failed</strong> on the frozen SPEC-010 test set, and SPEC-011 moved metrics to the M1-metrics gate (T-019). <strong>Max signed off M1.G on 2026-12-04 at 09:41 EST</strong> (&quot;Sign off after the push&quot;), on the gate in SPEC-011 D1: the search threshold plus AC3 to AC6 and AC8 to AC10, with metrics off. Max accepted T-013 &quot;Done as built&quot; in the same round.</p>
@@ -1216,12 +1261,22 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 <li>T-020 is done (<code>64b39ef</code>): Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC from the 4-model trial (ACCEPT-SPEC-014-20261209), pinned in <code>5b044b2</code>.</li>
 <li>The tracker (refresh 2026-12-09 22:29 EST; <code>0455109</code> didn't change <code>tasks.yaml</code>) reports AMBER, 58.9% (33 of 56 points), 18 of 30 tasks done, 2 in review (T-021, T-022), 1 blocked (T-019) and 2 of 6 gates (M0, M1).</li>
 <li>Phases: M0 9 of 9, M1 22 of 22, M2 2 of 11 (18%; T-020 done, T-021 and T-022 in review, T-023 and M2.G to do), M3 0 of 7, M4 0 of 5 and M5 0 of 2.</li>
-<li>The tracker still shows T-023 as to do with no evidence, though <code>0290582</code>, <code>440618a</code> and <code>0455109</code> build it, so that row is stale.</li>
+<li>(Updated in the 2026-12-09 23:42 sync: Max set T-023 to in progress with this evidence, uncommitted until that sync is committed) The tracker still shows T-023 as to do with no evidence, though <code>0290582</code>, <code>440618a</code> and <code>0455109</code> build it, so that row is stale.</li>
 <li>Fast checks on exactly <code>0455109</code> (<code>scripts/check_committed.sh</code>): lint and typecheck clean, unit tests 1,048 of 1,049 (37 files), pytest 98 passed and 3 skipped. The same holds on <code>440618a</code>.</li>
-<li>The one failure, &quot;ignores a full answers file&quot; in <code>tests/evals/answers-guards.test.ts</code>, is false. It calls <code>git check-ignore</code>, and the script's <code>git archive</code> copy has no <code>.git</code>, so git exits 128. In the repository it passes (11 of 11). It was reported to the M2 session, which owns the test.</li>
+<li>(Resolved in <code>32ad1dd</code>: the test works without <code>.git</code>, so <code>scripts/check_committed.sh</code> passes again) The one failure, &quot;ignores a full answers file&quot; in <code>tests/evals/answers-guards.test.ts</code>, is false. It calls <code>git check-ignore</code>, and the script's <code>git archive</code> copy has no <code>.git</code>, so git exits 128. In the repository it passes (11 of 11). It was reported to the M2 session, which owns the test.</li>
 <li>The issue log has 19 entries: 6 resolved, 12 at workaround and 1 open (ISSUE-019). ISSUE-017 (workaround), ISSUE-018 (resolved) and ISSUE-019 (open) are new.</li>
-<li>Only <code>a17043b</code> and earlier are pushed, and <code>main</code> is 8 commits ahead of <code>origin/main</code>. CI hasn't run on the unpushed <code>1194ca1</code> to <code>0455109</code>. CI run 48209810031 on <code>a17043b</code> (the pushed head, which covers <code>22f1b7c</code> to <code>a17043b</code>) passed.</li>
+<li>(Superseded by the 2026-12-09 23:42 sync below: Max pushed <code>1194ca1</code> to <code>9b6ec1e</code>, and CI run 48467822263 passed) Only <code>a17043b</code> and earlier are pushed, and <code>main</code> is 8 commits ahead of <code>origin/main</code>. CI hasn't run on the unpushed <code>1194ca1</code> to <code>0455109</code>. CI run 48209810031 on <code>a17043b</code> (the pushed head, which covers <code>22f1b7c</code> to <code>a17043b</code>) passed.</li>
 <li>This sync's status file is <code>00_PROJECT_STATUS/PROJECT_STATUS_12092026.md</code>, and its milestone image is <code>00_ETL/00_IMAGES/milestones_12092026.png</code>.</li>
+</ul>
+<p>The evidence from the 2026-12-09 23:42 sync:</p>
+<ul>
+<li>CI run 48467822263 on <code>9b6ec1e</code> (the push of <code>1194ca1</code> to <code>9b6ec1e</code>): <code>python</code>, <code>web</code> and <code>deploy</code> passed, and the deploy published the opt-in answer at 03:56:02 UTC on 2026-12-10, before the M2 gate (ISSUE-020).</li>
+<li>The rollback re-ran CI run 48209810031 on <code>a17043b</code> (search-only), which deployed at 04:01:39 UTC. Max then set <code>PAGES_ENABLED</code> to false at about 04:02 UTC. A live check afterwards found that none of the 9 JS chunks names the answer model.</li>
+<li>CI run 48473857266 on <code>09f3691</code> (the push of <code>ac71f24</code> to <code>09f3691</code>): <code>python</code> passed, <code>web</code> failed at &quot;Browser tests&quot; and <code>deploy</code> was skipped. It's the first CI run of the browser guard in <code>add75fa</code>. 1 of 52 browser tests failed: <code>e2e/metrics-off.spec.ts:141</code> (SPEC-019 AC3) expected 0 matches for <code>getByText('Built with Llama')</code> and found 1. The answer panel and button were absent, as expected. The text comes from the privacy notice (<code>web/components/privacy-notice.tsx:21</code>), which ignores <code>SHOW_ANSWER</code>. Under SPEC-019 D3 the code is wrong, not the test.</li>
+<li><code>scripts/check_committed.sh</code> passes on <code>add75fa</code> (unit tests 1,068) and on <code>09f3691</code> (unit tests 1,073 in 38 files; pytest 98 passed and 3 skipped).</li>
+<li>The tracker (refresh 2026-12-09 23:43 EST) reports AMBER, 58.9% (33 of 56 points), 18 of 30 tasks done, 3 in progress or review (T-021 and T-022 in review, T-023 in progress), 1 blocked (T-019) and 2 of 6 gates (M0, M1). The phase points are unchanged.</li>
+<li>The issue log has 20 entries: 6 resolved, 13 at workaround and 1 open (ISSUE-019). ISSUE-020 (&quot;The cited answer went live on the public site before the M2 gate&quot;) is new and at workaround: the rollback is done and <code>SHOW_ANSWER</code> is built, but the CI guard isn't green yet.</li>
+<li>This sync's status file is <code>00_PROJECT_STATUS/PROJECT_STATUS_12092026_2342.md</code>. Its milestone image is still <code>00_ETL/00_IMAGES/milestones_12092026.png</code>, because the numbers haven't changed.</li>
 </ul>
 <p>M1 sign-off is done, and the first public release decision is now recorded (DECISION-RELEASE-1-20261206).</p>
 <p><strong>Open items.</strong> These remain after the M1 gate:</p>
@@ -1230,19 +1285,20 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 <li>The M1-metrics gate (T-019) was closed as not passed (SPEC-013 D1) and moved to M5, still blocked (D3). Metrics come back only through a new approach spec in M5 on a fresh set (D5). <code>SHOW_METRICS</code> stays <code>false</code> and the thresholds are unchanged.</li>
 <li>Resolved in <code>a17043b</code>: the stale <code>next_action</code> notes on T-017 and T-024 in <code>tasks.yaml</code> were refreshed (with T-021's).</li>
 <li>Resolved in <code>3608830</code>: the 09:14 sync's records (the status file, the milestone images, the tracker refresh and this log) are committed.</li>
-<li>CI for <code>2a677e6</code> and <code>7d40199</code> isn't checked.</li>
+<li>(Resolved: CI run 48209810031 on <code>a17043b</code>, which includes both commits, passed; see the 2026-12-09 sync) CI for <code>2a677e6</code> and <code>7d40199</code> isn't checked.</li>
 <li>The component diagram needs a refresh for the <code>SHOW_METRICS</code> switch (<code>/archify</code>).</li>
 <li><a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a>, <a href="../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md">ISSUE-011</a> and <a href="../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md">ISSUE-016</a> are at workaround status.</li>
 </ul>
 <h2 id="log-m2-cited-answer">M2 Cited Answer</h2>
 <p><strong>Goal and gate criteria.</strong> WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.</p>
-<p><strong>Tasks.</strong> 1 of 5 items including the gate, 2 of 11 points, 18%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208). T-020 is done (<code>64b39ef</code>): Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC (ACCEPT-SPEC-014-20261209). T-021 (evidence <code>cac568a</code>, <code>7d40199</code>, <code>22f1b7c</code>) and T-022 (<code>2338c8f</code>, <code>bc2ecfd</code>, <code>6d94fcc</code>) are in review. T-023 and M2.G are to do in the tracker, but T-023 is under way (<code>0290582</code>, <code>440618a</code>, <code>0455109</code>), so its tracker row is stale.</p>
+<p><strong>Tasks.</strong> 1 of 5 items including the gate, 2 of 11 points, 18%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208). T-020 is done (<code>64b39ef</code>): Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC (ACCEPT-SPEC-014-20261209). T-021 (evidence <code>cac568a</code>, <code>7d40199</code>, <code>22f1b7c</code>) and T-022 (<code>2338c8f</code>, <code>bc2ecfd</code>, <code>6d94fcc</code>) are in review. T-023 is in progress by Max's choice (evidence <code>0290582</code>, <code>440618a</code>, <code>0455109</code>; actual start 2026-12-09), and T-022's <code>next_action</code> is refreshed; both edits are uncommitted in <code>tasks.yaml</code> until this sync is committed. M2.G is to do. Since the 22:30 sync, <code>ac71f24</code> and <code>add75fa</code> add to T-022, <code>09f3691</code> to T-021, and <code>32ad1dd</code> to T-023.</p>
 <p><strong>Tools installed or used.</strong> These are the M2 tools:</p>
 <ul>
 <li><code>@mlc-ai/web-llm</code> 0.2.89, added with its lock file in <code>2a677e6</code> (M2 Task 2). The answer model is Llama-3.2-3B-Instruct-q4f16_1-MLC, pinned in <code>5b044b2</code> (SPEC-014).</li>
 <li>The CSP <code>script-src</code> allows <code>'wasm-unsafe-eval'</code> for the answer model (<code>5b044b2</code>, ACCEPT-SPEC-015-20261209).</li>
 <li><code>langsmith</code> 0.14.1, a devDependency added in <code>0290582</code>, used by <code>web/scripts/eval-upload.ts</code> for the answer evals (DECISION-LANGSMITH-UPLOADS-20261209).</li>
 <li>The npm scripts <code>build:fake-model</code>, <code>build:answers-eval</code> and <code>eval:answers</code>, and the Playwright configs <code>web/playwright.model-trial.config.ts</code> and <code>web/playwright.answers-live.config.ts</code> (see <a href="#log-environment-and-tools">Environment and Tools</a>).</li>
+<li>The <code>SHOW_ANSWER</code> switch, false on the public site, and the test-only build flag <code>NEXT_PUBLIC_TEST_SHOW_ANSWER</code>, which only the fake-model and answers-eval builds set (<code>add75fa</code>, SPEC-019 D2, D4).</li>
 </ul>
 <p><strong>Build steps by Claude Code.</strong> <code>0c89710</code> commits the <a href="../docs/superpowers/plans/M2_BUILD_PLAN_12082026.md">M2 build plan</a>, which runs subagent-driven. Tasks 1 to 6 are committed, and Task 7, the gate, is under way:</p>
 <ol>
@@ -1252,11 +1308,25 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 <li>Task 4: <code>runAnswer</code> (T-022). Done in <code>2338c8f</code>, the answer half of the graph.</li>
 <li>Task 5: the answer panel and browser tests (T-022). Done in <code>bc2ecfd</code> (SPEC-014 AC3, SPEC-015 AC2, SPEC-016) and <code>6d94fcc</code> (ISSUE-018, resolved). T-022 is in review.</li>
 <li>Task 6: the LangSmith payload and evals (T-023). Built in <code>0290582</code>, with fixes in <code>440618a</code> (the ISSUE-019 fix, DECISION-ISSUE019-FIX-20261209) and <code>0455109</code> (the words grounding held back on, SPEC-017 D3). The tracker still shows T-023 as to do with no evidence.</li>
-<li>Task 7: the M2 gate, then a stop. Step 1, the live runs, is under way: five runs so far, the best at 4 of 10. It stops for Max.</li>
+<li>Task 7: the M2 gate, then a stop. Step 1, the live runs, is under way: eight completed runs so far, the best at 4 of 10. It stops for Max.</li>
 </ol>
-<p><strong>Steps run in Max's terminal.</strong> Max ran the model trial and the five live answer eval runs in a browser with WebGPU on Max's Mac, because WebGPU isn't available in the sandbox. <code>npm run eval:answers</code> exists, but the exact commands aren't recorded. Max committed every M2 commit and pushed only through <code>a17043b</code>. The dated steps are under M1.</p>
-<p><strong>Data loaded.</strong> None. The eval outputs are aggregate summaries in <code>eval/results/</code>, and the questions are the 10 public questions, with no patient data. Three model trial results are committed: <code>model-trial-2026-12-08T14-24-15Z.json</code>, <code>model-trial-2026-12-09T12-49-36Z.json</code> and <code>model-trial-2026-12-09T13-01-05Z.json</code>. Other local <code>model-trial-2026-12-09T0*.json</code> files belong to another session and are uncommitted.</p>
-<p>Here are the five live answer eval runs, as counts only:</p>
+<p>Since the 22:30 sync, the M2 session built three specs Max accepted, after Max chose to diagnose first (DECISION-DIAGNOSE-FIRST-20261209):</p>
+<ol>
+<li><code>32ad1dd</code>: proposes SPEC-018 from the ISSUE-019 evidence diagnosis, and fixes the answers-guards test so it works without <code>.git</code> (T-023).</li>
+<li><code>ac71f24</code>: SPEC-018, evidence selection first covers the question's content words (ISSUE-019, T-022).</li>
+<li><code>add75fa</code>: SPEC-019, the <code>SHOW_ANSWER</code> switch keeps the answer off the public site until M2, with a browser guard in <code>e2e/metrics-off.spec.ts</code> (ISSUE-020, T-022).</li>
+<li><code>09f3691</code>: SPEC-020, a grounding retry names the sentence IDs that hold each missing word (ISSUE-019, T-021).</li>
+</ol>
+<p><strong>Steps run in Max's terminal.</strong> Max ran the model trial and the live answer eval runs in a browser with WebGPU on Max's Mac, because WebGPU isn't available in the sandbox. <code>npm run eval:answers</code> exists, but the exact commands aren't recorded. Max committed every M2 commit and pushed only through <code>a17043b</code>. (Superseded: Max has since pushed through <code>09f3691</code>.) The dated steps are under M1.</p>
+<p>Since the 22:30 sync, Max ran these M2 steps:</p>
+<ol>
+<li>Pushed <code>1194ca1</code> to <code>9b6ec1e</code>. CI run 48467822263 passed and deployed the opt-in answer at 03:56:02 UTC on 2026-12-10 (ISSUE-020).</li>
+<li>Rolled back to the search-only <code>a17043b</code> by re-running CI run 48209810031 (deployed at 04:01:39 UTC), then set <code>PAGES_ENABLED</code> to false.</li>
+<li>Pushed <code>ac71f24</code> to <code>09f3691</code>. CI run 48473857266 failed at &quot;Browser tests&quot; in the <code>web</code> job: 1 of 52, <code>e2e/metrics-off.spec.ts:141</code>, because the privacy notice still says &quot;Built with Llama&quot; (SPEC-019 AC3).</li>
+<li>Ran the live answer eval at 03:37, 03:39, 03:45 and 03:58 UTC with the answers-eval build. The LangSmith upload was skipped because the key wasn't exported.</li>
+</ol>
+<p><strong>Data loaded.</strong> None. The eval outputs are aggregate summaries in <code>eval/results/</code>, and the questions are the 10 public questions, with no patient data. Three model trial results are committed: <code>model-trial-2026-12-08T14-24-15Z.json</code>, <code>model-trial-2026-12-09T12-49-36Z.json</code> and <code>model-trial-2026-12-09T13-01-05Z.json</code>. Other local <code>model-trial-2026-12-09T0*.json</code> files belong to another session and are uncommitted. The 03:39Z answer summary is committed in <code>32ad1dd</code>, and the 03:45Z and 03:58Z summaries in <code>09f3691</code>; the 03:37Z summary is uncommitted.</p>
+<p>Here are the eight completed live answer eval runs, as counts only:</p>
 <table>
 <thead>
 <tr>
@@ -1297,30 +1367,61 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 <td>6</td>
 <td>none</td>
 </tr>
+<tr>
+<td>12-10 03:39</td>
+<td>3 of 10</td>
+<td>4</td>
+<td>2 held back by citation, 1 search failed</td>
+</tr>
+<tr>
+<td>12-10 03:45</td>
+<td>3 of 10</td>
+<td>6</td>
+<td>1 held back by citation</td>
+</tr>
+<tr>
+<td>12-10 03:58</td>
+<td>1 of 10</td>
+<td>7</td>
+<td>1 held back by citation, 1 search failed</td>
+</tr>
 </tbody>
 </table>
-<p>All five used <code>Llama-3.2-3B-Instruct-q4f16_1-MLC</code>, and <code>everyAnswerCitesOwnResults</code> is true in every run. <strong>No run has reached the gate's 7 of 10.</strong></p>
+<p>The first five used <code>Llama-3.2-3B-Instruct-q4f16_1-MLC</code>, and <code>everyAnswerCitesOwnResults</code> is true in each of them; for the last three, neither is recorded in this sync's evidence. The 03:39 run recorded the missing words, and the 03:58 run used the SPEC-018 code. A ninth run, at 03:37 UTC, stopped after 1 question (<code>failed:page_lost</code>), and its summary is uncommitted. <strong>No run has reached the gate's 7 of 10.</strong></p>
+<p>The diagnosis in ISSUE-019 (rows 17 to 20) uses these runs. SPEC-018's one run answered 1 of 10, so it was ruled out as the fix on one noisy run. Rebuilding the evidence for the 7 grounding hold-backs of that run found 33 of the 35 held-back words in at least one evidence sentence. That rules out selection and rules in the claim-to-citation step, which SPEC-020 targets.</p>
 <p><strong>Gate status and evidence.</strong> The M2 gate hasn't run. Its threshold (SPEC-001 §6) is that every shown answer passes all checks, at least 7 of 10 questions are answered on two runs (DECISION-ISSUE019-FIX-20261209), and Max finds no unsupported claims. The evidence so far:</p>
 <ul>
 <li>Fast checks on exactly <code>0455109</code> (<code>scripts/check_committed.sh</code>): lint and typecheck clean, unit tests 1,048 of 1,049 (37 files), pytest 98 passed and 3 skipped. The same holds on <code>440618a</code>.</li>
-<li>The one failure, &quot;ignores a full answers file&quot; in <code>tests/evals/answers-guards.test.ts</code>, is false: the <code>git archive</code> copy has no <code>.git</code>, so <code>git check-ignore</code> exits 128. It passes in the repository (11 of 11).</li>
-<li>The issue log has 19 entries: 6 resolved, 12 at workaround and 1 open (ISSUE-019).</li>
-<li>CI hasn't run on the unpushed <code>1194ca1</code> to <code>0455109</code>; run 48209810031 on <code>a17043b</code> passed.</li>
+<li>(Resolved in <code>32ad1dd</code>: the test works without <code>.git</code>) The one failure, &quot;ignores a full answers file&quot; in <code>tests/evals/answers-guards.test.ts</code>, is false: the <code>git archive</code> copy has no <code>.git</code>, so <code>git check-ignore</code> exits 128. It passes in the repository (11 of 11).</li>
+<li>(Superseded: 20 entries, below) The issue log has 19 entries: 6 resolved, 12 at workaround and 1 open (ISSUE-019).</li>
+<li>(Superseded: pushed, CI run 48467822263 passed, below) CI hasn't run on the unpushed <code>1194ca1</code> to <code>0455109</code>; run 48209810031 on <code>a17043b</code> passed.</li>
+</ul>
+<p>The evidence added in the 2026-12-09 23:42 sync:</p>
+<ul>
+<li><code>scripts/check_committed.sh</code> passes on <code>add75fa</code> (unit tests 1,068) and on <code>09f3691</code> (unit tests 1,073 in 38 files; pytest 98 passed and 3 skipped).</li>
+<li>CI run 48467822263 on <code>9b6ec1e</code> passed and deployed the opt-in answer before the gate (ISSUE-020). The rollback deployed the search-only <code>a17043b</code>, and <code>PAGES_ENABLED</code> is now false.</li>
+<li>CI run 48473857266 on <code>09f3691</code> failed at &quot;Browser tests&quot;: 1 of 52 failed, <code>e2e/metrics-off.spec.ts:141</code> (SPEC-019 AC3), because the privacy notice (<code>web/components/privacy-notice.tsx:21</code>) still says &quot;Built with Llama&quot; and ignores <code>SHOW_ANSWER</code>. The answer panel and button were absent, as expected. Under SPEC-019 D3 the code is wrong, not the test.</li>
+<li>Eight completed live runs answered 1 to 4 of 10, and the gate needs 7 of 10 on two runs. SPEC-020 hasn't been measured yet.</li>
+<li>The issue log has 20 entries: 6 resolved, 13 at workaround and 1 open (ISSUE-019). ISSUE-020 is at workaround.</li>
 </ul>
 <p><strong>Open items.</strong> These earlier items are settled:</p>
 <ul>
 <li>Resolved in <code>64b39ef</code>: Max chose the browser model (Llama-3.2-3B-Instruct-q4f16_1-MLC, ACCEPT-SPEC-014-20261209), and T-020 is done, so its false READY is gone.</li>
 <li>Resolved in <code>22f1b7c</code>: the number-check fix (&quot;5%−0.3&quot; stays negative). Tasks 4 to 6 followed (see above).</li>
 <li>DECISION-MAX-ANSWER-TOKENS-20261208 is recorded with the plan approval.</li>
+<li>Resolved in <code>32ad1dd</code>: the answers-guards false failure. The test works without <code>.git</code>, so <code>scripts/check_committed.sh</code> passes again.</li>
+<li>Resolved by Max's pushes: the 8 unpushed commits, and then <code>32ad1dd</code> to <code>09f3691</code>, are on <code>origin/main</code>, and CI has run on both pushes.</li>
+<li>Resolved by DECISION-DIAGNOSE-FIRST-20261209: Max ran the live eval and read the words grounding held back on (the 03:39 and 03:45 runs). SPEC-017 D1 is held, and the diagnosis led to SPEC-018 and SPEC-020 (<code>ac71f24</code>, <code>09f3691</code>).</li>
+<li>Updated in this sync's tracker edits, uncommitted until this sync is committed: T-023 is in progress with evidence, and T-022's <code>next_action</code> is refreshed.</li>
 </ul>
 <p>These remain:</p>
 <ul>
-<li>T-021 is in review, waiting for Max, and T-022 is in review too. Their done decisions come after the final M2 whole-branch review.</li>
-<li>Max runs the live eval once on <code>0455109</code>, reads the words grounding held back on, then decides SPEC-017 D1 or records the gate miss (DECISION-PROVE-IT-FIRST-20261209).</li>
-<li>The M2 session fixes the answers-guards false failure.</li>
-<li>Max pushes the 8 unpushed commits so CI runs.</li>
-<li>Tracker: T-023 moves to in progress with evidence, and T-022's <code>next_action</code> is stale, because the two minors were fixed in <code>6d94fcc</code>.</li>
-<li>ISSUE-019 is open.</li>
+<li>T-021 is in review, waiting for Max, and T-022 is in review too. Their done decisions, with T-023's, come after the final M2 whole-branch review.</li>
+<li>Fix the failing browser test from CI run 48473857266, test-first in the M2 session: the privacy notice must follow <code>SHOW_ANSWER</code> (SPEC-019 AC3, D3). Deploys stay off until CI is green, then Max turns <code>PAGES_ENABLED</code> back on.</li>
+<li>A live run on <code>09f3691</code> to measure SPEC-020.</li>
+<li>Max decides SPEC-017's status. It stays proposed (D3 built; D1, D2 and D4 held).</li>
+<li>Inert answer code still ships in the public bundle (SPEC-019 review Minor 4, parked).</li>
+<li>ISSUE-019 is open, and ISSUE-020 is at workaround until the CI guard is green.</li>
 </ul>
 <h2 id="log-m3-better-ranking-and-concepts">M3 Better Ranking and Concepts</h2>
 <p><strong>Goal and gate criteria.</strong> MedCPT experiment and the OMOP file; the gate requires AC15 and AC16, the MedCPT switch decided from results, and the OMOP file published only after the licence decision.</p>
@@ -1973,18 +2074,102 @@ ISSUE-009 to ISSUE-016 in M1). 5 are resolved and 11 are at <code>workaround</co
 <td>Accepts SPEC-014 (Llama-3.2-3B-Instruct-q4f16_1-MLC), SPEC-015 (<code>'wasm-unsafe-eval'</code>) and SPEC-016 (the not-enough-evidence message); records DECISION-ISSUE019-FIX-20261209 (7 of 10 on two live runs), DECISION-LANGSMITH-UPLOADS-20261209 and DECISION-PROVE-IT-FIRST-20261209 (SPEC-017 D1, D2, D4 held; D3 built)</td>
 <td>M2</td>
 </tr>
+<tr>
+<td>2026-12-09 22:51</td>
+<td><code>32ad1dd</code></td>
+<td>Claude Code (M2 session), committed by Max</td>
+<td>SPEC-018 proposed from the ISSUE-019 evidence diagnosis; <code>tests/evals/answers-guards.test.ts</code> works without <code>.git</code>, so <code>scripts/check_committed.sh</code> passes again; 03:39Z answer summary</td>
+<td>M2 (T-023)</td>
+</tr>
+<tr>
+<td>2026-12-09 22:52</td>
+<td><code>9b6ec1e</code></td>
+<td>Record, committed by Max</td>
+<td>Progress sync 2026-12-09 22:30: status, README, docs, ETL log (marker <code>0455109</code>), hub, matrix, tracker refresh</td>
+<td>Repository</td>
+</tr>
+<tr>
+<td>2026-12-09, about 22:53</td>
+<td><code>1194ca1</code> to <code>9b6ec1e</code></td>
+<td>Max</td>
+<td>Pushes 10 commits. CI run 48467822263: <code>python</code>, <code>web</code> and <code>deploy</code> pass; the deploy publishes the opt-in answer at 22:56 EST (2026-12-10 03:56:02Z), before the M2 gate (ISSUE-020)</td>
+<td>Release, M2</td>
+</tr>
+<tr>
+<td>2026-12-09 22:58</td>
+<td><code>ac71f24</code></td>
+<td>Claude Code (M2 session), committed by Max</td>
+<td>SPEC-018: evidence selection first covers the question's content words (ISSUE-019)</td>
+<td>M2 (T-022)</td>
+</tr>
+<tr>
+<td>2026-12-09 23:01 (2026-12-10 04:01:39Z)</td>
+<td><code>a17043b</code></td>
+<td>Max (re-ran CI run 48209810031)</td>
+<td>Rollback to the search-only site. <code>PAGES_ENABLED</code> had been turned off too early, so Max turned it back on and the re-run deployed <code>a17043b</code>. None of the 9 JS chunks names the answer model afterwards. A third attempt skipped its deploy (harmless)</td>
+<td>Release</td>
+</tr>
+<tr>
+<td>2026-12-09, about 23:02 (about 04:02Z)</td>
+<td>none</td>
+<td>Max (GitHub repository settings)</td>
+<td>Sets <code>PAGES_ENABLED</code> to false: deploys off</td>
+<td>Release</td>
+</tr>
+<tr>
+<td>2026-12-09 23:05</td>
+<td><code>add75fa</code></td>
+<td>Claude Code (M2 session), committed by Max</td>
+<td>SPEC-019: <code>SHOW_ANSWER</code> switch (false) keeps the answer off the public site until M2; test builds turn it on; browser guard in <code>e2e/metrics-off.spec.ts</code> (ISSUE-020)</td>
+<td>M2 (T-022)</td>
+</tr>
+<tr>
+<td>2026-12-09 23:40</td>
+<td><code>09f3691</code></td>
+<td>Claude Code (M2 session), committed by Max</td>
+<td>SPEC-020: a grounding retry names the sentence IDs that hold each missing word (ISSUE-019); 03:45Z and 03:58Z answer summaries</td>
+<td>M2 (T-021)</td>
+</tr>
+<tr>
+<td>2026-12-09, after 23:40</td>
+<td><code>ac71f24</code> to <code>09f3691</code></td>
+<td>Max</td>
+<td>Pushes 3 commits</td>
+<td>M2</td>
+</tr>
+<tr>
+<td>2026-12-09, after the push</td>
+<td><code>09f3691</code></td>
+<td>CI run 48473857266</td>
+<td><code>python</code> passes; <code>web</code> fails at &quot;Browser tests&quot;, 1 of 52: <code>e2e/metrics-off.spec.ts:141</code> (SPEC-019 AC3) finds &quot;Built with Llama&quot; in the privacy notice, which ignores <code>SHOW_ANSWER</code>; <code>deploy</code> skipped</td>
+<td>M2 (T-022)</td>
+</tr>
+<tr>
+<td>2026-12-09, recorded in decisions.md at <code>09f3691</code></td>
+<td>none</td>
+<td>Max</td>
+<td>DECISION-DIAGNOSE-FIRST-20261209 (SPEC-017 D1 held; diagnose first), ACCEPT-SPEC-018-20261209, ACCEPT-SPEC-019-20261209 and ACCEPT-SPEC-020-20261209; SPEC-017 stays proposed</td>
+<td>M2</td>
+</tr>
+<tr>
+<td>2026-12-09, this sync</td>
+<td>none</td>
+<td>Max</td>
+<td>Sets T-023 to in progress (evidence <code>0290582</code>, <code>440618a</code>, <code>0455109</code>; actual start 2026-12-09) and refreshes T-022's <code>next_action</code>; uncommitted until this sync is committed</td>
+<td>M2</td>
+</tr>
 </tbody>
 </table>
 <p>The next sync resumes from the commit in this marker.</p>
-<p>&lt;!-- etl-log:last-commit 0455109 --&gt;</p>
+<p>&lt;!-- etl-log:last-commit 09f3691 --&gt;</p>
 <h2 id="log-next-steps">Next Steps</h2>
 <p>These come next, in order:</p>
 <ol>
-<li>The M2 session fixes the answers-guards false failure in <code>tests/evals/answers-guards.test.ts</code>.</li>
-<li>Max commits this sync's records, including <code>00_PROJECT_STATUS/PROJECT_STATUS_12092026.md</code>, pushes, then checks CI.</li>
-<li>Max runs the live eval once on <code>0455109</code>, then decides SPEC-017 D1 or records the gate miss.</li>
-<li>The project-tracker agent updates T-023 and T-022, with Max's go-ahead.</li>
-<li>Later, after M4, Max decides on the M5 metrics approach spec, which needs a fresh set.</li>
+<li>The M2 session fixes the privacy notice test-first, so it follows <code>SHOW_ANSWER</code> and <code>e2e/metrics-off.spec.ts:141</code> passes (SPEC-019 AC3, D3). Once CI is green, Max turns <code>PAGES_ENABLED</code> back on.</li>
+<li>Max runs the live answer eval on <code>09f3691</code> to measure SPEC-020, with the rotated LangSmith key exported.</li>
+<li>Max decides SPEC-017's status.</li>
+<li>Max commits this sync's records, including <code>00_PROJECT_STATUS/PROJECT_STATUS_12092026_2342.md</code>.</li>
+<li>Later: T-021 to T-023 get their done decisions after the final M2 review, and after M4, Max decides on the M5 metrics approach spec, which needs a fresh set.</li>
 </ol>
 </article></div><div id="etl-guide"><p class="missing">Not found: ETL architecture guide (00_ETL). The next progress sync will add it.</p></div></section><section role="tabpanel" id="tab-workflow" aria-labelledby="btn-workflow" hidden><p class="meta"><a href="workflow/PROJECT_WORKFLOW.html" target="_blank" rel="noopener">Open Build workflow in a new tab</a></p><iframe title="Build workflow" data-src="workflow/PROJECT_WORKFLOW.html"></iframe></section><section role="tabpanel" id="tab-lessons" aria-labelledby="btn-lessons" hidden><div class="subnav"><a href="#lessons-plain">Non-technical</a><a href="#lessons-semi">Semi-technical</a></div><div id="lessons-plain"><p class="meta">Source: <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md" target="_blank" rel="noopener"><code>00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md</code></a></p><article class="doc"><h1 id="lessons-plain-papergraph-lite-lessons-learnt-non-technical">PaperGraph Lite: Lessons Learnt (Non-Technical)</h1>
 <p><em>Created: 2026-12-01 20:34 EST</em></p>

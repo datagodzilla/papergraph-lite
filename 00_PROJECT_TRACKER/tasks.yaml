@@ -400,18 +400,29 @@ tasks:
     ref: 2338c8f
   - kind: git
     ref: bc2ecfd
-  next_action: Built and reviewed in M2 Tasks 4 (2338c8f) and 5 (bc2ecfd, review clean after one fix round). Waits
-    for Max's e2e and check:css run, the two pre-deploy minors (CDN host in the privacy notice, fake-model switch
-    guard), and the final M2 whole-branch review
+  next_action: Built and reviewed in M2 Tasks 4 (2338c8f) and 5 (bc2ecfd, review clean after one fix round); the
+    two pre-deploy minors were fixed in 6d94fcc. The answer stays off the public site behind SHOW_ANSWER (SPEC-019,
+    add75fa) until M2 passes. Waits for the final M2 whole-branch review and Max's done decision
 - id: T-023
   phase: M2
   title: LangSmith answer evals (R24, AC14)
   owner: Claude
   points: 2
-  status: todo
+  status: in_progress
   added: '2026-12-01'
+  actual_start: '2026-12-09'
   depends_on:
   - T-022
+  evidence:
+  - kind: git
+    ref: 0290582
+  - kind: git
+    ref: 440618a
+  - kind: git
+    ref: 0455109
+  next_action: Live answer eval built (0290582), with the ISSUE-019 fix (440618a) and missing-word capture (0455109,
+    SPEC-017 D3); 8 live runs so far, best 4 of 10. LangSmith uploads approved (DECISION-LANGSMITH-UPLOADS-20261209).
+    Waits for the M2 gate runs
 - id: M2.G
   phase: M2
   title: 'M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass'
@@ -714,3 +725,15 @@ history:
 - date: '2026-12-09'
   task: T-022
   change: evidence +2; status todo → review
+- date: '2026-12-09'
+  task: T-023
+  change: evidence +1; status todo → in_progress
+- date: '2026-12-09'
+  task: T-023
+  change: evidence +1
+- date: '2026-12-09'
+  task: T-023
+  change: evidence +1
+- date: '2026-12-09'
+  task: T-022
+  change: updated
