@@ -415,6 +415,18 @@ describe("runAnswer: outcomes", () => {
     expect(cit).not.toHaveProperty("missingWords");
   });
 
+  // SPEC-018 AC5: select_evidence gets the question, so a topic sentence from a low-ranked paper reaches the prompt.
+  it("the prompt holds a low-ranked paper's sentence that covers the question", async () => {
+    const articles = [
+      ...Array.from({ length: 12 }, (_, i) => view(String(90002000 + i), i + 1, ["An invented background line."])),
+      view("90002099", 13, ["Asthma readmission fell in matched controls."]),
+    ];
+    const { model, seen } = spy(createFakeModel([reply("Asthma readmission fell in matched controls.", ["90002099:1"])]));
+    const out = await runAnswer({ question: Q, articles }, { model });
+    expect(out.status).toBe("answered");
+    expect(seen.messages[0].map((m) => m.content).join("\n")).toContain("90002099:1");
+  });
+
   it("two failing replies are held_back with that check, no claims, and never a third call", async () => {
     expect(MAX_SYNTH_ATTEMPTS).toBe(2);
     const { model, seen } = spy(createFakeModel([BAD_CITATION, BAD_CITATION, GOOD]));

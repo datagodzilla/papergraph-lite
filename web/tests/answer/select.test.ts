@@ -76,3 +76,87 @@ function big1(papers: ArticleView[], taken: number): EvidenceSentence {
   for (let r = 0; r < SENTENCES_PER_PAPER; r++) for (const p of papers) if (p.top[r]) order.push(p.top[r]);
   return order[taken];
 }
+
+// SPEC-018 (ISSUE-019): evidence covers the question's content words, from every result, within the same limits.
+describe("selectEvidence with the question (SPEC-018)", () => {
+  /** A paper whose sentences are the given texts; its `top` is its first sentence, as highlight ranking might give. */
+  function paper(rank: number, texts: string[], retracted = false): ArticleView {
+    const pmid = String(90001000 + rank);
+    const sentences = texts.map((text, i) => ({ id: `${pmid}:${i + 1}`, pmid, section: null, text }));
+    return { rank, top: sentences.slice(0, 1), sentences, record: { pmid, retracted } } as unknown as ArticleView;
+  }
+  const filler = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => paper(from + i, ["A short invented finding.", "Another invented line."]));
+
+  it("AC1: a topic word found only in the 20th paper reaches the evidence, first", () => {
+    const papers = [...filler(1, 19), paper(20, ["Background text.", "Readmission fell in children with asthma."]), ...filler(21, 25)];
+    const out = selectEvidence(papers, "Does asthma readmission fall in children?");
+    expect(out[0].id).toBe("90001020:2");
+    expect(out.length).toBeLessThanOrEqual(MAX_ANSWER_SENTENCES);
+  });
+
+  it("AC1: covers several content words across papers, then fills with today's picks", () => {
+    const papers = [...filler(1, 9), paper(10, ["Sepsis onset was predicted."]), paper(30, ["External validation lowered performance."])];
+    const out = selectEvidence(papers, "How well do models predict sepsis onset, and does performance drop on external validation?");
+    // Most uncovered stems first: external, validation, performance (3) before sepsis, onset (2; "predict" frames).
+    expect(out.slice(0, 2).map((x) => x.id)).toEqual(["90001030:1", "90001010:1"]);
+    expect(out.slice(2).map((x) => x.id)).toEqual(selectEvidence([...filler(1, 9)]).slice(0, out.length - 2).map((x) => x.id));
+  });
+
+  it("AC2: never more than 8 sentences, 3 per paper, or the token cap; never a retracted paper", () => {
+    const rich = "Asthma readmission in children fell after discharge education.";
+    const papers = [paper(1, [rich, rich, rich, rich, rich]), paper(2, [rich, rich, rich, rich]), paper(3, [rich, rich, rich, rich]), paper(4, ["Asthma readmission rose."], true)];
+    const out = selectEvidence(papers, "asthma readmission children discharge education");
+    expect(out.length).toBeLessThanOrEqual(MAX_ANSWER_SENTENCES);
+    const per = new Map<string, number>();
+    for (const x of out) per.set(x.pmid, (per.get(x.pmid) ?? 0) + 1);
+    expect(Math.max(...per.values())).toBeLessThanOrEqual(SENTENCES_PER_PAPER);
+    expect(out.some((x) => x.pmid === "90001004")).toBe(false);
+    const long = "Readmission " + "word ".repeat(1200);
+    const heavy = [paper(1, [long]), paper(2, [long]), paper(3, ["Readmission was rare."])];
+    const capped = selectEvidence(heavy, "readmission");
+    expect(capped.reduce((n, x) => n + cost(x), 0)).toBeLessThanOrEqual(MAX_ANSWER_TOKENS);
+  });
+
+  it("AC2: the cover pass itself stops at 3 per paper and 8 in all", () => {
+    const words = ["ozone", "pollen", "smoking", "obesity", "insulin", "metformin", "statin", "warfarin", "heparin", "aspirin"];
+    const papers = [
+      paper(1, ["Asthma.", "Readmission.", "Children.", "Discharge.", "Education."]),
+      ...words.map((w, i) => paper(i + 2, [`${w[0].toUpperCase()}${w.slice(1)}.`])),
+    ];
+    const out = selectEvidence(papers, `asthma readmission children discharge education ${words.join(" ")}`);
+    expect(out.map((x) => x.id)).toEqual([
+      "90001001:1", "90001001:2", "90001001:3",
+      "90001002:1", "90001003:1", "90001004:1", "90001005:1", "90001006:1",
+    ]);
+  });
+
+  it("AC3: with no content word in any result, the evidence is today's round-robin selection", () => {
+    const papers = filler(1, 12);
+    expect(selectEvidence(papers, "What about tirzepatide and NAION?").map((x) => x.id)).toEqual(
+      Array.from({ length: 8 }, (_, i) => `${90001001 + i}:1`),
+    );
+    expect(selectEvidence(papers, "What about tirzepatide and NAION?")).toEqual(selectEvidence(papers));
+    expect(selectEvidence(papers, "")).toEqual(selectEvidence(papers));
+  });
+
+  it("AC4: framing words, the ignored function words and one-character tokens never drive a cover pick", () => {
+    const papers = [
+      ...filler(1, 8),
+      paper(15, ["There have been many studies compared between them."]),
+      paper(16, ["s s s s."]),
+      paper(17, ["Readmission rose."]),
+    ];
+    const out = selectEvidence(papers, "What's there? Have studies been compared between groups on readmission?");
+    const ids = out.map((x) => x.id);
+    expect(ids[0]).toBe("90001017:1");
+    expect(ids).not.toContain("90001015:1");
+    expect(ids).not.toContain("90001016:1");
+  });
+
+  it("AC5: every sentence comes from the results it was given", () => {
+    const papers = [...filler(1, 19), paper(20, ["Readmission fell in children with asthma."])];
+    const given = new Set(papers.flatMap((p) => p.sentences.map((x) => x.id)));
+    for (const x of selectEvidence(papers, "asthma readmission children")) expect(given.has(x.id)).toBe(true);
+  });
+});

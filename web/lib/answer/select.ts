@@ -1,35 +1,95 @@
+import { stem } from "@/lib/answer/checks";
 import { evidenceItem } from "@/lib/answer/prompt";
 import { ANSWER_PAPERS, MAX_ANSWER_SENTENCES, MAX_ANSWER_TOKENS, SENTENCES_PER_PAPER } from "@/lib/config";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import type { ArticleView } from "@/lib/graph";
+import { QUESTION_WORDS, tokenize } from "@/lib/pubmed/query";
 
-/** The estimated size of one sentence as the model reads it: its JSON item, characters divided by 4. */
+/**
+ * Function words that carry no topic (SPEC-018 D3). They never drive a cover pick. Defined here only;
+ * the grounding check does not use this list (SPEC-017 D1 stays held).
+ */
+export const GROUNDING_IGNORED: ReadonlySet<string> = new Set(
+  (
+    "have has had having been being am will would shall should may might must here their them they it its " +
+    "we our you your i me my he she his her much many some each every all both either neither other such " +
+    "than then also very just between among about into via like"
+  ).split(" "),
+);
+
+/** Estimated prompt tokens for one sentence, as it appears in the prompt. */
 export function sentenceTokens(sentence: EvidenceSentence): number {
   return Math.ceil(JSON.stringify(evidenceItem(sentence)).length / 4);
 }
 
+/** The question's content stems: no framing words, no ignored function words, no one-character tokens. */
+function contentStems(question: string): Set<string> {
+  return new Set(
+    tokenize(question)
+      .filter((w) => w.length > 1 && !QUESTION_WORDS.has(w) && !GROUNDING_IGNORED.has(w))
+      .map(stem),
+  );
+}
+
 /**
- * Pick the sentences the model may read (SPEC-001 §5): the first ANSWER_PAPERS papers by rank that are not
- * retracted, taken round-robin (every paper's first sentence, then every paper's second, and so on up to
- * SENTENCES_PER_PAPER). Stops at MAX_ANSWER_SENTENCES, or before a sentence that would push the estimated
- * tokens past MAX_ANSWER_TOKENS.
+ * The sentences the model may cite (SPEC-018 D1). Cover pass: from every non-retracted result, repeatedly add
+ * the sentence holding the most question content stems not yet covered (ties: better rank, then earlier
+ * sentence), until no sentence adds one. Fill pass: today's round-robin of each paper's top sentences over the
+ * first ANSWER_PAPERS papers (D2). Both passes keep the limits: SENTENCES_PER_PAPER per paper,
+ * MAX_ANSWER_SENTENCES in all and MAX_ANSWER_TOKENS estimated. Sentences are listed in the order chosen.
  */
-export function selectEvidence(articles: ArticleView[]): EvidenceSentence[] {
-  const papers = [...articles]
-    .sort((a, b) => a.rank - b.rank)
-    .filter((a) => !a.record.retracted)
-    .slice(0, ANSWER_PAPERS);
+export function selectEvidence(articles: ArticleView[], question = ""): EvidenceSentence[] {
+  const results = [...articles].sort((a, b) => a.rank - b.rank).filter((a) => !a.record.retracted);
   const picked: EvidenceSentence[] = [];
+  const chosen = new Set<string>();
+  const perPaper = new Map<string, number>();
   let tokens = 0;
+
+  const fits = (s: EvidenceSentence): boolean =>
+    picked.length < MAX_ANSWER_SENTENCES &&
+    (perPaper.get(s.pmid) ?? 0) < SENTENCES_PER_PAPER &&
+    tokens + sentenceTokens(s) <= MAX_ANSWER_TOKENS;
+  const take = (s: EvidenceSentence): void => {
+    picked.push(s);
+    chosen.add(s.id);
+    perPaper.set(s.pmid, (perPaper.get(s.pmid) ?? 0) + 1);
+    tokens += sentenceTokens(s);
+  };
+
+  // Cover pass.
+  const uncovered = contentStems(question);
+  const candidates = results.flatMap((paper) =>
+    // A test double may carry only `top`; real views always carry every sentence.
+    (paper.sentences ?? []).map((s) => ({ s, stems: new Set(tokenize(s.text).map(stem)) })),
+  );
+  while (uncovered.size > 0 && picked.length < MAX_ANSWER_SENTENCES) {
+    let best: { s: EvidenceSentence; stems: Set<string> } | undefined;
+    let bestGain = 0;
+    for (const c of candidates) {
+      if (chosen.has(c.s.id) || !fits(c.s)) continue;
+      let gain = 0;
+      for (const t of c.stems) if (uncovered.has(t)) gain += 1;
+      if (gain > bestGain) {
+        best = c;
+        bestGain = gain;
+      }
+    }
+    if (!best) break;
+    take(best.s);
+    for (const t of best.stems) uncovered.delete(t);
+  }
+
+  // Fill pass: the round-robin of top sentences, as before SPEC-018.
+  const papers = results.slice(0, ANSWER_PAPERS);
   for (let round = 0; round < SENTENCES_PER_PAPER; round++) {
     for (const paper of papers) {
       const sentence = paper.top[round];
-      if (!sentence) continue;
+      if (!sentence || chosen.has(sentence.id)) continue;
       if (picked.length >= MAX_ANSWER_SENTENCES) return picked;
-      const cost = sentenceTokens(sentence);
-      if (tokens + cost > MAX_ANSWER_TOKENS) return picked;
-      picked.push(sentence);
-      tokens += cost;
+      if ((perPaper.get(sentence.pmid) ?? 0) >= SENTENCES_PER_PAPER) continue;
+      // As before SPEC-018, the fill stops at the first sentence over the token cap; the cover pass skips instead.
+      if (tokens + sentenceTokens(sentence) > MAX_ANSWER_TOKENS) return picked;
+      take(sentence);
     }
   }
   return picked;

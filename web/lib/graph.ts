@@ -333,7 +333,7 @@ export async function runAnswer(
   const retryOrEnd = (s: A) => (s.attempts < MAX_SYNTH_ATTEMPTS ? "generate" : END);
 
   const graph = new StateGraph(AnswerState)
-    .addNode("select_evidence", timed("select_evidence", (s: A) => ({ evidence: selectEvidence(s.articles) })))
+    .addNode("select_evidence", timed("select_evidence", (s: A) => ({ evidence: selectEvidence(s.articles, s.question) })))
     .addNode("generate", timed("generate", async (s: A) => {
       if (s.failed) retried.push(s.failed.check);
       try {

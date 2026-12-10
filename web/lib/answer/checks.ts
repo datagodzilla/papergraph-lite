@@ -38,8 +38,8 @@ export function checkCitations(
 
 const SUFFIXES = ["ing", "ed", "es", "s"];
 
-/** The light suffix rule: "matched", "matching" and "match" all become "match". */
-function stem(word: string): string {
+/** The light suffix rule: "matched", "matching" and "match" all become "match". Evidence selection shares it. */
+export function stem(word: string): string {
   let w = word;
   for (const suffix of SUFFIXES) {
     if (w.endsWith(suffix) && w.length - suffix.length >= 3) {

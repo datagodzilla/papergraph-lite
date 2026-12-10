@@ -3,7 +3,7 @@
 
 | Field | Value |
 |---|---|
-| Status | proposed |
+| Status | **accepted (Max, 2026-12-09)**: "Accept SPEC-018, build it" (ACCEPT-SPEC-018-20261209) |
 | Changes | SPEC-001 §5 (`select_evidence`, R13) and the meaning of `ANSWER_PAPERS` in `web/lib/config.ts` |
 | Milestone | M2 (Task 7, the M2 gate; ISSUE-019) |
 
