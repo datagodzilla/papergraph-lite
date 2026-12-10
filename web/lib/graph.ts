@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph/web";
 
-import { checkCitations, checkNumbers, groundingGaps, groundingProblem } from "@/lib/answer/checks";
+import { checkCitations, checkNumbers, groundingGaps, groundingRetryLine } from "@/lib/answer/checks";
 import { modelErrorCode, type AnswerModel, type ModelErrorCode } from "@/lib/answer/model";
 import { buildMessages, parseDraft, stripMarkers } from "@/lib/answer/prompt";
 import { selectEvidence } from "@/lib/answer/select";
@@ -359,7 +359,7 @@ export async function runAnswer(
       const gaps = groundingGaps(s.question, verified);
       if (gaps.length > 0) {
         missingWords = [...new Set(gaps.flatMap((g) => g.words))];
-        return failure("grounding", gaps.map(groundingProblem));
+        return failure("grounding", gaps.map((g) => groundingRetryLine(g, s.evidence)));
       }
       const numbers = checkNumbers(verified);
       if (numbers.length > 0) return failure("number", numbers);

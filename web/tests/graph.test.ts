@@ -405,6 +405,21 @@ describe("runAnswer: outcomes", () => {
     expect(held).toMatchObject({ status: "held_back", check: "citation", retried: ["citation"] });
   });
 
+  // SPEC-020 AC5: the grounding retry tells the model which evidence sentence holds the missing word.
+  it("a grounding retry names the evidence sentences that hold each missing word", async () => {
+    const articles = [
+      view("90000001", 1, ["Readmission fell in matched controls."]),
+      view("90000002", 2, ["Asthma readmission was common."]),
+    ];
+    const ungrounded = reply("Asthma readmission fell.", ["90000001:1"]);
+    const { model, seen } = spy(createFakeModel([ungrounded, ungrounded]));
+    const out = await runAnswer({ question: Q, articles }, { model });
+    expect(out).toMatchObject({ status: "held_back", check: "grounding", missingWords: ["asthma"] });
+    expect(seen.generate).toBe(2);
+    const second = seen.messages[1].map((m) => m.content).join("\n");
+    expect(second).toContain("claim 1 says 'asthma' but its cited sentence does not; 'asthma' is in 90000002:1");
+  });
+
   // SPEC-017 D3: a grounding hold-back names the question words the last attempt used without support.
   it("a grounding hold-back carries the missing words, lower case and once each; other hold-backs carry none", async () => {
     const articles = [view("90000001", 1, ["Readmission fell in matched controls."])];

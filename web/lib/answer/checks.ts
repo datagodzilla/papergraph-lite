@@ -72,6 +72,23 @@ export function groundingProblem(gap: { claim: number; words: string[] }): strin
   return `claim ${gap.claim} says '${gap.words.join("', '")}' but its cited sentence does not`;
 }
 
+/** SPEC-020 D2: the most evidence IDs a grounding retry names for one missing word. */
+export const RETRY_IDS_PER_WORD = 3;
+
+/**
+ * The grounding problem line sent back on a retry (SPEC-020 D1): the same opening as `groundingProblem`, then, for
+ * each missing word, the evidence sentences (in evidence order, at most RETRY_IDS_PER_WORD) that contain it by the
+ * grounding check's own stem rule, or a note that none does. IDs come only from `evidence`.
+ */
+export function groundingRetryLine(gap: { claim: number; words: string[] }, evidence: EvidenceSentence[]): string {
+  const stemsOf = evidence.map((s) => ({ id: s.id, stems: new Set(tokenize(s.text).map(stem)) }));
+  const where = gap.words.map((w) => {
+    const ids = stemsOf.filter((s) => s.stems.has(stem(w))).slice(0, RETRY_IDS_PER_WORD).map((s) => s.id);
+    return ids.length > 0 ? `'${w}' is in ${ids.join(", ")}` : `'${w}' is in none of the sentences above, so leave it out`;
+  });
+  return `${groundingProblem(gap)}; ${where.join("; ")}`;
+}
+
 /** Every question word a claim uses must appear (by stem) in at least one sentence it cites. */
 export function checkGrounding(question: string, claims: VerifiedClaim[]): string[] {
   return groundingGaps(question, claims).map(groundingProblem);

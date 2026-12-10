@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkAnswer, checkCitations, checkGrounding, checkNumbers, groundingGaps } from "../../lib/answer/checks";
+import { checkAnswer, checkCitations, checkGrounding, checkNumbers, groundingGaps, groundingRetryLine } from "../../lib/answer/checks";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
 import type { Claim, Draft, VerifiedClaim } from "../../lib/answer/types";
 
@@ -282,5 +282,45 @@ describe("groundingGaps", () => {
     const claims = verified("Mortality was lower.", "Controls had a lower rate of events.");
     expect(groundingGaps("What is the mortality?", claims)).toEqual([{ claim: 1, words: ["mortality"] }]);
     expect(checkGrounding("What is the mortality?", claims)).toEqual(["claim 1 says 'mortality' but its cited sentence does not"]);
+  });
+});
+
+// SPEC-020 (ISSUE-019 row 19): the grounding retry names, per missing word, the evidence sentences that hold it.
+describe("groundingRetryLine (SPEC-020)", () => {
+  const E = [
+    sentence("90000011:1", "Deaths fell in matched controls."),
+    sentence("90000012:2", "Asthma admissions were rare."),
+    sentence("90000013:1", "Death and asthma were both recorded."),
+    sentence("90000014:3", "Asthma cohorts were small."),
+    sentence("90000015:1", "Asthma was common."),
+  ];
+
+  it("AC1: names each missing word's sentences in evidence order, by the stem rule", () => {
+    expect(groundingRetryLine({ claim: 2, words: ["death"] }, E)).toBe(
+      "claim 2 says 'death' but its cited sentence does not; 'death' is in 90000011:1, 90000013:1",
+    );
+  });
+
+  it("AC2: names at most 3 sentences per word", () => {
+    expect(groundingRetryLine({ claim: 1, words: ["asthma"] }, E)).toBe(
+      "claim 1 says 'asthma' but its cited sentence does not; 'asthma' is in 90000012:2, 90000013:1, 90000014:3",
+    );
+  });
+
+  it("AC3: a word in no sentence is named as one to leave out; several words each get their part", () => {
+    expect(groundingRetryLine({ claim: 3, words: ["death", "sepsis"] }, E)).toBe(
+      "claim 3 says 'death', 'sepsis' but its cited sentence does not; 'death' is in 90000011:1, 90000013:1; " +
+        "'sepsis' is in none of the sentences above, so leave it out",
+    );
+  });
+
+  it("AC4: every ID named comes from the evidence passed in", () => {
+    const line = groundingRetryLine({ claim: 1, words: ["asthma", "death", "sepsis"] }, E);
+    const ids = line.match(/\d{8}:\d+/g) ?? [];
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(E.map((x) => x.id)).toContain(id);
+    expect(groundingRetryLine({ claim: 1, words: ["asthma"] }, [])).toBe(
+      "claim 1 says 'asthma' but its cited sentence does not; 'asthma' is in none of the sentences above, so leave it out",
+    );
   });
 });

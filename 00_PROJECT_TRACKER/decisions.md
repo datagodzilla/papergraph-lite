@@ -106,3 +106,7 @@ Still open after sign-off (the sign-off doesn't answer these):
 ## ACCEPT-SPEC-019-20261209: the answer stays off the public site until the M2 gate passes
 
 **Accepted by Max, 2026-12-09 about 23:00 EST:** "Accept, build it." [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md), from [ISSUE-020](../00_LOGS/ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md): CI run 48467822263 deployed the cited answer while the M2 gate was open. Max's earlier choice, relayed from the M0/M1 session: "Roll back, then add a switch". Max re-runs the search-only deploy and sets `PAGES_ENABLED` to `false`; deploys come back once SPEC-019 is built and committed. `SHOW_ANSWER = false` in `web/lib/config.ts`; it turns on only by a decision row naming both passing M2 gate runs and Max's review with 0 unsupported claims.
+
+## ACCEPT-SPEC-020-20261209: the grounding retry names the sentences that hold each missing word
+
+**Accepted by Max, 2026-12-09 about 23:09 EST:** "Accept, build it." [SPEC-020](../docs/specs/SPEC-020-grounding-retry-names-the-sentences.md), from ISSUE-019 row 19: in the first SPEC-018 run (1 of 10), 33 of the 35 held-back words were in the evidence the model got, but its claims cited sentences without them. Max chose "Retry names the sentences" over code-side citation repair, a prompt-only change and SPEC-017 D1. The grounding rule, `MAX_SYNTH_ATTEMPTS` = 2 and the M2 gate are unchanged.
