@@ -49,6 +49,21 @@ export function metricsShown(): boolean {
 }
 
 /**
+ * SPEC-019 D1: the cited answer is off on the public site. Changes only by a decision row that names both passing M2
+ * gate runs (at least 7 of 10 each) and Max's review of the answers with 0 unsupported claims.
+ */
+export const SHOW_ANSWER: boolean = false;
+
+/**
+ * Whether the results screen shows the answer panel. The one place that reads the test-only build flag
+ * NEXT_PUBLIC_TEST_SHOW_ANSWER=1, which only the fake-model and answer-eval builds set (SPEC-019 D2, D4). Never set it
+ * for a deployed build: the metrics-off browser tests run against that build and fail if the answer is shown.
+ */
+export function answerShown(): boolean {
+  return SHOW_ANSWER || process.env.NEXT_PUBLIC_TEST_SHOW_ANSWER === "1";
+}
+
+/**
  * Whether the answer button uses the scripted test model instead of WebLLM. The one place that reads the test-only
  * build flag NEXT_PUBLIC_TEST_FAKE_MODEL=1, which only the browser-test build sets (scripts/build-fake-model.mjs).
  * Never set it for a deployed build.

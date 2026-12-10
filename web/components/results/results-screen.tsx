@@ -15,6 +15,7 @@ import { highlightTerms } from "@/lib/evidence/highlight";
 import { runSearch, type SearchOutcome } from "@/lib/graph";
 import { addCitations, citationCounts } from "@/lib/icite";
 import { stepsFor } from "@/lib/run-steps";
+import { answerShown } from "@/lib/config";
 import { allowedFetch } from "@/lib/net";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
 
@@ -29,6 +30,11 @@ type View =
   | { phase: "idle" }
   | { phase: "loading" }
   | { phase: "done"; outcome: SearchOutcome; question: string; citationsPending: boolean };
+
+/** The answer panel, only where the answer is switched on (SPEC-019 D3). With it off, nothing renders. */
+export function AnswerSlot(props: React.ComponentProps<typeof AnswerPanel>) {
+  return answerShown() ? <AnswerPanel {...props} /> : null;
+}
 
 export function ResultsScreen() {
   const [question, setQuestion] = React.useState("");
@@ -187,7 +193,7 @@ function OkResults({
         </p>
       ) : (
         <>
-          <AnswerPanel question={question} articles={outcome.articles} />
+          <AnswerSlot question={question} articles={outcome.articles} />
           <p className="text-sm" data-testid="summary">
             PubMed order · {outcome.search.count.toLocaleString("en-US")} papers found · showing {shown.length} of{" "}
             {outcome.articles.length}

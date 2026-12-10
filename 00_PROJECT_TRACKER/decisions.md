@@ -102,3 +102,7 @@ Still open after sign-off (the sign-off doesn't answer these):
 - The M1-metrics gate (T-019): third set frozen (FREEZE-METRIC-TESTSET3-20261204), labels, the N2 and "type 2 diabetes" fixes, then one gate run. `SHOW_METRICS` stays `false` until it passes.
 - T-017.
 - ~~The first public release: deployment (`PAGES_ENABLED`) stays off until Max decides.~~ Superseded 2026-12-06 by DECISION-RELEASE-1-20261206.
+
+## ACCEPT-SPEC-019-20261209: the answer stays off the public site until the M2 gate passes
+
+**Accepted by Max, 2026-12-09 about 23:00 EST:** "Accept, build it." [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md), from [ISSUE-020](../00_LOGS/ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md): CI run 48467822263 deployed the cited answer while the M2 gate was open. Max's earlier choice, relayed from the M0/M1 session: "Roll back, then add a switch". Max re-runs the search-only deploy and sets `PAGES_ENABLED` to `false`; deploys come back once SPEC-019 is built and committed. `SHOW_ANSWER = false` in `web/lib/config.ts`; it turns on only by a decision row naming both passing M2 gate runs and Max's review with 0 unsupported claims.

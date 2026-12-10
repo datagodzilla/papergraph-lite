@@ -347,3 +347,40 @@ jobs:
     expect(uploadPaths(bad)).not.toEqual(["web/out"]);
   });
 });
+
+// SPEC-019 D4, D5 (ISSUE-020): the answer is shown only in the two answer test builds, never in a deployed build.
+const SHOW_ANSWER_FLAG = "NEXT_PUBLIC_TEST_SHOW_ANSWER";
+
+describe("the answer stays off deployed builds (SPEC-019)", () => {
+  const script = (name: string) => readFileSync(path.resolve(here, "..", "scripts", name), "utf8");
+  it("no workflow sets NEXT_PUBLIC_TEST_SHOW_ANSWER at workflow, job or step level", () => {
+    for (const { file, wf } of all) expect(flagSetters(wf, SHOW_ANSWER_FLAG), file).toEqual([]);
+  });
+  it("the fake-model and answer-eval builds set it, and move their builds away from out/", () => {
+    expect(script("build-fake-model.mjs")).toContain(`${SHOW_ANSWER_FLAG}: "1"`);
+    expect(script("build-fake-model.mjs")).toContain('renameSync("out", "out-fake-model")');
+    expect(script("build-answers-eval.mjs")).toContain(`${SHOW_ANSWER_FLAG}: "1"`);
+    expect(script("build-answers-eval.mjs")).toContain('renameSync("out", "out-answers-eval")');
+  });
+  it("no other build script and no package.json script sets it", () => {
+    const setters = readdirSync(path.resolve(here, "..", "scripts")).filter((f) => script(f).includes(SHOW_ANSWER_FLAG));
+    expect(setters.sort()).toEqual(["build-answers-eval.mjs", "build-fake-model.mjs"]);
+    const pkg = JSON.parse(readFileSync(path.resolve(here, "..", "package.json"), "utf8")) as { scripts: Record<string, string> };
+    expect(Object.values(pkg.scripts).filter((cmd) => cmd.includes(SHOW_ANSWER_FLAG))).toEqual([]);
+  });
+  it("the results screen mounts the answer panel only through AnswerSlot (SPEC-019 D3)", () => {
+    const src = readFileSync(path.resolve(here, "..", "components", "results", "results-screen.tsx"), "utf8");
+    expect(src.match(/<AnswerPanel\b/g)).toHaveLength(1);
+    expect(src).toMatch(/answerShown\(\) \? <AnswerPanel \{\.\.\.props\} \/> : null/);
+    expect(src).toContain("<AnswerSlot question={question} articles={outcome.articles} />");
+  });
+  it("the guard can fail: a step that sets the flag is found", () => {
+    const wf = parse(`
+jobs:
+  web:
+    steps:
+      - run: NEXT_PUBLIC_TEST_SHOW_ANSWER=1 npm run build
+`) as Workflow;
+    expect(flagSetters(wf, SHOW_ANSWER_FLAG)).toEqual(["job web step run"]);
+  });
+});

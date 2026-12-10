@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { prebuiltAppConfig } from "@mlc-ai/web-llm";
 
-import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, SHOW_METRICS, metricsShown } from "@/lib/config";
+import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, SHOW_ANSWER, SHOW_METRICS, answerShown, metricsShown } from "@/lib/config";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -19,6 +19,31 @@ describe("SHOW_METRICS (SPEC-011 D3)", () => {
   it("is a literal in the source, never computed from the environment", () => {
     const src = readFileSync(join(process.cwd(), "lib", "config.ts"), "utf8");
     expect(src).toMatch(/export const SHOW_METRICS(: boolean)? = false;/);
+  });
+});
+
+describe("SHOW_ANSWER (SPEC-019 D1)", () => {
+  it("is exported and false", () => {
+    expect(SHOW_ANSWER).toBe(false);
+  });
+
+  it("is a literal in the source, never computed from the environment", () => {
+    const src = readFileSync(join(__dirname, "..", "lib", "config.ts"), "utf8");
+    expect(src).toMatch(/export const SHOW_ANSWER(: boolean)? = false;/);
+  });
+});
+
+describe("answerShown() (SPEC-019 D2)", () => {
+  it("is false when the test-only flag is unset or not 1", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
+    expect(answerShown()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "0");
+    expect(answerShown()).toBe(false);
+  });
+
+  it("is true when the test-only flag is 1", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    expect(answerShown()).toBe(true);
   });
 });
 

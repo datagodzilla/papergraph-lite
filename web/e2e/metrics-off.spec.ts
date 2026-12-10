@@ -130,3 +130,13 @@ test("citation counts, retracted marks and PubMed links still show", async ({ pa
     "https://pubmed.ncbi.nlm.nih.gov/90000001/",
   );
 });
+
+// SPEC-019 AC3 (ISSUE-020): the deployed build has no answer panel and no answer button until the M2 gate passes.
+test("SPEC-019 AC3: the deployed build shows no answer panel or answer button", async ({ page }) => {
+  await fakeServices(page);
+  await search(page);
+  await expect(page.getByTestId("article-card")).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Short answer" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Write a short answer/ })).toHaveCount(0);
+  await expect(page.getByText("Built with Llama")).toHaveCount(0);
+});

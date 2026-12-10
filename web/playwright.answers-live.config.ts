@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 import { harnessPort } from "./e2e/model-trial/paths";
 
-// Config for e2e/answers-live.spec.ts only (T-023). It serves the built site (out/, base path /papergraph-lite) on the
-// model trial's fixed port, so the page's origin is the one the model cache already belongs to (ISSUE-017).
-// Build first, from web/:   NEXT_PUBLIC_BASE_PATH=/papergraph-lite npm run build
+// Config for e2e/answers-live.spec.ts only (T-023). It serves the answer-eval build (out-answers-eval/, base path
+// /papergraph-lite, answer shown by SPEC-019 D4) on the model trial's fixed port, so the page's origin is the one the
+// model cache already belongs to (ISSUE-017).
+// Build first, from web/:   npm run build:answers-eval
 // Run:                      ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts
 // Then:                     npm run eval:answers
 const PORT = harnessPort(process.env.MODEL_TRIAL_PORT);
