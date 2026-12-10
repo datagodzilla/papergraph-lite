@@ -308,11 +308,13 @@ describe("citation targets and notices", () => {
   });
 
   it("the privacy notice says Built with Llama and names the model hosts (SPEC-014 AC3, R17)", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1"); // the answer-on builds (SPEC-019 D4); unstubbed below
     const html = renderToStaticMarkup(createElement(PrivacyNotice, { id: "n" }));
     expect(html).toContain("Built with Llama");
     expect(html).toContain("huggingface.co");
     expect(html).toContain("raw.githubusercontent.com");
     expect(html).toMatch(/after you click/i);
+    vi.unstubAllEnvs();
   });
 });
 
