@@ -66,7 +66,7 @@ describe("the committed summary", () => {
     expect(buildSummary(file)).toEqual({
       modelId: "Synthetic-Model",
       startedAt: "2026-12-09T14:05:06.789Z",
-      counts: { total: 3, answered: 1, everyAnswerCitesOwnResults: true, byStatus: { answered: 1, "held_back:number": 1, "failed:timeout": 1 } },
+      counts: { total: 3, answered: 1, answeredWithDrops: 0, everyAnswerCitesOwnResults: true, byStatus: { answered: 1, "held_back:number": 1, "failed:timeout": 1 } },
       questions: [
         { questionId: "Q01", status: "answered", pmids: ["90000001"], citedSentenceIds: [["90000001:2", "90000001:3"]] },
         { questionId: "Q02", status: "held_back:number", pmids: ["90000002"], citedSentenceIds: [] },

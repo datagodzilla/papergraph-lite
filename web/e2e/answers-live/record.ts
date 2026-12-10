@@ -19,11 +19,19 @@ export interface QuestionRecord {
   claims?: { text: string; sentenceIds: string[] }[];
   /** The answer run's diagnostics steps (fixed code words and times, no text), when the page saved one (ISSUE-019). */
   steps?: StepCode[];
-  /** For a grounding hold-back on the answer-eval build: the question words grounding named (SPEC-017 D3). */
+  /** For a grounding hold-back on the answer-eval build: the question words grounding named (SPEC-017 D3). For an
+   * answer with dropped claims: the words those claims used without support (SPEC-021 D7). */
   missingWords?: string[];
+  /** For `answered` on the answer-eval build: how many claims grounding dropped (SPEC-021 D7). */
+  droppedClaims?: number;
 }
 
 const WORD = /^[\p{L}\p{N}]{1,40}$/u;
+
+/** SPEC-021 D7: the count in the eval build's `data-dropped-claims` attribute; anything but a whole number is dropped. */
+export function droppedClaimsFrom(attr: string | null): number | undefined {
+  return attr !== null && /^\d{1,3}$/.test(attr) ? Number(attr) : undefined;
+}
 
 /** The words in the eval build's `data-held-back-words` attribute; anything that is not a plain word is dropped. */
 export function missingWordsFrom(attr: string | null): string[] | undefined {

@@ -411,3 +411,50 @@ describe("AnswerPanel: held-back words for the answer eval (SPEC-017 D3)", () =>
     expect(host.querySelector('section[data-answer-eval-hook="1"]')).not.toBeNull();
   });
 });
+
+// SPEC-021 D5, D6 (AC6): an answer with dropped claims says so; the eval build alone exposes the count and words.
+describe("AnswerPanel: dropped claims (SPEC-021)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const answered = (droppedClaims: number, missingWords?: string[]) => async () =>
+    ({ status: "answered", timings, claims: [{ text: "Readmission was studied.", citations: [S1] }], droppedClaims, missingWords }) as AnswerOutcome;
+
+  it("one dropped claim shows the singular line under the answer", async () => {
+    h.runAnswer = answered(1, ["asthma"]);
+    await render();
+    await click();
+    expect(host.textContent).toContain("Left out 1 statement its sources did not support.");
+  });
+
+  it("several dropped claims show the plural line", async () => {
+    h.runAnswer = answered(3, ["asthma"]);
+    await render();
+    await click();
+    expect(host.textContent).toContain("Left out 3 statements its sources did not support.");
+  });
+
+  it("no dropped claims shows no line", async () => {
+    h.runAnswer = answered(0);
+    await render();
+    await click();
+    expect(host.textContent).toContain("Readmission was studied.");
+    expect(host.textContent).not.toContain("Left out");
+  });
+
+  it("with NEXT_PUBLIC_ANSWER_EVAL_HOOK=1 the answer carries data-dropped-claims and data-held-back-words", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ANSWER_EVAL_HOOK", "1");
+    h.runAnswer = answered(2, ["asthma", "copd"]);
+    await render();
+    await click();
+    const answer = host.querySelector('[data-testid="answer"]');
+    expect(answer?.getAttribute("data-dropped-claims")).toBe("2");
+    expect(answer?.getAttribute("data-held-back-words")).toBe("asthma copd");
+  });
+
+  it("without the flag neither attribute is rendered", async () => {
+    h.runAnswer = answered(2, ["asthma"]);
+    await render();
+    await click();
+    expect(host.querySelector("[data-dropped-claims]")).toBeNull();
+    expect(host.querySelector("[data-held-back-words]")).toBeNull();
+  });
+});

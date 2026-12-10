@@ -324,3 +324,15 @@ describe("groundingRetryLine (SPEC-020)", () => {
     );
   });
 });
+
+// Review of SPEC-021: claims dropped by grounding are skipped, and the others keep their place in the draft.
+describe("checkNumbers: skipped claims", () => {
+  it("skips the claim numbers given and names the rest by their place in the full list", () => {
+    const claims: VerifiedClaim[] = [
+      { text: "Fell 40%.", citations: [sentence("90000001:1", "Fell.")] },
+      { text: "Rose 30%.", citations: [sentence("90000002:1", "Rose.")] },
+    ];
+    expect(checkNumbers(claims, new Set([1]))).toEqual(["claim 2 has a number not in its cited sentences: 30"]);
+    expect(checkNumbers(claims, new Set([1, 2]))).toEqual([]);
+  });
+});

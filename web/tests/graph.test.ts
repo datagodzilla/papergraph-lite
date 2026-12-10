@@ -442,6 +442,73 @@ describe("runAnswer: outcomes", () => {
     expect(seen.messages[0].map((m) => m.content).join("\n")).toContain("90002099:1");
   });
 
+  // SPEC-021: grounding drops each failing claim; the answer keeps the rest.
+  describe("SPEC-021: ungrounded claims are dropped", () => {
+    const TWO = [view("90000001", 1, ["Readmission fell in matched controls.", "Asthma readmission was common."])];
+    const claims = (...cs: [string, string[]][]) =>
+      JSON.stringify({ status: "answered", claims: cs.map(([text, sentence_ids]) => ({ text, sentence_ids })) });
+    const grounded: [string, string[]] = ["Asthma readmission was common.", ["90000001:2"]];
+    const ungrounded: [string, string[]] = ["Asthma readmission fell.", ["90000001:1"]];
+
+    it("AC1: one grounded and one ungrounded claim is answered with the grounded claim, in one call", async () => {
+      const { model, seen } = spy(createFakeModel([claims(grounded, ungrounded)]));
+      const out = await runAnswer({ question: Q, articles: TWO }, { model });
+      expect(out).toMatchObject({ status: "answered", droppedClaims: 1, missingWords: ["asthma"], retried: [] });
+      if (out.status === "answered") expect(out.claims.map((c) => c.text)).toEqual(["Asthma readmission was common."]);
+      expect(seen.generate).toBe(1);
+    });
+
+    it("AC1: an answer with nothing dropped has droppedClaims 0 and no missingWords", async () => {
+      const out = await runAnswer({ question: Q, articles: ARTICLES }, { model: createFakeModel([GOOD]) });
+      expect(out).toMatchObject({ status: "answered", droppedClaims: 0 });
+      expect(out).not.toHaveProperty("missingWords");
+    });
+
+    it("AC2: when every claim fails grounding, the retry carries the SPEC-020 line and a grounded second draft is answered", async () => {
+      const { model, seen } = spy(createFakeModel([claims(ungrounded), claims(grounded, ungrounded)]));
+      const out = await runAnswer({ question: Q, articles: TWO }, { model });
+      expect(out).toMatchObject({ status: "answered", droppedClaims: 1, retried: ["grounding"] });
+      expect(seen.generate).toBe(2);
+      expect(seen.messages[1].map((m) => m.content).join("\n")).toContain(
+        "claim 1 says 'asthma' but its cited sentence does not; 'asthma' is in 90000001:2",
+      );
+    });
+
+    it("AC3: every claim failing on both attempts is held back on grounding, with no third call", async () => {
+      const { model, seen } = spy(createFakeModel([claims(ungrounded), claims(ungrounded, ungrounded), claims(grounded)]));
+      const out = await runAnswer({ question: Q, articles: TWO }, { model });
+      expect(out).toMatchObject({ status: "held_back", check: "grounding", missingWords: ["asthma"] });
+      expect(seen.generate).toBe(2);
+    });
+
+    it("AC4: a dropped claim's unsupported number is ignored; a kept claim's still holds the answer back", async () => {
+      const droppedNumber: [string, string[]] = ["Asthma readmission fell 40%.", ["90000001:1"]];
+      const dropped = await runAnswer({ question: Q, articles: TWO }, { model: createFakeModel([claims(grounded, droppedNumber)]) });
+      expect(dropped).toMatchObject({ status: "answered", droppedClaims: 1 });
+      const keptNumber: [string, string[]] = ["Asthma readmission was common in 40%.", ["90000001:2"]];
+      const kept = await runAnswer({ question: Q, articles: TWO }, { model: createFakeModel([claims(keptNumber), claims(keptNumber)]) });
+      expect(kept).toMatchObject({ status: "held_back", check: "number" });
+    });
+
+    // Review of SPEC-021: number problems keep the claim's place in the draft, as the retry's previous claims count them.
+    it("a number problem after a drop names the claim by its place in the full draft", async () => {
+      const keptNumber: [string, string[]] = ["Asthma readmission was common in 40%.", ["90000001:2"]];
+      const { model, seen } = spy(createFakeModel([claims(ungrounded, keptNumber), claims(grounded)]));
+      const out = await runAnswer({ question: Q, articles: TWO }, { model });
+      expect(out).toMatchObject({ status: "answered", droppedClaims: 0, retried: ["number"] });
+      expect(out).not.toHaveProperty("missingWords");
+      const second = seen.messages[1].map((m) => m.content).join("\n");
+      expect(second).toContain("claim 2 has a number not in its cited sentences: 40");
+      expect(second).not.toContain("claim 1 has a number");
+    });
+
+    it("AC5: a bad sentence ID in any claim still fails the attempt as a citation problem", async () => {
+      const badId: [string, string[]] = ["Asthma readmission was common.", ["99999999:1"]];
+      const out = await runAnswer({ question: Q, articles: TWO }, { model: createFakeModel([claims(grounded, badId), claims(grounded, badId)]) });
+      expect(out).toMatchObject({ status: "held_back", check: "citation" });
+    });
+  });
+
   it("two failing replies are held_back with that check, no claims, and never a third call", async () => {
     expect(MAX_SYNTH_ATTEMPTS).toBe(2);
     const { model, seen } = spy(createFakeModel([BAD_CITATION, BAD_CITATION, GOOD]));

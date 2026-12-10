@@ -14,6 +14,7 @@ const timings = [] as AnswerOutcome["timings"];
 const answered: AnswerOutcome = {
   status: "answered",
   timings,
+  droppedClaims: 0,
   claims: [
     {
       text: "Mortality was lower in the cohort.",
@@ -50,6 +51,7 @@ describe("buildEvalPayload (AC14)", () => {
     const withIds = (ids: string[]): AnswerOutcome => ({
       status: "answered",
       timings,
+      droppedClaims: 0,
       claims: [{ text: "A claim.", citations: ids.map((id) => ({ id, pmid: id.split(":")[0] ?? "", section: null, text: "" })) }],
     });
     expect(buildEvalPayload(run(withIds(["90000001:1"]))).scores).toEqual({ citesOwnResults: true, answered: true });

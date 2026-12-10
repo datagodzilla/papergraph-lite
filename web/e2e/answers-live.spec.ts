@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { cacheDir, harnessPort } from "./model-trial/paths";
 import { withDeadline } from "./model-trial/record";
-import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, missingWordsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
+import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, droppedClaimsFrom, missingWordsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
 import { ANSWER_MODEL_ID } from "../lib/config";
 import { STORAGE_KEY } from "../lib/diagnostics";
 
@@ -78,7 +78,11 @@ async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
         return { text: copy.textContent ?? "", hrefs };
       }),
     );
-    return { questionId: q.id, question: q.question, pmids, status: "answered", claims: claimsFromDom(items), ...withSteps };
+    // SPEC-021 D7: the eval build marks how many claims grounding dropped, and their words.
+    const droppedClaims = droppedClaimsFrom(await answer.getAttribute("data-dropped-claims"));
+    const dropWords = missingWordsFrom(await answer.getAttribute("data-held-back-words"));
+    const drops = { ...(droppedClaims !== undefined ? { droppedClaims } : {}), ...(dropWords ? { missingWords: dropWords } : {}) };
+    return { questionId: q.id, question: q.question, pmids, status: "answered", claims: claimsFromDom(items), ...withSteps, ...drops };
   }
   const outcome = classifyText((await message.first().innerText()) ?? "");
   if (!outcome) return { questionId: q.id, question: q.question, pmids, status: "failed", code: "no_outcome", ...withSteps };

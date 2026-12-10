@@ -144,8 +144,16 @@ function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
     );
   }
   if (outcome.status === "not_enough_evidence") return <p role="status">{NOT_ENOUGH}</p>;
+  // SPEC-021 D5: only the answer-eval build exposes how many claims were dropped and their words.
+  const dropped = outcome.droppedClaims ?? 0;
+  const hook = answerEvalHookEnabled();
   return (
-    <div className="flex flex-col gap-2" data-testid="answer">
+    <div
+      className="flex flex-col gap-2"
+      data-testid="answer"
+      data-dropped-claims={hook ? String(dropped) : undefined}
+      data-held-back-words={hook && outcome.missingWords?.length ? outcome.missingWords.join(" ") : undefined}
+    >
       <p className="text-xs font-medium">{ANSWER_LABEL}</p>
       <ul className="flex flex-col gap-2">
         {outcome.claims.map((c, i) => (
@@ -159,6 +167,12 @@ function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
           </li>
         ))}
       </ul>
+      {dropped > 0 ? <p className="text-xs">{droppedLine(dropped)}</p> : null}
     </div>
   );
+}
+
+/** SPEC-021 D6: the note under an answer that lost claims to the grounding check. */
+function droppedLine(n: number): string {
+  return `Left out ${n} ${n === 1 ? "statement" : "statements"} its sources did not support.`;
 }

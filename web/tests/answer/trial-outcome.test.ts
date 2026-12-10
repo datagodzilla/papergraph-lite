@@ -39,7 +39,7 @@ describe("toArticleViews", () => {
 describe("scoreOutcome", () => {
   const claims = [{ text: "x", citations: [] }];
   it("passes an answered outcome on an answerable question and counts generate attempts", () => {
-    const o: AnswerOutcome = { status: "answered", claims, timings: [...gen(2), { name: "verify", ms: 1 }] };
+    const o: AnswerOutcome = { status: "answered", claims, droppedClaims: 0, timings: [...gen(2), { name: "verify", ms: 1 }] };
     expect(scoreOutcome("answered", o, true)).toEqual({ readable: true, passed: true, failed: null, attempts: 2 });
   });
   it("gives fixed codes for every other outcome on an answerable question", () => {
@@ -50,7 +50,7 @@ describe("scoreOutcome", () => {
   });
   it("passes a decline on the unanswerable question, and fails an answer", () => {
     expect(scoreOutcome("not_enough_evidence", { status: "not_enough_evidence", timings: gen(1) }, true)).toMatchObject({ passed: true, failed: null });
-    expect(scoreOutcome("not_enough_evidence", { status: "answered", claims, timings: gen(1) }, true)).toMatchObject({ passed: false, failed: "answered_anyway" });
+    expect(scoreOutcome("not_enough_evidence", { status: "answered", claims, droppedClaims: 0, timings: gen(1) }, true)).toMatchObject({ passed: false, failed: "answered_anyway" });
     expect(scoreOutcome("not_enough_evidence", { status: "held_back", check: "grounding", timings: gen(2) }, true)).toMatchObject({ passed: false, failed: "held_back:grounding" });
   });
   it("gives model_error:<code> on the unanswerable question too", () => {

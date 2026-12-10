@@ -246,7 +246,15 @@ export type RetryReason = CheckName | "unreadable";
 
 /** `retried` lists, in order, why each retried attempt failed (ISSUE-019); runAnswer always sets it. */
 export type AnswerOutcome = (
-  | { status: "answered"; claims: VerifiedClaim[]; timings: NodeTiming[] }
+  | {
+      status: "answered";
+      claims: VerifiedClaim[];
+      timings: NodeTiming[];
+      /** SPEC-021 D5: how many claims grounding dropped from the shown answer (0 when none). */
+      droppedClaims: number;
+      /** SPEC-021 D5: when claims were dropped, the question words they used without support. In memory only. */
+      missingWords?: string[];
+    }
   | { status: "not_enough_evidence"; timings: NodeTiming[] }
   | {
       status: "held_back";
@@ -276,6 +284,7 @@ const AnswerState = Annotation.Root({
   feedback: Annotation<string | null>(),
   draft: Annotation<Draft | null>(),
   verified: Annotation<VerifiedClaim[] | null>(),
+  dropped: Annotation<number>(),
   failed: Annotation<Failure | null>(),
   modelCode: Annotation<ModelErrorCode | null>(),
 });
@@ -356,14 +365,16 @@ export async function runAnswer(
       if (claims.length === 0) return failure("citation", ["no claims"]);
       const { verified, problems } = checkCitations(claims, s.evidence);
       if (problems.length > 0) return failure("citation", problems);
+      // SPEC-021 D1 to D3: each claim with a grounding gap is dropped; the retry is only for when none is left,
+      // and the number check sees only the kept claims.
       const gaps = groundingGaps(s.question, verified);
-      if (gaps.length > 0) {
-        missingWords = [...new Set(gaps.flatMap((g) => g.words))];
-        return failure("grounding", gaps.map((g) => groundingRetryLine(g, s.evidence)));
-      }
-      const numbers = checkNumbers(verified);
+      missingWords = [...new Set(gaps.flatMap((g) => g.words))];
+      const failing = new Set(gaps.map((g) => g.claim));
+      const kept = verified.filter((_, i) => !failing.has(i + 1));
+      if (kept.length === 0) return failure("grounding", gaps.map((g) => groundingRetryLine(g, s.evidence)));
+      const numbers = checkNumbers(verified, failing); // numbered as the retry's previous claims count them
       if (numbers.length > 0) return failure("number", numbers);
-      return { verified, failed: null };
+      return { verified: kept, dropped: verified.length - kept.length, failed: null };
     }))
     .addNode("output_guard", timed("output_guard", (s: A) => {
       const out = checkOutput((s.verified ?? []).map((c) => c.text).join("\n"));
@@ -391,6 +402,7 @@ export async function runAnswer(
         feedback: null,
         draft: null,
         verified: null,
+        dropped: 0,
         failed: null,
         modelCode: null,
       },
@@ -414,5 +426,6 @@ export async function runAnswer(
     return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried], ...words };
   }
   if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings], retried: [...retried] };
-  return { status: "answered", claims: out.verified ?? [], timings: [...timings], retried: [...retried] };
+  const dropped = out.dropped > 0 ? { missingWords: [...missingWords] } : {};
+  return { status: "answered", claims: out.verified ?? [], droppedClaims: out.dropped, timings: [...timings], retried: [...retried], ...dropped };
 }

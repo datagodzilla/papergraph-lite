@@ -110,3 +110,7 @@ Still open after sign-off (the sign-off doesn't answer these):
 ## ACCEPT-SPEC-020-20261209: the grounding retry names the sentences that hold each missing word
 
 **Accepted by Max, 2026-12-09 about 23:09 EST:** "Accept, build it." [SPEC-020](../docs/specs/SPEC-020-grounding-retry-names-the-sentences.md), from ISSUE-019 row 19: in the first SPEC-018 run (1 of 10), 33 of the 35 held-back words were in the evidence the model got, but its claims cited sentences without them. Max chose "Retry names the sentences" over code-side citation repair, a prompt-only change and SPEC-017 D1. The grounding rule, `MAX_SYNTH_ATTEMPTS` = 2 and the M2 gate are unchanged.
+
+## ACCEPT-SPEC-021-20261210: drop ungrounded claims instead of holding back the whole answer
+
+**Accepted by Max, 2026-12-10 about 00:27 EST:** "Accept, build it." [SPEC-021](../docs/specs/SPEC-021-drop-ungrounded-claims.md), from ISSUE-019 row 21: the two gate runs with SPEC-018 and SPEC-020 answered 3 of 10 and 2 of 10, and 72 of the 75 held-back words were in the evidence. Max chose "Drop ungrounded claims" over an extractive answer and a larger browser model. Each claim that fails grounding is dropped and the rest are shown with a note of how many were left out. The grounding rule, the retry text, `MAX_SYNTH_ATTEMPTS` = 2 and the gate thresholds are unchanged; "answered" now includes partial answers, which Max's review judges.

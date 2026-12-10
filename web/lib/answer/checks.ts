@@ -135,10 +135,14 @@ function extractNumbers(text: string, ignore: string[]): Num[] {
   return out;
 }
 
-/** Every number in a claim must appear, with the same sign and value, in a sentence the claim cites. */
-export function checkNumbers(claims: VerifiedClaim[]): string[] {
+/**
+ * Every number in a claim must appear, with the same sign and value, in a sentence the claim cites. Claims whose
+ * 1-based number is in `skip` (dropped by grounding, SPEC-021) are not checked; the rest keep their place in `claims`.
+ */
+export function checkNumbers(claims: VerifiedClaim[], skip: ReadonlySet<number> = new Set()): string[] {
   const problems: string[] = [];
   claims.forEach((claim, i) => {
+    if (skip.has(i + 1)) return;
     const allowed = claim.citations.flatMap((c) => extractNumbers(c.text, []));
     const seen = new Set<string>();
     for (const n of extractNumbers(claim.text, claim.citations.flatMap((c) => [c.id, c.pmid]))) {

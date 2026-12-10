@@ -40,6 +40,7 @@ export function buildSummary(data: AnswersFile) {
       pmids: r.pmids,
       citedSentenceIds: (r.claims ?? []).map((c) => c.sentenceIds),
       ...(r.steps ? { steps: r.steps } : {}),
+      ...(r.droppedClaims !== undefined ? { droppedClaims: r.droppedClaims } : {}),
     })),
   };
 }
@@ -55,11 +56,19 @@ function answerCitesOwnResults(r: QuestionRecord): boolean {
   return citesOwnResults(r.claims ?? [], r.pmids);
 }
 
-export function summarize(records: QuestionRecord[]): { total: number; answered: number; everyAnswerCitesOwnResults: boolean; byStatus: Record<string, number> } {
+export function summarize(records: QuestionRecord[]): {
+  total: number;
+  answered: number;
+  /** SPEC-021 D7: answers shown with at least one claim dropped by grounding. */
+  answeredWithDrops: number;
+  everyAnswerCitesOwnResults: boolean;
+  byStatus: Record<string, number>;
+} {
   const byStatus: Record<string, number> = {};
   for (const r of records) byStatus[statusOf(r)] = (byStatus[statusOf(r)] ?? 0) + 1;
   const answers = records.filter((r) => r.status === "answered");
-  return { total: records.length, answered: answers.length, everyAnswerCitesOwnResults: answers.every(answerCitesOwnResults), byStatus };
+  const answeredWithDrops = answers.filter((r) => (r.droppedClaims ?? 0) > 0).length;
+  return { total: records.length, answered: answers.length, answeredWithDrops, everyAnswerCitesOwnResults: answers.every(answerCitesOwnResults), byStatus };
 }
 
 /** Records to upload payloads. Sentence ids are all the file holds, so the citations are rebuilt with empty text. */
@@ -70,6 +79,7 @@ export function toPayloads(records: QuestionRecord[]): EvalPayload[] {
       outcome = {
         status: "answered",
         timings: [],
+        droppedClaims: r.droppedClaims ?? 0,
         claims: (r.claims ?? []).map((c) => ({
           text: c.text,
           citations: c.sentenceIds.map((id) => ({ id, pmid: id.split(":")[0] ?? "", section: null, text: "" })),
@@ -110,6 +120,14 @@ export async function runEvalAnswers(opts: RunOptions): Promise<"uploaded" | "sk
   print(`Every answer shown cites sentences from its own results: ${s.everyAnswerCitesOwnResults ? "yes" : "NO"} (grounding, number and safety checks ran in the browser and are not re-run here)`);
   print("Per status:");
   for (const [status, n] of Object.entries(s.byStatus).sort()) print(`  ${status}: ${n}`);
+  const withDrops = data.questions.filter((r) => r.status === "answered" && (r.droppedClaims ?? 0) > 0);
+  if (withDrops.length > 0) {
+    print(`${s.answeredWithDrops} of ${s.answered} answers dropped claims`);
+    for (const r of withDrops) {
+      const words = r.missingWords?.length ? `; missing words: ${r.missingWords.join(", ")}` : "";
+      print(`  ${r.questionId} answered: dropped ${r.droppedClaims}${words}`);
+    }
+  }
   const unanswered = data.questions.filter((r) => r.status !== "answered");
   if (unanswered.length > 0) {
     print("Where each unanswered question stopped (diagnostics step codes):");

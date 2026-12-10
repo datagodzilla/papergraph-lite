@@ -2,7 +2,7 @@
 // be told apart (timeout, unreadable, model error) and a held-back answer shows how many attempts it took.
 import { describe, expect, it } from "vitest";
 
-import { answerStepsFrom, missingWordsFrom, stopReason, type QuestionRecord } from "../../e2e/answers-live/record";
+import { answerStepsFrom, droppedClaimsFrom, missingWordsFrom, stopReason, type QuestionRecord } from "../../e2e/answers-live/record";
 import { buildSummary, runEvalAnswers } from "../../scripts/eval-answers";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -96,5 +96,45 @@ describe("missing grounding words (SPEC-017 D3)", () => {
     const lines: string[] = [];
     await runEvalAnswers({ resultsDir: dir, env: {}, print: (l) => lines.push(l) });
     expect(lines).toContain("  Q03 held_back:grounding: generate:timeout, 1 attempt; missing words: have, been");
+  });
+});
+
+// SPEC-021 D7 (AC7): answers with dropped claims keep the count; the summary counts them and holds no text.
+describe("dropped claims in the eval (SPEC-021)", () => {
+  const dropped: QuestionRecord[] = [
+    { questionId: "Q01", question: "synthetic question one", pmids: ["90000001"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000001:1"] }], droppedClaims: 2, missingWords: ["have", "been"] },
+    { questionId: "Q02", question: "synthetic question two", pmids: ["90000002"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000002:1"] }], droppedClaims: 0 },
+    { questionId: "Q03", question: "synthetic question three", pmids: ["90000003"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000003:1"] }] },
+  ];
+
+  it("droppedClaimsFrom reads a whole non-negative number and nothing else", () => {
+    expect(droppedClaimsFrom("2")).toBe(2);
+    expect(droppedClaimsFrom("0")).toBe(0);
+    expect(droppedClaimsFrom(null)).toBeUndefined();
+    expect(droppedClaimsFrom("")).toBeUndefined();
+    expect(droppedClaimsFrom("-1")).toBeUndefined();
+    expect(droppedClaimsFrom("1.5")).toBeUndefined();
+    expect(droppedClaimsFrom("2 words")).toBeUndefined();
+  });
+
+  it("the summary counts answeredWithDrops and keeps each count, with no question, claim or word text", () => {
+    const s = buildSummary({ startedAt: "x", modelId: "m", questions: dropped });
+    expect(s.counts).toMatchObject({ answered: 3, answeredWithDrops: 1 });
+    expect(s.questions[0]).toMatchObject({ questionId: "Q01", droppedClaims: 2 });
+    expect(s.questions[2]).not.toHaveProperty("droppedClaims");
+    const text = JSON.stringify(s);
+    expect(text).not.toContain("synthetic question");
+    expect(text).not.toContain("Synthetic claim");
+    expect(text).not.toContain("been");
+  });
+
+  it("eval:answers prints dropped N and the words for each answer that lost claims, and nothing for the others", async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "answer-drops-"));
+    writeFileSync(path.join(dir, "answers-2026-12-10T05-00-00Z.json"), JSON.stringify({ startedAt: "x", modelId: "m", questions: dropped }));
+    const lines: string[] = [];
+    await runEvalAnswers({ resultsDir: dir, env: {}, print: (l) => lines.push(l) });
+    expect(lines).toContain("1 of 3 answers dropped claims");
+    expect(lines).toContain("  Q01 answered: dropped 2; missing words: have, been");
+    expect(lines.some((l) => l.startsWith("  Q02") || l.startsWith("  Q03"))).toBe(false);
   });
 });
