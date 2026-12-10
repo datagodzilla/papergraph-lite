@@ -241,11 +241,16 @@ export async function runSearch(
 /** R15: every shown answer carries this label. */
 export const ANSWER_LABEL = "Written by a small AI model from abstracts. No person has reviewed it.";
 
-export type AnswerOutcome =
+/** Why an attempt was retried: the check it failed, or an unreadable reply. */
+export type RetryReason = CheckName | "unreadable";
+
+/** `retried` lists, in order, why each retried attempt failed (ISSUE-019); runAnswer always sets it. */
+export type AnswerOutcome = (
   | { status: "answered"; claims: VerifiedClaim[]; timings: NodeTiming[] }
   | { status: "not_enough_evidence"; timings: NodeTiming[] }
   | { status: "held_back"; check: CheckName; timings: NodeTiming[] }
-  | { status: "model_error"; code: ModelErrorCode | "timeout" | "unreadable"; timings: NodeTiming[] };
+  | { status: "model_error"; code: ModelErrorCode | "timeout" | "unreadable"; timings: NodeTiming[] }
+) & { retried?: RetryReason[] };
 
 /** Fixed text sent back when a reply was not the JSON shape asked for. */
 const UNREADABLE_FEEDBACK = "Your reply was not the JSON object asked for. Return only that JSON.";
@@ -253,7 +258,7 @@ const UNREADABLE_FEEDBACK = "Your reply was not the JSON object asked for. Retur
 const MAX_FEEDBACK_PROBLEMS = 5;
 
 interface Failure {
-  check: CheckName | "unreadable";
+  check: RetryReason;
   problems: string[];
 }
 
@@ -301,6 +306,7 @@ export async function runAnswer(
 
   const timings: NodeTiming[] = [];
   const timed = makeTimed(now, timings);
+  const retried: RetryReason[] = [];
   // One controller for the whole run: the visitor's cancel and the timeout both abort it.
   const inner = new AbortController();
   const onCancel = () => inner.abort();
@@ -322,10 +328,12 @@ export async function runAnswer(
   const graph = new StateGraph(AnswerState)
     .addNode("select_evidence", timed("select_evidence", (s: A) => ({ evidence: selectEvidence(s.articles) })))
     .addNode("generate", timed("generate", async (s: A) => {
+      if (s.failed) retried.push(s.failed.check);
       try {
         await loadOnce();
         armTimer();
-        const messages = buildMessages(input.question, s.evidence, s.feedback ?? undefined, s.failed?.check);
+        const previous = s.failed ? s.draft?.claims : undefined;
+        const messages = buildMessages(input.question, s.evidence, s.feedback ?? undefined, s.failed?.check, previous);
         const text = await model.generate(messages, { maxTokens: MAX_ANSWER_TOKENS, signal: inner.signal });
         const attempts = s.attempts + 1;
         const draft = parseDraft(text);
@@ -381,7 +389,7 @@ export async function runAnswer(
   } catch (e) {
     timed.closeOpen();
     if (signal?.aborted) throw cancelled();
-    if (timedOut) return { status: "model_error", code: "timeout", timings: [...timings] };
+    if (timedOut) return { status: "model_error", code: "timeout", timings: [...timings], retried: [...retried] };
     throw e;
   } finally {
     if (timer !== undefined) clearTimeout(timer);
@@ -389,9 +397,9 @@ export async function runAnswer(
   }
   if (signal?.aborted) throw cancelled();
 
-  if (out.modelCode) return { status: "model_error", code: out.modelCode, timings: [...timings] };
-  if (out.failed?.check === "unreadable") return { status: "model_error", code: "unreadable", timings: [...timings] };
-  if (out.failed) return { status: "held_back", check: out.failed.check, timings: [...timings] };
-  if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings] };
-  return { status: "answered", claims: out.verified ?? [], timings: [...timings] };
+  if (out.modelCode) return { status: "model_error", code: out.modelCode, timings: [...timings], retried: [...retried] };
+  if (out.failed?.check === "unreadable") return { status: "model_error", code: "unreadable", timings: [...timings], retried: [...retried] };
+  if (out.failed) return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried] };
+  if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings], retried: [...retried] };
+  return { status: "answered", claims: out.verified ?? [], timings: [...timings], retried: [...retried] };
 }

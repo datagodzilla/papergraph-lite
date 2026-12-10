@@ -1,0 +1,117 @@
+---
+id: ISSUE-019
+title: The live answer eval answers only 3 of 10 questions
+created: 2026-12-09 14:51 EST
+status: open
+milestone: M2
+area: eval
+workflow_step: verify
+task: T-023
+spec: SPEC-014
+command: cd web && ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts && npm run eval:answers
+resolved:
+commit:
+pinned_by:
+concepts:
+  - lexical grounding check
+  - small-model paraphrase
+  - eval observability
+---
+
+# ISSUE-019: The Live Answer Eval Answers Only 3 of 10 Questions
+
+The first live run of the answer eval (M2 gate, Task 7 Step 1) showed an answer for 3 of the 10 questions, and the gate needs at least 7.
+
+<!-- toc -->
+## Contents
+
+- [Symptom](#symptom)
+- [Predict First](#predict-first)
+- [Explanation](#explanation)
+- [Approach](#approach)
+- [Root Cause](#root-cause)
+- [Reasoning](#reasoning)
+- [Resolution](#resolution)
+- [Verification](#verification)
+- [Takeaways](#takeaways)
+
+<!-- /toc -->
+
+## Symptom
+
+The live eval ran every question through the real site with the pinned model (Llama-3.2-3B-Instruct-q4f16_1-MLC, SPEC-014), loaded from the cache. The test passed in 19.9 minutes, and every question reached an outcome. The M2 gate expects at least 7 of 10 answered; 3 were. Here's the relevant excerpt of the run and of `eval/results/answers-summary-2026-12-09T19-30-03Z.json`:
+
+```text
+Q01: held_back (grounding)     Q06: held_back (grounding)
+Q02: answered                  Q07: held_back (grounding)
+Q03: answered                  Q08: answered
+Q04: no_answer                 Q09: not_enough_evidence
+Q05: no_answer                 Q10: held_back (citation)
+
+"answered": 3, "everyAnswerCitesOwnResults": true
+"byStatus": { "held_back:grounding": 3, "answered": 3, "no_answer": 2,
+              "not_enough_evidence": 1, "held_back:citation": 1 }
+```
+
+The search half worked on every question (result counts 3 to 100). Every answer shown cites sentences from its own results.
+
+## Predict First
+
+Answer these before you scroll:
+
+1. The grounding check requires every question word a claim uses to appear in a sentence the claim cites. Why would a small model fail that more often than a large one?
+2. "No answer this time." covers a timeout, an unreadable reply and a model error. Which of those would you expect from a 3B model writing JSON, with 90 seconds for every attempt?
+3. Q09 (FIT sensitivity, 99 results) came back `not_enough_evidence`. Is that the model, or the 8 sentences chosen for it?
+
+## Explanation
+
+`<explanation>`
+
+## Approach
+
+The checks, in the order they were run:
+
+| Step | Hypothesis | Check run | What it showed | Verdict |
+| -- | -- | -- | -- | -- |
+| 1 | The search half failed for some questions | Result counts in the summary and in the saved diagnostics runs | All 10 searches ran with every node `ok`; 3 to 100 results each | Ruled out |
+| 2 | The diagnostics panel recorded why each answer stopped (timeout, unreadable, retry) | Decoded `papergraph-lite:diagnostics:v1` from the trial profile's localStorage (codes and milliseconds only) | Only the 10 search runs are saved. The answer panel never calls `record`, although `stepsFor` maps answer outcomes and SPEC-001 R22 asks for "check results" | The data to split `no_answer` is missing; a gap in T-022 |
+| 3 | The held-back problems text is in the results file | Read `eval/results/answers-2026-12-09T19-30-03Z.json` (gitignored) | It keeps only the check name; the screen shows a fixed message, and the problems stay inside the graph | The words that failed grounding are not recorded |
+| 4 | Saving each answer run's step codes will show why each question stopped | Max chose "diagnose, then rerun". The answer panel now saves every finished run to diagnostics (`stepsFor`, codes and ms only); the live eval reads the run saved after its click and `eval:answers` prints where each unanswered question stopped. Tests: `web/tests/answer-panel.test.ts` (R22, ISSUE-019 block), `web/tests/evals/answer-steps.test.ts`; full suite 1,029 passed | Run 2 (`answers-2026-12-09T21-54-38Z.json`, rebuilt `out/`): 2 of 10 answered. Every question now has step codes | Confirmed: the codes split every outcome |
+| 5 | The 90 s timeout cuts the answers short | Step times in run 2's summary | No timeouts. The first `generate` takes 55 to 76 s because it includes the model load (the timer starts after it); every retry takes 4 to 16 s | Ruled out |
+| 6 | The model writes a first draft that passes | Step codes in run 2 | 8 of the 9 first drafts that reached `verify` failed it (`verify:retry`); only Q08 passed first time. Which check failed attempt 1 is not recorded: `stepsFor` codes every retried step `retry` | First drafts rarely pass; the attempt-1 check is a new gap |
+| 7 | The retry fixes what failed | Final codes in run 2 | Q01, Q06, Q07, Q10 end `verify:grounding` after 2 attempts; Q04, Q05 end `generate:unreadable` on the retry; Q09 is unreadable on both attempts; Q03 returned `not_enough_evidence`. The retry is a fresh prompt with the problems appended: the model does not see its own earlier draft | Ruled in: grounding (4) and unreadable replies (3) are the two causes |
+| 8 | Unreadable replies can be prevented at the source | Read `web/lib/answer/model.ts` and WebLLM's `chat_completion.d.ts` | `generate` sends no `response_format`. WebLLM supports `{ type: "json_object", schema }`, which constrains decoding to the JSON shape | A candidate fix; Max to choose |
+| 9 | Run-to-run variation | Run 1 against run 2 | Q03 answered in run 1, `not_enough_evidence` in run 2; Q09 went from `not_enough_evidence` to unreadable; Q10 from citation to grounding. `temperature: 0`, yet outcomes change, so the search results or the model's numerics differ between runs | One run is not enough to judge a fix |
+| 10 | Constrained JSON decoding removes unreadable replies, and wording claims like their cited sentence (with the previous claims shown on a retry) gets grounded drafts through | Max chose these fixes and two gate runs (DECISION-ISSUE019-FIX-20261209). Built test-first: `DRAFT_SCHEMA` passed as WebLLM `response_format` (`web/lib/answer/model.ts`); a system-prompt line and a YOUR PREVIOUS CLAIMS block (`web/lib/answer/prompt.ts`, `web/lib/graph.ts`); `retried` on the outcome, coded `retry_<check>` (`web/lib/run-steps.ts`) and printed by `eval:answers`. Tests: `tests/answer/prompt.test.ts`, `tests/answer/model.test.ts`, `tests/graph.test.ts`, `tests/run-steps.test.ts`, `tests/evals/answer-steps.test.ts` (ISSUE-019 blocks); full suite 1,038 passed | Waiting on two live runs | Pending |
+
+## Root Cause
+
+`<root cause>`
+
+## Reasoning
+
+The options considered:
+
+| Option | Trade-off for this project | Chosen |
+| -- | -- | -- |
+| `<option A>` | `<trade-off>` | `<yes or no, and why>` |
+
+## Resolution
+
+`<what changed, and the task, decision or SPEC-NNN it led to>`
+
+## Verification
+
+`<The command that proves the fix.>` Its output:
+
+```text
+<output excerpt>
+```
+
+`<The regression test that pins it>`
+
+## Takeaways
+
+- **Concepts:** `<concept, concept>`
+- **Recognise it faster:** `<the signal to look for next time>`
+- **Notes to review:** `<link to the section or note>`

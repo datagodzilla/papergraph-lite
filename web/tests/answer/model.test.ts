@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ModelError, createFakeModel, createWebLlmModel, hasWebGpu, modelErrorCode } from "../../lib/answer/model";
+import { DRAFT_SCHEMA } from "../../lib/answer/prompt";
 
 const state = vi.hoisted(() => ({ loaded: 0, create: null as null | ((...a: never[]) => unknown) }));
 vi.mock("@mlc-ai/web-llm", () => {
@@ -86,6 +87,20 @@ describe("createWebLlmModel", () => {
     const arg = create.mock.calls[0][0];
     expect(arg.max_tokens).toBe(7);
     expect(arg.messages).toEqual(msgs);
+  });
+
+  // ISSUE-019: 3 of 10 live answers ended unreadable; JSON mode with the Draft schema constrains the decoder.
+  it("asks WebLLM for JSON in the Draft shape", async () => {
+    vi.stubGlobal("navigator", { gpu: {} });
+    const create = vi.fn(async (arg: { response_format?: { type?: string; schema?: string } }) => {
+      void arg;
+      return { choices: [{ message: { content: "{}" } }] };
+    });
+    state.create = vi.fn(async () => ({ chat: { completions: { create } }, interruptGenerate: vi.fn() }));
+    const m = createWebLlmModel("model-id-json");
+    await m.load(() => {});
+    await m.generate(msgs, { maxTokens: 7 });
+    expect(create.mock.calls[0][0].response_format).toEqual({ type: "json_object", schema: DRAFT_SCHEMA });
   });
 
   it("throws no_webgpu without importing when WebGPU is missing", async () => {

@@ -11,6 +11,7 @@ import { ArticleCard } from "@/components/results/article-card";
 import { PrivacyNotice } from "@/components/privacy-notice";
 import { createFakeModel } from "@/lib/answer/model";
 import { ANSWER_MODEL_DOWNLOAD_MB } from "@/lib/config";
+import { list as savedRuns, STORAGE_KEY } from "@/lib/diagnostics";
 import type { AnswerOutcome, ArticleView } from "@/lib/graph";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -95,6 +96,7 @@ beforeEach(() => {
   h.calls.length = 0;
   h.runAnswer = async () => ({ status: "not_enough_evidence", timings });
   vi.stubGlobal("navigator", { gpu: {} });
+  localStorage.clear();
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -311,5 +313,67 @@ describe("citation targets and notices", () => {
     expect(html).toContain("huggingface.co");
     expect(html).toContain("raw.githubusercontent.com");
     expect(html).toMatch(/after you click/i);
+  });
+});
+
+// ISSUE-019: R22 asks diagnostics to keep check results, but answer runs were never saved, so the live eval could not
+// tell a timeout from an unreadable reply. Each finished answer run is now saved as step codes and times only.
+describe("AnswerPanel: diagnostics (R22, ISSUE-019)", () => {
+  const steps: AnswerOutcome["timings"] = [
+    { name: "select_evidence", ms: 1 },
+    { name: "generate", ms: 900 },
+    { name: "verify", ms: 2 },
+    { name: "generate", ms: 800 },
+    { name: "verify", ms: 2 },
+  ];
+
+  it("a held-back answer saves one run with each step's code and the failed check last", async () => {
+    h.runAnswer = async () => ({ status: "held_back", check: "grounding", timings: steps });
+    await render({ question: "asthma readmission secret question" });
+    await click();
+    const runs = savedRuns();
+    expect(runs).toHaveLength(1);
+    expect(runs[0].resultCount).toBe(1);
+    expect(runs[0].steps.map((s) => `${s.name}:${s.code}`)).toEqual([
+      "select_evidence:ok",
+      "generate:ok",
+      "verify:retry",
+      "generate:ok",
+      "verify:grounding",
+    ]);
+    const stored = localStorage.getItem(STORAGE_KEY) ?? "";
+    expect(stored).not.toContain("secret question");
+    expect(stored).not.toContain(S1.text);
+  });
+
+  it("a model error saves its code (timeout), and an answer saves no claim text", async () => {
+    h.runAnswer = async () => ({ status: "model_error", code: "timeout", timings: steps.slice(0, 2) });
+    await render();
+    await click();
+    expect(savedRuns().at(-1)!.steps.at(-1)).toMatchObject({ name: "generate", code: "timeout" });
+    h.runAnswer = async () => ({ status: "answered", timings: steps.slice(0, 3), claims: [{ text: "Claim text here.", citations: [S1] }] });
+    await render({ question: "another question" });
+    await click();
+    expect(savedRuns()).toHaveLength(2);
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain("Claim text here.");
+  });
+
+  it("a run that throws saves one answer step with the code error", async () => {
+    h.runAnswer = async () => {
+      throw new Error("boom with secret text");
+    };
+    await render();
+    await click();
+    expect(savedRuns().at(-1)!.steps).toEqual([expect.objectContaining({ name: "answer", code: "error" })]);
+    expect(localStorage.getItem(STORAGE_KEY)).not.toContain("secret text");
+  });
+
+  it("a cancelled run saves nothing", async () => {
+    h.runAnswer = (_i, _d, signal) => new Promise((_r, rej) => signal?.addEventListener("abort", () => rej(new DOMException("x", "AbortError"))));
+    await render();
+    await click();
+    await render({ question: "a different question" });
+    await settle();
+    expect(savedRuns()).toHaveLength(0);
   });
 });

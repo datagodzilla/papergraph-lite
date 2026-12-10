@@ -382,6 +382,29 @@ describe("runAnswer: outcomes", () => {
     expect(seen.messages[0].map((m) => m.content).join("\n")).not.toContain(RETRY_HEADER);
   });
 
+  // ISSUE-019: the retry used to rewrite blind; it now sees its own earlier claims, and the outcome lists why each attempt was retried.
+  it("a retry after a grounding failure shows the model its previous claims", async () => {
+    const articles = [view("90000001", 1, ["Readmission fell in matched controls."])];
+    const ungrounded = reply("Asthma readmission fell.", ["90000001:1"]);
+    const grounded = reply("Readmission fell in matched controls.", ["90000001:1"]);
+    const { model, seen } = spy(createFakeModel([ungrounded, grounded]));
+    const out = await runAnswer({ question: Q, articles }, { model });
+    expect(out).toMatchObject({ status: "answered", retried: ["grounding"] });
+    const second = seen.messages[1].map((m) => m.content).join("\n");
+    expect(second).toContain("YOUR PREVIOUS CLAIMS");
+    expect(second).toContain('1. {"text":"Asthma readmission fell.","sentence_ids":["90000001:1"]}');
+    expect(second).toContain("GROUNDING CHECK");
+  });
+
+  it("the outcome lists the failed check of each retried attempt, and none when nothing was retried", async () => {
+    const once = await runAnswer({ question: Q, articles: ARTICLES }, { model: createFakeModel([GOOD]) });
+    expect(once).toMatchObject({ status: "answered", retried: [] });
+    const twice = await runAnswer({ question: Q, articles: ARTICLES }, { model: createFakeModel(["not json", "still not"]) });
+    expect(twice).toMatchObject({ status: "model_error", code: "unreadable", retried: ["unreadable"] });
+    const held = await runAnswer({ question: Q, articles: ARTICLES }, { model: createFakeModel([BAD_CITATION, BAD_CITATION]) });
+    expect(held).toMatchObject({ status: "held_back", check: "citation", retried: ["citation"] });
+  });
+
   it("two failing replies are held_back with that check, no claims, and never a third call", async () => {
     expect(MAX_SYNTH_ATTEMPTS).toBe(2);
     const { model, seen } = spy(createFakeModel([BAD_CITATION, BAD_CITATION, GOOD]));

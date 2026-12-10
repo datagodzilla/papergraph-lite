@@ -1,4 +1,5 @@
 import type { MLCEngineInterface } from "@mlc-ai/web-llm"; // type only: no runtime import
+import { DRAFT_SCHEMA } from "@/lib/answer/prompt";
 import type { ChatMessage } from "@/lib/answer/types";
 
 export type ModelErrorCode = "no_webgpu" | "out_of_memory" | "load_failed";
@@ -160,6 +161,8 @@ export function createWebLlmModel(modelId: string): AnswerModel {
           max_tokens: opts.maxTokens,
           temperature: 0,
           stream: false,
+          // ISSUE-019: JSON mode with the Draft schema, so the reply is always the shape parseDraft reads.
+          response_format: { type: "json_object", schema: DRAFT_SCHEMA },
         });
         if (signal?.aborted) throw abortError();
         return reply.choices[0]?.message?.content ?? "";

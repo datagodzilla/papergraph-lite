@@ -6,7 +6,9 @@ import { createScriptedModel } from "@/components/answer/test-model";
 import { Button } from "@/components/ui/button";
 import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
 import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, fakeModelEnabled } from "@/lib/config";
+import { record as recordRun } from "@/lib/diagnostics";
 import { ANSWER_LABEL, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
+import { stepsFor } from "@/lib/run-steps";
 
 /** Fixed visitor-facing text (SPEC-001 §5, SPEC-016). Never built from model output (R14). */
 const HELD_BACK: Record<Extract<AnswerOutcome, { status: "held_back" }>["check"], string> = {
@@ -71,15 +73,22 @@ function Panel({
     const ctl = new AbortController();
     controller.current = ctl;
     setState({ phase: "running", progress: null });
+    const t0 = performance.now();
+    // R22: every finished run is saved to diagnostics as step codes and times only (never the question or a claim).
+    const save = (steps: { name: string; ms: number; code: string }[]) =>
+      recordRun({ at: new Date().toISOString(), steps, resultCount: articles.length });
     try {
       const outcome = await runAnswer(
         { question, articles },
         { model: createModel(), onProgress: (f) => !ctl.signal.aborted && setState({ phase: "running", progress: f }) },
         ctl.signal,
       );
-      if (!ctl.signal.aborted) setState({ phase: "done", outcome });
+      if (ctl.signal.aborted) return;
+      save(stepsFor(outcome));
+      setState({ phase: "done", outcome });
     } catch {
       if (ctl.signal.aborted) return; // the visitor cancelled (a new search or leaving); any other failure is shown
+      save([{ name: "answer", ms: performance.now() - t0, code: "error" }]);
       setState({ phase: "done", outcome: "failed" });
     }
   };

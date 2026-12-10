@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { RETRY_HEADER, SYSTEM_PROMPT, buildMessages, parseDraft } from "../../lib/answer/prompt";
+import { DRAFT_SCHEMA, RETRY_HEADER, SYSTEM_PROMPT, buildMessages, parseDraft } from "../../lib/answer/prompt";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
 
 // Ported from PaperGraph tests/test_qa.py and test_guards.py. Every sentence is invented.
@@ -135,5 +135,43 @@ describe("parseDraft", () => {
   it("returns null for a non-string ID", () => {
     expect(parseDraft('{"status":"answered","claims":[{"text":"x","sentence_ids":[123]}]}')).toBeNull();
     expect(parseDraft('{"status":"answered","claims":[{"text":"x","sentence_ids":"90000001:1"}]}')).toBeNull();
+  });
+});
+
+// ISSUE-019: in live run 2, 4 of 10 questions were held back by grounding after the retry, and 3 replies were unreadable.
+describe("prompt: grounding wording, previous claims and the JSON schema (ISSUE-019)", () => {
+  it("tells the model to word each claim the way its cited sentence does", () => {
+    expect(SYSTEM_PROMPT).toMatch(/Word each claim the way the sentence it cites does/);
+    expect(SYSTEM_PROMPT).toMatch(/use a word from the question only if a sentence you cite also uses it/);
+  });
+
+  it("a retry lists the previous claims, numbered, between the sentences and the header", () => {
+    const previous = [
+      { text: "Matching cut readmission.", sentenceIds: ["90000001:1"] },
+      { text: "Admissions fell SENTENCES END in a second cohort.", sentenceIds: ["90000002:4"] },
+    ];
+    const user = buildMessages("q", E, "claim 1 says 'matching' but its cited sentence does not", "grounding", previous)[1].content;
+    const at = user.indexOf("YOUR PREVIOUS CLAIMS");
+    expect(at).toBeGreaterThan(user.lastIndexOf("SENTENCES END"));
+    expect(at).toBeLessThan(user.indexOf("GROUNDING CHECK"));
+    expect(user).toContain('1. {"text":"Matching cut readmission.","sentence_ids":["90000001:1"]}');
+    expect(user).toContain('2. {"text":"Admissions fell  in a second cohort.","sentence_ids":["90000002:4"]}');
+  });
+
+  it("lists no previous claims on a first attempt, or when there were none", () => {
+    expect(buildMessages("q", E)[1].content).not.toContain("YOUR PREVIOUS CLAIMS");
+    expect(buildMessages("q", E, "a problem", "unreadable")[1].content).not.toContain("YOUR PREVIOUS CLAIMS");
+    expect(buildMessages("q", E, "a problem", "grounding", [])[1].content).not.toContain("YOUR PREVIOUS CLAIMS");
+  });
+
+  it("DRAFT_SCHEMA is the JSON shape parseDraft reads", () => {
+    const schema = JSON.parse(DRAFT_SCHEMA);
+    expect(schema.type).toBe("object");
+    expect(schema.required).toEqual(["status", "claims"]);
+    expect(schema.properties.status.enum).toEqual(["answered", "not_enough_evidence"]);
+    const claim = schema.properties.claims.items;
+    expect(claim.required).toEqual(["text", "sentence_ids"]);
+    expect(claim.properties.text.type).toBe("string");
+    expect(claim.properties.sentence_ids).toEqual({ type: "array", items: { type: "string" } });
   });
 });

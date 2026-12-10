@@ -83,6 +83,17 @@ describe("stepsFor: answer outcomes (T-022)", () => {
     ).toEqual(["ok", "retry", "unreadable"]);
   });
 
+  // ISSUE-019: run 2 showed 8 of 9 first drafts failing verify, but not which check failed them.
+  it("names the failed check of each retried attempt when the outcome lists it", () => {
+    const held = run({ status: "held_back", check: "grounding", retried: ["grounding"], timings: t("select_evidence", "generate", "verify", "generate", "verify") });
+    expect(held.map((s) => s.code)).toEqual(["ok", "ok", "retry_grounding", "ok", "grounding"]);
+    const unreadable = run({ status: "model_error", code: "unreadable", retried: ["unreadable"], timings: t("select_evidence", "generate", "generate") });
+    expect(unreadable.map((s) => s.code)).toEqual(["ok", "retry_unreadable", "unreadable"]);
+    const answered = run({ status: "answered", claims: [], retried: ["citation"], timings: t("select_evidence", "generate", "verify", "generate", "verify", "output_guard") });
+    expect(answered.map((s) => s.code)).toEqual(["ok", "ok", "retry_citation", "ok", "ok", "ok"]);
+    for (const s of [...held, ...unreadable, ...answered]) expect(s.code).toMatch(/^[a-z0-9_]{1,40}$/);
+  });
+
   it("every name and code is a short code word", () => {
     for (const s of run({ status: "held_back", check: "number", timings: t(...A) })) {
       expect(s.name).toMatch(/^[a-z0-9_]{1,40}$/);
