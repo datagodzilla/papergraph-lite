@@ -11,12 +11,12 @@ M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04)
 2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate closed as not passed (SPEC-013)
 and moved to M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) has its model,
 Llama-3.2-3B (SPEC-014), and the answer panel and live answer eval are built, but the eval answers 1 to 4 of 10
-questions against the gate's 7 of 10 on two runs. The answer stays off the public site behind `SHOW_ANSWER`
+questions, and the two gate runs on 2026-12-10 answered 3 and 2 of 10, against 7 of 10 on both. The answer stays off the public site behind `SHOW_ANSWER`
 (SPEC-019) until M2 passes.** The tracker is at 58.9% (33 of 56 points, 2 of 6 gates). SPEC-001 to SPEC-016 and
-SPEC-018 to SPEC-020 are accepted; SPEC-017 is proposed. The app is a Next.js static site in `web/`, with CI in
+SPEC-018 to SPEC-021 are accepted; SPEC-017 is proposed. The app is a Next.js static site in `web/`, with CI in
 `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the `PAGES_ENABLED`
 repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12092026_2342.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12102026.md`.
 
 | Read | For |
 |---|---|
@@ -41,9 +41,10 @@ repository variable is on. Run `make check-committed` before every push. Current
 | `docs/specs/SPEC-018-evidence-covers-the-questions-content-words.md` | The evidence covers the question's content words |
 | `docs/specs/SPEC-019-answer-off-until-the-m2-gate.md` | The answer stays off the public site until the M2 gate |
 | `docs/specs/SPEC-020-grounding-retry-names-the-sentences.md` | A grounding retry names the sentences that hold each missing word |
+| `docs/specs/SPEC-021-drop-ungrounded-claims.md` | Claims that fail grounding are dropped, and the rest are shown with a note |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
 | `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12092026_2342.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12102026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
@@ -81,7 +82,7 @@ On Apple Silicon with an Intel Homebrew shell, prefix commands with `arch -arm64
 | Path | Holds |
 |---|---|
 | `web/` | The Next.js static site: `app/`, `components/`, `lib/` (including `config.ts`), unit tests in `tests/`, browser tests in `e2e/`, and build scripts |
-| `.github/workflows/ci.yml` | Checks, the Pages build, and a deploy job that runs on every push to `main` (`PAGES_ENABLED` on since 2026-12-06) |
+| `.github/workflows/ci.yml` | Checks, the Pages build, and a deploy job that runs on every push to `main` (when the `PAGES_ENABLED` variable is on: on since 2026-12-06, off from 04:02 to about 04:59 UTC on 2026-12-10 for ISSUE-020) |
 | `tests/` | The Python issue-log test |
 | `docs/` | Specs, architecture and the build plan |
 | `eval/`, `data/` | Gold sets and small synthetic test inputs; only README files so far |
