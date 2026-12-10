@@ -11,6 +11,7 @@ import { newestAnswersFile, runEvalAnswers, summarize, toPayloads } from "../../
 describe("classifyText: the screen's fixed messages", () => {
   it("maps each held-back message to its check", () => {
     expect(classifyText("Answer held back: citation check")).toEqual({ status: "held_back", check: "citation" });
+    expect(classifyText("Answer held back: relevance check")).toEqual({ status: "held_back", check: "relevance" });
     expect(classifyText("Answer held back: grounding check")).toEqual({ status: "held_back", check: "grounding" });
     expect(classifyText("Answer held back: number check")).toEqual({ status: "held_back", check: "number" });
     expect(classifyText("Answer held back: safety check")).toEqual({ status: "held_back", check: "output" });
@@ -42,23 +43,24 @@ describe("failureCodeOf: a stuck or lost question gets a fixed word, never the m
 });
 
 describe("claimsFromDom", () => {
-  it("takes the model's sentence and the sentence ids from the #s- links", () => {
-    expect(
-      claimsFromDom([
-        { text: "  AUC was higher.  ", hrefs: ["#s-90000001:2", "#s-90000002:1"] },
-        { text: "No links here.", hrefs: [] },
-        { text: "Other href.", hrefs: ["https://example.org/x", "#s-90000003:4"] },
-      ]),
-    ).toEqual([
-      { text: "AUC was higher.", sentenceIds: ["90000001:2", "90000002:1"] },
-      { text: "No links here.", sentenceIds: [] },
-      { text: "Other href.", sentenceIds: ["90000003:4"] },
+  // SPEC-023 D10 (AC8): a shown quote is abstract text, so only the sentence ids from the #s- links are kept.
+  it("keeps only the sentence ids from the #s- links, never the quoted text", () => {
+    const claims = claimsFromDom([
+      { text: "  AUC was higher.  ", hrefs: ["#s-90000001:2", "#s-90000002:1"] },
+      { text: "No links here.", hrefs: [] },
+      { text: "Other href.", hrefs: ["https://example.org/x", "#s-90000003:4"] },
     ]);
+    expect(claims).toEqual([
+      { sentenceIds: ["90000001:2", "90000002:1"] },
+      { sentenceIds: [] },
+      { sentenceIds: ["90000003:4"] },
+    ]);
+    expect(JSON.stringify(claims)).not.toContain("AUC");
   });
 });
 
 const records: QuestionRecord[] = [
-  { questionId: "Q01", question: "Synthetic one?", pmids: ["90000001"], status: "answered", claims: [{ text: "A claim.", sentenceIds: ["90000001:1"] }] },
+  { questionId: "Q01", question: "Synthetic one?", pmids: ["90000001"], status: "answered", claims: [{ sentenceIds: ["90000001:1"] }] },
   { questionId: "Q02", question: "Synthetic two?", pmids: ["90000002"], status: "not_enough_evidence" },
   { questionId: "Q03", question: "Synthetic three?", pmids: [], status: "held_back", check: "number" },
   { questionId: "Q04", question: "Synthetic four?", pmids: ["90000004"], status: "failed", code: "timeout" },
@@ -84,13 +86,13 @@ describe("summarize and toPayloads", () => {
     expect(s.byStatus).toEqual({ answered: 1, not_enough_evidence: 1, "held_back:number": 1, "failed:timeout": 1, no_answer: 1 });
   });
   it("flags an answer with a claim that cites nothing", () => {
-    const bad: QuestionRecord[] = [{ questionId: "Q01", question: "q", pmids: [], status: "answered", claims: [{ text: "x", sentenceIds: [] }] }];
+    const bad: QuestionRecord[] = [{ questionId: "Q01", question: "q", pmids: [], status: "answered", claims: [{ sentenceIds: [] }] }];
     expect(summarize(bad).everyAnswerCitesOwnResults).toBe(false);
     const empty: QuestionRecord[] = [{ questionId: "Q01", question: "q", pmids: [], status: "answered", claims: [] }];
     expect(summarize(empty).everyAnswerCitesOwnResults).toBe(false);
   });
   it("flags a claim that cites a PMID outside the record, or a malformed id", () => {
-    const mk = (ids: string[]): QuestionRecord[] => [{ questionId: "Q01", question: "q", pmids: ["90000001"], status: "answered", claims: [{ text: "x", sentenceIds: ids }] }];
+    const mk = (ids: string[]): QuestionRecord[] => [{ questionId: "Q01", question: "q", pmids: ["90000001"], status: "answered", claims: [{ sentenceIds: ids }] }];
     expect(summarize(mk(["90000001:3"])).everyAnswerCitesOwnResults).toBe(true);
     expect(summarize(mk(["90000001:3", "90000009:1"])).everyAnswerCitesOwnResults).toBe(false);
     expect(summarize(mk(["90000001-3"])).everyAnswerCitesOwnResults).toBe(false);
@@ -98,7 +100,7 @@ describe("summarize and toPayloads", () => {
     expect(summarize(mk(["abc:1"])).everyAnswerCitesOwnResults).toBe(false);
   });
   it("prints NO when the check fails", async () => {
-    const bad = buildAnswersFile("2026-12-09T14:05:06.789Z", "m", [{ questionId: "Q01", question: "q", pmids: ["90000001"], status: "answered", claims: [{ text: "x", sentenceIds: ["90000009:1"] }] }]);
+    const bad = buildAnswersFile("2026-12-09T14:05:06.789Z", "m", [{ questionId: "Q01", question: "q", pmids: ["90000001"], status: "answered", claims: [{ sentenceIds: ["90000009:1"] }] }]);
     const dir = tmpResults(["answers-2026-12-09T10-00-00Z.json"], bad);
     const lines: string[] = [];
     await runEvalAnswers({ resultsDir: dir, env: {}, print: (l) => lines.push(l) });
@@ -106,7 +108,7 @@ describe("summarize and toPayloads", () => {
   });
   it("builds payloads with ids only", () => {
     const [first, , third, fourth] = toPayloads(records);
-    expect(first!.claims).toEqual([{ text: "A claim.", sentenceIds: ["90000001:1"] }]);
+    expect(first!.claims).toEqual([{ sentenceIds: ["90000001:1"] }]);
     expect(first!.scores).toEqual({ citesOwnResults: true, answered: true });
     expect(third!.status).toBe("held_back:number");
     expect(fourth!.status).toBe("failed:timeout");
@@ -139,7 +141,7 @@ describe("runEvalAnswers", () => {
     fetchSpy.mockRestore();
     const out = lines.join("\n");
     expect(out).toContain("1 of 5 questions got an answer");
-    expect(out).toContain("Every answer shown cites sentences from its own results: yes (grounding, number and safety checks ran in the browser and are not re-run here)");
+    expect(out).toContain("Every answer shown cites sentences from its own results: yes (citation, relevance and safety checks ran in the browser and are not re-run here)");
     expect(out).toContain("held_back:number: 1");
     expect(out).toMatch(/skipped/i);
   });

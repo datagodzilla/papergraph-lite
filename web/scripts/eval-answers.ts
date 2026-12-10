@@ -59,7 +59,7 @@ function answerCitesOwnResults(r: QuestionRecord): boolean {
 export function summarize(records: QuestionRecord[]): {
   total: number;
   answered: number;
-  /** SPEC-021 D7: answers shown with at least one claim dropped by grounding. */
+  /** SPEC-021 D7: answers shown with at least one claim dropped (since SPEC-023: a pick dropped by a check). */
   answeredWithDrops: number;
   everyAnswerCitesOwnResults: boolean;
   byStatus: Record<string, number>;
@@ -81,20 +81,21 @@ export function toPayloads(records: QuestionRecord[]): EvalPayload[] {
         timings: [],
         droppedClaims: r.droppedClaims ?? 0,
         claims: (r.claims ?? []).map((c) => ({
-          text: c.text,
+          text: "",
           citations: c.sentenceIds.map((id) => ({ id, pmid: id.split(":")[0] ?? "", section: null, text: "" })),
         })),
       };
     } else if (r.status === "not_enough_evidence") {
       outcome = { status: "not_enough_evidence", timings: [] };
     } else if (r.status === "held_back") {
-      outcome = { status: "held_back", check: r.check ?? "citation", timings: [] };
+      // The status is taken from the record below, so a file from before SPEC-023 keeps its own check name.
+      outcome = { status: "held_back", check: "citation", timings: [] };
     } else {
       outcome = { status: "model_error", code: "unreadable", timings: [] };
     }
     const payload = buildEvalPayload({ questionId: r.questionId, question: r.question, pmids: r.pmids, outcome });
     // The screen shows "No answer this time." for a model problem; the run's own words keep the cause.
-    return r.status === "no_answer" || r.status === "failed" ? { ...payload, status: statusOf(r) } : payload;
+    return r.status === "no_answer" || r.status === "failed" || r.status === "held_back" ? { ...payload, status: statusOf(r) } : payload;
   });
 }
 
@@ -117,7 +118,7 @@ export async function runEvalAnswers(opts: RunOptions): Promise<"uploaded" | "sk
   writeFileSync(summaryPath, JSON.stringify(buildSummary(data), null, 2) + "\n");
   print(`File: ${path.basename(file)}; summary for git: ${path.basename(summaryPath)}`);
   print(`${s.answered} of ${s.total} questions got an answer`);
-  print(`Every answer shown cites sentences from its own results: ${s.everyAnswerCitesOwnResults ? "yes" : "NO"} (grounding, number and safety checks ran in the browser and are not re-run here)`);
+  print(`Every answer shown cites sentences from its own results: ${s.everyAnswerCitesOwnResults ? "yes" : "NO"} (citation, relevance and safety checks ran in the browser and are not re-run here)`);
   print("Per status:");
   for (const [status, n] of Object.entries(s.byStatus).sort()) print(`  ${status}: ${n}`);
   const withDrops = data.questions.filter((r) => r.status === "answered" && (r.droppedClaims ?? 0) > 0);
@@ -133,7 +134,8 @@ export async function runEvalAnswers(opts: RunOptions): Promise<"uploaded" | "sk
     print("Where each unanswered question stopped (diagnostics step codes):");
     for (const r of unanswered) {
       const words = r.missingWords?.length ? `; missing words: ${r.missingWords.join(", ")}` : "";
-      print(`  ${r.questionId} ${statusOf(r)}: ${stopReason(r.steps)}${words}`);
+      const cites = r.citationProblems?.length ? `; citation problems: ${r.citationProblems.join(" | ")}` : "";
+      print(`  ${r.questionId} ${statusOf(r)}: ${stopReason(r.steps)}${words}${cites}`);
     }
   }
   const result = await (opts.upload ?? uploadEvals)(toPayloads(data.questions), opts.env);

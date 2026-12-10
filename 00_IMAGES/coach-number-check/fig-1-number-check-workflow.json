@@ -1,0 +1,57 @@
+{
+  "type": "flow",
+  "width": 1100,
+  "alt": "Number check workflow: choose evidence, draft the answer, check citations and grounding (which drops unsupported claims), then check that every number in each kept claim appears in a sentence it cites; a failure gets one retry, and the run ends at the final screen or held back on the number check",
+  "gap": 76,
+  "titleSize": 17,
+  "bodySize": 14,
+  "nodes": [
+    {
+      "title": "Choose evidence",
+      "body": "`select_evidence`\nup to 8 sentences + IDs",
+      "fill": "light"
+    },
+    {
+      "title": "Draft the answer",
+      "body": "`generate`\nclaims + sentence IDs"
+    },
+    {
+      "title": "Check the answer",
+      "body": "`verify`\ncitation, then grounding",
+      "fill": "kraft"
+    },
+    {
+      "title": "Check numbers",
+      "body": "`checkNumbers`\nnumbers in cited text",
+      "fill": "clay"
+    }
+  ],
+  "links": [
+    "sentences",
+    "claims",
+    "kept claims"
+  ],
+  "loop": {
+    "from": 3,
+    "to": 1,
+    "label": "one retry (attempts below 2)",
+    "above": true
+  },
+  "detail": {
+    "under": 3,
+    "branch": true,
+    "title": "How the number check ends",
+    "titleSize": 16,
+    "bodySize": 14,
+    "nodes": [
+      {
+        "title": "All numbers found",
+        "body": "`output_guard`\nthen `answered`"
+      },
+      {
+        "title": "Still failing after 2 tries",
+        "body": "`held_back:number`\n*Answer held back: number check*"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="534" viewBox="0 0 760 534">
+<rect width="760" height="534" fill="#FAF9F5"/>
+<text x="380.0" y="26.0" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#141413" text-anchor="middle" >Questions answered per live run (gate: 7 of 10, on two runs)</text>
+<path d="M64,440.0 L740,440.0" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="444.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >0</text>
+<path d="M64,401.2 L740,401.2" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="405.7" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >1</text>
+<path d="M64,362.4 L740,362.4" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="366.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >2</text>
+<path d="M64,323.6 L740,323.6" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="328.1" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >3</text>
+<path d="M64,284.8 L740,284.8" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="289.3" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >4</text>
+<path d="M64,246.0 L740,246.0" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="250.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >5</text>
+<path d="M64,207.2 L740,207.2" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="211.7" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >6</text>
+<path d="M64,168.4 L740,168.4" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="172.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >7</text>
+<path d="M64,129.6 L740,129.6" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="134.1" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >8</text>
+<path d="M64,90.8 L740,90.8" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="95.3" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >9</text>
+<path d="M64,52.0 L740,52.0" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="56.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >10</text>
+<path d="M64,440 L740,440" stroke="#141413" stroke-width="1.5"/>
+<text x="18.0" y="246.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#141413" text-anchor="middle" transform="rotate(-90 18 246.0)">Answered (of 10)</text>
+<rect x="98.5" y="323.6" width="98.0" height="116.4" rx="4" fill="#B5694B"/>
+<text x="147.5" y="316.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >3</text>
+<text x="148.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >03:45</text>
+<text x="148.5" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >before SPEC-018</text>
+<rect x="267.5" y="401.2" width="98.0" height="38.8" rx="4" fill="#B5694B"/>
+<text x="316.5" y="394.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >1</text>
+<text x="317.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >03:58</text>
+<text x="317.5" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >SPEC-018</text>
+<rect x="436.5" y="323.6" width="98.0" height="116.4" rx="4" fill="#B5694B"/>
+<text x="485.5" y="316.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >3</text>
+<text x="486.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >Run 1</text>
+<text x="486.5" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >SPEC-018 + 020</text>
+<rect x="605.5" y="362.4" width="98.0" height="77.6" rx="4" fill="#B5694B"/>
+<text x="654.5" y="355.4" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >2</text>
+<text x="655.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >Run 2</text>
+<text x="655.5" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >SPEC-018 + 020</text>
+<path d="M64,168.4 L740,168.4" stroke="#141413" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="740.0" y="160.4" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >Gate: 7 of 10</text>
+<text x="64.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#141413" text-anchor="start" >Source: ISSUE-019 and the answers-summary files in eval/results/</text>
+</svg>

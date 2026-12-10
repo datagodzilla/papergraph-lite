@@ -2,7 +2,7 @@
 // be told apart (timeout, unreadable, model error) and a held-back answer shows how many attempts it took.
 import { describe, expect, it } from "vitest";
 
-import { answerStepsFrom, droppedClaimsFrom, missingWordsFrom, stopReason, type QuestionRecord } from "../../e2e/answers-live/record";
+import { answerStepsFrom, citationProblemsFrom, droppedClaimsFrom, missingWordsFrom, searchStepsFrom, stopReason, type QuestionRecord } from "../../e2e/answers-live/record";
 import { buildSummary, runEvalAnswers } from "../../scripts/eval-answers";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -54,7 +54,7 @@ describe("answerStepsFrom", () => {
 
 const records: QuestionRecord[] = [
   { questionId: "Q01", question: "synthetic question one", pmids: ["90000001"], status: "no_answer", steps: answerNew.steps },
-  { questionId: "Q02", question: "synthetic question two", pmids: ["90000002"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000002:1"] }], steps: answerOld.steps },
+  { questionId: "Q02", question: "synthetic question two", pmids: ["90000002"], status: "answered", claims: [{ sentenceIds: ["90000002:1"] }], steps: answerOld.steps },
 ];
 
 describe("the summary and the printout carry the step codes", () => {
@@ -102,9 +102,9 @@ describe("missing grounding words (SPEC-017 D3)", () => {
 // SPEC-021 D7 (AC7): answers with dropped claims keep the count; the summary counts them and holds no text.
 describe("dropped claims in the eval (SPEC-021)", () => {
   const dropped: QuestionRecord[] = [
-    { questionId: "Q01", question: "synthetic question one", pmids: ["90000001"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000001:1"] }], droppedClaims: 2, missingWords: ["have", "been"] },
-    { questionId: "Q02", question: "synthetic question two", pmids: ["90000002"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000002:1"] }], droppedClaims: 0 },
-    { questionId: "Q03", question: "synthetic question three", pmids: ["90000003"], status: "answered", claims: [{ text: "Synthetic claim.", sentenceIds: ["90000003:1"] }] },
+    { questionId: "Q01", question: "synthetic question one", pmids: ["90000001"], status: "answered", claims: [{ sentenceIds: ["90000001:1"] }], droppedClaims: 2, missingWords: ["have", "been"] },
+    { questionId: "Q02", question: "synthetic question two", pmids: ["90000002"], status: "answered", claims: [{ sentenceIds: ["90000002:1"] }], droppedClaims: 0 },
+    { questionId: "Q03", question: "synthetic question three", pmids: ["90000003"], status: "answered", claims: [{ sentenceIds: ["90000003:1"] }] },
   ];
 
   it("droppedClaimsFrom reads a whole non-negative number and nothing else", () => {
@@ -136,5 +136,67 @@ describe("dropped claims in the eval (SPEC-021)", () => {
     expect(lines).toContain("1 of 3 answers dropped claims");
     expect(lines).toContain("  Q01 answered: dropped 2; missing words: have, been");
     expect(lines.some((l) => l.startsWith("  Q02") || l.startsWith("  Q03"))).toBe(false);
+  });
+});
+
+// SPEC-022 D7 (AC7): a citation hold-back keeps its problem lines in the results file and the printout, never the summary.
+describe("citation problems in the eval (SPEC-022)", () => {
+  const held: QuestionRecord[] = [
+    { questionId: "Q07", question: "synthetic question seven", pmids: ["90000007"], status: "held_back", check: "citation", citationProblems: ["claim 2 cites sentence(s) not found in this search: 99999999:1"] },
+    { questionId: "Q08", question: "synthetic question eight", pmids: ["90000008"], status: "answered", claims: [{ sentenceIds: ["90000008:1"] }], droppedClaims: 0 },
+  ];
+
+  it("citationProblemsFrom splits on ' | ', keeps plain problem lines and drops anything else", () => {
+    expect(citationProblemsFrom("claim 1 cites no sentence | claim 2 cites sentence(s) not found in this search: 90000001:3, 99999999:1")).toEqual([
+      "claim 1 cites no sentence",
+      "claim 2 cites sentence(s) not found in this search: 90000001:3, 99999999:1",
+    ]);
+    expect(citationProblemsFrom(null)).toBeUndefined();
+    expect(citationProblemsFrom("")).toBeUndefined();
+    expect(citationProblemsFrom("<script>x</script> | no claims")).toEqual(["no claims"]);
+    // Review of SPEC-022: a line with characters outside the plain set keeps its claim number instead of vanishing.
+    expect(citationProblemsFrom("claim 3 cites sentence(s) not found in this search: 9000_0001#2")).toEqual([
+      "claim 3: problem not recorded (unexpected characters)",
+    ]);
+  });
+
+  it("the summary keeps its shape and holds no problem text", () => {
+    const s = buildSummary({ startedAt: "x", modelId: "m", questions: held });
+    expect(s.questions[0]).not.toHaveProperty("citationProblems");
+    expect(JSON.stringify(s)).not.toContain("cites");
+  });
+
+  it("eval:answers prints the problem lines for a citation hold-back", async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "answer-citation-"));
+    writeFileSync(path.join(dir, "answers-2026-12-10T12-00-00Z.json"), JSON.stringify({ startedAt: "x", modelId: "m", questions: held }));
+    const lines: string[] = [];
+    await runEvalAnswers({ resultsDir: dir, env: {}, print: (l) => lines.push(l) });
+    expect(lines.some((l) => l.startsWith("  Q07 held_back:citation") && l.endsWith("; citation problems: claim 2 cites sentence(s) not found in this search: 99999999:1"))).toBe(true);
+  });
+});
+
+// ISSUE-019 row 25: Q02 failed with search_failed in the second run of every pair, and the record kept no steps.
+// A failed search now keeps the search run's step codes, so the cause (PubMed error, slow search) can be named.
+describe("searchStepsFrom (regression: search_failed records no cause)", () => {
+  const searchErr = { at: "2026-12-10T12:11:00.000Z", resultCount: 0, steps: [{ name: "input_guard", ms: 2, code: "pass" }, { name: "search", ms: 61000, code: "pubmed_unavailable" }] };
+
+  it("returns the steps of the newest search run saved at or after the question was sent", () => {
+    const raw = JSON.stringify([search, answerNew, searchErr]);
+    expect(searchStepsFrom(raw, "2026-12-10T12:10:30.000Z")).toEqual(searchErr.steps);
+  });
+
+  it("ignores answer runs and search runs from before the question", () => {
+    expect(searchStepsFrom(JSON.stringify([search, answerNew]), "2026-12-10T12:10:30.000Z")).toBeUndefined();
+    expect(searchStepsFrom(JSON.stringify([answerNew]), "2026-01-01T00:00:00.000Z")).toBeUndefined();
+  });
+
+  it("gives undefined for broken storage and drops anything that is not a code word", () => {
+    expect(searchStepsFrom("not json", "2026-01-01T00:00:00.000Z")).toBeUndefined();
+    const odd = { ...searchErr, steps: [{ name: "search", ms: 5, code: "Free text!" }] };
+    expect(searchStepsFrom(JSON.stringify([odd]), "2026-01-01T00:00:00.000Z")).toEqual([{ name: "search", ms: 5, code: "invalid" }]);
+  });
+
+  it("stopReason names the search step that failed", () => {
+    expect(stopReason(searchErr.steps)).toMatch(/^search:pubmed_unavailable/);
   });
 });

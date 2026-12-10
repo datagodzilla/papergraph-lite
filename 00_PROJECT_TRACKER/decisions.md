@@ -114,3 +114,44 @@ Still open after sign-off (the sign-off doesn't answer these):
 ## ACCEPT-SPEC-021-20261210: drop ungrounded claims instead of holding back the whole answer
 
 **Accepted by Max, 2026-12-10 about 00:27 EST:** "Accept, build it." [SPEC-021](../docs/specs/SPEC-021-drop-ungrounded-claims.md), from ISSUE-019 row 21: the two gate runs with SPEC-018 and SPEC-020 answered 3 of 10 and 2 of 10, and 72 of the 75 held-back words were in the evidence. Max chose "Drop ungrounded claims" over an extractive answer and a larger browser model. Each claim that fails grounding is dropped and the rest are shown with a note of how many were left out. The grounding rule, the retry text, `MAX_SYNTH_ATTEMPTS` = 2 and the gate thresholds are unchanged; "answered" now includes partial answers, which Max's review judges.
+
+## RELEASE-SPEC-017-D1-20261210: grounding ignores framing and function words
+
+**Chosen by Max, 2026-12-10 about 05:30 EST:** "Release D1 + near-miss spec (Recommended)". The evidence D1 was held for (Max: "Prove it first stands") is in: ISSUE-019 row 23 recorded four SPEC-021 runs (6, 6, 5 and 5 of 10) and the words each grounding hold-back named. [SPEC-017](../docs/specs/SPEC-017-grounding-checks-the-questions-content-words.md) D1 is built as written: (a) `QUESTION_WORDS` except the direction words `reduce reduces improve improves better best good`, (b) the fixed list `GROUNDING_IGNORED`, (c) one-character tokens are not counted as asked. D2 and D4 hold, read against today's code: the citation, number and output checks, the retry text, SPEC-021's per-claim drop, `MAX_SYNTH_ATTEMPTS` = 2, the model, the prompt, every budget and the gate thresholds are unchanged. Two follow-ons:
+- `GROUNDING_IGNORED` moves from `web/lib/answer/select.ts` to `web/lib/answer/checks.ts`; `select.ts` imports it. It is still defined once, now used by both, so SPEC-018 D3's "used here only" no longer applies.
+- The `groundingGaps` test in `web/tests/answer/checks.test.ts` that pinned "have" and "been" as named words (SPEC-017 D3, written while D1 was held) is changed to content words, because D1 is the rule change it was holding back. Its purpose, listing per failing claim the lower-case words, stays tested.
+
+The near-miss half is not built: rebuilding the evidence showed that `hospitalized`, `nonvalvular`, `gi`, `related` and `average-risk` are each present, in the same form, in at least one evidence sentence. A token-normalisation spec would change nothing; the next step goes back to Max.
+
+## ACCEPT-SPEC-022-20261210: topic words may be grounded in the cited paper
+
+**Accepted by Max, 2026-12-10 about 07:21 EST:** "Accept, build it." [SPEC-022](../docs/specs/SPEC-022-topic-words-grounded-in-the-cited-paper.md), from ISSUE-019 row 25: with SPEC-017 D1 the gate runs answered 6 and 6 of 10, and the topic words that held answers back are in the cited papers' titles or abstracts but not in the cited sentence. Max chose "Paper-level topic grounding" over a prompt change and a gate decision. Topic words may be grounded in any cited paper's title or abstract; direction words, negations and numbers stay sentence-level; words from uncited papers never count. The eval build records citation hold-back problems (D7). Evidence selection, the prompt, the model, SPEC-021's per-claim drop, `MAX_SYNTH_ATTEMPTS` = 2, `SHOW_ANSWER` and the gate thresholds are unchanged.
+
+Build note (2026-12-10, about 07:26 EST): in `web/tests/graph.test.ts`, the SPEC-021 block's fixture `TWO` had the word "asthma" in sentence 2 of the same paper the ungrounded claim cites. Under SPEC-022 D2 that claim is grounded by its paper. The fixture now puts that sentence in a second paper (`90000002:1`), so the claim still lacks the word in every paper it cites. Every SPEC-021 assertion is unchanged apart from the sentence ID it names.
+
+## AMEND-SPEC-022-D1-20261210: a fixed list of direction and comparison words stays tied to the cited sentence
+
+**Chosen by Max, 2026-12-10 about 07:28 EST:** "Add a fixed direction list (Recommended)". The SPEC-022 review found that only the seven SPEC-017 direction words and five negations stayed sentence-level. Other direction words (`lower`, `increased`, `worsening`) could be grounded by a paper's title, so "surgery gave lower cancer incidence" could pass against a sentence reporting no association. SPEC-022 D1 is amended: the words in `COMPARISON_WORDS` in `web/lib/answer/checks.ts`, matched by stem, must be in a cited sentence, like direction words and negations. The list is `lower higher increase decrease reduce improve worse worsen worsening better best good drop dropped rise rose fewer more less greater smaller superior inferior`. It is the proposed list plus three inflections (`worsen`, `dropped`, `rose`), added because the stem rule doesn't reach them. `DIRECTION_WORDS` (SPEC-017 D1(a)) is unchanged. Everything else in SPEC-022 stands.
+
+Review notes on the SPEC-022 build (2026-12-10):
+- The sentence-level words are a fixed set of stems (`SENTENCE_STEMS`). Before, they were taken from the question's own spelling, which let "reduces" be grounded by the paper when the question said "reduced". The token `non` now shares the stem of `none` and is checked at sentence level, which is stricter.
+- A citation problem line with characters outside the plain set is recorded as `claim N: problem not recorded (unexpected characters)`, not dropped.
+- SPEC-022 AC7 names `answers-guards.test.ts`; the summary-shape check for it is in `web/tests/evals/answer-steps.test.ts`.
+
+## REVERT-SPEC-022-D2-20261210: grounding goes back to the cited sentence
+
+**Chosen by Max, 2026-12-10 about 08:30 EST:** "Revert to sentence-level". The SPEC-022 gate runs (`answers-2026-12-10T12-40-51Z`, `13-15-16Z`) answered 10 and 7 of 10, but Claude's pre-screen (ISSUE-019 row 29) found at least 6 unsupported claims that only the paper-level rule let through, including FIT credited with another stool test's sensitivity and specificity figures. Reverted: SPEC-022 D1 to D6 and AMEND-SPEC-022-D1 (`paperTexts`, the papers argument to `groundingGaps`, `NEGATION_WORDS`, `COMPARISON_WORDS`). Grounding is again the SPEC-017 D1 rule against the cited sentences only. Kept: SPEC-022 D7 (citation hold-backs record their problem lines in the answer-eval build) and the ISSUE-019 row 27 search-step recording. The SPEC-021 graph fixture returns to its original one-paper form. Those two gate runs do not count toward the M2 gate.
+
+## CHOOSE-EXTRACTIVE-ANSWER-20261210: draft an extractive answer spec
+
+**Chosen by Max, 2026-12-10 about 08:28 EST:** "go with A, draft the extractive answer spec". Of three ways forward after the SPEC-022 revert (an extractive answer, a larger browser model, or a gate decision), Max chose the extractive answer: the model picks sentence IDs and the page quotes those sentences word for word. Claude drafted [SPEC-023](../docs/specs/SPEC-023-extractive-answer-quotes-the-chosen-sentences.md), status **proposed**. It is not accepted, and no code is written until Max accepts it and answers its four questions (relevance rule, review unit, label wording, quote cap).
+
+Max's answers to SPEC-023's questions (2026-12-10): relevance passes on the sentence or its paper's title (D5); a quote is unsupported when it doesn't state something about what the question asks (D9); the label is "Sentences picked by a small AI model and quoted word for word from the abstracts. No person has reviewed the choice." (D8); at most 4 quotes (D3). SPEC-023 is still **proposed** until Max accepts it.
+
+## ACCEPT-SPEC-023-20261210: the answer quotes the sentences the model picks
+
+**Accepted by Max, 2026-12-10 about 08:32 EST:** "Accept, build it". SPEC-023 D1 to D12 stand with Max's four answers above. The build follows the project's order: failing tests for AC1 to AC10, then code, then an independent review. Claude stops before the gate runs; Max commits and runs them.
+
+Review notes on the SPEC-023 build (2026-12-10):
+- **Important, fixed:** a citation problem line echoed the model's unknown ID as written, so prose the model wrote into `sentence_ids` could reach `data-citation-problems`, the results file and the console (D10). The line now echoes an ID only in the `<pmid>:<n>` form; otherwise it reads "pick N is not a sentence in this search". A regression test in `web/tests/answer/checks.test.ts` failed first.
+- **Not in the spec, built this way:** a question with no asked words can't be judged for relevance, so every found pick is kept (D5 is silent on this). Picks past the cap of 4 passed every check, so they don't count toward "Left out N".

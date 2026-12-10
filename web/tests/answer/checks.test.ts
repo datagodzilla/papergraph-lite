@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { checkAnswer, checkCitations, checkGrounding, checkNumbers, groundingGaps, groundingRetryLine } from "../../lib/answer/checks";
+import { checkAnswer, checkCitations, checkGrounding, checkNumbers, checkPicks, groundingGaps, groundingRetryLine } from "../../lib/answer/checks";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
-import type { Claim, Draft, VerifiedClaim } from "../../lib/answer/types";
+import type { Claim, ClaimDraft, VerifiedClaim } from "../../lib/answer/types";
 
 // Ported from PaperGraph tests/test_qa.py. Every sentence and ID here is invented.
 function sentence(id: string, text: string): EvidenceSentence {
@@ -132,7 +132,7 @@ describe("checkNumbers", () => {
 });
 
 describe("checkAnswer", () => {
-  const good: Draft = { status: "answered", claims: [{ text: "Matched controls had fewer deaths.", sentenceIds: ["90000001:1"] }] };
+  const good: ClaimDraft = { status: "answered", claims: [{ text: "Matched controls had fewer deaths.", sentenceIds: ["90000001:1"] }] };
 
   it("returns the verified claims when every check passes", () => {
     expect(checkAnswer("Does matching reduce death?", good, EVIDENCE)).toEqual({
@@ -154,22 +154,22 @@ describe("checkAnswer", () => {
   });
 
   it("fails on citation first", () => {
-    const draft: Draft = { status: "answered", claims: [{ text: "Mortality was 0.99. You should act.", sentenceIds: [] }] };
+    const draft: ClaimDraft = { status: "answered", claims: [{ text: "Mortality was 0.99. You should act.", sentenceIds: [] }] };
     expect(checkAnswer("mortality?", draft, EVIDENCE)).toEqual({ ok: false, failed: "citation", problems: ["claim 1 cites no sentence"] });
   });
 
   it("fails on grounding before number", () => {
-    const draft: Draft = { status: "answered", claims: [{ text: "Mortality was 0.99.", sentenceIds: ["90000001:1"] }] };
+    const draft: ClaimDraft = { status: "answered", claims: [{ text: "Mortality was 0.99.", sentenceIds: ["90000001:1"] }] };
     expect(checkAnswer("What about mortality?", draft, EVIDENCE)).toMatchObject({ ok: false, failed: "grounding" });
   });
 
   it("fails on number before output", () => {
-    const draft: Draft = { status: "answered", claims: [{ text: "Matched controls had 5 deaths. We recommend it.", sentenceIds: ["90000001:1"] }] };
+    const draft: ClaimDraft = { status: "answered", claims: [{ text: "Matched controls had 5 deaths. We recommend it.", sentenceIds: ["90000001:1"] }] };
     expect(checkAnswer("matched?", draft, EVIDENCE)).toMatchObject({ ok: false, failed: "number" });
   });
 
   it("fails on output last, with reason codes as problems", () => {
-    const draft: Draft = { status: "answered", claims: [{ text: "Matched controls had fewer deaths; we recommend it.", sentenceIds: ["90000001:1"] }] };
+    const draft: ClaimDraft = { status: "answered", claims: [{ text: "Matched controls had fewer deaths; we recommend it.", sentenceIds: ["90000001:1"] }] };
     expect(checkAnswer("matched?", draft, EVIDENCE)).toEqual({ ok: false, failed: "output", problems: ["advice:recommend"] });
   });
 });
@@ -268,14 +268,17 @@ describe("checkNumbers glued minus after a percent", () => {
   });
 });
 
-// SPEC-017 D3 (ISSUE-019): the words grounding named, so the live eval can record them. The rule itself is unchanged.
+// SPEC-017 D3 (ISSUE-019): the words grounding named, so the live eval can record them. Since D1 was released
+// (RELEASE-SPEC-017-D1-20261210) framing and function words are no longer named, so this uses content words.
 describe("groundingGaps", () => {
   it("lists, per failing claim, the question words its cited sentences lack, lower case as the problem lines give them", () => {
     const claims = [
-      ...verified("Models have been validated.", "Two scores were validated."),
+      ...verified("Sepsis scores were validated in Dialysis.", "Two scores were validated."),
       ...verified("Validated scores exist.", "Two scores were validated.", "90000001:2"),
     ];
-    expect(groundingGaps("Have any models been validated?", claims)).toEqual([{ claim: 1, words: ["models", "have", "been"] }]);
+    expect(groundingGaps("Were Sepsis scores validated in Dialysis?", claims)).toEqual([
+      { claim: 1, words: ["sepsis", "dialysis"] },
+    ]);
   });
 
   it("checkGrounding gives the same problem lines as before, built from the gaps", () => {
@@ -334,5 +337,119 @@ describe("checkNumbers: skipped claims", () => {
     ];
     expect(checkNumbers(claims, new Set([1]))).toEqual(["claim 2 has a number not in its cited sentences: 30"]);
     expect(checkNumbers(claims, new Set([1, 2]))).toEqual([]);
+  });
+});
+
+// SPEC-017 D1 (RELEASE-SPEC-017-D1-20261210): framing words, function words and one-character tokens are not asked;
+// content words and direction words still are.
+describe("grounding: SPEC-017 D1", () => {
+  it("AC1: a claim using 'have been', 'studies' or What's ('s') passes when its sentence has every content word", () => {
+    const claims = verified(
+      "Studies have been reporting that what's known: statin use lowered dementia risk.",
+      "Statin use lowered dementia risk in the cohort.",
+    );
+    expect(groundingGaps("What's the dementia risk with statin use in studies that have been reported?", claims)).toEqual([]);
+  });
+
+  it("AC1: compare, models, predicting and between are framing or function words, not asked", () => {
+    const claims = verified("Models predicting stroke compared between scores.", "Scores for stroke were similar.");
+    expect(groundingGaps("How do models predicting stroke compare between scores?", claims)).toEqual([]);
+  });
+
+  it("AC2: a content word the cited sentence lacks still fails", () => {
+    const claims = verified("Studies have reported statins lowered dementia risk.", "Statins lowered risk.");
+    expect(groundingGaps("Have studies reported statins lower dementia risk?", claims)).toEqual([{ claim: 1, words: ["dementia"] }]);
+  });
+
+  it("AC2: a direction word still fails: 'reduces' against a sentence saying 'increased'", () => {
+    const claims = verified("X reduces Y.", "X increased Y.");
+    expect(checkGrounding("Does X reduce Y?", claims)).toEqual(["claim 1 says 'reduces' but its cited sentence does not"]);
+  });
+
+  it("AC2: improve, better, best and good stay checked", () => {
+    const claims = verified("A gave better and good results and improved outcomes, the best.", "A gave results and outcomes.");
+    expect(groundingGaps("Does A improve outcomes, and is it better, good or best?", claims)).toEqual([
+      { claim: 1, words: ["better", "good", "improved", "best"] },
+    ]);
+  });
+
+  it("AC2: negations stay checked", () => {
+    const claims = verified("No benefit was seen.", "A benefit was seen.");
+    expect(groundingGaps("Is there no benefit?", claims)).toEqual([{ claim: 1, words: ["no"] }]);
+  });
+});
+
+// SPEC-023 D3 to D5 (AC3 to AC5): the model's picks are checked one by one. Every sentence here is invented.
+describe("checkPicks (SPEC-023)", () => {
+  const P1 = sentence("90000001:1", "Matched controls had a lower rate of death.");
+  const P2 = sentence("90000001:2", "Sensitivity was 79%.");
+  const P3 = sentence("90000002:1", "Admissions were recorded by hand.");
+  const EV = [P1, P2, P3];
+  const TITLES = new Map([
+    ["90000001", "Immunochemical testing for colorectal cancer"],
+    ["90000002", "A registry of hospital stays"],
+  ]);
+
+  it("AC3: an unknown ID is dropped and named; the others are kept in pick order", () => {
+    const r = checkPicks("What is the death rate with matched controls?", ["90000001:1", "99999999:1"], EV, TITLES);
+    expect(r.kept).toEqual([P1]);
+    expect(r.citationProblems).toEqual(["pick 2 is not a sentence in this search: 99999999:1"]);
+    expect(r.failed).toBeNull();
+  });
+
+  // Review of SPEC-023 (D10): an unknown ID is model text, so a problem line echoes it only when it has the sentence-ID form.
+  it("an unknown ID that is not in the sentence-ID form is never echoed (regression: model text in citationProblems)", () => {
+    const prose = "Matched controls had a lower rate of death in this abstract";
+    const r = checkPicks("death rate?", [prose, "99999999:1", "90000001:1"], EV, TITLES);
+    expect(r.citationProblems).toEqual(["pick 1 is not a sentence in this search", "pick 2 is not a sentence in this search: 99999999:1"]);
+    expect(r.citationProblems.join(" ")).not.toContain("Matched");
+  });
+
+  it("AC3: when every ID is unknown the picks fail on citation", () => {
+    const r = checkPicks("death rate?", ["99999999:1", "99999999:2"], EV, TITLES);
+    expect(r).toMatchObject({ kept: [], failed: "citation" });
+    expect(r.citationProblems).toHaveLength(2);
+  });
+
+  it("AC3: no picks at all fail on citation with the line 'no sentences picked'", () => {
+    expect(checkPicks("death rate?", [], EV, TITLES)).toMatchObject({ kept: [], failed: "citation", citationProblems: ["no sentences picked"] });
+  });
+
+  it("AC5: a repeated ID is kept once and is not a problem", () => {
+    const r = checkPicks("death rate?", ["90000001:1", "90000001:1"], EV, TITLES);
+    expect(r.kept).toEqual([P1]);
+    expect(r.citationProblems).toEqual([]);
+  });
+
+  it("AC4: a pick whose sentence and title both lack every asked word is dropped and named", () => {
+    const r = checkPicks("What is the death rate with matched controls?", ["90000002:1", "90000001:1"], EV, TITLES);
+    expect(r.kept).toEqual([P1]);
+    expect(r.relevanceProblems).toEqual(["pick 1 does not mention the question's topic"]);
+    expect(r.failed).toBeNull();
+  });
+
+  it("AC4: a pick passes on its paper's title (Max's answer to SPEC-023 question 1)", () => {
+    const r = checkPicks("How sensitive is immunochemical testing for colorectal cancer?", ["90000001:2"], EV, TITLES);
+    expect(r.kept).toEqual([P2]);
+    expect(r.relevanceProblems).toEqual([]);
+  });
+
+  it("AC4: the stem rule applies (matching / matched)", () => {
+    expect(checkPicks("Does matching change anything?", ["90000001:1"], EV, new Map()).kept).toEqual([P1]);
+  });
+
+  it("AC4: when no pick is relevant the picks fail on relevance", () => {
+    const r = checkPicks("What is the death rate with matched controls?", ["90000002:1"], EV, TITLES);
+    expect(r).toMatchObject({ kept: [], failed: "relevance", relevanceProblems: ["pick 1 does not mention the question's topic"] });
+  });
+
+  it("AC4: a question with no asked words cannot judge relevance, so every valid pick is kept", () => {
+    expect(checkPicks("What is it?", ["90000002:1", "90000001:2"], EV, TITLES).kept).toEqual([P3, P2]);
+  });
+
+  it("checks citation before relevance: an unknown ID is a citation problem, not a relevance one", () => {
+    const r = checkPicks("death rate?", ["99999999:1"], EV, TITLES);
+    expect(r.failed).toBe("citation");
+    expect(r.relevanceProblems).toEqual([]);
   });
 });

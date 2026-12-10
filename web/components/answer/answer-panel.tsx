@@ -7,14 +7,13 @@ import { Button } from "@/components/ui/button";
 import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
 import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, answerEvalHookEnabled, fakeModelEnabled } from "@/lib/config";
 import { record as recordRun } from "@/lib/diagnostics";
-import { ANSWER_LABEL, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
+import { ANSWER_LABEL, ANSWER_LEAD, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
 import { stepsFor } from "@/lib/run-steps";
 
 /** Fixed visitor-facing text (SPEC-001 §5, SPEC-016). Never built from model output (R14). */
 const HELD_BACK: Record<Extract<AnswerOutcome, { status: "held_back" }>["check"], string> = {
   citation: "Answer held back: citation check",
-  grounding: "Answer held back: grounding check",
-  number: "Answer held back: number check",
+  relevance: "Answer held back: relevance check",
   output: "Answer held back: safety check",
 };
 const NO_ANSWER = "No answer this time.";
@@ -126,19 +125,22 @@ function Panel({
                 : "Writing the answer… 100% downloaded"}
           </p>
         ) : null}
-        {state.phase === "done" ? <Outcome outcome={state.outcome} /> : null}
+        {state.phase === "done" ? <Outcome outcome={state.outcome} articles={articles} /> : null}
       </div>
     </section>
   );
 }
 
-function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
+function Outcome({ outcome, articles }: { outcome: AnswerOutcome | "failed"; articles: ArticleView[] }) {
   if (outcome === "failed" || outcome.status === "model_error") return <p role="status">{NO_ANSWER}</p>;
   if (outcome.status === "held_back") {
     // SPEC-017 D3: only the answer-eval build exposes the words grounding named, for the live eval to read.
     const words = answerEvalHookEnabled() && outcome.missingWords?.length ? outcome.missingWords.join(" ") : undefined;
+    // SPEC-022 D7: and a citation hold-back's problem lines.
+    const problems =
+      answerEvalHookEnabled() && outcome.citationProblems?.length ? outcome.citationProblems.join(" | ") : undefined;
     return (
-      <p role="status" data-held-back-words={words}>
+      <p role="status" data-held-back-words={words} data-citation-problems={problems}>
         {HELD_BACK[outcome.check]}
       </p>
     );
@@ -147,6 +149,7 @@ function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
   // SPEC-021 D5: only the answer-eval build exposes how many claims were dropped and their words.
   const dropped = outcome.droppedClaims ?? 0;
   const hook = answerEvalHookEnabled();
+  const titles = new Map(articles.map((a) => [a.record.pmid, a.record.title]));
   return (
     <div
       className="flex flex-col gap-2"
@@ -155,24 +158,30 @@ function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
       data-held-back-words={hook && outcome.missingWords?.length ? outcome.missingWords.join(" ") : undefined}
     >
       <p className="text-xs font-medium">{ANSWER_LABEL}</p>
+      <p>{ANSWER_LEAD}</p>
+      {/* SPEC-023 D8: each quote word for word, in quotation marks, with its paper's title and its link. */}
       <ul className="flex flex-col gap-2">
-        {outcome.claims.map((c, i) => (
-          <li key={i} className="break-words">
-            {c.text}{" "}
-            {c.citations.map((s) => (
-              <a key={s.id} href={`#s-${s.id}`} className="mr-1 text-xs underline underline-offset-4">
-                [{s.id}]
-              </a>
-            ))}
-          </li>
-        ))}
+        {outcome.claims.map((c, i) => {
+          const title = titles.get(c.citations[0]?.pmid ?? "");
+          return (
+            <li key={i} className="break-words">
+              {`\u201c${c.text}\u201d`}{" "}
+              {title ? <span className="text-xs text-muted-foreground">{title}{" "}</span> : null}
+              {c.citations.map((s) => (
+                <a key={s.id} href={`#s-${s.id}`} className="mr-1 text-xs underline underline-offset-4">
+                  [{s.id}]
+                </a>
+              ))}
+            </li>
+          );
+        })}
       </ul>
       {dropped > 0 ? <p className="text-xs">{droppedLine(dropped)}</p> : null}
     </div>
   );
 }
 
-/** SPEC-021 D6: the note under an answer that lost claims to the grounding check. */
+/** SPEC-021 D6, reworded for SPEC-023: the note under an answer that lost picks to the checks. */
 function droppedLine(n: number): string {
-  return `Left out ${n} ${n === 1 ? "statement" : "statements"} its sources did not support.`;
+  return `Left out ${n} picked ${n === 1 ? "sentence" : "sentences"} that did not pass the checks.`;
 }

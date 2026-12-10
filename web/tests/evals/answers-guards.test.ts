@@ -15,6 +15,7 @@ import {
   deadlineFor,
   modelLoadedBy,
   shouldAbortLaunch,
+  claimsFromDom,
   type QuestionRecord,
 } from "../../e2e/answers-live/record";
 import { buildSummary, newestAnswersFile, runEvalAnswers, summaryFileName } from "../../scripts/eval-answers";
@@ -24,7 +25,8 @@ const SECRET_CLAIM = "Zebra-gate claim text that must never be committed.";
 const SECRET_QUESTION = "Quokka question text that must never be committed?";
 
 const records: QuestionRecord[] = [
-  { questionId: "Q01", question: SECRET_QUESTION, pmids: ["90000001"], status: "answered", claims: [{ text: SECRET_CLAIM, sentenceIds: ["90000001:2", "90000001:3"] }] },
+  // SPEC-023 D10: the record is built the way the live eval builds it, from the shown quote and its links.
+  { questionId: "Q01", question: SECRET_QUESTION, pmids: ["90000001"], status: "answered", claims: claimsFromDom([{ text: SECRET_CLAIM, hrefs: ["#s-90000001:2", "#s-90000001:3"] }]) },
   { questionId: "Q02", question: SECRET_QUESTION, pmids: ["90000002"], status: "held_back", check: "number" },
   { questionId: "Q03", question: SECRET_QUESTION, pmids: [], status: "failed", code: "timeout" },
 ];

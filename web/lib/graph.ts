@@ -1,13 +1,14 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph/web";
 
-import { checkCitations, checkNumbers, groundingGaps, groundingRetryLine } from "@/lib/answer/checks";
+import { checkPicks } from "@/lib/answer/checks";
 import { modelErrorCode, type AnswerModel, type ModelErrorCode } from "@/lib/answer/model";
 import { buildMessages, parseDraft, stripMarkers } from "@/lib/answer/prompt";
 import { selectEvidence } from "@/lib/answer/select";
-import type { CheckName, Draft, VerifiedClaim } from "@/lib/answer/types";
+import type { AnswerCheck, Draft, VerifiedClaim } from "@/lib/answer/types";
 import {
   ANSWER_TIMEOUT_S,
   MAX_ANSWER_TOKENS,
+  MAX_QUOTED_SENTENCES,
   MAX_SYNTH_ATTEMPTS,
   RECURSION_LIMIT,
   SENTENCES_PER_PAPER,
@@ -238,19 +239,24 @@ export async function runSearch(
   return { status: "ok", search: out.found, articles: out.articles, timings };
 }
 
-/** R15: every shown answer carries this label. */
-export const ANSWER_LABEL = "Written by a small AI model from abstracts. No person has reviewed it.";
+/** R15, worded by SPEC-023 D8: every shown answer carries this label. */
+export const ANSWER_LABEL =
+  "Sentences picked by a small AI model and quoted word for word from the abstracts. No person has reviewed the choice.";
+
+/** SPEC-023 D8: the fixed line above the quotes. Never built from model output. */
+export const ANSWER_LEAD = "Sentences from the abstracts that the model picked for your question:";
 
 /** Why an attempt was retried: the check it failed, or an unreadable reply. */
-export type RetryReason = CheckName | "unreadable";
+export type RetryReason = AnswerCheck | "unreadable";
 
 /** `retried` lists, in order, why each retried attempt failed (ISSUE-019); runAnswer always sets it. */
 export type AnswerOutcome = (
   | {
       status: "answered";
+      /** SPEC-023 D2: one claim per quoted sentence; its text is the evidence sentence, its one citation that sentence. */
       claims: VerifiedClaim[];
       timings: NodeTiming[];
-      /** SPEC-021 D5: how many claims grounding dropped from the shown answer (0 when none). */
+      /** SPEC-023: how many picks the citation, relevance and output checks dropped from the shown answer (0 when none). */
       droppedClaims: number;
       /** SPEC-021 D5: when claims were dropped, the question words they used without support. In memory only. */
       missingWords?: string[];
@@ -258,10 +264,12 @@ export type AnswerOutcome = (
   | { status: "not_enough_evidence"; timings: NodeTiming[] }
   | {
       status: "held_back";
-      check: CheckName;
+      check: AnswerCheck;
       timings: NodeTiming[];
       /** For a grounding hold-back: the question words the last attempt used without support (SPEC-017 D3). In memory only. */
       missingWords?: string[];
+      /** For a citation hold-back: the last attempt's problem lines (pick numbers and sentence IDs, SPEC-022 D7). In memory only. */
+      citationProblems?: string[];
     }
   | { status: "model_error"; code: ModelErrorCode | "timeout" | "unreadable"; timings: NodeTiming[] }
 ) & { retried?: RetryReason[] };
@@ -322,7 +330,9 @@ export async function runAnswer(
   const timings: NodeTiming[] = [];
   const timed = makeTimed(now, timings);
   const retried: RetryReason[] = [];
-  let missingWords: string[] = [];
+  let citationProblems: string[] = [];
+  /** SPEC-023 D5: each paper's title, by PMID, for the relevance check. */
+  const titles = new Map(input.articles.map((a) => [a.record.pmid, a.record.title]));
   // One controller for the whole run: the visitor's cancel and the timeout both abort it.
   const inner = new AbortController();
   const onCancel = () => inner.abort();
@@ -348,7 +358,7 @@ export async function runAnswer(
       try {
         await loadOnce();
         armTimer();
-        const previous = s.failed ? s.draft?.claims : undefined;
+        const previous = s.failed ? s.draft?.sentenceIds : undefined;
         const messages = buildMessages(input.question, s.evidence, s.feedback ?? undefined, s.failed?.check, previous);
         const text = await model.generate(messages, { maxTokens: MAX_ANSWER_TOKENS, signal: inner.signal });
         const attempts = s.attempts + 1;
@@ -361,24 +371,22 @@ export async function runAnswer(
       }
     }))
     .addNode("verify", timed("verify", (s: A) => {
-      const claims = s.draft?.claims ?? [];
-      if (claims.length === 0) return failure("citation", ["no claims"]);
-      const { verified, problems } = checkCitations(claims, s.evidence);
-      if (problems.length > 0) return failure("citation", problems);
-      // SPEC-021 D1 to D3: each claim with a grounding gap is dropped; the retry is only for when none is left,
-      // and the number check sees only the kept claims.
-      const gaps = groundingGaps(s.question, verified);
-      missingWords = [...new Set(gaps.flatMap((g) => g.words))];
-      const failing = new Set(gaps.map((g) => g.claim));
-      const kept = verified.filter((_, i) => !failing.has(i + 1));
-      if (kept.length === 0) return failure("grounding", gaps.map((g) => groundingRetryLine(g, s.evidence)));
-      const numbers = checkNumbers(verified, failing); // numbered as the retry's previous claims count them
-      if (numbers.length > 0) return failure("number", numbers);
-      return { verified: kept, dropped: verified.length - kept.length, failed: null };
+      // SPEC-023 D4, D5: each pick is checked on its own; a bad pick is dropped, and the retry is only for when none
+      // is left. The shown text is the evidence sentence, never the model's (D2).
+      const checked = checkPicks(s.question, s.draft?.sentenceIds ?? [], s.evidence, titles);
+      citationProblems = checked.citationProblems;
+      if (checked.failed === "citation") return failure("citation", checked.citationProblems);
+      if (checked.failed === "relevance") return failure("relevance", checked.relevanceProblems);
+      const verified = checked.kept.map((sentence) => ({ text: sentence.text, citations: [sentence] }));
+      return { verified, dropped: checked.citationProblems.length + checked.relevanceProblems.length, failed: null };
     }))
     .addNode("output_guard", timed("output_guard", (s: A) => {
-      const out = checkOutput((s.verified ?? []).map((c) => c.text).join("\n"));
-      return out.ok ? { failed: null } : failure("output", out.reasons);
+      // SPEC-023 D6: the guard runs on each quote, and a quote it flags is dropped. D3: the cap applies after it.
+      // Picks past the cap passed every check, so they are not counted as dropped.
+      const results = (s.verified ?? []).map((c) => ({ claim: c, out: checkOutput(c.text) }));
+      const safe = results.filter((r) => r.out.ok).map((r) => r.claim);
+      if (safe.length === 0) return failure("output", [...new Set(results.flatMap((r) => r.out.reasons))].sort());
+      return { verified: safe.slice(0, MAX_QUOTED_SENTENCES), dropped: s.dropped + (results.length - safe.length), failed: null };
     }))
     .addEdge(START, "select_evidence")
     .addConditionalEdges("select_evidence", (s: A) => (s.evidence.length === 0 ? END : "generate"))
@@ -422,10 +430,9 @@ export async function runAnswer(
   if (out.modelCode) return { status: "model_error", code: out.modelCode, timings: [...timings], retried: [...retried] };
   if (out.failed?.check === "unreadable") return { status: "model_error", code: "unreadable", timings: [...timings], retried: [...retried] };
   if (out.failed) {
-    const words = out.failed.check === "grounding" ? { missingWords: [...missingWords] } : {};
-    return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried], ...words };
+    const cites = out.failed.check === "citation" ? { citationProblems: citationProblems.slice(0, MAX_FEEDBACK_PROBLEMS) } : {};
+    return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried], ...cites };
   }
   if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings], retried: [...retried] };
-  const dropped = out.dropped > 0 ? { missingWords: [...missingWords] } : {};
-  return { status: "answered", claims: out.verified ?? [], droppedClaims: out.dropped, timings: [...timings], retried: [...retried], ...dropped };
+  return { status: "answered", claims: out.verified ?? [], droppedClaims: out.dropped, timings: [...timings], retried: [...retried] };
 }

@@ -43,7 +43,8 @@ vi.mock("@/lib/graph", async (orig) => {
   };
 });
 
-const LABEL = "Written by a small AI model from abstracts. No person has reviewed it.";
+const LABEL = "Sentences picked by a small AI model and quoted word for word from the abstracts. No person has reviewed the choice.";
+const LEAD = "Sentences from the abstracts that the model picked for your question:";
 const S1 = { id: "90:1", pmid: "90", section: null, text: "Asthma readmission was studied in 1200 patients." };
 const S2 = { id: "90:2", pmid: "90", section: null, text: "Secret claim sentence two." };
 const timings: AnswerOutcome["timings"] = [];
@@ -140,24 +141,41 @@ describe("AnswerPanel: before the click (R12)", () => {
 });
 
 describe("AnswerPanel: outcomes (R14, R15, SPEC-016 AC1)", () => {
-  it("an answer shows the exact label and each citation as a link to #s-<sentence id>", async () => {
+  // SPEC-023 D8 (AC7): a lead line, then each quote in quotation marks with its paper's title and its link.
+  it("an answer shows the exact label, the lead line, each quote with its paper title, and a link to #s-<sentence id>", async () => {
     h.runAnswer = async () => ({
       status: "answered",
       timings,
-      claims: [{ text: "Readmission was studied.", citations: [S1, S2] }],
+      claims: [
+        { text: S1.text, citations: [S1] },
+        { text: S2.text, citations: [S2] },
+      ],
     });
     await render();
     await click();
     expect(host.textContent).toContain(LABEL);
-    expect(host.textContent).toContain("Readmission was studied.");
+    expect(host.textContent).toContain(LEAD);
+    const items = [...host.querySelectorAll('[data-testid="answer"] li')].map((li) => li.textContent ?? "");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toContain(`\u201c${S1.text}\u201d`);
+    expect(items[0]).toContain("Synthetic asthma paper");
+    expect(items[1]).toContain(`\u201c${S2.text}\u201d`);
     const hrefs = [...host.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(["#s-90:1", "#s-90:2"]);
   });
 
+  it("a quote whose paper is not in the results shows no title, and nothing breaks", async () => {
+    const stray = { id: "77:1", pmid: "77", section: null, text: "A sentence from elsewhere." };
+    h.runAnswer = async () => ({ status: "answered", timings, claims: [{ text: stray.text, citations: [stray] }] });
+    await render();
+    await click();
+    expect(host.textContent).toContain(`\u201c${stray.text}\u201d`);
+    expect(host.textContent).not.toContain("Synthetic asthma paper");
+  });
+
   it.each([
     ["citation", "Answer held back: citation check"],
-    ["grounding", "Answer held back: grounding check"],
-    ["number", "Answer held back: number check"],
+    ["relevance", "Answer held back: relevance check"],
     ["output", "Answer held back: safety check"],
   ])("held back by the %s check shows %s and no claim text", async (check, text) => {
     h.runAnswer = async () => ({ status: "held_back", check, timings });
@@ -232,20 +250,20 @@ describe("AnswerPanel: running and cancelling", () => {
   });
 
   it("new props remove a finished answer", async () => {
-    h.runAnswer = async () => ({ status: "held_back", check: "grounding", timings });
+    h.runAnswer = async () => ({ status: "held_back", check: "relevance", timings });
     await render({ question: "one" });
     await click();
-    expect(host.textContent).toContain("Answer held back: grounding check");
+    expect(host.textContent).toContain("Answer held back: relevance check");
     await render({ question: "two" });
     expect(host.textContent).not.toContain("Answer held back");
   });
 
   it("the same papers with new citation counts (a new array) do not cancel or clear the answer", async () => {
-    h.runAnswer = async () => ({ status: "held_back", check: "grounding", timings });
+    h.runAnswer = async () => ({ status: "held_back", check: "relevance", timings });
     await render({ question: "one", articles: [article()] });
     await click();
     await render({ question: "one", articles: [{ ...article(), citations: 7 }] });
-    expect(host.textContent).toContain("Answer held back: grounding check");
+    expect(host.textContent).toContain("Answer held back: relevance check");
   });
 
   it("an AbortError the visitor did not cause shows No answer this time. and frees the button", async () => {
@@ -330,7 +348,7 @@ describe("AnswerPanel: diagnostics (R22, ISSUE-019)", () => {
   ];
 
   it("a held-back answer saves one run with each step's code and the failed check last", async () => {
-    h.runAnswer = async () => ({ status: "held_back", check: "grounding", timings: steps });
+    h.runAnswer = async () => ({ status: "held_back", check: "relevance", timings: steps });
     await render({ question: "asthma readmission secret question" });
     await click();
     const runs = savedRuns();
@@ -341,7 +359,7 @@ describe("AnswerPanel: diagnostics (R22, ISSUE-019)", () => {
       "generate:ok",
       "verify:retry",
       "generate:ok",
-      "verify:grounding",
+      "verify:relevance",
     ]);
     const stored = localStorage.getItem(STORAGE_KEY) ?? "";
     expect(stored).not.toContain("secret question");
@@ -383,7 +401,7 @@ describe("AnswerPanel: diagnostics (R22, ISSUE-019)", () => {
 // SPEC-017 D3: only the answer-eval build shows the words grounding named, as an attribute; never on screen or in storage.
 describe("AnswerPanel: held-back words for the answer eval (SPEC-017 D3)", () => {
   afterEach(() => vi.unstubAllEnvs());
-  const held = async () => ({ status: "held_back", check: "grounding", missingWords: ["have", "been"], timings }) as AnswerOutcome;
+  const held = async () => ({ status: "held_back", check: "relevance", missingWords: ["have", "been"], timings }) as AnswerOutcome;
 
   it("with NEXT_PUBLIC_ANSWER_EVAL_HOOK=1 the held-back message carries data-held-back-words", async () => {
     vi.stubEnv("NEXT_PUBLIC_ANSWER_EVAL_HOOK", "1");
@@ -412,7 +430,7 @@ describe("AnswerPanel: held-back words for the answer eval (SPEC-017 D3)", () =>
   });
 });
 
-// SPEC-021 D5, D6 (AC6): an answer with dropped claims says so; the eval build alone exposes the count and words.
+// SPEC-021 D5, D6 (AC6), reworded by SPEC-023: an answer with dropped picks says so; the eval build alone exposes the count and words.
 describe("AnswerPanel: dropped claims (SPEC-021)", () => {
   afterEach(() => vi.unstubAllEnvs());
   const answered = (droppedClaims: number, missingWords?: string[]) => async () =>
@@ -422,14 +440,14 @@ describe("AnswerPanel: dropped claims (SPEC-021)", () => {
     h.runAnswer = answered(1, ["asthma"]);
     await render();
     await click();
-    expect(host.textContent).toContain("Left out 1 statement its sources did not support.");
+    expect(host.textContent).toContain("Left out 1 picked sentence that did not pass the checks.");
   });
 
   it("several dropped claims show the plural line", async () => {
     h.runAnswer = answered(3, ["asthma"]);
     await render();
     await click();
-    expect(host.textContent).toContain("Left out 3 statements its sources did not support.");
+    expect(host.textContent).toContain("Left out 3 picked sentences that did not pass the checks.");
   });
 
   it("no dropped claims shows no line", async () => {
@@ -456,5 +474,37 @@ describe("AnswerPanel: dropped claims (SPEC-021)", () => {
     await click();
     expect(host.querySelector("[data-dropped-claims]")).toBeNull();
     expect(host.querySelector("[data-held-back-words]")).toBeNull();
+  });
+});
+
+// SPEC-022 D7 (AC7): only the answer-eval build exposes a citation hold-back's problem lines, as an attribute.
+describe("AnswerPanel: citation problems for the answer eval (SPEC-022)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const held = async () =>
+    ({
+      status: "held_back",
+      check: "citation",
+      citationProblems: ["claim 1 cites no sentence", "claim 2 cites sentence(s) not found in this search: 99999999:1"],
+      timings,
+    }) as AnswerOutcome;
+
+  it("with NEXT_PUBLIC_ANSWER_EVAL_HOOK=1 the held-back message carries data-citation-problems", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ANSWER_EVAL_HOOK", "1");
+    h.runAnswer = held;
+    await render();
+    await click();
+    const status = host.querySelector('[role="status"][data-citation-problems]');
+    expect(status?.getAttribute("data-citation-problems")).toBe(
+      "claim 1 cites no sentence | claim 2 cites sentence(s) not found in this search: 99999999:1",
+    );
+    expect(host.textContent).not.toContain("99999999");
+    expect(localStorage.getItem(STORAGE_KEY) ?? "").not.toContain("99999999");
+  });
+
+  it("without the flag no attribute is rendered", async () => {
+    h.runAnswer = held;
+    await render();
+    await click();
+    expect(host.querySelector("[data-citation-problems]")).toBeNull();
   });
 });

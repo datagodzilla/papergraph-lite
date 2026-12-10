@@ -1,0 +1,60 @@
+{
+  "type": "cards",
+  "width": 1500,
+  "alt": "SPEC-020 in four cards: the problem (the model cites the wrong sentence), the decision (the retry note names where each missing word is), the rejected options, and the live result (a few answers rescued, gate not met)",
+  "cards": [
+    {
+      "title": "The problem",
+      "bullets": [
+        "33 of 35 held-back words were already in the evidence",
+        "The model cited the wrong sentence",
+        "The old note said *what* was missing, not *where*"
+      ],
+      "fill": "manilla"
+    },
+    {
+      "title": "The decision",
+      "fill": "kraft",
+      "bullets": [
+        "Retry note names up to 3 sentence IDs per missing word",
+        "Or says *leave it out* when no sentence has it",
+        "Grounding rule and 2 attempts unchanged"
+      ]
+    },
+    {
+      "title": "Rejected",
+      "bullets": [
+        "B: code adds the citation itself; passes claims the model never sourced",
+        "C: stricter prompt only; moved little before",
+        "D: ignore framing words; only 3 of 35"
+      ],
+      "fill": "gray"
+    },
+    {
+      "title": "The result",
+      "fill": "clay",
+      "bullets": [
+        "Rescued 2 answers in run 1, 1 in run 2",
+        "3 and 2 of 10 answered; the gate needs 7, twice",
+        "Next: SPEC-021 keeps grounded claims, drops the rest"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "from": 0,
+      "to": 0,
+      "label": "Why"
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "label": "SPEC-020"
+    },
+    {
+      "from": 3,
+      "to": 3,
+      "label": "Live runs"
+    }
+  ]
+}

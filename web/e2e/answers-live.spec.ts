@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { cacheDir, harnessPort } from "./model-trial/paths";
 import { withDeadline } from "./model-trial/record";
-import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, droppedClaimsFrom, missingWordsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
+import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, citationProblemsFrom, searchStepsFrom, droppedClaimsFrom, missingWordsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
 import { ANSWER_MODEL_ID } from "../lib/config";
 import { STORAGE_KEY } from "../lib/diagnostics";
 
@@ -24,7 +24,7 @@ const SITE = `http://127.0.0.1:${harnessPort(process.env.MODEL_TRIAL_PORT)}/pape
 
 const SEARCH_WAIT_MS = 60_000;
 const ANSWER_BUTTON = /Write a short answer \(downloads about 1800 MB\)/;
-const STATUS_TEXT = /^(Answer held back: (citation|grounding|number|safety) check|No answer this time\.|Not enough evidence in these abstracts to answer\.)$/;
+const STATUS_TEXT = /^(Answer held back: (citation|relevance|grounding|number|safety) check|No answer this time\.|Not enough evidence in these abstracts to answer\.)$/;
 
 class LaunchAbort extends Error {}
 
@@ -44,11 +44,14 @@ const WRONG_BUILD_MESSAGE =
 async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
   await page.goto(SITE);
   await page.getByLabel("Your question").fill(q.question);
+  const searchedAt = new Date().toISOString();
   await page.getByRole("button", { name: "Search PubMed" }).click();
   try {
     await page.getByTestId("article-card").first().waitFor({ state: "visible", timeout: SEARCH_WAIT_MS });
   } catch {
-    return { questionId: q.id, question: q.question, pmids: [], status: "failed", code: "search_failed" };
+    // ISSUE-019 row 25: keep the search run's step codes (no text); none saved means it was still searching.
+    const steps = searchStepsFrom(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY), searchedAt);
+    return { questionId: q.id, question: q.question, pmids: [], status: "failed", code: "search_failed", ...(steps ? { steps } : {}) };
   }
   const pmids = await page.getByTestId("article-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-pmid") ?? "").filter(Boolean));
   const button = page.getByRole("button", { name: ANSWER_BUTTON });
@@ -88,7 +91,17 @@ async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
   if (!outcome) return { questionId: q.id, question: q.question, pmids, status: "failed", code: "no_outcome", ...withSteps };
   // SPEC-017 D3: on the answer-eval build, a grounding hold-back names the words it failed on.
   const missingWords = missingWordsFrom(await message.first().getAttribute("data-held-back-words"));
-  return { questionId: q.id, question: q.question, pmids, ...outcome, ...withSteps, ...(missingWords ? { missingWords } : {}) };
+  // SPEC-022 D7: and a citation hold-back names its problem lines.
+  const citationProblems = citationProblemsFrom(await message.first().getAttribute("data-citation-problems"));
+  return {
+    questionId: q.id,
+    question: q.question,
+    pmids,
+    ...outcome,
+    ...withSteps,
+    ...(missingWords ? { missingWords } : {}),
+    ...(citationProblems ? { citationProblems } : {}),
+  };
 }
 
 test.describe("answer eval @live_llm", () => {

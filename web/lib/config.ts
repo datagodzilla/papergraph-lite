@@ -21,6 +21,8 @@ export const MAX_QUERY_TERMS = 6;
 export const ANSWER_PAPERS = 8;
 export const MAX_ANSWER_SENTENCES = 8;
 export const MAX_SYNTH_ATTEMPTS = 2;
+/** SPEC-023 D3: at most this many picked sentences are quoted in one answer, the first that pass the checks. */
+export const MAX_QUOTED_SENTENCES = 4;
 export const RECURSION_LIMIT = 30;
 export const MIN_RESULTS = 10;
 export const RERANK_TOP = 50;

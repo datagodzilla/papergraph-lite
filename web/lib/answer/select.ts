@@ -1,21 +1,9 @@
-import { stem } from "@/lib/answer/checks";
+import { GROUNDING_IGNORED, stem } from "@/lib/answer/checks";
 import { evidenceItem } from "@/lib/answer/prompt";
 import { ANSWER_PAPERS, MAX_ANSWER_SENTENCES, MAX_ANSWER_TOKENS, SENTENCES_PER_PAPER } from "@/lib/config";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import type { ArticleView } from "@/lib/graph";
 import { QUESTION_WORDS, tokenize } from "@/lib/pubmed/query";
-
-/**
- * Function words that carry no topic (SPEC-018 D3). They never drive a cover pick. Defined here only;
- * the grounding check does not use this list (SPEC-017 D1 stays held).
- */
-export const GROUNDING_IGNORED: ReadonlySet<string> = new Set(
-  (
-    "have has had having been being am will would shall should may might must here their them they it its " +
-    "we our you your i me my he she his her much many some each every all both either neither other such " +
-    "than then also very just between among about into via like"
-  ).split(" "),
-);
 
 /** Estimated prompt tokens for one sentence, as it appears in the prompt. */
 export function sentenceTokens(sentence: EvidenceSentence): number {

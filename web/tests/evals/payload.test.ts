@@ -17,7 +17,8 @@ const answered: AnswerOutcome = {
   droppedClaims: 0,
   claims: [
     {
-      text: "Mortality was lower in the cohort.",
+      // SPEC-023 D2: a shown claim is the quoted sentence itself, so its text is abstract text.
+      text: SECRET_SENTENCE,
       citations: [
         { id: "90000001:2", pmid: "90000001", section: "RESULTS", text: SECRET_SENTENCE },
         { id: "90000002:1", pmid: "90000002", section: null, text: "Another synthetic sentence about quokkas." },
@@ -31,14 +32,15 @@ function run(outcome: AnswerOutcome) {
 }
 
 describe("buildEvalPayload (AC14)", () => {
-  it("keeps the question, PMIDs, claim text and sentence ids, and no sentence text", () => {
+  // SPEC-023 D10 (AC8): a quote is abstract text, so a claim is sent as its sentence ids only.
+  it("keeps the question, PMIDs and sentence ids, and no claim or sentence text", () => {
     const p = buildEvalPayload(run(answered));
     expect(p).toEqual({
       questionId: "Q01",
       question: "Synthetic question?",
       pmids: ["90000001", "90000002"],
       status: "answered",
-      claims: [{ text: "Mortality was lower in the cohort.", sentenceIds: ["90000001:2", "90000002:1"] }],
+      claims: [{ sentenceIds: ["90000001:2", "90000002:1"] }],
       scores: { citesOwnResults: true, answered: true },
     });
     const json = JSON.stringify(p);
@@ -64,7 +66,7 @@ describe("buildEvalPayload (AC14)", () => {
   it("records each other outcome with a fixed status and no claims", () => {
     const cases: [AnswerOutcome, string, boolean][] = [
       [{ status: "not_enough_evidence", timings }, "not_enough_evidence", false],
-      [{ status: "held_back", check: "grounding", timings }, "held_back:grounding", false],
+      [{ status: "held_back", check: "relevance", timings }, "held_back:relevance", false],
       [{ status: "model_error", code: "timeout", timings }, "model_error:timeout", false],
     ];
     for (const [outcome, status] of cases) {

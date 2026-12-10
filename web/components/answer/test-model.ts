@@ -20,7 +20,7 @@ function firstSentence(messages: ChatMessage[]): { id: string; text: string } | 
 
 /**
  * The model the browser tests use (NEXT_PUBLIC_TEST_FAKE_MODEL=1): it downloads nothing and, after a short wait,
- * answers with the first sentence it was given, cited to itself, so every check passes. For tests only.
+ * picks the first sentence it was given (SPEC-023 D1). For tests only.
  */
 export function createScriptedModel(): AnswerModel {
   const wait = (ms: number, signal?: AbortSignal) =>
@@ -41,8 +41,8 @@ export function createScriptedModel(): AnswerModel {
     async generate(messages, { signal }) {
       await wait(WRITE_MS, signal);
       const s = firstSentence(messages);
-      if (!s) return JSON.stringify({ status: "not_enough_evidence", claims: [] });
-      return JSON.stringify({ status: "answered", claims: [{ text: s.text, sentence_ids: [s.id] }] });
+      if (!s) return JSON.stringify({ status: "not_enough_evidence", sentence_ids: [] });
+      return JSON.stringify({ status: "answered", sentence_ids: [s.id] });
     },
   };
 }

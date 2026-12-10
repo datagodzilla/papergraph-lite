@@ -75,7 +75,7 @@ test("AC13: nothing is requested from a model origin before the click; then the 
   await page.getByRole("button", { name: ANSWER_BUTTON }).click();
   const answer = page.getByTestId("answer");
   await expect(answer).toBeVisible();
-  await expect(answer).toContainText("Written by a small AI model from abstracts. No person has reviewed it.");
+  await expect(answer).toContainText("Sentences picked by a small AI model and quoted word for word from the abstracts. No person has reviewed the choice.");
   await expect(page.getByTestId("article-card")).toHaveCount(2);
   expect(outside.filter((u) => MODEL_ORIGINS.some((o) => u.includes(o)))).toEqual([]);
 

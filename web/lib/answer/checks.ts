@@ -1,7 +1,7 @@
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import { checkOutput } from "@/lib/guards/output";
-import { tokenize } from "@/lib/pubmed/query";
-import type { Checked, Claim, Draft, VerifiedClaim } from "./types";
+import { QUESTION_WORDS, tokenize } from "@/lib/pubmed/query";
+import type { Checked, Claim, ClaimDraft, VerifiedClaim } from "./types";
 
 const PMID_IN_TEXT = /\bPMID\s*:?\s*(\d{1,8})\b/gi;
 
@@ -51,11 +51,38 @@ export function stem(word: string): string {
 }
 
 /**
+ * Function words that carry no topic (SPEC-017 D1(b), SPEC-018 D3). Grounding does not count them as asked, and
+ * evidence selection never lets them drive a cover pick. Defined once, here.
+ */
+export const GROUNDING_IGNORED: ReadonlySet<string> = new Set(
+  (
+    "have has had having been being am will would shall should may might must here their them they it its " +
+    "we our you your i me my he she his her much many some each every all both either neither other such " +
+    "than then also very just between among about into via like"
+  ).split(" "),
+);
+
+/** Framing words that still say which way an effect goes, so grounding keeps checking them (SPEC-017 D1(a)). */
+export const DIRECTION_WORDS: ReadonlySet<string> = new Set("reduce reduces improve improves better best good".split(" "));
+
+/**
+ * The question words grounding checks (SPEC-017 D1, released by RELEASE-SPEC-017-D1-20261210): every token except
+ * framing words (`QUESTION_WORDS` other than `DIRECTION_WORDS`), `GROUNDING_IGNORED` and one-character tokens.
+ */
+export function askedWords(question: string): string[] {
+  return tokenize(question).filter(
+    (w) => w.length > 1 && !GROUNDING_IGNORED.has(w) && (!QUESTION_WORDS.has(w) || DIRECTION_WORDS.has(w)),
+  );
+}
+
+/**
  * For each claim that fails grounding: its number and the question words (lower case, as tokenized) it uses that
- * none of its cited sentences contain by stem (SPEC-017 D3 records these words in the answer eval).
+ * none of its cited sentences contain by stem (SPEC-017 D3 records these words in the answer eval). Only the asked
+ * words count (SPEC-017 D1). The cited sentences are the only evidence: SPEC-022's paper-level rule was reverted
+ * (REVERT-SPEC-022-D2-20261210, ISSUE-019 row 29).
  */
 export function groundingGaps(question: string, claims: VerifiedClaim[]): { claim: number; words: string[] }[] {
-  const asked = new Set(tokenize(question).map(stem));
+  const asked = new Set(askedWords(question).map(stem));
   const gaps: { claim: number; words: string[] }[] = [];
   claims.forEach((claim, i) => {
     const evidence = new Set(claim.citations.flatMap((c) => tokenize(c.text).map(stem)));
@@ -155,7 +182,7 @@ export function checkNumbers(claims: VerifiedClaim[], skip: ReadonlySet<number> 
 }
 
 /** Run the checks in order, stopping at the first that fails: citation, grounding, number, output. */
-export function checkAnswer(question: string, draft: Draft, evidence: EvidenceSentence[]): Checked {
+export function checkAnswer(question: string, draft: ClaimDraft, evidence: EvidenceSentence[]): Checked {
   if (draft.status !== "answered" || draft.claims.length === 0) {
     return { ok: false, failed: "citation", problems: ["no claims"] };
   }
@@ -168,4 +195,59 @@ export function checkAnswer(question: string, draft: Draft, evidence: EvidenceSe
   const output = checkOutput(verified.map((c) => c.text).join("\n"));
   if (!output.ok) return { ok: false, failed: "output", problems: output.reasons };
   return { ok: true, claims: verified };
+}
+
+/** The form of a sentence ID the site makes (`<pmid>:<n>`); anything else the model wrote is never echoed. */
+const SENTENCE_ID_FORM = /^\d{1,8}:\d{1,3}$/;
+
+/** The result of checking the model's picks (SPEC-023 D4, D5). `failed` is set only when no pick is left. */
+export interface PickCheck {
+  /** The picked sentences that passed, in pick order, each once. */
+  kept: EvidenceSentence[];
+  /** One line per pick that is not a sentence of this evidence; pick numbers count the reply's list from 1. */
+  citationProblems: string[];
+  /** One line per pick dropped because neither it nor its paper's title holds an asked word. */
+  relevanceProblems: string[];
+  failed: "citation" | "relevance" | null;
+}
+
+/**
+ * Check the sentence IDs the model picked (SPEC-023 D4, D5), in order, each ID once:
+ * - citation: an ID that is not in `evidence` is dropped and named;
+ * - relevance: a sentence is kept only if it, or its paper's title (`titles`, by PMID), holds one of the question's
+ *   asked words by the stem rule. Max chose title-or-sentence (SPEC-023 question 1): the title is shown beside the
+ *   quote, so a results sentence that doesn't repeat its subject still reads in context. A question with no asked
+ *   words can't be judged, so every found pick is kept.
+ * The shown text is the evidence sentence itself; nothing the model wrote is kept (D2).
+ */
+export function checkPicks(
+  question: string,
+  ids: string[],
+  evidence: EvidenceSentence[],
+  titles: ReadonlyMap<string, string>,
+): PickCheck {
+  if (ids.length === 0) return { kept: [], citationProblems: ["no sentences picked"], relevanceProblems: [], failed: "citation" };
+  const byId = new Map(evidence.map((s) => [s.id, s]));
+  const seen = new Set<string>();
+  const found: { n: number; sentence: EvidenceSentence }[] = [];
+  const citationProblems: string[] = [];
+  ids.forEach((id, i) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const sentence = byId.get(id);
+    if (sentence) found.push({ n: i + 1, sentence });
+    // An unknown ID is model text: echo it only in the sentence-ID form, so no prose reaches the eval record (D10).
+    else citationProblems.push(`pick ${i + 1} is not a sentence in this search${SENTENCE_ID_FORM.test(id) ? `: ${id}` : ""}`);
+  });
+  if (found.length === 0) return { kept: [], citationProblems, relevanceProblems: [], failed: "citation" };
+
+  const asked = new Set(askedWords(question).map(stem));
+  const kept: EvidenceSentence[] = [];
+  const relevanceProblems: string[] = [];
+  for (const { n, sentence } of found) {
+    const words = [...tokenize(sentence.text), ...tokenize(titles.get(sentence.pmid) ?? "")].map(stem);
+    if (asked.size === 0 || words.some((w) => asked.has(w))) kept.push(sentence);
+    else relevanceProblems.push(`pick ${n} does not mention the question's topic`);
+  }
+  return { kept, citationProblems, relevanceProblems, failed: kept.length === 0 ? "relevance" : null };
 }

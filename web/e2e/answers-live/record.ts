@@ -1,7 +1,8 @@
 import type { CheckName } from "@/lib/answer/types";
 
 // Pure helpers for e2e/answers-live.spec.ts and scripts/eval-answers.ts (T-023). Nothing here touches a browser or
-// the network, and nothing keeps abstract or evidence-sentence text: only ids, the question, and the model's own claims.
+// the network, and nothing keeps abstract or evidence-sentence text: only ids and the question. Since SPEC-023 a shown
+// claim is a quoted abstract sentence, so a claim is kept as its sentence ids only (D10).
 
 /** The fixed words for a question that never reached an outcome. */
 export type FailureCode = "search_failed" | "timeout" | "page_lost" | "no_outcome";
@@ -15,8 +16,8 @@ export interface QuestionRecord {
   check?: CheckName;
   /** For `failed`: why. */
   code?: FailureCode;
-  /** For `answered`: the model's sentences and the sentence ids they cite. */
-  claims?: { text: string; sentenceIds: string[] }[];
+  /** For `answered`: each quote's sentence ids (SPEC-023 D10: never its text, which is abstract text). */
+  claims?: { sentenceIds: string[] }[];
   /** The answer run's diagnostics steps (fixed code words and times, no text), when the page saved one (ISSUE-019). */
   steps?: StepCode[];
   /** For a grounding hold-back on the answer-eval build: the question words grounding named (SPEC-017 D3). For an
@@ -24,6 +25,8 @@ export interface QuestionRecord {
   missingWords?: string[];
   /** For `answered` on the answer-eval build: how many claims grounding dropped (SPEC-021 D7). */
   droppedClaims?: number;
+  /** For a citation hold-back on the answer-eval build: the last attempt's problem lines (SPEC-022 D7). */
+  citationProblems?: string[];
 }
 
 const WORD = /^[\p{L}\p{N}]{1,40}$/u;
@@ -31,6 +34,24 @@ const WORD = /^[\p{L}\p{N}]{1,40}$/u;
 /** SPEC-021 D7: the count in the eval build's `data-dropped-claims` attribute; anything but a whole number is dropped. */
 export function droppedClaimsFrom(attr: string | null): number | undefined {
   return attr !== null && /^\d{1,3}$/.test(attr) ? Number(attr) : undefined;
+}
+
+/** A citation problem line: claim numbers, sentence IDs and fixed words only. */
+const PROBLEM = /^[A-Za-z0-9 :,()'.-]{1,200}$/;
+
+/** SPEC-022 D7: the lines in the eval build's `data-citation-problems` attribute (joined with " | "); others are dropped. */
+export function citationProblemsFrom(attr: string | null): string[] | undefined {
+  const lines = (attr ?? "")
+    .split(" | ")
+    .map((l) => l.trim())
+    .map((l) => {
+      if (PROBLEM.test(l)) return l;
+      // Review of SPEC-022: keep which claim failed even when its line holds characters outside the plain set.
+      const claim = /^(claim|pick) (\d{1,3}) /.exec(l);
+      return claim ? `${claim[1]} ${claim[2]}: problem not recorded (unexpected characters)` : null;
+    })
+    .filter((l): l is string => l !== null);
+  return lines.length > 0 ? lines : undefined;
 }
 
 /** The words in the eval build's `data-held-back-words` attribute; anything that is not a plain word is dropped. */
@@ -54,13 +75,14 @@ export interface AnswersFile {
 /** The screen's fixed messages (SPEC-001 §5); the held-back text names the check as the screen words it. */
 const HELD_BACK: Record<string, CheckName> = {
   "Answer held back: citation check": "citation",
+  "Answer held back: relevance check": "relevance",
   "Answer held back: grounding check": "grounding",
   "Answer held back: number check": "number",
   "Answer held back: safety check": "output",
 };
 export const NOT_ENOUGH_TEXT = "Not enough evidence in these abstracts to answer.";
 export const NO_ANSWER_TEXT = "No answer this time.";
-export const HELD_BACK_PATTERN = /^Answer held back: (citation|grounding|number|safety) check$/;
+export const HELD_BACK_PATTERN = /^Answer held back: (citation|relevance|grounding|number|safety) check$/;
 
 /** What a status line on the answer panel says, or null for progress text and anything else. */
 export function classifyText(text: string): { status: "held_back"; check: CheckName } | { status: "not_enough_evidence" } | { status: "no_answer" } | null {
@@ -71,12 +93,9 @@ export function classifyText(text: string): { status: "held_back"; check: CheckN
   return null;
 }
 
-/** One list item of a shown answer: the model's sentence (links already removed) and the hrefs of its citation links. */
-export function claimsFromDom(items: { text: string; hrefs: string[] }[]): { text: string; sentenceIds: string[] }[] {
-  return items.map((i) => ({
-    text: i.text.trim(),
-    sentenceIds: i.hrefs.filter((h) => h.startsWith("#s-")).map((h) => h.slice(3)),
-  }));
+/** One list item of a shown answer: only the sentence ids of its citation links are kept (SPEC-023 D10). */
+export function claimsFromDom(items: { text: string; hrefs: string[] }[]): { sentenceIds: string[] }[] {
+  return items.map((i) => ({ sentenceIds: i.hrefs.filter((h) => h.startsWith("#s-")).map((h) => h.slice(3)) }));
 }
 
 /** Same style as the other result files: ISO time with dashes, no milliseconds, then Z. */
@@ -131,6 +150,19 @@ const ANSWER_FIRST_NODE = "select_evidence";
  * Every name and code is re-checked as a code word, so nothing free-form can reach the results file.
  */
 export function answerStepsFrom(raw: string | null, sinceIso: string): StepCode[] | undefined {
+  return newestRunSteps(raw, sinceIso, (steps) => steps.some((s) => s.name === ANSWER_FIRST_NODE));
+}
+
+/**
+ * The step codes of the newest search run (no answer node) saved at or after `sinceIso`, or undefined when none was
+ * saved, which means the search was still running (ISSUE-019 row 25: Q02's `search_failed` named no cause).
+ */
+export function searchStepsFrom(raw: string | null, sinceIso: string): StepCode[] | undefined {
+  return newestRunSteps(raw, sinceIso, (steps) => !steps.some((s) => s.name === ANSWER_FIRST_NODE));
+}
+
+/** The newest saved run at or after `sinceIso` that `pick` accepts, as code words only. */
+function newestRunSteps(raw: string | null, sinceIso: string, pick: (steps: StepCode[]) => boolean): StepCode[] | undefined {
   let runs: unknown;
   try {
     runs = JSON.parse(raw ?? "");
@@ -146,7 +178,7 @@ export function answerStepsFrom(raw: string | null, sinceIso: string): StepCode[
       ms: typeof s?.ms === "number" && Number.isFinite(s.ms) ? Math.round(s.ms) : 0,
       code: typeof s?.code === "string" && CODE_WORD.test(s.code) ? s.code : "invalid",
     }));
-    if (steps.some((s) => s.name === ANSWER_FIRST_NODE)) return steps;
+    if (pick(steps)) return steps;
   }
   return undefined;
 }

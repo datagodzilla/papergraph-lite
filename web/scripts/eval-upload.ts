@@ -30,8 +30,8 @@ async function realClient(apiKey: string): Promise<LangSmithLike> {
 }
 
 /**
- * Send one example per question to the dataset: the question and PMIDs as inputs, the status, claims (with sentence
- * ids) and scores as outputs. Creates the dataset when it is missing.
+ * Send one example per question to the dataset: the question and PMIDs as inputs, the status, claims (sentence ids
+ * only, SPEC-023 D10) and scores as outputs. Creates the dataset when it is missing.
  */
 export async function uploadEvals(
   payloads: EvalPayload[],

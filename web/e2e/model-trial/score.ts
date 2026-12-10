@@ -1,4 +1,5 @@
-import { checkAnswer } from "@/lib/answer/checks";
+import { checkPicks } from "@/lib/answer/checks";
+import { checkOutput } from "@/lib/guards/output";
 import { parseDraft } from "@/lib/answer/prompt";
 import type { CheckName } from "@/lib/answer/types";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
@@ -25,8 +26,10 @@ export function scoreReply(
     const declined = draft.status === "not_enough_evidence";
     return { readable: true, passed: declined, failed: declined ? null : "answered_anyway" };
   }
-  const checked = checkAnswer(question, draft, evidence);
-  return checked.ok
-    ? { readable: true, passed: true, failed: null }
-    : { readable: true, passed: false, failed: checked.failed };
+  // SPEC-023: the picks pass when at least one survives citation, relevance (sentence only: the trial has no titles)
+  // and the output guard.
+  const checked = checkPicks(question, draft.sentenceIds, evidence, new Map());
+  if (checked.failed) return { readable: true, passed: false, failed: checked.failed };
+  const safe = checked.kept.filter((s) => checkOutput(s.text).ok);
+  return safe.length > 0 ? { readable: true, passed: true, failed: null } : { readable: true, passed: false, failed: "output" };
 }

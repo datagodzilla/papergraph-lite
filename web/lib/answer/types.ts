@@ -6,15 +6,27 @@ export interface Claim {
   sentenceIds: string[];
 }
 
-/** What the model returns: an answer made of claims, or a statement that the evidence is not enough. */
-export interface Draft {
+/**
+ * The retired abstractive reply: claims the model wrote. Only `checkAnswer` and the checks SPEC-023 D7 keeps until
+ * the M2 sign-off read it; the answer path no longer does.
+ */
+export interface ClaimDraft {
   status: "answered" | "not_enough_evidence";
   claims: Claim[];
 }
 
-export type CheckName = "citation" | "grounding" | "number" | "output";
+/** What the model returns (SPEC-023 D1): the sentence IDs it picks, most direct first, or that the evidence is not enough. */
+export interface Draft {
+  status: "answered" | "not_enough_evidence";
+  sentenceIds: string[];
+}
 
-/** A claim whose citations were all found in this search; each citation is the full sentence. */
+export type CheckName = "citation" | "grounding" | "number" | "output" | "relevance";
+
+/** The checks on the answer path since SPEC-023: citation and relevance per pick, then the output guard per quote. */
+export type AnswerCheck = "citation" | "relevance" | "output";
+
+/** A claim whose citations were all found in this search; each citation is the full sentence. Since SPEC-023 a shown claim is one quoted sentence. */
 export interface VerifiedClaim {
   text: string;
   citations: EvidenceSentence[];

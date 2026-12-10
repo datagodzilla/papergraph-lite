@@ -47,7 +47,8 @@ deploy target needs a decision spec before code.
 ## Architecture rules (docs/architecture/MULTI_AGENT_WORKFLOW.md)
 
 - One fixed LangGraph.js graph runs in the visitor's browser. The query rules, ranking and checks are code.
-  The model (WebLLM) only writes the answer from the sentences chosen for it; it has no tools and plans nothing.
+  The model (WebLLM) only picks which of the sentences chosen for it to quote, and the page shows them word for word
+  (SPEC-023); it writes no text, has no tools and plans nothing.
 - The site may reach only the addresses allowlisted in `web/lib/config.ts`, which the content security policy
   repeats. Any other address, web search, code execution or external service needs a decision spec and tests.
 - Every claim cites sentence IDs produced in the same search, and the checks in `answer/checks.ts` verify them.

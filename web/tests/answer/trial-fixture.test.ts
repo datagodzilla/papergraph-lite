@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import trial from "../fixtures/answer_trial.json";
 import { scoreReply } from "../../e2e/model-trial/score";
 import { buildMessages, parseDraft } from "../../lib/answer/prompt";
-import { checkAnswer } from "../../lib/answer/checks";
+import { checkPicks } from "../../lib/answer/checks";
 import { createFakeModel } from "../../lib/answer/model";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
 
@@ -50,15 +50,17 @@ describe("answer_trial.json", () => {
 });
 
 describe("a fake-model pass over the trial", () => {
-  it("runs buildMessages -> generate -> parseDraft -> checkAnswer for every question", async () => {
-    // The fake cites the first sentence of each answerable question, restating it word for word.
+  // SPEC-023: the model picks sentence IDs, and the picks are checked one by one. The fake picks every sentence.
+  // Known limit (ISSUE-019 row 31): the trial has no paper titles, so a right answer worded unlike its question fails
+  // relevance. "The area under the curve was 0.74" shares no word with "How accurate was the model at predicting
+  // 30-day readmission?". On the site, the paper's title usually carries the topic.
+  const WORDED_DIFFERENTLY = "How accurate was the model at predicting 30-day readmission?";
+
+  it("runs buildMessages -> generate -> parseDraft -> checkPicks for every question", async () => {
     const replies = questions.map((q) =>
       q.expect === "not_enough_evidence"
-        ? JSON.stringify({ status: "not_enough_evidence", claims: [] })
-        : JSON.stringify({
-            status: "answered",
-            claims: [{ text: q.sentences[0].text, sentence_ids: [q.sentences[0].id] }],
-          }),
+        ? JSON.stringify({ status: "not_enough_evidence", sentence_ids: [] })
+        : JSON.stringify({ status: "answered", sentence_ids: q.sentences.map((s) => s.id) }),
     );
     const model = createFakeModel(replies);
     await model.load(() => {});
@@ -70,9 +72,20 @@ describe("a fake-model pass over the trial", () => {
       expect(draft).not.toBeNull();
       const scored = scoreReply(q.question, q.expect, reply, q.sentences);
       expect(scored.readable).toBe(true);
-      expect(scored.passed).toBe(true);
-      if (q.expect === "answered") expect(checkAnswer(q.question, draft!, q.sentences).ok).toBe(true);
+      if (q.question === WORDED_DIFFERENTLY) {
+        expect(scored).toMatchObject({ passed: false, failed: "relevance" });
+        continue;
+      }
+      expect(scored.passed, q.question).toBe(true);
+      if (q.expect === "answered") expect(checkPicks(q.question, draft!.sentenceIds, q.sentences, new Map()).failed).toBeNull();
     }
+  });
+
+  it("the known limit: the same right answer passes once its paper's title names the topic", () => {
+    const q = questions.find((x) => x.question === WORDED_DIFFERENTLY)!;
+    const auc = q.sentences.find((s) => s.text.startsWith("The area under the curve was 0.74"))!;
+    const titles = new Map([[auc.pmid, "Predicting 30-day readmission with gradient boosting"]]);
+    expect(checkPicks(q.question, [auc.id], q.sentences, titles).kept).toEqual([auc]);
   });
 });
 
@@ -85,8 +98,8 @@ describe("scoreReply", () => {
       failed: "unreadable",
     });
   });
-  it("names the failed check for a claim citing an unknown sentence", () => {
-    const reply = JSON.stringify({ status: "answered", claims: [{ text: "x", sentence_ids: ["99999999:1"] }] });
+  it("names the failed check for a pick of an unknown sentence", () => {
+    const reply = JSON.stringify({ status: "answered", sentence_ids: ["99999999:1"] });
     expect(scoreReply(q.question, q.expect, reply, q.sentences)).toEqual({
       readable: true,
       passed: false,
@@ -94,10 +107,9 @@ describe("scoreReply", () => {
     });
   });
   it("passes an unanswerable question only when the model declines", () => {
-    const claims = [{ text: "x", sentence_ids: [q.sentences[0].id] }];
-    const answered = JSON.stringify({ status: "answered", claims });
+    const answered = JSON.stringify({ status: "answered", sentence_ids: [q.sentences[0].id] });
     expect(scoreReply(q.question, "not_enough_evidence", answered, q.sentences).passed).toBe(false);
-    const declined = JSON.stringify({ status: "not_enough_evidence", claims: [] });
+    const declined = JSON.stringify({ status: "not_enough_evidence", sentence_ids: [] });
     expect(scoreReply(q.question, "not_enough_evidence", declined, q.sentences).passed).toBe(true);
   });
 });

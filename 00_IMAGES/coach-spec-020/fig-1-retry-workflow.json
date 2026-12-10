@@ -1,0 +1,26 @@
+{
+  "type": "flow",
+  "width": 1100,
+  "alt": "SPEC-020 workflow: choose evidence, draft the answer, check it; when a claim fails grounding, the retry note names where each missing word is and the model tries once more; the run ends answered or held back on grounding",
+  "gap": 56,
+  "titleSize": 17,
+  "bodySize": 14,
+  "nodes": [
+    {"title": "Choose evidence", "body": "`select_evidence`\nup to 8 sentences with IDs", "fill": "light"},
+    {"title": "Draft the answer", "body": "`generate`\nthe model writes claims + sentence IDs"},
+    {"title": "Check the answer", "body": "`verify`\ncitation, then grounding", "fill": "kraft"},
+    {"title": "Name where each word is", "body": "`groundingRetryLine`\nup to 3 sentence IDs per missing word, or *leave it out*", "fill": "clay"}
+  ],
+  "loop": {"from": 3, "to": 1, "label": "one retry (attempts below 2)", "above": true},
+  "detail": {
+    "under": 2,
+    "branch": true,
+    "title": "How the check ends",
+    "titleSize": 16,
+    "bodySize": 14,
+    "nodes": [
+      {"title": "Claims grounded", "body": "number check, `output_guard`\nthen `answered`"},
+      {"title": "Still failing after 2 tries", "body": "`held_back:grounding`\n*Answer held back: grounding check*"}
+    ]
+  }
+}
