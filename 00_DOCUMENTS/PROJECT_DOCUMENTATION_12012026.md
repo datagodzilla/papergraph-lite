@@ -5,14 +5,15 @@ How it works and what was learned (SPEC-001 §12).
 
 **Bottom line:** PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and
 metrics off. M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the
-site on 2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate failed on the third fresh
-set (precision 0.897, recall 0.603 against 0.95 and 0.70); SPEC-013 closes it as not passed and moves it to a new
-last phase, M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) is under way: the
-answer checks, evidence selection, prompt and model interface are committed (`7d40199`), and the build stops after
-the model trial for Max's model choice. The tracker is at 55.4% (31 of 56 points, 2 of 6 gates). See
-[`PROJECT_STATUS_12082026_0914.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md).
+site on 2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate closed as not passed
+(SPEC-013) and moved to M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) has its
+model, Llama-3.2-3B (SPEC-014), and the answer panel, live answer eval and a first ISSUE-019 fix are committed.
+The eval answers 2 to 4 of 10 questions against the gate's 7 of 10 on two runs, because the grounding check holds
+most answers back; Max chose to record the missing words before deciding the rule, and the eval records them from
+`0455109` (SPEC-017 D3; D1, the looser rule, is held). The tracker is at 58.9% (33 of 56 points, 2 of 6 gates). See
+[`PROJECT_STATUS_12092026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12092026.md).
 
-![Vertical milestone line, 55.4% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12082026_0914.png)
+![Vertical milestone line, 58.9% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 18%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12092026.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 

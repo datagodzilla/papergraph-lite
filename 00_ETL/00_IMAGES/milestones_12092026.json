@@ -1,0 +1,34 @@
+{
+ "milestones": [
+  {
+   "name": "M0 Foundation",
+   "done": 9,
+   "total": 9
+  },
+  {
+   "name": "M1 Live search",
+   "done": 22,
+   "total": 22
+  },
+  {
+   "name": "M2 Cited answer",
+   "done": 2,
+   "total": 11
+  },
+  {
+   "name": "M3 Better ranking and concepts",
+   "done": 0,
+   "total": 7
+  },
+  {
+   "name": "M4 Admin",
+   "done": 0,
+   "total": 5
+  },
+  {
+   "name": "M5 Metrics",
+   "done": 0,
+   "total": 2
+  }
+ ]
+}

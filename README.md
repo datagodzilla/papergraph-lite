@@ -8,14 +8,14 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 
 **PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and metrics off.
 M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the site on
-2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate failed on the third fresh set
-(precision 0.897, recall 0.603 against 0.95 and 0.70); SPEC-013 closes it as not passed and moves it to a new
-last phase, M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) is under way: the
-answer checks, evidence selection, prompt and model interface are committed, and the build stops after the model
-trial for Max's model choice.** The tracker is at 55.4% (31 of 56 points, 2 of 6 gates). SPEC-001 to SPEC-013 are
-accepted. The app is a Next.js static site in `web/`, with CI in
+2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate closed as not passed (SPEC-013)
+and moved to M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) has its model,
+Llama-3.2-3B (SPEC-014), and the answer panel and live answer eval are committed, but the eval answers 2 to 4 of
+10 questions against the gate's 7 of 10 on two runs. The grounding check holds most answers back, and Max is
+collecting evidence before deciding the rule (SPEC-017, proposed).** The tracker is at 58.9% (33 of 56 points, 2
+of 6 gates). SPEC-001 to SPEC-016 are accepted. The app is a Next.js static site in `web/`, with CI in
 `.github/workflows/ci.yml` on GitHub. Every push to `main` deploys once its checks pass. Run `make check-committed`
-before every push. Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md`.
+before every push. Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12092026.md`.
 
 | Read | For |
 |---|---|
@@ -33,9 +33,12 @@ before every push. Current status: `00_PROJECT_STATUS/PROJECT_STATUS_12082026_09
 | `docs/specs/SPEC-011-publish-search-with-metrics-off.md` | Search published with metrics off; metrics get their own gate |
 | `docs/specs/SPEC-012-more-study-types-and-readable-missing-titles.md` | More study types and readable missing titles |
 | `docs/specs/SPEC-013-close-the-m1-metrics-gate-as-not-passed.md` | The metrics gate closed as not passed; metrics move to M5 |
+| `docs/specs/SPEC-014-llama-3-2-3b-as-the-answer-model.md` | Llama-3.2-3B as the answer model |
+| `docs/specs/SPEC-015-allow-webassembly-for-the-answer-model.md` | The content security policy allows WebAssembly for the answer model |
+| `docs/specs/SPEC-016-message-for-not-enough-evidence.md` | The message shown when the abstracts hold too little evidence |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
 | `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12092026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |

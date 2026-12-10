@@ -1,21 +1,21 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M2 is under way, and the metrics work has moved to M5.** SPEC-013 (ACCEPT-SPEC-013-20261208, `3e8bfb5`) closed the M1-metrics gate as not passed: it ran once on the third fresh set on 2026-12-08 and failed at precision 0.897 (70 of 78) and recall 0.603 (70 of 116), against 0.95 and 0.70 (GATE-M1-METRICS-FAIL-20261208). The thresholds are unchanged, `SHOW_METRICS` stays `false`, M1 is complete with search only (22 of 22 points), and T-019 (2 points) moved to the new M5 phase, still blocked, so metrics return only through a new approach spec on a fresh set. In M2, T-021 (answer checks, AC11; `cac568a`, `7d40199`) is in review and waiting for Max, and T-020 (the browser model; `2a677e6`) is in progress but can't be done before Max's model choice in SPEC-014, so no M2 task is done yet (0 of 11 points). The tracker (refresh 09:13 EST) is AMBER at 55.4% (31 of 56 points): 17 of 30 tasks done, 2 in progress or review, 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). This log is synced to HEAD `7d40199` (2026-12-08), which Max committed and pushed, and the fast checks pass on exactly that commit (unit tests 839 of 839, typecheck and lint clean, pytest 98 passed and 3 skipped). CI for `2a677e6` and `7d40199` and the live site weren't checked.
+**Bottom line:** **M2 has its browser model and a built cited answer, and the M2 gate is next.** Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC from the 4-model trial (ACCEPT-SPEC-014-20261209), so T-020 is done (`64b39ef`). `runAnswer` (`2338c8f`) and the answer panel (`bc2ecfd`, `6d94fcc`) are built, and T-022 has joined T-021 in review. The live answer eval (T-023; `0290582`, `440618a`, `0455109`) has run five times and answered 2 to 4 of 10 questions, against a gate of at least 7 of 10 on two runs (DECISION-ISSUE019-FIX-20261209). The tracker (refresh 2026-12-09 22:29 EST) is AMBER at 58.9% (33 of 56 points): 18 of 30 tasks done, 2 in review (T-021, T-022), 1 blocked (T-019) and 2 of 6 gates passed (M0, M1). It still shows T-023 as to do, which is stale. This log is synced to HEAD `0455109` (2026-12-09 22:32 EST), which Max committed. Only `a17043b` and earlier are pushed, so `main` is 8 commits ahead of `origin/main` and CI hasn't run on `22f1b7c` to `0455109`. The fast checks on exactly `0455109` pass except one false failure: unit tests 1,048 of 1,049, typecheck and lint clean, pytest 98 passed and 3 skipped. The failing test, `answers-guards.test.ts`, calls `git check-ignore` in a copy with no `.git`, and it passes in the repository.
 
 Three steps come next:
 
-1. The M2 session finishes Task 3 (the browser model trial) and the next number-check fix, which keeps "5%−0.3" negative.
-2. Max reviews T-021 and chooses the browser model in SPEC-014 (T-020).
-3. Max commits this sync's records and confirms CI for `2a677e6` and `7d40199`.
+1. The M2 session fixes the answers-guards false failure.
+2. Max commits this sync, pushes the 8 commits and checks CI.
+3. Max runs the live eval once on `0455109`, reads the words grounding held back on, then decides SPEC-017 D1 or records the gate miss.
 
 The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 55.4% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 0%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12082026_0914.png)
+![Vertical milestone line, 58.9% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 18%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12092026.png)
 
-*The pointer was passed explicitly at M2 Cited answer: the build is in M2, although no M2 task is done yet. Overall progress is 55.4% (31 of 56 points). M0 is 100% (9 of 9 points). M1 is 22 of 22, because SPEC-013 D3 moved T-019 (2 points) to M5. M2 is 0 of 11 (T-021 in review, T-020 in progress), M3 0 of 7 and M4 0 of 5. "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml` through `tracker_to_spec.py`, as of 2026-12-08 at 09:13 EST.*
+*The pointer is at M2 Cited answer, the current module. Overall progress is 58.9% (33 of 56 points). M0 is 100% (9 of 9 points) and M1 is 100% (22 of 22). M2 is 2 of 11 (18%): T-020 is done, T-021 and T-022 are in review, and T-023 and the M2 gate are to do in the tracker. M3 is 0 of 7 and M4 0 of 5. "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as of the tracker refresh on 2026-12-09 at 22:29 EST.*
 
 <!-- toc -->
 ## Contents
@@ -70,7 +70,8 @@ These are the runtimes and packages the build uses:
 | `typescript`, `eslint` | `^5`, `^9` (ranges) | `web/package.json` | Type check, lint |
 | `@types/node` | `^22` (range; approved, D10) | `web/package.json` | Node types for `vitest` 5.1.2 |
 | `tsx` | 4.23.15 | `web/package.json` (devDependency, exact pin) | Runs `score:search` and `score:metrics` (DECISION-TS-RUNNER-20261202) |
-| `@mlc-ai/web-llm` | 0.2.89 (`2a677e6`) | `web/package.json` | The in-browser answer model runtime (M2, T-020); the model choice is still open (SPEC-014) |
+| `@mlc-ai/web-llm` | 0.2.89 (`2a677e6`) | `web/package.json` | The in-browser answer model runtime (M2, T-020); the chosen model is Llama-3.2-3B-Instruct-q4f16_1-MLC (SPEC-014, `5b044b2`) |
+| `langsmith` | 0.14.1 (`0290582`) | `web/package.json` (devDependency) | Uploads the answer eval results (`web/scripts/eval-upload.ts`, M2, T-023) |
 | `pytest` | 9.1.1 | `requirements-dev.txt` | Python tests |
 | `PyYAML`, `markdown-it-py` | 6.0.3, 4.3.0 (committed in `f879131`) | `requirements-dev.txt` | Summary hub (SPEC-003) |
 
@@ -115,6 +116,16 @@ The test-PMID picker can't reach PubMed from the sandbox either, because Node's 
 From `6429b73` to `0c89710`, no package, Makefile target, CI step or `pyproject` setting changed. The approved M2 plan listed `@mlc-ai/web-llm` 0.2.89 for M2 Task 2 as planned only.
 
 From `0c89710` to `7d40199`, the only change is `@mlc-ai/web-llm` 0.2.89, pinned in `web/package.json` with its lock file in `2a677e6` (M2 Task 2). No Makefile target, CI step or `pyproject` setting changed.
+
+From `7d40199` to `0455109`, `web/package.json` gains `langsmith` 0.14.1 (`0290582`) and three scripts, and `build:e2e` now also runs `build:fake-model`:
+
+| Script | Builds or runs | Used for |
+| -- | -- | -- |
+| `build:fake-model` | A scripted test model, built into `web/out-fake-model` and never deployed | The answer browser tests (`e2e/answer.spec.ts`) |
+| `build:answers-eval` | An eval-only build into `web/out-answers-eval` (from `0455109`) | The live answer eval |
+| `eval:answers` | The live answer eval | M2 gate evidence (T-023) |
+
+In the same range, [ci.yml](../.github/workflows/ci.yml) gains one step, "Build the fake-model test site" (`npm run build:fake-model`), and only `e2e/answer.spec.ts` uses it. Two Playwright configs are new, `web/playwright.model-trial.config.ts` and `web/playwright.answers-live.config.ts`, and both run on Max's Mac in a browser with WebGPU. Three environment variable names are new: `NEXT_PUBLIC_TEST_FAKE_MODEL` (test build only), `NEXT_PUBLIC_ANSWER_EVAL_HOOK` (eval build only, from `0455109`) and `LANGSMITH_API_KEY`. Only `web/scripts/eval-upload.ts` reads `LANGSMITH_API_KEY`, from the environment; it is never a `NEXT_PUBLIC_*` name, the upload is skipped when no key is set, and `web/.env.langsmith` is gitignored. `.gitignore` also ignores the full answer files `eval/results/answers-*.json`, keeping their summaries, and `/web/out-answers-eval/` (`0455109`).
 
 The metric scoring in this round used the same sandbox workaround. The tsx CLI fails with EPERM, so the scripts ran with `node --import tsx` from `web/`, and the PubMed records were fetched with curl and scored offline with `--records-xml`.
 
@@ -310,7 +321,20 @@ The [build plan](../docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md) works t
 - `cac568a` (2026-12-08 09:00 EST, M2 Task 1, T-021, AC11): answer checks (citation, grounding, number and output checks), answer types and the output guard (see M2). Claude Code (M2 session), committed by Max.
 - `3e8bfb5` (2026-12-08 09:07 EST, SPEC-013): closes the M1-metrics gate as not passed and moves T-019 to M5 (see M5 Metrics (New Approach)). It adds the spec `docs/specs/SPEC-013-close-the-m1-metrics-gate-as-not-passed.md`, two decision rows (ACCEPT-SPEC-013-20261208 and the D6 diagnostic row) and the score file `eval/results/score-metrics-2026-12-08T13-57-00Z.json`. CI run 48077726101 passed. Claude Code, committed by Max.
 - `2a677e6` (2026-12-08 09:11 EST, M2 Task 2, T-020): evidence selection, the prompt builder and the model interface, with tests; adds `@mlc-ai/web-llm` 0.2.89 and sets T-021 to review (see M2). Claude Code (M2 session), committed by Max.
-- `7d40199` (2026-12-08 09:13 EST, T-021): the number check reads a percent range such as "50%–60%" as two positive numbers, not as a negative 60, with tests. Claude Code (M2 session), committed by Max. This is the current HEAD.
+- `7d40199` (2026-12-08 09:13 EST, T-021): the number check reads a percent range such as "50%–60%" as two positive numbers, not as a negative 60, with tests. Claude Code (M2 session), committed by Max.
+- `22f1b7c` (2026-12-08 09:19 EST, T-021): a minus glued to a percent stays a sign ("5%−0.3") in the number check. Claude Code (M2 session), committed by Max.
+- `2338c8f` (2026-12-08 19:40 EST, M2 Task 4, T-022): the answer half of the graph, `runAnswer` (see M2). Claude Code (M2 session), committed by Max.
+- `48b7554` (2026-12-08 19:41 EST, M2 Task 3 Steps 1 and 2, T-020): the model trial through `runAnswer`, with a synthetic fixture. Claude Code (M2 session), committed by Max.
+- `3608830` (2026-12-08 20:33 EST): progress sync of 2026-12-08 09:14 (status, README, documentation, ETL log with marker `7d40199`, hub, matrix). A record, committed by Max.
+- `a17043b` (2026-12-08 21:02 EST): opens ISSUE-017 (the model trial's bare Error and load hang) and refreshes the stale tracker notes on T-017, T-021 and T-024. A record, committed and pushed by Max.
+- `1194ca1` (2026-12-09 08:32 EST, T-020): the model trial survives a lost page, and the 4-model trial results are committed (ISSUE-017 workaround). Claude Code (M2 session), committed by Max.
+- `5b044b2` (2026-12-09 08:33 EST, T-020): pins Llama-3.2-3B-Instruct-q4f16_1-MLC as the answer model, and the CSP `script-src` allows WebAssembly (SPEC-014, SPEC-015). Claude Code (M2 session), committed by Max.
+- `64b39ef` (2026-12-09 08:37 EST): the tracker sets T-020 to done, with Llama-3.2-3B chosen (SPEC-014). A record, committed by Max.
+- `bc2ecfd` (2026-12-09 08:49 EST, M2 Task 5, T-022): the answer panel with a cited answer, one shared model and fixed messages (SPEC-014 AC3, SPEC-015 AC2, SPEC-016). Claude Code (M2 session), committed by Max.
+- `6d94fcc` (2026-12-09 09:08 EST, T-022): the answer button wraps at 375 px, the Download locator is scoped, the privacy notice lists every model host, and a guard keeps the fake model out (ISSUE-018, resolved). Claude Code (M2 session), committed by Max.
+- `0290582` (2026-12-09 19:29 EST, M2 Task 6, T-023): the live answer eval, with per-question results, a committed summary and the LangSmith payload. Claude Code (M2 session), committed by Max.
+- `440618a` (2026-12-09 19:30 EST, T-022, T-023): the ISSUE-019 fix, with JSON-schema decoding (`response_format`), grounded wording and previous claims on retry, and retry reasons in diagnostics (DECISION-ISSUE019-FIX-20261209). Claude Code (M2 session), committed by Max.
+- `0455109` (2026-12-09 22:32 EST, T-023): the live eval records the words grounding held back on (SPEC-017 D3; SPEC-017 is proposed), with 3 more answer summaries and the decisions DECISION-LANGSMITH-UPLOADS-20261209 and DECISION-PROVE-IT-FIRST-20261209. Claude Code (M2 session), committed by Max. This is the current HEAD.
 
 **Steps run in Max's terminal.** Max wrote the 10 questions in a guided interview, labelled 30 abstracts directly from PubMed, and ran the commits and pushes. The scoring run (plan Task 11 Step 5) is now done; see below.
 
@@ -350,6 +374,14 @@ After the 08:40 sync, Max ran these steps on 2026-12-08:
 3. Committed and pushed M2 Tasks 1 and 2 and the percent-range fix (`cac568a`, `2a677e6`, `7d40199`).
 4. Chose to fold T-020 (in progress, evidence `2a677e6`, actual start 2026-12-08) and T-021 (evidence `7d40199`) into this sync.
 5. Chose to add the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019, and to park the M5 approach spec until after M4.
+
+After the 09:14 sync, Max ran these steps on 2026-12-08 and 2026-12-09:
+
+1. Committed all 13 commits from `22f1b7c` to `0455109`, and pushed only through `a17043b`.
+2. Ran the model trial (the Playwright model-trial config) in a browser with WebGPU on Max's Mac, because it can't run in the sandbox.
+3. Chose Llama-3.2-3B-Instruct-q4f16_1-MLC from the 4-model trial (ACCEPT-SPEC-014-20261209, from `eval/results/model-trial-2026-12-09T13-01-05Z.json`), and accepted SPEC-015 (CSP `script-src` allows `'wasm-unsafe-eval'` for the answer model) and SPEC-016 (the "Not enough evidence in these abstracts to answer." message).
+4. Ran the live answer eval five times on Max's Mac (see M2). `npm run eval:answers` exists, but the exact commands aren't recorded.
+5. Recorded DECISION-ISSUE019-FIX-20261209 (the M2 gate's 7 of 10 must hold on two live runs), DECISION-LANGSMITH-UPLOADS-20261209 (LangSmith uploads approved) and DECISION-PROVE-IT-FIRST-20261209 (SPEC-017 D1, D2 and D4 held until the missing-word evidence is in; D3 built on its own).
 
 **Data loaded.** None into a database. The gold set counts are under [Project Data Requirements](#project-data-requirements).
 
@@ -428,14 +460,26 @@ The evidence from the 2026-12-08 09:14 sync:
 - All five commits since the marker (`29978ae`, `cac568a`, `3e8bfb5`, `2a677e6`, `7d40199`) were committed and pushed by Max.
 - This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md`, and its milestone image is `00_ETL/00_IMAGES/milestones_12082026_0914.png`.
 
+The evidence from the 2026-12-09 sync:
+
+- T-020 is done (`64b39ef`): Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC from the 4-model trial (ACCEPT-SPEC-014-20261209), pinned in `5b044b2`.
+- The tracker (refresh 2026-12-09 22:29 EST; `0455109` didn't change `tasks.yaml`) reports AMBER, 58.9% (33 of 56 points), 18 of 30 tasks done, 2 in review (T-021, T-022), 1 blocked (T-019) and 2 of 6 gates (M0, M1).
+- Phases: M0 9 of 9, M1 22 of 22, M2 2 of 11 (18%; T-020 done, T-021 and T-022 in review, T-023 and M2.G to do), M3 0 of 7, M4 0 of 5 and M5 0 of 2.
+- The tracker still shows T-023 as to do with no evidence, though `0290582`, `440618a` and `0455109` build it, so that row is stale.
+- Fast checks on exactly `0455109` (`scripts/check_committed.sh`): lint and typecheck clean, unit tests 1,048 of 1,049 (37 files), pytest 98 passed and 3 skipped. The same holds on `440618a`.
+- The one failure, "ignores a full answers file" in `tests/evals/answers-guards.test.ts`, is false. It calls `git check-ignore`, and the script's `git archive` copy has no `.git`, so git exits 128. In the repository it passes (11 of 11). It was reported to the M2 session, which owns the test.
+- The issue log has 19 entries: 6 resolved, 12 at workaround and 1 open (ISSUE-019). ISSUE-017 (workaround), ISSUE-018 (resolved) and ISSUE-019 (open) are new.
+- Only `a17043b` and earlier are pushed, and `main` is 8 commits ahead of `origin/main`. CI hasn't run on the unpushed `1194ca1` to `0455109`. CI run 48209810031 on `a17043b` (the pushed head, which covers `22f1b7c` to `a17043b`) passed.
+- This sync's status file is `00_PROJECT_STATUS/PROJECT_STATUS_12092026.md`, and its milestone image is `00_ETL/00_IMAGES/milestones_12092026.png`.
+
 M1 sign-off is done, and the first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 **Open items.** These remain after the M1 gate:
 
 - [ISSUE-014](../00_LOGS/ISSUE-014_metrics-eval-misses-half-the-labelled-values_12042026.md) stays at workaround after the fixes in `6429b73` and `8e46e89`. The parked case "120 patients with 2 prior admissions were included." still reads `n` 2, and nits 2 to 8 and shapes G to I are logged known limits.
 - The M1-metrics gate (T-019) was closed as not passed (SPEC-013 D1) and moved to M5, still blocked (D3). Metrics come back only through a new approach spec in M5 on a fresh set (D5). `SHOW_METRICS` stays `false` and the thresholds are unchanged.
-- The `next_action` notes on T-017 and T-024 in `tasks.yaml` are stale.
-- This 09:14 sync's records (the status file, the milestone images, the tracker refresh and this log) aren't committed yet.
+- Resolved in `a17043b`: the stale `next_action` notes on T-017 and T-024 in `tasks.yaml` were refreshed (with T-021's).
+- Resolved in `3608830`: the 09:14 sync's records (the status file, the milestone images, the tracker refresh and this log) are committed.
 - CI for `2a677e6` and `7d40199` isn't checked.
 - The component diagram needs a refresh for the `SHOW_METRICS` switch (`/archify`).
 - [ISSUE-009](../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md), [ISSUE-011](../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md) and [ISSUE-016](../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md) are at workaround status.
@@ -444,32 +488,62 @@ M1 sign-off is done, and the first public release decision is now recorded (DECI
 
 **Goal and gate criteria.** WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.
 
-**Tasks.** 0 of 5 items including the gate, 0 of 11 points, 0%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208), and the build is under way: T-020 is in progress (evidence `2a677e6`, actual start 2026-12-08), T-021 is in review (evidence `cac568a`, `7d40199`; waiting for Max), and T-022 and T-023 are to do. No M2 task is done yet, so no points are earned.
+**Tasks.** 1 of 5 items including the gate, 2 of 11 points, 18%. Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208). T-020 is done (`64b39ef`): Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC (ACCEPT-SPEC-014-20261209). T-021 (evidence `cac568a`, `7d40199`, `22f1b7c`) and T-022 (`2338c8f`, `bc2ecfd`, `6d94fcc`) are in review. T-023 and M2.G are to do in the tracker, but T-023 is under way (`0290582`, `440618a`, `0455109`), so its tracker row is stale.
 
-**Tools installed or used.** `@mlc-ai/web-llm` 0.2.89, added to `web/package.json` with its lock file in `2a677e6` (M2 Task 2). The browser model itself isn't chosen yet (T-020, SPEC-014).
+**Tools installed or used.** These are the M2 tools:
 
-**Build steps by Claude Code.** `0c89710` commits the [M2 build plan](../docs/superpowers/plans/M2_BUILD_PLAN_12082026.md), which runs subagent-driven. Tasks 1 and 2 are committed, Task 3 is being written, and Tasks 4 to 7 haven't started:
+- `@mlc-ai/web-llm` 0.2.89, added with its lock file in `2a677e6` (M2 Task 2). The answer model is Llama-3.2-3B-Instruct-q4f16_1-MLC, pinned in `5b044b2` (SPEC-014).
+- The CSP `script-src` allows `'wasm-unsafe-eval'` for the answer model (`5b044b2`, ACCEPT-SPEC-015-20261209).
+- `langsmith` 0.14.1, a devDependency added in `0290582`, used by `web/scripts/eval-upload.ts` for the answer evals (DECISION-LANGSMITH-UPLOADS-20261209).
+- The npm scripts `build:fake-model`, `build:answers-eval` and `eval:answers`, and the Playwright configs `web/playwright.model-trial.config.ts` and `web/playwright.answers-live.config.ts` (see [Environment and Tools](#environment-and-tools)).
 
-1. Task 1: `checks.ts` and the output guard (T-021). Done in `cac568a` (AC11): the citation, grounding, number and output checks in `web/lib/answer/checks.ts`, answer types, the output guard `web/lib/guards/output.ts`, small input-guard and `query.ts` changes, and tests in `web/tests/answer/checks.test.ts` and `web/tests/guards/output.test.ts`. `7d40199` then fixes the number check so "50%–60%" no longer reads as a negative 60, with tests.
+**Build steps by Claude Code.** `0c89710` commits the [M2 build plan](../docs/superpowers/plans/M2_BUILD_PLAN_12082026.md), which runs subagent-driven. Tasks 1 to 6 are committed, and Task 7, the gate, is under way:
+
+1. Task 1: `checks.ts` and the output guard (T-021). Done in `cac568a` (AC11): the citation, grounding, number and output checks in `web/lib/answer/checks.ts`, answer types, the output guard `web/lib/guards/output.ts`, small input-guard and `query.ts` changes, and tests in `web/tests/answer/checks.test.ts` and `web/tests/guards/output.test.ts`. `7d40199` then fixes the number check so "50%–60%" no longer reads as a negative 60, and `22f1b7c` keeps the minus in "5%−0.3" as a sign, both with tests. T-021 is in review, waiting for Max.
 2. Task 2: select, prompt and `model.ts`, adding `@mlc-ai/web-llm` 0.2.89. Done in `2a677e6` (T-020): evidence selection (`select.ts`), the prompt builder (`prompt.ts`) and the model interface (`model.ts`), with tests. The same commit sets T-021 to review.
-3. Task 3: the model trial, then a stop for Max's model choice (T-020, SPEC-014). In progress and uncommitted: files under `web/e2e/model-trial/`, `web/tests/fixtures/answer_trial.json` and `web/tests/answer/trial-fixture.test.ts`. A further number-check fix ("5%−0.3" must stay negative) is next from the M2 session.
-4. Task 4: `runAnswer` (T-022). Not started.
-5. Task 5: the answer panel and browser tests (T-022). Not started.
-6. Task 6: the LangSmith payload and evals (T-023). Not started.
-7. Task 7: the M2 gate, then a stop. Not started.
+3. Task 3: the model trial, then a stop for Max's model choice (T-020, SPEC-014). Done: `48b7554` runs the trial through `runAnswer` with a synthetic fixture, `1194ca1` makes it survive a lost page and commits the 4-model results (ISSUE-017 workaround), and `5b044b2` pins the chosen model. `64b39ef` sets T-020 to done.
+4. Task 4: `runAnswer` (T-022). Done in `2338c8f`, the answer half of the graph.
+5. Task 5: the answer panel and browser tests (T-022). Done in `bc2ecfd` (SPEC-014 AC3, SPEC-015 AC2, SPEC-016) and `6d94fcc` (ISSUE-018, resolved). T-022 is in review.
+6. Task 6: the LangSmith payload and evals (T-023). Built in `0290582`, with fixes in `440618a` (the ISSUE-019 fix, DECISION-ISSUE019-FIX-20261209) and `0455109` (the words grounding held back on, SPEC-017 D3). The tracker still shows T-023 as to do with no evidence.
+7. Task 7: the M2 gate, then a stop. Step 1, the live runs, is under way: five runs so far, the best at 4 of 10. It stops for Max.
 
-**Steps run in Max's terminal.** Max committed and pushed M2 Tasks 1 and 2 and the percent-range fix, and chose to fold T-020 and T-021 into this sync. The dated steps are under M1.
+**Steps run in Max's terminal.** Max ran the model trial and the five live answer eval runs in a browser with WebGPU on Max's Mac, because WebGPU isn't available in the sandbox. `npm run eval:answers` exists, but the exact commands aren't recorded. Max committed every M2 commit and pushed only through `a17043b`. The dated steps are under M1.
 
-**Data loaded.** None.
+**Data loaded.** None. The eval outputs are aggregate summaries in `eval/results/`, and the questions are the 10 public questions, with no patient data. Three model trial results are committed: `model-trial-2026-12-08T14-24-15Z.json`, `model-trial-2026-12-09T12-49-36Z.json` and `model-trial-2026-12-09T13-01-05Z.json`. Other local `model-trial-2026-12-09T0*.json` files belong to another session and are uncommitted.
 
-**Gate status and evidence.** The M2 gate hasn't run. Evidence so far: fast checks on exactly `7d40199` (whole project): unit tests 839 of 839 (27 files), typecheck and lint clean, pytest 98 passed and 3 skipped, and `make check-committed` OK. CI for `2a677e6` and `7d40199` isn't checked.
+Here are the five live answer eval runs, as counts only:
 
-**Open items.** These remain:
+| Run (UTC) | Answered | Held back by grounding | Other |
+| -- | -- | -- | -- |
+| 12-09 19:30 | 3 of 10 | 3 | 2 no answer, 1 not enough evidence |
+| 12-09 21:54 | 2 of 10 | 4 | 3 no answer, 1 not enough evidence |
+| 12-09 22:49 | 2 of 10 | 7 | 1 held back by citation |
+| 12-09 23:18 | 4 of 10 | 6 | none |
+| 12-10 01:37 | 4 of 10 | 6 | none |
 
-- Max chooses the browser model after Task 3 (T-020, SPEC-014). The tracker shows T-020 as READY, but that is false: its only evidence is the commit, and it can't be done before the choice.
-- T-021 is in review, waiting for Max.
-- The next number-check fix ("5%−0.3" must stay negative), then Tasks 4 to 7.
+All five used `Llama-3.2-3B-Instruct-q4f16_1-MLC`, and `everyAnswerCitesOwnResults` is true in every run. **No run has reached the gate's 7 of 10.**
+
+**Gate status and evidence.** The M2 gate hasn't run. Its threshold (SPEC-001 §6) is that every shown answer passes all checks, at least 7 of 10 questions are answered on two runs (DECISION-ISSUE019-FIX-20261209), and Max finds no unsupported claims. The evidence so far:
+
+- Fast checks on exactly `0455109` (`scripts/check_committed.sh`): lint and typecheck clean, unit tests 1,048 of 1,049 (37 files), pytest 98 passed and 3 skipped. The same holds on `440618a`.
+- The one failure, "ignores a full answers file" in `tests/evals/answers-guards.test.ts`, is false: the `git archive` copy has no `.git`, so `git check-ignore` exits 128. It passes in the repository (11 of 11).
+- The issue log has 19 entries: 6 resolved, 12 at workaround and 1 open (ISSUE-019).
+- CI hasn't run on the unpushed `1194ca1` to `0455109`; run 48209810031 on `a17043b` passed.
+
+**Open items.** These earlier items are settled:
+
+- Resolved in `64b39ef`: Max chose the browser model (Llama-3.2-3B-Instruct-q4f16_1-MLC, ACCEPT-SPEC-014-20261209), and T-020 is done, so its false READY is gone.
+- Resolved in `22f1b7c`: the number-check fix ("5%−0.3" stays negative). Tasks 4 to 6 followed (see above).
 - DECISION-MAX-ANSWER-TOKENS-20261208 is recorded with the plan approval.
+
+These remain:
+
+- T-021 is in review, waiting for Max, and T-022 is in review too. Their done decisions come after the final M2 whole-branch review.
+- Max runs the live eval once on `0455109`, reads the words grounding held back on, then decides SPEC-017 D1 or records the gate miss (DECISION-PROVE-IT-FIRST-20261209).
+- The M2 session fixes the answers-guards false failure.
+- Max pushes the 8 unpushed commits so CI runs.
+- Tracker: T-023 moves to in progress with evidence, and T-022's `next_action` is stale, because the two minors were fixed in `6d94fcc`.
+- ISSUE-019 is open.
 
 ## M3 Better Ranking and Concepts
 
@@ -611,18 +685,31 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-08 09:11 | `2a677e6` | Claude Code (M2 session), committed by Max | Evidence selection, prompt builder and model interface (T-020), plan Task 2; adds `@mlc-ai/web-llm` 0.2.89; T-021 set to review | M2 (T-020) |
 | 2026-12-08 09:13 | `7d40199` | Claude Code (M2 session), committed by Max | Percent-range fix in the number check ("50%–60%" no longer reads as a negative 60), with tests | M2 (T-021) |
 | 2026-12-08, this sync | none | Max | Folds T-020 (in progress, evidence `2a677e6`, actual start 2026-12-08) and T-021 (evidence `7d40199`) into the sync; adds the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019; parks the M5 approach spec until after M4 | M2, M5 |
+| 2026-12-08 09:19 | `22f1b7c` | Claude Code (M2 session), committed by Max | A minus glued to a percent stays a sign ("5%−0.3") in the number check | M2 (T-021) |
+| 2026-12-08 19:40 | `2338c8f` | Claude Code (M2 session), committed by Max | Answer half of the graph, `runAnswer`, plan Task 4 | M2 (T-022) |
+| 2026-12-08 19:41 | `48b7554` | Claude Code (M2 session), committed by Max | Model trial through `runAnswer` with a synthetic fixture, plan Task 3 Steps 1 and 2 | M2 (T-020) |
+| 2026-12-08 20:33 | `3608830` | Record, committed by Max | Progress sync 2026-12-08 09:14: status, README, docs, ETL log (marker `7d40199`), hub, matrix | Repository |
+| 2026-12-08 21:02 | `a17043b` | Record, committed and pushed by Max | ISSUE-017 opened (model trial bare Error and load hang); stale tracker notes refreshed (T-017, T-021, T-024) | M2 |
+| 2026-12-09 08:32 | `1194ca1` | Claude Code (M2 session), committed by Max | Model trial survives a lost page; 4-model trial results (ISSUE-017 workaround) | M2 (T-020) |
+| 2026-12-09 08:33 | `5b044b2` | Claude Code (M2 session), committed by Max | Pin Llama-3.2-3B-Instruct-q4f16_1-MLC as the answer model; CSP `script-src` allows WebAssembly (SPEC-014, SPEC-015) | M2 (T-020) |
+| 2026-12-09 08:37 | `64b39ef` | Record, committed by Max | Tracker: T-020 done (Llama-3.2-3B chosen, SPEC-014) | M2 (T-020) |
+| 2026-12-09 08:49 | `bc2ecfd` | Claude Code (M2 session), committed by Max | Answer panel with cited answer, one shared model, fixed messages (SPEC-014 AC3, SPEC-015 AC2, SPEC-016), plan Task 5 | M2 (T-022) |
+| 2026-12-09 09:08 | `6d94fcc` | Claude Code (M2 session), committed by Max | Answer button wraps at 375 px, scoped Download locator, privacy notice lists every model host, fake-model guard (ISSUE-018, resolved) | M2 (T-022) |
+| 2026-12-09 19:29 | `0290582` | Claude Code (M2 session), committed by Max | Live answer eval with per-question results and a committed summary; LangSmith payload, plan Task 6 | M2 (T-023) |
+| 2026-12-09 19:30 | `440618a` | Claude Code (M2 session), committed by Max | ISSUE-019 fix: JSON-schema decoding (`response_format`), grounded wording and previous claims on retry, retry reasons in diagnostics (DECISION-ISSUE019-FIX-20261209) | M2 (T-022, T-023) |
+| 2026-12-09 22:32 | `0455109` | Claude Code (M2 session), committed by Max | Live eval records the words grounding held back on (SPEC-017 D3, proposed spec); 3 more answer summaries; DECISION-LANGSMITH-UPLOADS-20261209 and DECISION-PROVE-IT-FIRST-20261209 | M2 (T-023) |
+| 2026-12-09, recorded in decisions.md by `0455109` | none | Max | Accepts SPEC-014 (Llama-3.2-3B-Instruct-q4f16_1-MLC), SPEC-015 (`'wasm-unsafe-eval'`) and SPEC-016 (the not-enough-evidence message); records DECISION-ISSUE019-FIX-20261209 (7 of 10 on two live runs), DECISION-LANGSMITH-UPLOADS-20261209 and DECISION-PROVE-IT-FIRST-20261209 (SPEC-017 D1, D2, D4 held; D3 built) | M2 |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit 7d40199 -->
+<!-- etl-log:last-commit 0455109 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12082026_0914.md`, and confirms CI for `2a677e6` and `7d40199`.
-2. The M2 session finishes Task 3 (the browser model trial) and the next number-check fix ("5%−0.3" must stay negative).
-3. Max reviews T-021 and chooses the browser model in SPEC-014 (T-020).
-4. The M2 session builds Tasks 4 to 7 (`runAnswer`, the answer panel and browser tests, the LangSmith payload and evals, the M2 gate).
-5. The project-tracker agent refreshes the stale `next_action` notes on T-017 and T-024, with Max's go-ahead.
-6. Later, after M4, Max decides on the M5 metrics approach spec, which needs a fresh set.
+1. The M2 session fixes the answers-guards false failure in `tests/evals/answers-guards.test.ts`.
+2. Max commits this sync's records, including `00_PROJECT_STATUS/PROJECT_STATUS_12092026.md`, pushes, then checks CI.
+3. Max runs the live eval once on `0455109`, then decides SPEC-017 D1 or records the gate miss.
+4. The project-tracker agent updates T-023 and T-022, with Max's go-ahead.
+5. Later, after M4, Max decides on the M5 metrics approach spec, which needs a fresh set.

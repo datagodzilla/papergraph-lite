@@ -13,7 +13,7 @@ Here is where the project stands on 2026-12-09:
 | Status | **AMBER** |
 | Complete (points) | 58.9% (33 of 56) |
 | Complete (tasks) | 60.0% (18 of 30) |
-| In progress or review | 1 |
+| In progress or review | 2 |
 | Blocked | 1 |
 | Overdue | 0 |
 | Gates passed | M0 exit gate, M1 exit gate (2 of 6 gate tasks) |
@@ -91,7 +91,7 @@ gantt
 
 - [x] **T-020** Browser model test; Max chooses the model (R12) · Claude · 2 pts · done 2026-12-09
 - [ ] **T-021** Citation, grounding, number and output checks (R14, AC11) **[review]** · Claude · 3 pts · unscheduled
-- [ ] **T-022** Graph, limits and answer screen (R12 to R15, AC12, AC13) · Claude · 3 pts · unscheduled
+- [ ] **T-022** Graph, limits and answer screen (R12 to R15, AC12, AC13) **[review]** · Claude · 3 pts · unscheduled
 - [ ] **T-023** LangSmith answer evals (R24, AC14) · Claude · 2 pts · unscheduled
 - [ ] **M2.G** M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass · Max (datagodzilla) · 1 pts · unscheduled · gate M2 exit gate
 
