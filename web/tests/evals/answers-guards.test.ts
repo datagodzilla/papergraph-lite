@@ -1,7 +1,7 @@
 // T-023 fix round 1b: answers files stay out of git (only a summary is committed), the first-load deadline,
 // the default Playwright config, and the browser-launch guard. Synthetic data only.
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -30,13 +30,24 @@ const records: QuestionRecord[] = [
 ];
 
 describe("git ignore for the answers files", () => {
+  // `make check-committed` runs this suite in a git-archive copy with no .git, where git check-ignore exits 128.
+  // Then the same check runs in a scratch repository holding the repo's own .gitignore. Any other error fails the
+  // test instead of reading as "not ignored".
+  let scratch: string | undefined;
+  const scratchRepo = (): string => {
+    if (scratch) return scratch;
+    const dir = mkdtempSync(path.join(os.tmpdir(), "gitignore-check-"));
+    execFileSync("git", ["init", "-q"], { cwd: dir, stdio: "ignore" });
+    copyFileSync(path.join(REPO, ".gitignore"), path.join(dir, ".gitignore"));
+    return (scratch = dir);
+  };
+  const checkIgnore = (rel: string, cwd: string) =>
+    spawnSync("git", ["check-ignore", "--no-index", "-q", rel], { cwd, stdio: "ignore" }).status;
   const ignored = (rel: string): boolean => {
-    try {
-      execFileSync("git", ["check-ignore", "--no-index", "-q", rel], { cwd: REPO, stdio: "ignore" });
-      return true;
-    } catch {
-      return false;
-    }
+    let status = checkIgnore(rel, REPO);
+    if (status === 128) status = checkIgnore(rel, scratchRepo());
+    if (status !== 0 && status !== 1) throw new Error(`git check-ignore exited ${String(status)} for ${rel}`);
+    return status === 0;
   };
   it("ignores a full answers file", () => {
     expect(ignored("eval/results/answers-20261209T120000Z.json")).toBe(true);
