@@ -47,3 +47,7 @@ playwright-report/
 .claude/settings.local.json
 .docwriter_backups/
 .DS_Store
+
+# live answer eval: the full files hold question text and model claims and stay on Max's Mac; only the summary is committed
+/eval/results/answers-*.json
+!/eval/results/answers-summary-*.json

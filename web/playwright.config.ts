@@ -7,6 +7,10 @@ const urlOn = `http://127.0.0.1:${PORT_ON}`;
 const PORT_FAKE = Number(process.env.PORT_FAKE ?? PORT_OFF + 2);
 const urlFake = `http://127.0.0.1:${PORT_FAKE}`;
 
+// answer.spec.ts runs only in fake-model; the live specs (answers-live, model-trial) have their own configs and must
+// never run here, where two projects would run each on one Chrome profile.
+const LIVE_AND_ANSWER_SPECS = /(^|\/)(answer|answers-live|model-trial)\.spec\.ts$/;
+
 // Two builds, two projects (SPEC-011 AC6). Make both first, from web/:
 //   NEXT_PUBLIC_BASE_PATH=/papergraph-lite npm run build:e2e
 // That builds the metrics-on test site into out-metrics-on/, the scripted-model site into out-fake-model/ (only
@@ -29,12 +33,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], baseURL: urlOff },
       // The one test that reads the card's metric text. Left out by title here, never edited or skipped in its file.
       grepInvert: /missing values, retracted marks, counts and PubMed links/,
-      testIgnore: /answer\.spec\.ts/,
+      testIgnore: LIVE_AND_ANSWER_SPECS,
     },
     {
       name: "metrics-on",
       use: { ...devices["Desktop Chrome"], baseURL: urlOn },
-      testIgnore: /metrics-off\.spec\.ts|answer\.spec\.ts/,
+      testIgnore: [/metrics-off\.spec\.ts/, LIVE_AND_ANSWER_SPECS],
     },
     {
       // The answer screen (T-022): the test-only build with the scripted answer model, out-fake-model/.

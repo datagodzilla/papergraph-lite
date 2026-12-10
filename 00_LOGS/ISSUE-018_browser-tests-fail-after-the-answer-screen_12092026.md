@@ -10,7 +10,7 @@ task: T-022
 spec: SPEC-014
 command: cd web && npm run build:e2e && npm run e2e && npm run check:css
 resolved: 2026-12-09
-commit:
+commit: 6d94fcc
 pinned_by: web/e2e/results.spec.ts (375 px and AC10 tests); web/tests/answer-panel.test.ts (answer button wraps)
 concepts:
   - Next.js basePath set at build time
