@@ -1,0 +1,54 @@
+{
+  "script": "model-trial",
+  "pipeline": "runAnswer",
+  "evidence": "first_3_per_paper_fixture_order",
+  "date": "2026-12-09T01:13:33.742Z",
+  "web_llm_version": "0.2.89",
+  "questions": 6,
+  "models": [
+    {
+      "model_id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "error": "Error",
+      "transferred_mb": 254.4,
+      "transferred_bytes": 254364118,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://raw.githubusercontent.com",
+        "https://us.aws.cdn.hf.co",
+        "local harness server"
+      ]
+    },
+    {
+      "model_id": "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+      "error": "Error",
+      "transferred_mb": 18.4,
+      "transferred_bytes": 18369167,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://raw.githubusercontent.com",
+        "local harness server"
+      ]
+    },
+    {
+      "model_id": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+      "error": "Error",
+      "transferred_mb": 8.9,
+      "transferred_bytes": 8948149,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://raw.githubusercontent.com",
+        "local harness server"
+      ]
+    },
+    {
+      "model_id": "Phi-3.5-mini-instruct-q4f16_1-MLC",
+      "error": "Error",
+      "transferred_mb": 8.9,
+      "transferred_bytes": 8946196,
+      "request_origins": [
+        "https://huggingface.co",
+        "local harness server"
+      ]
+    }
+  ]
+}

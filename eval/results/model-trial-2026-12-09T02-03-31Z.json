@@ -1,0 +1,21 @@
+{
+  "script": "model-trial",
+  "pipeline": "runAnswer",
+  "evidence": "first_3_per_paper_fixture_order",
+  "date": "2026-12-09T02:03:31.373Z",
+  "web_llm_version": "0.2.89",
+  "questions": 6,
+  "models": [
+    {
+      "model_id": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      "error": "Error",
+      "transferred_mb": 9,
+      "transferred_bytes": 8955625,
+      "request_origins": [
+        "https://huggingface.co",
+        "https://us.aws.cdn.hf.co",
+        "local harness server"
+      ]
+    }
+  ]
+}
