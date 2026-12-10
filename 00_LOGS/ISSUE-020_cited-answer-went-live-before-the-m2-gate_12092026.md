@@ -2,16 +2,16 @@
 id: ISSUE-020
 title: The cited answer went live on the public site before the M2 gate
 created: 2026-12-09 22:58 EST
-status: workaround
+status: resolved
 milestone: M2
 area: build
 workflow_step: ci
 task: T-022
 spec: SPEC-001
 command: git push (main, 1194ca1..9b6ec1e), then CI run 48467822263
-resolved:
+resolved: 2026-12-10
 commit:
-pinned_by:
+pinned_by: web/e2e/metrics-off.spec.ts (SPEC-019 AC3), web/tests/privacy-notice.test.ts, web/tests/answer-slot.test.ts, web/tests/workflows.test.ts
 concepts:
   - continuous deployment
   - feature switch
@@ -82,12 +82,13 @@ The checks, in the order they were run:
 | 6 | The SPEC-019 review findings close the remaining gaps | Independent review of the SPEC-019 diff: APPROVED, no Critical or Important. Added the Minor fixes: a source check that `results-screen.tsx` mounts `<AnswerPanel>` only through `AnswerSlot`, a scan of every `web/scripts/*` file and `package.json` script for the flag, and the corrected build line in `playwright.answers-live.config.ts` | vitest 1068 of 1068, tsc and eslint clean. Parked: the panel's code is still in the public bundle, inert (the switch is a runtime call) | In; browser guard still unrun |
 | 7 | The SPEC-019 browser guard passes on the first CI run of `out/` | CI run 48473857266 (`09f3691`, the first run of `add75fa`); Max pasted `gh run view --log-failed` | 1 failed, 51 passed. `[metrics-off] e2e/metrics-off.spec.ts:135`: lines 139 and 140 passed (no answer region, no answer button), line 141 failed: `getByText('Built with Llama')` expected 0, received 1, on both tries. Source: `web/components/privacy-notice.tsx`, whose model-download paragraph ignored the switch | Ruled out: the guard caught a real gap. The code, not the test, broke SPEC-019 D3 |
 | 8 | Showing the notice's model paragraph only when the answer is shown closes the gap | Test first in `web/tests/privacy-notice.test.ts` (answer off: no model paragraph, no model host, PubMed and iCite text kept); saw it fail (`expected ... not to contain 'Built with Llama'`); then wrapped the paragraph in `answerShown()`. The four tests of that paragraph cover the answer-on builds, so they now set the test flag, with their assertions unchanged | vitest 1074 of 1074, tsc and eslint clean. Needs a new CI run for the browser guard | In, pending CI |
+| 9 | The fix passes CI, and re-running a run is a safe way to deploy | CI run 48475236216 (`c17830e`, the privacy-notice fix): python and web passed, deploy skipped. Meanwhile run 48467822263 (`9b6ec1e`, the build with the answer always shown) was re-run as attempt 2; Max cancelled it. Checked the run's jobs and the live page | 48475236216 green, including the `out/` browser guard. Attempt 2 of 48467822263: `web` and `deploy` cancelled at 04:56:13Z, so nothing deployed. Live `last-modified` still `Thu, 10 Dec 2026 04:01:39 GMT`; live HTML has no "Built with Llama". Lesson: a re-run deploys whatever commit that run was on, so re-run only the run on the commit you mean to ship | Fix ruled in; deploy pending |
 
 ## Root Cause
 
 <!-- One short paragraph: the actual cause, stated so it could be checked. -->
 
-`<root cause>`
+Nothing in the build kept an unfinished feature out of the deployed `web/out`. `results-screen.tsx` mounted `<AnswerPanel>` in every build and the privacy notice always described the model download, while the only gate on publishing was the repository variable `PAGES_ENABLED`, which was on. No CI test looked at the deployed build for the answer, so a green run on `main` published it.
 
 ## Reasoning
 
@@ -98,37 +99,42 @@ The options considered:
 
 | Option | Trade-off for this project | Chosen |
 | -- | -- | -- |
-| `<option A>` | `<trade-off>` | `<yes or no, and why>` |
+| A build-time switch `SHOW_ANSWER = false`, as SPEC-011 did for metrics, with a browser guard on `out/` | One place to turn the answer on, with evidence; M2 work stays on `main`; a pattern Max already uses | Yes ([SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md), accepted by Max) |
+| Keep `PAGES_ENABLED` off until M2 passes | No code, but search fixes can't ship, and it relies on a setting no test checks | No |
+| Build M2 on a long-lived branch | No switch, but the next merge risks the same leak | No |
 
 ## Resolution
 
 <!-- What changed: files, settings, commands. Plus any decision or spec it led to.
      For a workaround, say what remains to fix. -->
 
-**Workaround (in place):** the live site is back on the search-only build from `a17043b`, and `PAGES_ENABLED` is `false`, so no push deploys.
+**Workaround (first):** Max re-ran the search-only build from `a17043b` and set `PAGES_ENABLED` to `false`.
 
-**Fix (built, not yet committed):** [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md) (ACCEPT-SPEC-019-20261209). `SHOW_ANSWER = false` and `answerShown()` in `web/lib/config.ts`; `AnswerSlot` in `web/components/results/results-screen.tsx`; `NEXT_PUBLIC_TEST_SHOW_ANSWER=1` only in `web/scripts/build-fake-model.mjs` and `web/scripts/build-answers-eval.mjs`; a browser guard on `out/` in `web/e2e/metrics-off.spec.ts`; flag and mount guards in `web/tests/workflows.test.ts`.
+**Fix:** [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md) (ACCEPT-SPEC-019-20261209). `SHOW_ANSWER = false` and `answerShown()` in `web/lib/config.ts`; `AnswerSlot` in `web/components/results/results-screen.tsx`; `NEXT_PUBLIC_TEST_SHOW_ANSWER=1` only in `web/scripts/build-fake-model.mjs` and `web/scripts/build-answers-eval.mjs`; a browser guard on `out/` in `web/e2e/metrics-off.spec.ts`; flag and mount guards in `web/tests/workflows.test.ts`.
 
-**What remains before `resolved`:** commit the privacy-notice fix (rows 7 and 8), a green CI run with the `out/` guard passing, then Max turns `PAGES_ENABLED` back on.
+The first CI run of the guard (48473857266) caught the privacy notice's model paragraph, so `web/components/privacy-notice.tsx` now shows that paragraph only when `answerShown()` is true (rows 7 and 8). CI run 48475236216 passed, Max set `PAGES_ENABLED` to `true` and re-ran it, and Pages deployed `c17830e`. Turning the answer on later needs the decision row SPEC-019 D1 names.
 
 ## Verification
 
 <!-- The command and output that prove the fix, and the regression test that pins it
      (the same path as pinned_by). -->
 
-`<The command that proves the fix.>` Its output:
+GitHub's deployments API for the `github-pages` environment, the CI run's jobs, and the live page, checked on 2026-12-10 after the re-run:
 
 ```text
-<output excerpt>
+deployments: c17830e 2026-12-10T04:59:18Z main   (before it: a17043b 04:01:32Z, 9b6ec1e 03:55:55Z)
+run 48475236216 (c17830e): python success, web success (Browser tests passed, incl. SPEC-019 AC3)
+live page last-modified: Thu, 10 Dec 2026 04:59:26 GMT
+live HTML: "Built with Llama" 0, "short answer" 0, "Hugging Face" 0, "sent to PubMed" 1
 ```
 
-`<The regression test that pins it>`
+Pinned by `web/e2e/metrics-off.spec.ts` ("SPEC-019 AC3: the deployed build shows no answer panel or answer button", run by CI against `out/` before the deploy job), `web/tests/privacy-notice.test.ts` (notice with the answer off), `web/tests/answer-slot.test.ts` and `web/tests/workflows.test.ts` (only the two answer test builds set the flag).
 
 ## Takeaways
 
 <!-- The concepts involved, how to recognise this faster next time, and links to the
      notes that explain them (PROJECT_DOCUMENTATION, or docs/learn/). -->
 
-- **Concepts:** `<concept, concept>`
-- **Recognise it faster:** `<the signal to look for next time>`
-- **Notes to review:** `<link to the section or note>`
+- **Concepts:** continuous deployment (a green run on `main` is a release), feature switches (build-time flags inlined by Next.js), release gates (SPEC-001 §6), testing what ships (a guard that runs against the deployed `out/`).
+- **Recognise it faster:** a feature with its own gate but no switch, and deploys on. Ask "what in `out/` keeps this off?" before pushing. A re-run deploys the commit that run was on: run 48467822263 (`9b6ec1e`) was re-run by mistake and cancelled before it deployed (row 9).
+- **Notes to review:** [SPEC-011](../docs/specs/SPEC-011-publish-search-with-metrics-off.md) (the metrics switch this copies) and [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md).

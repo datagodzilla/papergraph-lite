@@ -130,7 +130,7 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-017](ISSUE-017_model-trial-fails-with-bare-error-or-hangs-at-load_12082026.md) | 2026-12-08 | M2 | eval | The model trial fails with a bare "Error" or hangs at load | workaround | Hang: slow download re-done on every run (shared cache fixes it). Bare "Error": Chrome lost the page mid-download, cause unknown (disk 97% full, cache evicted); now named PageClosed/PageNavigated/PageCrash and auto-resumed up to 3 times | |
 | [ISSUE-018](ISSUE-018_browser-tests-fail-after-the-answer-screen_12092026.md) | 2026-12-09 | M2 | test | 21 browser tests fail after the answer screen lands | resolved | `out/` built without `NEXT_PUBLIC_BASE_PATH` (19); the answer button's name matched the unscoped `Download` locator; the answer button couldn't wrap at 375 px | 6d94fcc |
 | [ISSUE-019](ISSUE-019_live-answer-eval-answers-only-3-of-10_12092026.md) | 2026-12-09 | M2 | eval | The live answer eval answers only 3 of 10 questions | open | | |
-| [ISSUE-020](ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md) | 2026-12-09 | M2 | build | The cited answer went live on the public site before the M2 gate | workaround | | |
+| [ISSUE-020](ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md) | 2026-12-09 | M2 | build | The cited answer went live on the public site before the M2 gate | resolved | | |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.
