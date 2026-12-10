@@ -12,6 +12,7 @@
     "check:css": "node scripts/check-css.mjs",
     "build:metrics-on": "node scripts/build-metrics-on.mjs",
     "build:fake-model": "node scripts/build-fake-model.mjs",
+    "build:answers-eval": "node scripts/build-answers-eval.mjs",
     "build:e2e": "npm run build:metrics-on && npm run build:fake-model && npm run build",
     "e2e": "playwright test",
     "score:search": "tsx scripts/score-search.ts",

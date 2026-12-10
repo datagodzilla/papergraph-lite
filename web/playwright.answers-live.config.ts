@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 import { harnessPort } from "./e2e/model-trial/paths";
 
@@ -7,6 +8,11 @@ import { harnessPort } from "./e2e/model-trial/paths";
 // Run:                      ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts
 // Then:                     npm run eval:answers
 const PORT = harnessPort(process.env.MODEL_TRIAL_PORT);
+// SPEC-017 D3: the eval serves the answer-eval build, so grounding hold-backs name their words.
+const SERVE_DIR = "out-answers-eval";
+if (process.env.ANSWER_EVAL === "1" && !existsSync(SERVE_DIR)) {
+  throw new Error(`${SERVE_DIR}/ is missing: run NEXT_PUBLIC_BASE_PATH=/papergraph-lite npm run build:answers-eval first`);
+}
 
 export default defineConfig({
   testDir: "./e2e",
@@ -21,7 +27,7 @@ export default defineConfig({
     command: "node scripts/serve-static.mjs",
     url: `http://127.0.0.1:${PORT}/papergraph-lite/`,
     reuseExistingServer: true,
-    env: { PORT: String(PORT), SERVE_DIR: "out" },
+    env: { PORT: String(PORT), SERVE_DIR },
     timeout: 30_000,
   },
 });

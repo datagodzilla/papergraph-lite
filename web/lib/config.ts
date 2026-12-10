@@ -56,3 +56,12 @@ export function metricsShown(): boolean {
 export function fakeModelEnabled(): boolean {
   return process.env.NEXT_PUBLIC_TEST_FAKE_MODEL === "1";
 }
+
+/**
+ * Whether a held-back answer exposes the question words grounding named, as `data-held-back-words` on its message
+ * (SPEC-017 D3). The one place that reads the test-only build flag NEXT_PUBLIC_ANSWER_EVAL_HOOK=1, which only the
+ * answer-eval build sets (scripts/build-answers-eval.mjs). Never set it for a deployed build.
+ */
+export function answerEvalHookEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_ANSWER_EVAL_HOOK === "1";
+}

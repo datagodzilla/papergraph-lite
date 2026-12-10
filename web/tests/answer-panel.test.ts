@@ -377,3 +377,35 @@ describe("AnswerPanel: diagnostics (R22, ISSUE-019)", () => {
     expect(savedRuns()).toHaveLength(0);
   });
 });
+
+// SPEC-017 D3: only the answer-eval build shows the words grounding named, as an attribute; never on screen or in storage.
+describe("AnswerPanel: held-back words for the answer eval (SPEC-017 D3)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const held = async () => ({ status: "held_back", check: "grounding", missingWords: ["have", "been"], timings }) as AnswerOutcome;
+
+  it("with NEXT_PUBLIC_ANSWER_EVAL_HOOK=1 the held-back message carries data-held-back-words", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ANSWER_EVAL_HOOK", "1");
+    h.runAnswer = held;
+    await render();
+    await click();
+    const status = host.querySelector('[role="status"][data-held-back-words]');
+    expect(status?.getAttribute("data-held-back-words")).toBe("have been");
+    expect(host.textContent).not.toContain("been");
+    expect(localStorage.getItem(STORAGE_KEY) ?? "").not.toContain("been");
+  });
+
+  it("without the flag no attribute is rendered", async () => {
+    h.runAnswer = held;
+    await render();
+    await click();
+    expect(host.querySelector("[data-held-back-words]")).toBeNull();
+    expect(host.querySelector("[data-answer-eval-hook]")).toBeNull();
+  });
+
+  // Review of SPEC-017 D3: a reused server could serve out/ without the hook; the eval checks this mark before it starts.
+  it("with the flag the answer section carries data-answer-eval-hook, before any answer", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ANSWER_EVAL_HOOK", "1");
+    await render();
+    expect(host.querySelector('section[data-answer-eval-hook="1"]')).not.toBeNull();
+  });
+});

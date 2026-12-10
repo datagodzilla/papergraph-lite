@@ -2,7 +2,7 @@
 // be told apart (timeout, unreadable, model error) and a held-back answer shows how many attempts it took.
 import { describe, expect, it } from "vitest";
 
-import { answerStepsFrom, stopReason, type QuestionRecord } from "../../e2e/answers-live/record";
+import { answerStepsFrom, missingWordsFrom, stopReason, type QuestionRecord } from "../../e2e/answers-live/record";
 import { buildSummary, runEvalAnswers } from "../../scripts/eval-answers";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -73,5 +73,28 @@ describe("the summary and the printout carry the step codes", () => {
     await runEvalAnswers({ resultsDir: dir, env: {}, print: (l) => lines.push(l) });
     expect(lines).toContain("  Q01 no_answer: generate:timeout, 1 attempt");
     expect(lines.some((l) => l.startsWith("  Q02"))).toBe(false);
+  });
+});
+
+// SPEC-017 D3: the words grounding named, read from the eval build's attribute, printed, and kept out of the summary.
+describe("missing grounding words (SPEC-017 D3)", () => {
+  it("missingWordsFrom reads the space-separated attribute and drops anything that is not a word", () => {
+    expect(missingWordsFrom("have been s")).toEqual(["have", "been", "s"]);
+    expect(missingWordsFrom(null)).toBeUndefined();
+    expect(missingWordsFrom("")).toBeUndefined();
+    expect(missingWordsFrom("ok <script> x")).toEqual(["ok", "x"]);
+  });
+
+  it("eval:answers prints the words after the stop reason; the committed summary leaves them out", async () => {
+    const held: QuestionRecord[] = [
+      { questionId: "Q03", question: "synthetic question three", pmids: [], status: "held_back", check: "grounding", steps: answerNew.steps, missingWords: ["have", "been"] },
+    ];
+    const s = buildSummary({ startedAt: "x", modelId: "m", questions: held });
+    expect(JSON.stringify(s)).not.toContain("been");
+    const dir = mkdtempSync(path.join(os.tmpdir(), "answer-words-"));
+    writeFileSync(path.join(dir, "answers-2026-12-10T05-00-00Z.json"), JSON.stringify({ startedAt: "x", modelId: "m", questions: held }));
+    const lines: string[] = [];
+    await runEvalAnswers({ resultsDir: dir, env: {}, print: (l) => lines.push(l) });
+    expect(lines).toContain("  Q03 held_back:grounding: generate:timeout, 1 attempt; missing words: have, been");
   });
 });

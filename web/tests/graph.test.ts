@@ -405,6 +405,16 @@ describe("runAnswer: outcomes", () => {
     expect(held).toMatchObject({ status: "held_back", check: "citation", retried: ["citation"] });
   });
 
+  // SPEC-017 D3: a grounding hold-back names the question words the last attempt used without support.
+  it("a grounding hold-back carries the missing words, lower case and once each; other hold-backs carry none", async () => {
+    const articles = [view("90000001", 1, ["Readmission fell in matched controls."])];
+    const ungrounded = reply("Asthma readmission fell. Asthma again.", ["90000001:1"]);
+    const out = await runAnswer({ question: Q, articles }, { model: createFakeModel([ungrounded, ungrounded]) });
+    expect(out).toMatchObject({ status: "held_back", check: "grounding", missingWords: ["asthma"] });
+    const cit = await runAnswer({ question: Q, articles: ARTICLES }, { model: createFakeModel([BAD_CITATION, BAD_CITATION]) });
+    expect(cit).not.toHaveProperty("missingWords");
+  });
+
   it("two failing replies are held_back with that check, no claims, and never a third call", async () => {
     expect(MAX_SYNTH_ATTEMPTS).toBe(2);
     const { model, seen } = spy(createFakeModel([BAD_CITATION, BAD_CITATION, GOOD]));

@@ -113,7 +113,10 @@ export async function runEvalAnswers(opts: RunOptions): Promise<"uploaded" | "sk
   const unanswered = data.questions.filter((r) => r.status !== "answered");
   if (unanswered.length > 0) {
     print("Where each unanswered question stopped (diagnostics step codes):");
-    for (const r of unanswered) print(`  ${r.questionId} ${statusOf(r)}: ${stopReason(r.steps)}`);
+    for (const r of unanswered) {
+      const words = r.missingWords?.length ? `; missing words: ${r.missingWords.join(", ")}` : "";
+      print(`  ${r.questionId} ${statusOf(r)}: ${stopReason(r.steps)}${words}`);
+    }
   }
   const result = await (opts.upload ?? uploadEvals)(toPayloads(data.questions), opts.env);
   print(result === "uploaded" ? "Uploaded to LangSmith dataset papergraph-lite-questions." : "LangSmith upload skipped: LANGSMITH_API_KEY is not set.");

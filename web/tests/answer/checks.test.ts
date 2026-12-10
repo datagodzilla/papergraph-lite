@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkAnswer, checkCitations, checkGrounding, checkNumbers } from "../../lib/answer/checks";
+import { checkAnswer, checkCitations, checkGrounding, checkNumbers, groundingGaps } from "../../lib/answer/checks";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
 import type { Claim, Draft, VerifiedClaim } from "../../lib/answer/types";
 
@@ -265,5 +265,22 @@ describe("checkNumbers glued minus after a percent", () => {
     expect(run("r=0.45", "r=−0.45")).toEqual([msg("0.45")]);
     expect(run("HR 1.10 to 1.52", "HR 1.10–1.52")).toEqual([]);
     expect(run("COVID 19", "COVID-19")).toEqual([]);
+  });
+});
+
+// SPEC-017 D3 (ISSUE-019): the words grounding named, so the live eval can record them. The rule itself is unchanged.
+describe("groundingGaps", () => {
+  it("lists, per failing claim, the question words its cited sentences lack, lower case as the problem lines give them", () => {
+    const claims = [
+      ...verified("Models have been validated.", "Two scores were validated."),
+      ...verified("Validated scores exist.", "Two scores were validated.", "90000001:2"),
+    ];
+    expect(groundingGaps("Have any models been validated?", claims)).toEqual([{ claim: 1, words: ["models", "have", "been"] }]);
+  });
+
+  it("checkGrounding gives the same problem lines as before, built from the gaps", () => {
+    const claims = verified("Mortality was lower.", "Controls had a lower rate of events.");
+    expect(groundingGaps("What is the mortality?", claims)).toEqual([{ claim: 1, words: ["mortality"] }]);
+    expect(checkGrounding("What is the mortality?", claims)).toEqual(["claim 1 says 'mortality' but its cited sentence does not"]);
   });
 });

@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { cacheDir, harnessPort } from "./model-trial/paths";
 import { withDeadline } from "./model-trial/record";
-import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
+import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, missingWordsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
 import { ANSWER_MODEL_ID } from "../lib/config";
 import { STORAGE_KEY } from "../lib/diagnostics";
 
@@ -35,6 +35,11 @@ interface Question {
   question: string;
 }
 
+/** The served site is not the answer-eval build (SPEC-017 D3), so no held-back words could be read: stop the run. */
+class WrongBuild extends Error {}
+const WRONG_BUILD_MESSAGE =
+  "The site served is not the answer-eval build (no data-answer-eval-hook). Stop any server on the eval port, run npm run build:answers-eval, and run again.";
+
 /** One question on a fresh page: search, ask for the answer, wait for an outcome. Throws on timeout or a lost page. */
 async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
   await page.goto(SITE);
@@ -53,6 +58,8 @@ async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
     // No WebGPU, or the button never came up: nothing to evaluate.
     return { questionId: q.id, question: q.question, pmids, status: "failed", code: "no_outcome" };
   }
+  // A reused server may still serve out/, which has no hook: fail loudly rather than record "no words" (D3 review).
+  if ((await page.locator('section[data-answer-eval-hook="1"]').count()) === 0) throw new WrongBuild(WRONG_BUILD_MESSAGE);
   const clickedAt = new Date().toISOString();
   await button.click();
   const answer = page.getByTestId("answer");
@@ -75,7 +82,9 @@ async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
   }
   const outcome = classifyText((await message.first().innerText()) ?? "");
   if (!outcome) return { questionId: q.id, question: q.question, pmids, status: "failed", code: "no_outcome", ...withSteps };
-  return { questionId: q.id, question: q.question, pmids, ...outcome, ...withSteps };
+  // SPEC-017 D3: on the answer-eval build, a grounding hold-back names the words it failed on.
+  const missingWords = missingWordsFrom(await message.first().getAttribute("data-held-back-words"));
+  return { questionId: q.id, question: q.question, pmids, ...outcome, ...withSteps, ...(missingWords ? { missingWords } : {}) };
 }
 
 test.describe("answer eval @live_llm", () => {
@@ -124,7 +133,7 @@ test.describe("answer eval @live_llm", () => {
           record = await withDeadline(runQuestion(page, q), deadlineFor(modelLoadedOnce), "TimeoutError");
           if (modelLoadedBy(record)) modelLoadedOnce = true;
         } catch (err) {
-          if (err instanceof LaunchAbort) throw err;
+          if (err instanceof LaunchAbort || err instanceof WrongBuild) throw err;
           // A fixed word, never the message.
           record = { questionId: q.id, question: q.question, pmids: [], status: "failed", code: failureCodeOf(err) };
           if (record.code === "page_lost") {
@@ -135,7 +144,7 @@ test.describe("answer eval @live_llm", () => {
           await page?.close().catch(() => {});
         }
         records.push(record);
-        console.log(`${tag} ${q.id}: ${record.status}${record.code ? ` (${record.code})` : ""}${record.check ? ` (${record.check})` : ""}${record.steps ? ` [${stopReason(record.steps)}]` : ""}`);
+        console.log(`${tag} ${q.id}: ${record.status}${record.code ? ` (${record.code})` : ""}${record.check ? ` (${record.check})` : ""}${record.steps ? ` [${stopReason(record.steps)}]` : ""}${record.missingWords ? ` missing words: ${record.missingWords.join(", ")}` : ""}`);
         // Rewritten after every question, so finished results survive a later crash.
         await mkdir(RESULTS_DIR, { recursive: true });
         await writeFile(file, JSON.stringify(buildAnswersFile(startedAt, ANSWER_MODEL_ID, records), null, 2) + "\n");

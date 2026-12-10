@@ -5,7 +5,7 @@ import * as React from "react";
 import { createScriptedModel } from "@/components/answer/test-model";
 import { Button } from "@/components/ui/button";
 import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
-import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, fakeModelEnabled } from "@/lib/config";
+import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, answerEvalHookEnabled, fakeModelEnabled } from "@/lib/config";
 import { record as recordRun } from "@/lib/diagnostics";
 import { ANSWER_LABEL, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
 import { stepsFor } from "@/lib/run-steps";
@@ -95,7 +95,11 @@ function Panel({
 
   const running = state.phase === "running";
   return (
-    <section aria-label="Short answer" className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm">
+    <section
+      aria-label="Short answer"
+      className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm"
+      data-answer-eval-hook={answerEvalHookEnabled() ? "1" : undefined}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
@@ -130,7 +134,15 @@ function Panel({
 
 function Outcome({ outcome }: { outcome: AnswerOutcome | "failed" }) {
   if (outcome === "failed" || outcome.status === "model_error") return <p role="status">{NO_ANSWER}</p>;
-  if (outcome.status === "held_back") return <p role="status">{HELD_BACK[outcome.check]}</p>;
+  if (outcome.status === "held_back") {
+    // SPEC-017 D3: only the answer-eval build exposes the words grounding named, for the live eval to read.
+    const words = answerEvalHookEnabled() && outcome.missingWords?.length ? outcome.missingWords.join(" ") : undefined;
+    return (
+      <p role="status" data-held-back-words={words}>
+        {HELD_BACK[outcome.check]}
+      </p>
+    );
+  }
   if (outcome.status === "not_enough_evidence") return <p role="status">{NOT_ENOUGH}</p>;
   return (
     <div className="flex flex-col gap-2" data-testid="answer">

@@ -19,6 +19,16 @@ export interface QuestionRecord {
   claims?: { text: string; sentenceIds: string[] }[];
   /** The answer run's diagnostics steps (fixed code words and times, no text), when the page saved one (ISSUE-019). */
   steps?: StepCode[];
+  /** For a grounding hold-back on the answer-eval build: the question words grounding named (SPEC-017 D3). */
+  missingWords?: string[];
+}
+
+const WORD = /^[\p{L}\p{N}]{1,40}$/u;
+
+/** The words in the eval build's `data-held-back-words` attribute; anything that is not a plain word is dropped. */
+export function missingWordsFrom(attr: string | null): string[] | undefined {
+  const words = (attr ?? "").split(" ").filter((w) => WORD.test(w));
+  return words.length > 0 ? words : undefined;
 }
 
 export interface StepCode {

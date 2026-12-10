@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph/web";
 
-import { checkCitations, checkGrounding, checkNumbers } from "@/lib/answer/checks";
+import { checkCitations, checkNumbers, groundingGaps, groundingProblem } from "@/lib/answer/checks";
 import { modelErrorCode, type AnswerModel, type ModelErrorCode } from "@/lib/answer/model";
 import { buildMessages, parseDraft, stripMarkers } from "@/lib/answer/prompt";
 import { selectEvidence } from "@/lib/answer/select";
@@ -248,7 +248,13 @@ export type RetryReason = CheckName | "unreadable";
 export type AnswerOutcome = (
   | { status: "answered"; claims: VerifiedClaim[]; timings: NodeTiming[] }
   | { status: "not_enough_evidence"; timings: NodeTiming[] }
-  | { status: "held_back"; check: CheckName; timings: NodeTiming[] }
+  | {
+      status: "held_back";
+      check: CheckName;
+      timings: NodeTiming[];
+      /** For a grounding hold-back: the question words the last attempt used without support (SPEC-017 D3). In memory only. */
+      missingWords?: string[];
+    }
   | { status: "model_error"; code: ModelErrorCode | "timeout" | "unreadable"; timings: NodeTiming[] }
 ) & { retried?: RetryReason[] };
 
@@ -307,6 +313,7 @@ export async function runAnswer(
   const timings: NodeTiming[] = [];
   const timed = makeTimed(now, timings);
   const retried: RetryReason[] = [];
+  let missingWords: string[] = [];
   // One controller for the whole run: the visitor's cancel and the timeout both abort it.
   const inner = new AbortController();
   const onCancel = () => inner.abort();
@@ -349,8 +356,11 @@ export async function runAnswer(
       if (claims.length === 0) return failure("citation", ["no claims"]);
       const { verified, problems } = checkCitations(claims, s.evidence);
       if (problems.length > 0) return failure("citation", problems);
-      const grounding = checkGrounding(s.question, verified);
-      if (grounding.length > 0) return failure("grounding", grounding);
+      const gaps = groundingGaps(s.question, verified);
+      if (gaps.length > 0) {
+        missingWords = [...new Set(gaps.flatMap((g) => g.words))];
+        return failure("grounding", gaps.map(groundingProblem));
+      }
       const numbers = checkNumbers(verified);
       if (numbers.length > 0) return failure("number", numbers);
       return { verified, failed: null };
@@ -399,7 +409,10 @@ export async function runAnswer(
 
   if (out.modelCode) return { status: "model_error", code: out.modelCode, timings: [...timings], retried: [...retried] };
   if (out.failed?.check === "unreadable") return { status: "model_error", code: "unreadable", timings: [...timings], retried: [...retried] };
-  if (out.failed) return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried] };
+  if (out.failed) {
+    const words = out.failed.check === "grounding" ? { missingWords: [...missingWords] } : {};
+    return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried], ...words };
+  }
   if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings], retried: [...retried] };
   return { status: "answered", claims: out.verified ?? [], timings: [...timings], retried: [...retried] };
 }

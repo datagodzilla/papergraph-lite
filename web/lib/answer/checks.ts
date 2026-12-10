@@ -50,18 +50,31 @@ function stem(word: string): string {
   return w.endsWith("e") && w.length > 3 ? w.slice(0, -1) : w;
 }
 
-/** Every question word a claim uses must appear (by stem) in at least one sentence it cites. */
-export function checkGrounding(question: string, claims: VerifiedClaim[]): string[] {
+/**
+ * For each claim that fails grounding: its number and the question words (lower case, as tokenized) it uses that
+ * none of its cited sentences contain by stem (SPEC-017 D3 records these words in the answer eval).
+ */
+export function groundingGaps(question: string, claims: VerifiedClaim[]): { claim: number; words: string[] }[] {
   const asked = new Set(tokenize(question).map(stem));
-  const problems: string[] = [];
+  const gaps: { claim: number; words: string[] }[] = [];
   claims.forEach((claim, i) => {
     const evidence = new Set(claim.citations.flatMap((c) => tokenize(c.text).map(stem)));
     const words = new Map<string, string>();
     for (const t of tokenize(claim.text)) if (asked.has(stem(t))) words.set(stem(t), t);
     const missing = [...words].filter(([s]) => !evidence.has(s)).map(([, w]) => w);
-    if (missing.length > 0) problems.push(`claim ${i + 1} says '${missing.join("', '")}' but its cited sentence does not`);
+    if (missing.length > 0) gaps.push({ claim: i + 1, words: missing });
   });
-  return problems;
+  return gaps;
+}
+
+/** The problem line for one grounding gap, sent back to the model on a retry. */
+export function groundingProblem(gap: { claim: number; words: string[] }): string {
+  return `claim ${gap.claim} says '${gap.words.join("', '")}' but its cited sentence does not`;
+}
+
+/** Every question word a claim uses must appear (by stem) in at least one sentence it cites. */
+export function checkGrounding(question: string, claims: VerifiedClaim[]): string[] {
+  return groundingGaps(question, claims).map(groundingProblem);
 }
 
 interface Num {

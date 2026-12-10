@@ -263,15 +263,15 @@ describe("failed checks block deployment (R23)", () => {
 const FAKE_FLAG = "NEXT_PUBLIC_TEST_FAKE_MODEL";
 
 /** Where a workflow sets the flag: any env block (workflow, job or step) or a run command that names it. */
-function flagSetters(wf: Workflow & { env?: Record<string, unknown> }): string[] {
+function flagSetters(wf: Workflow & { env?: Record<string, unknown> }, flag: string = FAKE_FLAG): string[] {
   const found: string[] = [];
-  if (wf.env && FAKE_FLAG in wf.env) found.push("workflow env");
+  if (wf.env && flag in wf.env) found.push("workflow env");
   for (const [name, j] of Object.entries(jobsOf(wf))) {
     const jobEnv = (j as Job & { env?: Record<string, unknown> }).env;
-    if (jobEnv && FAKE_FLAG in jobEnv) found.push(`job ${name} env`);
+    if (jobEnv && flag in jobEnv) found.push(`job ${name} env`);
     for (const s of j.steps ?? []) {
-      if (s.env && FAKE_FLAG in s.env) found.push(`job ${name} step env`);
-      if ((s.run ?? "").includes(FAKE_FLAG)) found.push(`job ${name} step run`);
+      if (s.env && flag in s.env) found.push(`job ${name} step env`);
+      if ((s.run ?? "").includes(flag)) found.push(`job ${name} step run`);
     }
   }
   return found;
@@ -283,6 +283,30 @@ function uploadPaths(wf: Workflow): string[] {
     .filter((s) => s.uses?.startsWith("actions/upload-pages-artifact@"))
     .map((s) => String(s.with?.path));
 }
+
+// SPEC-017 D3: the answer-eval hook (held-back words as an attribute) must never reach a deployed build either.
+const EVAL_HOOK_FLAG = "NEXT_PUBLIC_ANSWER_EVAL_HOOK";
+
+describe("the answer-eval hook stays out of deployed builds (SPEC-017 D3)", () => {
+  it("no workflow sets NEXT_PUBLIC_ANSWER_EVAL_HOOK at workflow, job or step level", () => {
+    for (const { file, wf } of all) expect(flagSetters(wf, EVAL_HOOK_FLAG), file).toEqual([]);
+  });
+  it("only scripts/build-answers-eval.mjs sets it, and moves its build away from out/", () => {
+    const script = readFileSync(path.resolve(here, "..", "scripts", "build-answers-eval.mjs"), "utf8");
+    expect(script).toContain(`${EVAL_HOOK_FLAG}: "1"`);
+    expect(script).toContain('renameSync("out", "out-answers-eval")');
+    expect(readFileSync(path.resolve(here, "..", "scripts", "build-fake-model.mjs"), "utf8")).not.toContain(EVAL_HOOK_FLAG);
+  });
+  it("the guard can fail: a step that sets the flag is found", () => {
+    const wf = parse(`
+jobs:
+  web:
+    steps:
+      - run: NEXT_PUBLIC_ANSWER_EVAL_HOOK=1 npm run build
+`) as Workflow;
+    expect(flagSetters(wf, EVAL_HOOK_FLAG)).toEqual(["job web step run"]);
+  });
+});
 
 describe("the scripted answer model stays out of deployed builds", () => {
   it("no workflow sets NEXT_PUBLIC_TEST_FAKE_MODEL at workflow, job or step level", () => {
