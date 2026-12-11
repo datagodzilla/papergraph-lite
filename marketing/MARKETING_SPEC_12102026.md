@@ -187,7 +187,7 @@ Each channel asks for exactly one action:
 
 Check each item before launch:
 
-- [ ] Placeholders filled (logo, tagline, brochure screenshots). Decided on 2026-12-11: selling brand PubIntelligence, contact through GitHub Issues, free demo as the only offer
+- [ ] Placeholders filled (logo, tagline). Decided on 2026-12-11: selling brand PubIntelligence, contact through GitHub Issues, free demo as the only offer
 - [ ] Trademark and domain checked for "PubIntelligence"
 - [ ] Every number matches the latest test records, with set and date named
 - [ ] Planned and in-testing features labelled on every asset

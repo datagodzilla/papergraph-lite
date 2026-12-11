@@ -186,11 +186,19 @@ Capture these three screens:
 | The visible search line | The exact search sent to PubMed, in its editable box |
 | The "Retracted" badge | A real result that PubMed's record marks as retracted |
 
-`[PLACEHOLDER: screenshots not captured yet]`
+These three were captured from the live site on 10 and 11 December 2026 and are used in the brochure:
+
+| Screen | File | Question |
+| -- | -- | -- |
+| Highlighted sentences | `00_IMAGES/user-manual/uc2-vitamin-d-3-paper-card.png` | Does vitamin D supplementation reduce fracture risk in older adults? |
+| The visible search line | `00_IMAGES/user-manual/02-search-line-lace.png` | How well does the LACE index predict hospital readmission compared with machine learning models? |
+| The "Retracted" badge | `00_IMAGES/brochure/retracted-label.png` | Does a Mediterranean diet prevent cardiovascular events in high-risk adults? |
+
+The paper card's abstract sentences are shaded, because abstracts may be under copyright and this repository is public. The 24 user-manual screenshots in `00_IMAGES/user-manual/` are also available.
 
 Follow these rules for every image:
 
-- Use Dana's example question, so the screens tell one story across assets.
+- Use a question from the user manual, so anyone can run it again and see the same screen.
 - Never type patient information into the site, even for a screenshot.
 - Show the answer feature only with the label "In testing, not on the public site".
 - Skip stock photos of clinicians with patients, because they suggest patient care.
