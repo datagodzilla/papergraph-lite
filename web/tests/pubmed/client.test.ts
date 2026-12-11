@@ -126,36 +126,39 @@ describe("rate limit and retry (AC5, R19)", () => {
 });
 
 describe("search fallbacks (R1)", () => {
-  it("stops after the second search when it reaches MIN_RESULTS (1, 11, 154)", async () => {
+  // SPEC-024 A1 changed SPEC-001's MIN_RESULTS from 10 to 1, and with it the expected values below.
+  it("MIN_RESULTS is 1 (SPEC-024 A1)", () => {
+    expect(MIN_RESULTS).toBe(1);
+  });
+
+  it("stops at the first query that finds a paper, even one (1, 11, 154)", async () => {
     const counts = [1, 11, 154];
     const { client, calls } = harness((_c, n) => esearch(counts[n - 1], [`p${n}a`, `p${n}b`]));
     const r = await client.search(["a b c", "a b", "a"]);
-    expect(calls).toHaveLength(2);
-    expect(MIN_RESULTS).toBeLessThanOrEqual(11);
-    expect(r.query).toBe("a b");
-    expect(r.count).toBe(11);
-    expect(r.pmids).toEqual(["p2a", "p2b"]);
-    expect(r.tried).toEqual([
-      { query: "a b c", count: 1 },
-      { query: "a b", count: 11 },
-    ]);
+    expect(calls).toHaveLength(1);
+    expect(r.query).toBe("a b c");
+    expect(r.count).toBe(1);
+    expect(r.pmids).toEqual(["p1a", "p1b"]);
+    expect(r.tried).toEqual([{ query: "a b c", count: 1 }]);
   });
 
-  it("uses the first query when 4, 4 and 4 tie, and tries all three", async () => {
-    const { client, calls } = harness((_c, n) => esearch(4, [`q${n}`]));
+  it("falls back past queries that find nothing (0, 0, 5)", async () => {
+    const counts = [0, 0, 5];
+    const { client, calls } = harness((_c, n) => esearch(counts[n - 1], n === 3 ? ["q3"] : []));
+    const r = await client.search(["a b c", "a b", "a"]);
+    expect(calls).toHaveLength(3);
+    expect(r.query).toBe("a");
+    expect(r.count).toBe(5);
+    expect(r.pmids).toEqual(["q3"]);
+    expect(r.tried.map((t) => t.count)).toEqual([0, 0, 5]);
+  });
+
+  it("keeps the first query, after trying all three, when none finds a paper", async () => {
+    const { client, calls } = harness(() => esearch(0));
     const r = await client.search(["a b c", "a b", "a"]);
     expect(calls).toHaveLength(3);
     expect(r.query).toBe("a b c");
-    expect(r.pmids).toEqual(["q1"]);
-    expect(r.tried.map((t) => t.count)).toEqual([4, 4, 4]);
-  });
-
-  it("keeps the search with the most results when none reaches MIN_RESULTS", async () => {
-    const counts = [2, 7, 5];
-    const { client } = harness((_c, n) => esearch(counts[n - 1], [`q${n}`]));
-    const r = await client.search(["a b c", "a b", "a"]);
-    expect(r.query).toBe("a b");
-    expect(r.count).toBe(7);
+    expect(r.count).toBe(0);
   });
 
   it("tries at most MAX_QUERY_TRIES queries", async () => {

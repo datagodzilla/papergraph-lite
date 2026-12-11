@@ -1,0 +1,36 @@
+{
+  "spec": "SPEC-024 D6",
+  "note": "Fresh questions drafted by Claude before the query rule ran on them. They check that the rule is not fitted to Q01 to Q10. Topic words must each appear as a whole word in the first query.",
+  "questions": [
+    {
+      "id": "F01",
+      "question": "What is the comparative effectiveness of SGLT2 inhibitors versus GLP-1 receptor agonists for preventing hospitalization for heart failure in older adults with type 2 diabetes?",
+      "topic": ["sglt2", "glp", "heart", "failure"]
+    },
+    {
+      "id": "F02",
+      "question": "How accurate are natural language processing algorithms applied to clinical notes at identifying patients with opioid use disorder?",
+      "topic": ["natural", "language", "processing", "opioid", "disorder"]
+    },
+    {
+      "id": "F03",
+      "question": "Among women with polycystic ovary syndrome, is metformin use associated with a lower risk of gestational diabetes?",
+      "topic": ["polycystic", "ovary", "metformin", "gestational", "diabetes"]
+    },
+    {
+      "id": "F04",
+      "question": "Do proton pump inhibitors increase the risk of hip fracture in postmenopausal women in large observational cohorts?",
+      "topic": ["proton", "pump", "inhibitors", "hip", "fracture"]
+    },
+    {
+      "id": "F05",
+      "question": "Which phenotype algorithms have been validated for identifying acute kidney injury in electronic health records, and what positive predictive values did they report?",
+      "topic": ["acute", "kidney", "injury", "electronic", "health", "records"]
+    },
+    {
+      "id": "F06",
+      "question": "How does the risk of herpes zoster differ between JAK inhibitors and TNF inhibitors in patients with rheumatoid arthritis?",
+      "topic": ["herpes", "zoster", "jak", "tnf", "rheumatoid", "arthritis"]
+    }
+  ]
+}

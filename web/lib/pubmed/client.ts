@@ -199,8 +199,9 @@ export class PubmedClient {
   }
 
   /**
-   * Search with the fixed queries in order, at most MAX_QUERY_TRIES. Stop at the first with MIN_RESULTS or more.
-   * Otherwise keep the search with the most results; a tie keeps the earlier one, which has more terms.
+   * Search with the fixed queries in order, at most MAX_QUERY_TRIES. Stop at the first with MIN_RESULTS or more
+   * (1, SPEC-024 A1). Otherwise keep the search with the most results; a tie keeps the earlier one, which has more
+   * terms.
    */
   async search(queries: string[], signal?: AbortSignal): Promise<SearchResult> {
     const list = queries.filter((q) => q.trim().length > 0).slice(0, MAX_QUERY_TRIES);

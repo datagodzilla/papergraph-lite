@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkAnswer, checkCitations, checkGrounding, checkNumbers, checkPicks, groundingGaps, groundingRetryLine } from "../../lib/answer/checks";
+import { askedWords, checkAnswer, checkCitations, checkGrounding, checkNumbers, checkPicks, groundingGaps, groundingRetryLine } from "../../lib/answer/checks";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
 import type { Claim, ClaimDraft, VerifiedClaim } from "../../lib/answer/types";
 
@@ -451,5 +451,13 @@ describe("checkPicks (SPEC-023)", () => {
     const r = checkPicks("death rate?", ["99999999:1"], EV, TITLES);
     expect(r.failed).toBe("citation");
     expect(r.relevanceProblems).toEqual([]);
+  });
+});
+
+// SPEC-024 AC5: the query's framing words stay out of the answer checks.
+describe("askedWords and SPEC-024 FRAMING_WORDS", () => {
+  it("AC5: framing words used by the query still count as asked words", () => {
+    const asked = askedWords("Is existing data on the risk of sepsis associated with mortality?");
+    for (const w of ["existing", "data", "risk", "sepsis", "associated", "mortality"]) expect(asked).toContain(w);
   });
 });

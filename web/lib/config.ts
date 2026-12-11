@@ -24,7 +24,8 @@ export const MAX_SYNTH_ATTEMPTS = 2;
 /** SPEC-023 D3: at most this many picked sentences are quoted in one answer, the first that pass the checks. */
 export const MAX_QUOTED_SENTENCES = 4;
 export const RECURSION_LIMIT = 30;
-export const MIN_RESULTS = 10;
+/** SPEC-024 A1 (was 10, SPEC-001 §5): the first query that finds any paper is used. */
+export const MIN_RESULTS = 1;
 export const RERANK_TOP = 50;
 export const SENTENCES_PER_PAPER = 3;
 export const MAX_ANSWER_TOKENS = 1500;
