@@ -73,6 +73,31 @@ describe("splitSentences", () => {
   it("returns [] for an empty abstract", () => {
     expect(splitSentences(rec([]))).toEqual([]);
   });
+
+  // Regression: ISSUE-021. An abstract with reference numbers after the stop ("nerve.1 It is") came back as one
+  // four-sentence "sentence", so one quote showed four claims (M2 review, Q10 quote 3).
+  it("ends a sentence at a reference number after the stop, keeping the number with its sentence", () => {
+    const text =
+      "The condition is rare.1 It is more common in older adults.2,3 " +
+      "A cohort study suggested a link.4-6 This review sums up the evidence.";
+    const out = splitSentences(rec([{ label: null, text }]));
+    expect(out.map((s) => s.text)).toEqual([
+      "The condition is rare.1",
+      "It is more common in older adults.2,3",
+      "A cohort study suggested a link.4-6",
+      "This review sums up the evidence.",
+    ]);
+  });
+
+  it("does not treat a decimal, a lower-case follow-on or Fig. as a reference-number boundary", () => {
+    const text = "The score was 3.2 Points higher in group A. It was seen before.1 and again here. See Fig.2 Panels differ.";
+    const out = splitSentences(rec([{ label: null, text }]));
+    expect(out.map((s) => s.text)).toEqual([
+      "The score was 3.2 Points higher in group A.",
+      "It was seen before.1 and again here.",
+      "See Fig.2 Panels differ.",
+    ]);
+  });
 });
 
 describe("findSpans", () => {

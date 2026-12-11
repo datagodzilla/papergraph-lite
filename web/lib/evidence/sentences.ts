@@ -13,8 +13,12 @@ export interface EvidenceSentence {
 /** A full stop after one of these does not end a sentence. Kept short on purpose. */
 const ABBREVIATION_BEFORE_STOP = /(?:^|[^\p{L}])(?:vs|e\.g|i\.e|et al|fig|dr|approx)$/iu;
 
-/** A terminator, optional closing quote or bracket, then whitespace. A decimal such as 0.71 has no whitespace after the stop. */
-const BOUNDARY = /[.!?]+["')\]]*(?=\s)/g;
+/**
+ * A terminator, an optional reference number ("nerve.1", "adults.2,3", "link.4-6"), an optional closing quote or
+ * bracket, then whitespace. A decimal such as 0.71 has no whitespace after the stop; one such as "3.2 Points" is
+ * caught below because a digit comes before its stop (ISSUE-021).
+ */
+const BOUNDARY = /[.!?]+(\d{1,3}(?:[,–-]\d{1,3})*)?["')\]]*(?=\s)/g;
 
 function splitText(text: string): string[] {
   const out: string[] = [];
@@ -22,8 +26,13 @@ function splitText(text: string): string[] {
   for (const m of text.matchAll(BOUNDARY)) {
     const end = m.index + m[0].length;
     if (end <= start) continue;
-    if (m[0] === "." && ABBREVIATION_BEFORE_STOP.test(text.slice(start, m.index))) continue;
+    const singleStop = m[0] === "." || m[0] === `.${m[1]}`; // "vs." or "Fig.2", not "?" or "...", nor ".)"
+    if (singleStop && ABBREVIATION_BEFORE_STOP.test(text.slice(start, m.index))) continue;
     const next = text.slice(end).match(/\S/);
+    if (m[1] !== undefined) {
+      // A reference number counts only after a word or bracket, and only when a capital starts the next sentence.
+      if (!/[\p{L})\]"']/u.test(text[m.index - 1] ?? "") || !next || !/\p{Lu}/u.test(next[0])) continue;
+    }
     if (next && /\p{Ll}/u.test(next[0])) continue; // a lower-case word follows: not a sentence start
     const piece = text.slice(start, end).trim();
     if (piece) out.push(piece);
