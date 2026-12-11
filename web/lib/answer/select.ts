@@ -10,6 +10,17 @@ export function sentenceTokens(sentence: EvidenceSentence): number {
   return Math.ceil(JSON.stringify(evidenceItem(sentence)).length / 4);
 }
 
+/** Section labels that mark background, judged by the label's first word (SPEC-024 D4). */
+export const BACKGROUND_LABELS: ReadonlySet<string> = new Set(
+  "background introduction purpose objective objectives aim aims context rationale".split(" "),
+);
+
+/** True when a section label's first word, in lower case, is a background label. Unlabelled is not background. */
+export function isBackground(section: string | null): boolean {
+  const first = section?.match(/\p{L}+/u)?.[0]?.toLowerCase();
+  return first !== undefined && BACKGROUND_LABELS.has(first);
+}
+
 /** The question's content stems: no framing words, no ignored function words, no one-character tokens. */
 function contentStems(question: string): Set<string> {
   return new Set(
@@ -25,6 +36,8 @@ function contentStems(question: string): Set<string> {
  * sentence), until no sentence adds one. Fill pass: today's round-robin of each paper's top sentences over the
  * first ANSWER_PAPERS papers (D2). Both passes keep the limits: SENTENCES_PER_PAPER per paper,
  * MAX_ANSWER_SENTENCES in all and MAX_ANSWER_TOKENS estimated. Sentences are listed in the order chosen.
+ * Neither pass takes a background sentence (SPEC-024 D4): the cover pass leaves them out of its candidates and
+ * the fill pass skips them, moving on to the next paper.
  */
 export function selectEvidence(articles: ArticleView[], question = ""): EvidenceSentence[] {
   const results = [...articles].sort((a, b) => a.rank - b.rank).filter((a) => !a.record.retracted);
@@ -48,7 +61,9 @@ export function selectEvidence(articles: ArticleView[], question = ""): Evidence
   const uncovered = contentStems(question);
   const candidates = results.flatMap((paper) =>
     // A test double may carry only `top`; real views always carry every sentence.
-    (paper.sentences ?? []).map((s) => ({ s, stems: new Set(tokenize(s.text).map(stem)) })),
+    (paper.sentences ?? [])
+      .filter((s) => !isBackground(s.section))
+      .map((s) => ({ s, stems: new Set(tokenize(s.text).map(stem)) })),
   );
   while (uncovered.size > 0 && picked.length < MAX_ANSWER_SENTENCES) {
     let best: { s: EvidenceSentence; stems: Set<string> } | undefined;
@@ -72,7 +87,7 @@ export function selectEvidence(articles: ArticleView[], question = ""): Evidence
   for (let round = 0; round < SENTENCES_PER_PAPER; round++) {
     for (const paper of papers) {
       const sentence = paper.top[round];
-      if (!sentence || chosen.has(sentence.id)) continue;
+      if (!sentence || chosen.has(sentence.id) || isBackground(sentence.section)) continue;
       if (picked.length >= MAX_ANSWER_SENTENCES) return picked;
       if ((perPaper.get(sentence.pmid) ?? 0) >= SENTENCES_PER_PAPER) continue;
       // As before SPEC-018, the fill stops at the first sentence over the token cap; the cover pass skips instead.

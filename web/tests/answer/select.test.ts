@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { evidenceItem } from "../../lib/answer/prompt";
-import { selectEvidence } from "../../lib/answer/select";
+import { isBackground, selectEvidence } from "../../lib/answer/select";
 import { ANSWER_PAPERS, MAX_ANSWER_SENTENCES, MAX_ANSWER_TOKENS, SENTENCES_PER_PAPER } from "../../lib/config";
 import type { EvidenceSentence } from "../../lib/evidence/sentences";
 import type { ArticleView } from "../../lib/graph";
@@ -158,5 +158,74 @@ describe("selectEvidence with the question (SPEC-018)", () => {
     const papers = [...filler(1, 19), paper(20, ["Readmission fell in children with asthma."])];
     const given = new Set(papers.flatMap((p) => p.sentences.map((x) => x.id)));
     for (const x of selectEvidence(papers, "asthma readmission children")) expect(given.has(x.id)).toBe(true);
+  });
+});
+
+// SPEC-024 D4 (ISSUE-019): background sentences stay out of the answer evidence. Every PMID and sentence is invented.
+describe("selectEvidence: SPEC-024 background", () => {
+  /** A paper whose sentences carry the given [section, text] pairs; `top` is its sentences in order, as given. */
+  function labelled(rank: number, rows: [string | null, string][]): ArticleView {
+    const pmid = String(90002000 + rank);
+    const sentences = rows.map(([section, text], i) => ({ id: `${pmid}:${i + 1}`, pmid, section, text }));
+    return { rank, top: sentences.slice(0, SENTENCES_PER_PAPER), sentences, record: { pmid, retracted: false } } as unknown as ArticleView;
+  }
+  const ids = (out: EvidenceSentence[]) => out.map((x) => x.id);
+
+  it("isBackground reads the label's first word, in any case and with punctuation", () => {
+    for (const l of ["Background", "BACKGROUND:", "Background and Aims", "Purpose", "Objectives", "Context", "Rationale"])
+      expect(isBackground(l)).toBe(true);
+    for (const l of [null, "Methods", "Results", "Topic", "Conclusions", "Unlabelled", "Methods and analysis"])
+      expect(isBackground(l)).toBe(false);
+  });
+
+  it("AC6: the cover pass never returns a background sentence, even when it holds the most question words", () => {
+    const papers = [
+      labelled(1, [
+        ["Background", "Sepsis mortality in adults with shock remains high."],
+        ["Results", "Sepsis mortality fell."],
+      ]),
+    ];
+    const out = selectEvidence(papers, "Does sepsis mortality fall in shock?");
+    expect(ids(out)).not.toContain("90002001:1");
+    expect(ids(out)[0]).toBe("90002001:2");
+  });
+
+  it("AC6: the fill pass skips a background sentence in a paper's top sentences", () => {
+    const papers = [
+      labelled(1, [
+        ["Results", "An invented finding."],
+        ["Introduction", "An invented framing line."],
+        ["Conclusions", "An invented conclusion."],
+      ]),
+    ];
+    expect(ids(selectEvidence(papers))).toEqual(["90002001:1", "90002001:3"]);
+  });
+
+  it("AC6: unlabelled sentences and other labels are unaffected", () => {
+    const papers = [
+      labelled(1, [
+        [null, "An invented finding."],
+        ["Methods", "An invented method."],
+        ["Topic", "An invented topic line."],
+      ]),
+    ];
+    expect(ids(selectEvidence(papers))).toEqual(["90002001:1", "90002001:2", "90002001:3"]);
+  });
+
+  it("Review Focus: a paper with only background sentences gives none, and later papers still fill the slots", () => {
+    const papers = [
+      labelled(1, [
+        ["BACKGROUND:", "An invented framing line."],
+        ["Aims", "An invented aim."],
+        ["Objective", "An invented objective."],
+      ]),
+      labelled(2, [
+        ["Results", "An invented finding."],
+        ["Conclusions", "An invented conclusion."],
+      ]),
+    ];
+    const out = selectEvidence(papers, "Does an invented framing aim hold?");
+    expect(out.some((x) => x.pmid === "90002001")).toBe(false);
+    expect(ids(out)).toEqual(["90002002:1", "90002002:2"]);
   });
 });

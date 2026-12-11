@@ -106,9 +106,12 @@ describe("instrumentModel", () => {
   });
   it("runs inside runAnswer end to end", async () => {
     const q = questions[0];
-    const reply = JSON.stringify({ status: "answered", sentence_ids: [q.sentences[0].id] });
+    // SPEC-024 D4 changed this input: the fixture's first sentence is BACKGROUND and is no longer offered, so the
+    // fake model picks the first sentence the app does offer.
+    const articles = toArticleViews(q.sentences);
+    const reply = JSON.stringify({ status: "answered", sentence_ids: [selectEvidence(articles, q.question)[0].id] });
     const { model } = instrumentModel(createFakeModel([reply]));
-    const out = await runAnswer({ question: q.question, articles: toArticleViews(q.sentences) }, { model });
+    const out = await runAnswer({ question: q.question, articles }, { model });
     expect(out.status).toBe("answered");
     expect(scoreOutcome("answered", out, true).attempts).toBe(1);
   });
