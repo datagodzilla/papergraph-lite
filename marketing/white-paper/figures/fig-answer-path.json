@@ -1,0 +1,55 @@
+{
+  "type": "flow",
+  "width": 1400,
+  "alt": "The answer path: a live PubMed search, up to 8 abstract sentences with IDs, the model picks IDs only, code checks each pick, then up to 4 word-for-word quotes with a label, or the answer is held back with a reason",
+  "gap": 56,
+  "nodes": [
+    {
+      "title": "Search",
+      "body": "Live PubMed search\nFixed rules, shown\non screen",
+      "tag": "1",
+      "fill": "light"
+    },
+    {
+      "title": "Sentences",
+      "body": "Up to **8** abstract\nsentences, each\nwith an ID",
+      "tag": "2"
+    },
+    {
+      "title": "Model picks",
+      "body": "Returns sentence\nIDs only\n*Writes no text*",
+      "tag": "3",
+      "fill": "kraft"
+    },
+    {
+      "title": "Code checks",
+      "body": "ID from this search\nSentence or title has\na question word",
+      "tag": "4",
+      "fill": "clay"
+    },
+    {
+      "title": "Quotes shown",
+      "body": "Up to **4** quotes,\nword for word, with\ntitle, link and label",
+      "tag": "5",
+      "fill": "panel"
+    }
+  ],
+  "links": [
+    "",
+    "",
+    "IDs",
+    "pass"
+  ],
+  "detail": {
+    "under": 3,
+    "title": "If no pick passes",
+    "branch": true,
+    "nodes": [
+      {
+        "title": "Held back",
+        "body": "No answer shown\nThe page says why"
+      }
+    ]
+  },
+  "wordmark": false
+}
