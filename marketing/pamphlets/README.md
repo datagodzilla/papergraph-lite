@@ -36,7 +36,7 @@ Each pamphlet pairs with one chapter of the [user manual](../../00_DOCUMENTS/USE
 Work through these steps before a pamphlet leaves your hands:
 
 1. **Pick the pamphlet that matches the person**, not the one you like best. Each one names a single problem and a single next step.
-2. Fill every `[PLACEHOLDER: contact]`. The selling brand is settled: PubIntelligence, decided on 2026-12-11. Don't send a pamphlet with a placeholder in it.
+2. Contact requests go to GitHub Issues (<https://github.com/datagodzilla/papergraph-lite/issues>), decided on 2026-12-11. The selling brand is settled: PubIntelligence, decided on 2026-12-11. Don't send a pamphlet with a placeholder in it.
 3. Check every number against the latest test records, and keep the test set and date beside it. If a status has changed, update the "in testing" or "planned" label first.
 4. Run every demo question on the live site, <https://datagodzilla.github.io/papergraph-lite/>, on the day of the demo, and keep a backup question. PubMed results change, so never promise what a question returns.
 5. Use real screenshots of the live site, not mock-ups, if you add images.

@@ -62,6 +62,6 @@ Step-by-step guide with worked examples: [User Manual, Use Case 2: Medical Write
 
 ## Next Step
 
-Book a 20-minute walkthrough on a claim you're writing about now: [PLACEHOLDER: contact]
+Book a 20-minute walkthrough on a claim you're writing about now: open an issue at <https://github.com/datagodzilla/papergraph-lite/issues>
 
 *Research tool, not for patient care. Don't enter patient information.*

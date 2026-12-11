@@ -1,6 +1,8 @@
 # Quotes, Not Paraphrase: Keeping a Small In-Browser AI Honest About the Medical Literature
 *Created: 2026-12-10 21:10 EST*
 
+> **Status: draft.** The AI answer this paper describes is in testing and isn't on the public site. The results will be updated when it passes its test.
+
 If you buy or build clinical AI, your first question about any literature tool is whether you can trust what it says a paper found. This paper walks through how PubIntelligence answers that question, including the test runs where it got the answer wrong. Every number comes with the test that produced it and the date.
 
 > **Intended use:** a research tool, not for patient care. Don't enter patient information.
@@ -256,6 +258,6 @@ Here are the product, its code and the services it relies on:
 
 The code is open source under the Apache License 2.0. Data from PubMed and NIH iCite is not part of the code and not covered by its licence, and neither the National Library of Medicine nor NIH endorses this product.
 
-Contact: `[PLACEHOLDER: contact]` · Selling brand: PubIntelligence
+Contact: open an issue at <https://github.com/datagodzilla/papergraph-lite/issues> · Selling brand: PubIntelligence
 
 Research tool, not for patient care. Don't enter patient information.

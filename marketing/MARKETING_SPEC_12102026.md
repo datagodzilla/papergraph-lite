@@ -25,7 +25,7 @@ PubIntelligence is built on PaperGraph Lite, an open-source project (Apache Lice
 - [Why It Is Easy to Use](#why-it-is-easy-to-use)
 - [Core Messages](#core-messages)
 - [Claims Rules](#claims-rules)
-- [Offer Ideas (For the Developer to Decide)](#offer-ideas-for-the-developer-to-decide)
+- [Offer](#offer)
 - [Brand Starters](#brand-starters)
 - [Assets](#assets)
 - [Channels and Calls to Action](#channels-and-calls-to-action)
@@ -142,18 +142,15 @@ Four more rules govern the wording:
 - Name the test set and date with every number.
 - Label planned and in-testing features in the same sentence that mentions them.
 - PubMed and NIH iCite supply the data. Don't imply that the US National Library of Medicine or NIH endorses the product.
-- Use `[PLACEHOLDER]` for missing contact details and prices. The selling brand is PubIntelligence, decided on 2026-12-11.
+- Contact requests go to GitHub Issues: <https://github.com/datagodzilla/papergraph-lite/issues>, decided on 2026-12-11. The only offer is the free demo, so no prices appear. The selling brand is PubIntelligence, decided on 2026-12-11.
 
-## Offer Ideas (For the Developer to Decide)
+## Offer
 
-These are options, not decisions, and each needs scope and a price before it appears on an asset:
+The developer chose one offer on 2026-12-11: the free public demo. Paid offers are out of scope for now.
 
 | Offer | What the client gets | Price |
 | -- | -- | -- |
-| A. Free public demo | The live site, as a showcase and conversation starter | Free |
-| B. Custom evidence-search site | A version set up for one team's topic area, with their branding, run in the same private, browser-only way | `[PLACEHOLDER]` |
-| C. Evidence-review sprint | A literature background for a study plan, built with the tool and checked by an expert | `[PLACEHOLDER]` |
-| D. Responsible-AI workshop | A walkthrough of how the tool keeps AI honest: quotes only, checks before display, human review before launch | `[PLACEHOLDER]` |
+| Free public demo | The live site, as a showcase and conversation starter | Free |
 
 ## Brand Starters
 
@@ -173,7 +170,7 @@ Each asset has its own audience, folder and timing:
 | Live demo | Everyone | <https://datagodzilla.github.io/papergraph-lite/> | Now | Live |
 | Demo pamphlets, one per customer type, each paired with a user-manual chapter | Data scientists, writers, analysts, librarians and educators, clinical AI buyers | `pamphlets/` | Before outreach | Draft, 2026-12-10 |
 | Brochure | Hospital and vendor teams | `brochure/` | After the AI answer is live | Draft, 2026-12-10 |
-| White paper: how the answer stays grounded | Clinical AI buyers | `white-paper/` | After the answer's first measured results are approved | Draft, 2026-12-10 |
+| White paper: how the answer stays grounded | Clinical AI buyers | `white-paper/` | After the answer's first measured results are approved | Draft, labelled as such; keep out of outreach until the AI answer passes its test |
 | Brand guide | Internal | `brand/` | After this spec is agreed | Draft, 2026-12-10 |
 
 ## Channels and Calls to Action
@@ -183,14 +180,14 @@ Each channel asks for exactly one action:
 | Channel | Asset | The one action it asks for |
 | -- | -- | -- |
 | Blog and LinkedIn posts | Pamphlet, demo link | Try a search on the live demo |
-| Direct outreach to research teams | Pamphlet | Book a 20-minute walkthrough `[PLACEHOLDER: contact]` |
-| Conference and meetup demos | Live demo, brochure | Leave contact details for a custom-site conversation |
+| Direct outreach to research teams | Pamphlet | Book a 20-minute walkthrough through GitHub Issues |
+| Conference and meetup demos | Live demo, brochure | Book a free 20-minute walkthrough through GitHub Issues |
 
 ## Launch Checklist
 
 Check each item before launch:
 
-- [ ] Placeholders filled (contact, prices). The selling brand was decided on 2026-12-11: PubIntelligence
+- [ ] Placeholders filled (logo, tagline, brochure screenshots). Decided on 2026-12-11: selling brand PubIntelligence, contact through GitHub Issues, free demo as the only offer
 - [ ] Trademark and domain checked for "PubIntelligence"
 - [ ] Every number matches the latest test records, with set and date named
 - [ ] Planned and in-testing features labelled on every asset

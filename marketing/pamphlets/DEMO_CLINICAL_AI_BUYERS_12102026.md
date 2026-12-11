@@ -67,6 +67,6 @@ The short answer is **in testing** and is not on the public site. Its design kee
 
 ## Next Step
 
-Book a 20-minute walkthrough of the design and the test records: [PLACEHOLDER: contact]
+Book a 20-minute walkthrough of the design and the test records: open an issue at <https://github.com/datagodzilla/papergraph-lite/issues>
 
 *Research tool, not for patient care. Don't enter patient information.*

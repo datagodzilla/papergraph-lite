@@ -63,6 +63,6 @@ Step-by-step guide with worked examples: [User Manual, Use Case 3: Outcomes Anal
 
 ## Next Step
 
-Book a 20-minute walkthrough on a topic your team is screening now: [PLACEHOLDER: contact]
+Book a 20-minute walkthrough on a topic your team is screening now: open an issue at <https://github.com/datagodzilla/papergraph-lite/issues>
 
 *Research tool, not for patient care. Don't enter patient information.*

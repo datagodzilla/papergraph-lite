@@ -63,6 +63,6 @@ Step-by-step guide with worked examples: [User Manual, Use Case 1: Clinical Data
 
 ## Next Step
 
-Book a 20-minute walkthrough on your own study question: [PLACEHOLDER: contact]
+Book a 20-minute walkthrough on your own study question: open an issue at <https://github.com/datagodzilla/papergraph-lite/issues>
 
 *Research tool, not for patient care. Don't enter patient information.*
