@@ -131,6 +131,7 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-018](ISSUE-018_browser-tests-fail-after-the-answer-screen_12092026.md) | 2026-12-09 | M2 | test | 21 browser tests fail after the answer screen lands | resolved | `out/` built without `NEXT_PUBLIC_BASE_PATH` (19); the answer button's name matched the unscoped `Download` locator; the answer button couldn't wrap at 375 px | 6d94fcc |
 | [ISSUE-019](ISSUE-019_live-answer-eval-answers-only-3-of-10_12092026.md) | 2026-12-09 | M2 | eval | The live answer eval answers only 3 of 10 questions | open | | |
 | [ISSUE-020](ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md) | 2026-12-09 | M2 | build | The cited answer went live on the public site before the M2 gate | resolved | | |
+| [ISSUE-021](ISSUE-021_one-quote-holds-four-sentences_12102026.md) | 2026-12-10 | M2 | retrieval | One quoted "sentence" holds four sentences of its abstract | resolved | The splitter needed whitespace right after the stop; abstracts with flattened reference numbers (`nerve.1 It`) never split | |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

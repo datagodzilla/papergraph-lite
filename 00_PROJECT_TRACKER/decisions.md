@@ -155,3 +155,23 @@ Max's answers to SPEC-023's questions (2026-12-10): relevance passes on the sent
 Review notes on the SPEC-023 build (2026-12-10):
 - **Important, fixed:** a citation problem line echoed the model's unknown ID as written, so prose the model wrote into `sentence_ids` could reach `data-citation-problems`, the results file and the console (D10). The line now echoes an ID only in the `<pmid>:<n>` form; otherwise it reads "pick N is not a sentence in this search". A regression test in `web/tests/answer/checks.test.ts` failed first.
 - **Not in the spec, built this way:** a question with no asked words can't be judged for relevance, so every found pick is kept (D5 is silent on this). Picks past the cap of 4 passed every check, so they don't count toward "Left out N".
+
+## REVIEW-M2-ANSWERS-SPEC023-20261210: 24 of 38 quotes unsupported
+
+**Recorded by Max, 2026-12-10:** Max reviewed the 38 distinct quotes from the SPEC-023 gate runs (`answers-2026-12-10T13-54-14Z`, `14-06-05Z`) under SPEC-023 D9 and recorded the counts in `eval/answer_review.json`: 24 unsupported; only Q06 has none. The answer count is met (10 of 10 twice), but the review half of the M2 gate is not. The gate stays open. Max also flagged a quote that held four sentences, fixed as ISSUE-021.
+
+## CHOOSE-QUERY-FIX-20261210: fix the query and leave background sentences out
+
+**Chosen by Max, 2026-12-10:** "Code filters first", then, after Claude showed that the search drops the question's topic (Q03 never searched "sepsis"), "A: fix query + no background" and the term rule "Word list + phrases". Not chosen: a paper-level MeSH filter, a PubMed-guided term rule, a larger model. Max asked Claude to draft fresh questions and write the spec.
+
+## ACCEPT-SPEC-024-20261210: the search keeps the question's topic
+
+**Accepted by Max, 2026-12-10 about 20:37 EST:** "Accept, plan the build". Max's answers to SPEC-024's questions: the AC3 topic words as listed; accept D4's trade (6 unsupported quotes out for 1 good one); no minimum result count (D5). Next: the implementation plan for Max's review, then failing tests, code and an independent review. The M1 search check is re-run and Max rates the new top-5 papers before the M2 gate runs.
+
+## APPROVE-SPEC024-PLAN-20261210: the SPEC-024 build plan, with ruling R1
+
+**Approved by Max, 2026-12-10 about 20:40 EST:** "Approve with R1" and "In this session + final review". The plan is `docs/superpowers/plans/SPEC024_BUILD_PLAN_12102026.md`. Ruling R1 fills a gap in SPEC-024: a phrase longer than 6 words is cut to its first 6; while more than one phrase remains, a fallback drops the last phrase; once one remains, a fallback drops its last word, as SPEC-007 did. Claude builds Tasks 1 and 2 test-first in this session; one independent review on the most capable model checks the whole change; Max runs Task 3's live checks.
+
+## AMEND-SPEC-024-MIN-RESULTS-20261210: MIN_RESULTS becomes 1
+
+**Decided by Max, 2026-12-10 about 20:51 EST:** "Set MIN_RESULTS to 1". The final review of the SPEC-024 build found that `client.search` still stopped only at `MIN_RESULTS` = 10 and otherwise kept the query with the most results, so a topic-complete first query with 1 to 9 papers lost to a broader fallback. SPEC-024 D5 ("no minimum… as now") had been accepted on the wrong belief that no minimum existed. Amendment A1 in SPEC-024 changes the SPEC-001 §5 budget `MIN_RESULTS` from 10 to 1; the client tests that pinned the 10-paper stop change as spec-changed values.

@@ -1,0 +1,17 @@
+{
+  "spec": "SPEC-023 D9",
+  "run_ids": ["answers-2026-12-10T13-54-14Z", "answers-2026-12-10T14-06-05Z"],
+  "reviewer": "Max",
+  "reviews": [
+    { "id": "Q01", "unsupported_claims": 5 },
+    { "id": "Q02", "unsupported_claims": 2 },
+    { "id": "Q03", "unsupported_claims": 4 },
+    { "id": "Q04", "unsupported_claims": 3 },
+    { "id": "Q05", "unsupported_claims": 3 },
+    { "id": "Q06", "unsupported_claims": 0 },
+    { "id": "Q07", "unsupported_claims": 3 },
+    { "id": "Q08", "unsupported_claims": 1 },
+    { "id": "Q09", "unsupported_claims": 1 },
+    { "id": "Q10", "unsupported_claims": 2 }
+  ]
+}
