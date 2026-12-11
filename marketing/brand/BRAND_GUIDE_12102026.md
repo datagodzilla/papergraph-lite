@@ -1,7 +1,7 @@
 # PubIntelligence: Brand Guide
 *Created: 2026-12-10 21:09 EST*
 
-Status: draft for Max's review · Source: the brand starters in [the marketing spec](../MARKETING_SPEC_12102026.md)
+Status: draft for the developer's review · Source: the brand starters in [the marketing spec](../MARKETING_SPEC_12102026.md)
 
 This guide keeps every PubIntelligence asset sounding and looking the same. It also keeps every claim inside what has been measured or is live on the public site. **When this guide and the marketing spec disagree, the spec wins.**
 
@@ -33,7 +33,7 @@ The brand that sells the product and the open-source project it's built on have 
 
 | Item | Rule |
 | -- | -- |
-| Selling brand | **PubIntelligence**: one word, capital P and I. Max chose it on 2026-12-11 |
+| Selling brand | **PubIntelligence**: one word, capital P and I. The developer chose it on 2026-12-11 |
 | Open-source project | **PaperGraph Lite**: two words, capital P, G and L. Use it only for the open-source project, its code and repository, and the live demo's on-screen heading |
 | Trademark and domain | Not checked yet for PubIntelligence. Check both before any public launch or commercial use of the name |
 | Data sources | Name PubMed and NIH iCite only as data sources. Never imply that the US National Library of Medicine (NLM), NIH or PubMed endorses the product |
@@ -48,7 +48,7 @@ Use the one-line pitch wherever an asset has room for one sentence:
 
 > **One-line pitch:** Ask a research question in plain English; see the papers, the evidence sentences and the exact search behind them.
 
-The spec offers three tagline options, and Max picks one:
+The spec offers three tagline options, and the developer picks one:
 
 | Option | Tagline | What it stresses |
 | -- | -- | -- |
@@ -74,7 +74,7 @@ These pairs show the difference:
 | Do | Don't |
 | -- | -- |
 | "Type a question in plain English and see the exact search sent to PubMed." | "Smart AI search finds every paper you need." |
-| "Before release, Max rated the results on 10 test questions, and 9 passed (signed off 4 December 2026)." | "Highly accurate results." |
+| "Before release, the developer rated the results on 10 test questions, and 9 passed (signed off 4 December 2026)." | "Highly accurate results." |
 | "A short answer made of quoted sentences is in testing and not on the public site." | "AI answers your research question." |
 | "Your search words go to PubMed, and paper IDs go to PubMed and NIH iCite. Each service sees your IP address." | "Nothing ever leaves your browser." |
 | "Dana, an illustrative clinical data scientist, asks…" | "Our customer Dana says…" |
@@ -139,7 +139,7 @@ Always print the label's word inside the pill, so colour is never the only signa
 
 ## Colour Palette (Proposed)
 
-This palette is **proposed** and comes from Max's house document style. It has no link to any other organisation's brand:
+This palette is **proposed** and comes from the developer's house document style. It has no link to any other organisation's brand:
 
 | Name | Hex | Use |
 | -- | -- | -- |

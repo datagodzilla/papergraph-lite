@@ -51,11 +51,11 @@ The pamphlets cover these five customer types, one pamphlet each:
 
 The marketing spec sets the rules. These five come up most often:
 
-1. **Name the test and date with every number.** For example: before release, Max rated the results on 10 test questions, and 9 passed (signed off 4 December 2026).
+1. **Name the test and date with every number.** For example: before release, the developer rated the results on 10 test questions, and 9 passed (signed off 4 December 2026).
 2. **Label features that aren't live** in the same sentence: "in testing, not on the public site" or "planned".
 3. **Add no customers, testimonials, user counts or time saved.** None exist.
 4. **Name PubMed and NIH iCite only as data sources.** Never imply that the US National Library of Medicine or NIH endorses the product.
-5. **Write `[PLACEHOLDER]`** for contact details and prices until Max decides them. The selling brand is PubIntelligence, decided on 2026-12-11.
+5. **Write `[PLACEHOLDER]`** for contact details and prices until the developer decides them. The selling brand is PubIntelligence, decided on 2026-12-11.
 
 Examples follow Dana, an illustrative clinical data scientist who uses they/them.
 

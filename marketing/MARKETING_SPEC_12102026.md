@@ -1,7 +1,7 @@
 # PubIntelligence: Marketing Spec
 *Created: 2026-12-10 21:01 EST*
 
-Owner: Max (datagodzilla) · Version: 0.1, draft
+Owner: the developer (datagodzilla) · Version: 0.1, draft
 Rule: no claim here may go beyond a measured result or a feature that is live on the public site.
 
 **Bottom line:** PubIntelligence is a free, no-sign-up website that turns a plain-English research question into a ranked list of PubMed papers with the key sentences highlighted. Today we can sell its search, its transparency and its privacy. The AI answer and the number extraction are not live yet, so every asset must label them as coming.
@@ -25,7 +25,7 @@ PubIntelligence is built on PaperGraph Lite, an open-source project (Apache Lice
 - [Why It Is Easy to Use](#why-it-is-easy-to-use)
 - [Core Messages](#core-messages)
 - [Claims Rules](#claims-rules)
-- [Offer Ideas (For Max to Decide)](#offer-ideas-for-max-to-decide)
+- [Offer Ideas (For the Developer to Decide)](#offer-ideas-for-the-developer-to-decide)
 - [Brand Starters](#brand-starters)
 - [Assets](#assets)
 - [Channels and Calls to Action](#channels-and-calls-to-action)
@@ -93,7 +93,7 @@ Each use case is told from the searcher's side: what they type, what they do and
 
 - **Who:** Dana, starting the background section of their study plan.
 - **They want:** a short answer made of sentences quoted word for word from the papers, each with its source, and labelled as picked by a small AI model.
-- **Status:** in testing, not on the public site. Two test runs on 10 December 2026 each answered 10 of 10 test questions. Max's review found one bug, and the answer stays off until the fix is re-tested and approved.
+- **Status:** in testing, not on the public site. Two test runs on 10 December 2026 each answered 10 of 10 test questions. The developer's review found one bug, and the answer stays off until the fix is re-tested and approved.
 
 ## Why It Is Easy to Use
 
@@ -117,13 +117,13 @@ Each feature maps to one thing the user gets, with its status on the public site
 
 1. **See exactly what was searched.**
    - The app builds the search with fixed rules and shows it, so the visitor can check and change it.
-   - Proof: before release, Max rated the results on 10 test questions and 9 passed (signed off 4 December 2026).
+   - Proof: before release, the developer rated the results on 10 test questions and 9 passed (signed off 4 December 2026).
 2. **Your question stays yours.**
    - The app runs in the visitor's browser. It has no accounts, analytics or stored searches.
    - Only the search words go to PubMed, and paper IDs go to PubMed and NIH iCite. The page's privacy notice says so.
 3. **Every AI sentence will be a quote you can check.** *(Coming: use this message only with "in testing".)*
    - The AI only picks sentences, the page quotes them word for word, and code checks each one before it is shown.
-   - Proof so far: two test runs answered 10 of 10. It is not live until the fix and Max's review pass.
+   - Proof so far: two test runs answered 10 of 10. It is not live until the fix and the developer's review pass.
 
 ## Claims Rules
 
@@ -144,7 +144,7 @@ Four more rules govern the wording:
 - PubMed and NIH iCite supply the data. Don't imply that the US National Library of Medicine or NIH endorses the product.
 - Use `[PLACEHOLDER]` for missing contact details and prices. The selling brand is PubIntelligence, decided on 2026-12-11.
 
-## Offer Ideas (For Max to Decide)
+## Offer Ideas (For the Developer to Decide)
 
 These are options, not decisions, and each needs scope and a price before it appears on an asset:
 
@@ -158,7 +158,7 @@ These are options, not decisions, and each needs scope and a price before it app
 ## Brand Starters
 
 - **Name:** PubIntelligence. Check the trademark and domain before any commercial use.
-- **Selling brand:** PubIntelligence, decided by Max on 2026-12-11
+- **Selling brand:** PubIntelligence, decided by the developer on 2026-12-11
 - **Voice:** plain, careful and specific. It shows its work and says what it can't do.
 - **Tagline options:** "Research questions in, evidence sentences out." · "See the papers, the sentences and the search." · "Literature search that shows its work."
 - **Visual cues:** highlighted sentences, the visible search line and the "Retracted" badge are the product's signature moments. Use real screenshots, not mock-ups.

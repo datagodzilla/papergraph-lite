@@ -13,7 +13,7 @@ PubIntelligence is built on PaperGraph Lite, an open-source project (Apache Lice
 
 The answer went through four designs. When a small model wrote its own sentences, our tests held most answers back, mostly because a sentence used words its sources didn't contain. A looser check raised the answer rate to 10 of 10 and 7 of 10, but a pre-review found at least 6 unsupported claims it had let through, so the change was reverted on 10 December 2026.
 
-The current design asks the model only to pick sentence IDs, and the page quotes those sentences word for word after code checks each pick. Two test runs on 10 December 2026 each answered 10 of 10 test questions, and Max's review of them found one bug that is being fixed.
+The current design asks the model only to pick sentence IDs, and the page quotes those sentences word for word after code checks each pick. Two test runs on 10 December 2026 each answered 10 of 10 test questions, and the developer's review of them found one bug that is being fixed.
 
 **Bottom line: a higher answer rate is not evidence of honesty. Have the model pick quotes instead of writing prose, check every pick in code, and keep a person reviewing test answers before launch, because the looser check hid unsupported claims behind a better score.**
 
@@ -100,11 +100,11 @@ The label is there because no person approves each live answer. If no pick passe
 
 ### A person reviews before launch
 
-Because each live answer goes out unreviewed, Max reviews the test answers before the feature launches. A pre-review caught the looser check's unsupported claims, and Max's review found the bug in the current design.
+Because each live answer goes out unreviewed, the developer reviews the test answers before the feature launches. A pre-review caught the looser check's unsupported claims, and the developer's review found the bug in the current design.
 
 ## How Search Works
 
-Search is the part of PubIntelligence that is live today. Before release, Max rated the results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026.
+Search is the part of PubIntelligence that is live today. Before release, the developer rated the results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026.
 
 Here's what happens when Dana, an illustrative clinical data scientist planning a 30-day heart failure readmission model, types a question:
 
@@ -178,9 +178,9 @@ The pass mark (gate) was set before testing and has never been lowered. The answ
 
 - At least 7 of 10 questions answered on two separate runs
 - Every shown answer passes every check
-- Max finds 0 unsupported quotes
+- The developer finds 0 unsupported quotes
 
-The current design's two runs met the first condition. The bug from Max's review means the gate is not yet passed: the fix comes first, then two new runs and another review.
+The current design's two runs met the first condition. The bug from the developer's review means the gate is not yet passed: the fix comes first, then two new runs and another review.
 
 ## Why Quoting Works, and What It Gives Up
 
@@ -207,7 +207,7 @@ Three problems are open, and each one is stated with its measured result:
 | Problem | Measured result | Status |
 | -- | -- | -- |
 | Automatic number reader (accuracy figures, odds and hazard ratios, sample sizes) | On a fresh, hand-labelled test set locked before scoring: right value 70 of 78 times it reported one (precision 0.897); found 70 of 116 values present (recall 0.603). Targets: 0.95 and 0.70 | Gate closed as not passed on 8 December 2026. Numbers are off on the public site, targets unchanged, moved to the last milestone with a new approach |
-| Quote splitting bug | In Max's review of the 10 December 2026 runs, one quoted "sentence" held four sentences, because reference numbers after a full stop hid the breaks | Being fixed; two new runs and Max's review follow |
+| Quote splitting bug | In the developer's review of the 10 December 2026 runs, one quoted "sentence" held four sentences, because reference numbers after a full stop hid the breaks | Being fixed; two new runs and the developer's review follow |
 | The answer is not live | Two runs on 10 December 2026 answered 10 of 10 each | In testing, not on the public site |
 
 Release safety was also tested the hard way. A routine update on 9 to 10 December 2026 briefly published the unfinished answer feature.
@@ -240,7 +240,7 @@ Every item below is planned, not built or live:
 | Links from subject headings to standard medical concepts | Planned |
 | A team progress page | Planned |
 
-The short AI answer is not on this list because it is in testing. It goes live only after the splitting fix, two new runs and Max's review pass the gate.
+The short AI answer is not on this list because it is in testing. It goes live only after the splitting fix, two new runs and the developer's review pass the gate.
 
 ## Sources and Links
 
