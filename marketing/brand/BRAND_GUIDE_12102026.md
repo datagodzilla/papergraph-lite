@@ -1,9 +1,11 @@
-# PaperGraph Lite: Brand Guide
+# PubIntelligence: Brand Guide
 *Created: 2026-12-10 21:09 EST*
 
 Status: draft for Max's review · Source: the brand starters in [the marketing spec](../MARKETING_SPEC_12102026.md)
 
-This guide keeps every PaperGraph Lite asset sounding and looking the same. It also keeps every claim inside what has been measured or is live on the public site. **When this guide and the marketing spec disagree, the spec wins.**
+This guide keeps every PubIntelligence asset sounding and looking the same. It also keeps every claim inside what has been measured or is live on the public site. **When this guide and the marketing spec disagree, the spec wins.**
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 > **Intended use:** a research tool, not for patient care. Don't enter patient information.
 
@@ -27,16 +29,18 @@ This guide keeps every PaperGraph Lite asset sounding and looking the same. It a
 
 ## Name and Selling Brand
 
-The product name and the brand that sells it are separate decisions:
+The brand that sells the product and the open-source project it's built on have separate names:
 
 | Item | Rule |
 | -- | -- |
-| Product name | **PaperGraph Lite**: two words, capital P, G and L |
-| Trademark and domain | Not checked yet. Check both before any commercial use of the name |
-| Selling brand | `[PLACEHOLDER]` |
+| Selling brand | **PubIntelligence**: one word, capital P and I. Max chose it on 2026-12-11 |
+| Open-source project | **PaperGraph Lite**: two words, capital P, G and L. Use it only for the open-source project, its code and repository, and the live demo's on-screen heading |
+| Trademark and domain | Not checked yet for PubIntelligence. Check both before any public launch or commercial use of the name |
 | Data sources | Name PubMed and NIH iCite only as data sources. Never imply that the US National Library of Medicine (NLM), NIH or PubMed endorses the product |
 
-Until the trademark check is done, use the name on the free demo and on drafts only.
+Until the trademark and domain check is done, use PubIntelligence on drafts only, never in a public launch.
+
+> **Warning:** "Pub" evokes PubMed, a trademark of the U.S. National Library of Medicine. Never write PubIntelligence in a way that implies NLM, NIH or PubMed endorsement or affiliation. The data-sources rule above still applies, word for word.
 
 ## Pitch and Taglines
 
@@ -168,7 +172,7 @@ Keep body text at 18 px on screen, with lines of about 70 characters.
 
 `[PLACEHOLDER: logo not designed yet]`
 
-Until a logo exists, set "PaperGraph Lite" in Poppins as plain text. Never use the NLM, NIH or PubMed marks, or any other organisation's logo, on a PaperGraph Lite asset.
+Until a logo exists, set "PubIntelligence" in Poppins as plain text. Never use the NLM, NIH or PubMed marks, or any other organisation's logo, on a PubIntelligence asset.
 
 ## Imagery
 

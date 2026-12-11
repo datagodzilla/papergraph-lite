@@ -1,15 +1,17 @@
-# PaperGraph Lite for Hospital and Vendor Teams Buying Clinical AI
+# PubIntelligence for Hospital and Vendor Teams Buying Clinical AI
 *Created: 2026-12-10 21:09 EST*
 
 **An evidence-search tool that shows its work, keeps your questions private, and holds AI output to checks before anyone sees it.**
 
-You worry that AI tools invent facts or leak data. PaperGraph Lite is a small, open example of the opposite design, and you can inspect every part of it.
+You worry that AI tools invent facts or leak data. PubIntelligence is a small, open example of the opposite design, and you can inspect every part of it.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 <!-- toc -->
 ## Contents
 
 - [Your Problem](#your-problem)
-- [What PaperGraph Lite Does for You](#what-papergraph-lite-does-for-you)
+- [What PubIntelligence Does for You](#what-pubintelligence-does-for-you)
 - [Try It in Five Minutes](#try-it-in-five-minutes)
 - [Coming Next](#coming-next)
 - [Next Step](#next-step)
@@ -22,7 +24,7 @@ You worry that AI tools invent facts or leak data. PaperGraph Lite is a small, o
 - You can't always tell what data leaves the browser, or where it goes.
 - Vendors rarely show the tests their features failed.
 
-## What PaperGraph Lite Does for You
+## What PubIntelligence Does for You
 
 - **It shows its work.** Fixed rules, not AI, build the PubMed search, and the exact search is shown on screen for anyone to edit and run again.
 - **It's private by design.** There's no account, no analytics and no stored searches. Search terms go to PubMed and paper IDs go to PubMed and NIH iCite; each service sees the visitor's IP address. Article text stays in the browser's memory until the page closes.

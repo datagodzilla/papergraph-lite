@@ -1,9 +1,11 @@
-# PaperGraph Lite Demo Pamphlets
+# PubIntelligence Demo Pamphlets
 *Created: 2026-12-10 21:09 EST*
 
 **One one-page demo pamphlet per customer type, each built around a five-minute walk through the live demo.**
 
 Every pamphlet uses only checked facts and features that are live on the public site. Coming features are labelled "in testing" or "planned" wherever they appear.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 <!-- toc -->
 ## Contents
@@ -34,7 +36,7 @@ Each pamphlet pairs with one chapter of the [user manual](../../00_DOCUMENTS/USE
 Work through these steps before a pamphlet leaves your hands:
 
 1. **Pick the pamphlet that matches the person**, not the one you like best. Each one names a single problem and a single next step.
-2. Fill every `[PLACEHOLDER: contact]` and settle the selling brand. Don't send a pamphlet with a placeholder in it.
+2. Fill every `[PLACEHOLDER: contact]`. The selling brand is settled: PubIntelligence, decided on 2026-12-11. Don't send a pamphlet with a placeholder in it.
 3. Check every number against the latest test records, and keep the test set and date beside it. If a status has changed, update the "in testing" or "planned" label first.
 4. Run every demo question on the live site, <https://datagodzilla.github.io/papergraph-lite/>, on the day of the demo, and keep a backup question. PubMed results change, so never promise what a question returns.
 5. Use real screenshots of the live site, not mock-ups, if you add images.

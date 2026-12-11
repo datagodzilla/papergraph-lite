@@ -1,10 +1,12 @@
-# PaperGraph Lite: Marketing Spec
+# PubIntelligence: Marketing Spec
 *Created: 2026-12-10 21:01 EST*
 
 Owner: Max (datagodzilla) · Version: 0.1, draft
 Rule: no claim here may go beyond a measured result or a feature that is live on the public site.
 
-**Bottom line:** PaperGraph Lite is a free, no-sign-up website that turns a plain-English research question into a ranked list of PubMed papers with the key sentences highlighted. Today we can sell its search, its transparency and its privacy. The AI answer and the number extraction are not live yet, so every asset must label them as coming.
+**Bottom line:** PubIntelligence is a free, no-sign-up website that turns a plain-English research question into a ranked list of PubMed papers with the key sentences highlighted. Today we can sell its search, its transparency and its privacy. The AI answer and the number extraction are not live yet, so every asset must label them as coming.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 > **Intended use:** a research tool, not for patient care. Don't enter patient information. This line goes on every asset.
 
@@ -33,7 +35,7 @@ Rule: no claim here may go beyond a measured result or a feature that is live on
 
 ## Positioning
 
-For researchers who need to know what the published literature says before they plan a study or write a paper, PaperGraph Lite turns a plain-English question into a ranked, filterable list of PubMed papers with the most relevant sentences highlighted. Unlike a plain PubMed search, it shows the exact search it ran and lets you edit it, needs no account, and sends only the search words to PubMed.
+For researchers who need to know what the published literature says before they plan a study or write a paper, PubIntelligence turns a plain-English question into a ranked, filterable list of PubMed papers with the most relevant sentences highlighted. Unlike a plain PubMed search, it shows the exact search it ran and lets you edit it, needs no account, and sends only the search words to PubMed.
 
 **One-line pitch:** Ask a research question in plain English; see the papers, the evidence sentences and the exact search behind them.
 
@@ -140,7 +142,7 @@ Four more rules govern the wording:
 - Name the test set and date with every number.
 - Label planned and in-testing features in the same sentence that mentions them.
 - PubMed and NIH iCite supply the data. Don't imply that the US National Library of Medicine or NIH endorses the product.
-- Use `[PLACEHOLDER]` for missing contact details, prices and the selling brand.
+- Use `[PLACEHOLDER]` for missing contact details and prices. The selling brand is PubIntelligence, decided on 2026-12-11.
 
 ## Offer Ideas (For Max to Decide)
 
@@ -155,8 +157,8 @@ These are options, not decisions, and each needs scope and a price before it app
 
 ## Brand Starters
 
-- **Name:** PaperGraph Lite. Check the trademark and domain before any commercial use.
-- **Selling brand:** `[PLACEHOLDER]`
+- **Name:** PubIntelligence. Check the trademark and domain before any commercial use.
+- **Selling brand:** PubIntelligence, decided by Max on 2026-12-11
 - **Voice:** plain, careful and specific. It shows its work and says what it can't do.
 - **Tagline options:** "Research questions in, evidence sentences out." · "See the papers, the sentences and the search." · "Literature search that shows its work."
 - **Visual cues:** highlighted sentences, the visible search line and the "Retracted" badge are the product's signature moments. Use real screenshots, not mock-ups.
@@ -188,8 +190,8 @@ Each channel asks for exactly one action:
 
 Check each item before launch:
 
-- [ ] Placeholders filled (selling brand, contact, prices)
-- [ ] Trademark and domain checked for "PaperGraph Lite"
+- [ ] Placeholders filled (contact, prices). The selling brand was decided on 2026-12-11: PubIntelligence
+- [ ] Trademark and domain checked for "PubIntelligence"
 - [ ] Every number matches the latest test records, with set and date named
 - [ ] Planned and in-testing features labelled on every asset
 - [ ] Intended-use line on every asset

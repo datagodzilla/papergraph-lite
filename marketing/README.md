@@ -1,7 +1,9 @@
-# PaperGraph Lite Marketing
+# PubIntelligence Marketing
 *Created: 2026-12-10 21:09 EST*
 
-This folder holds the marketing set for PaperGraph Lite, a free, no-sign-up website. You type a research question in plain English, and it shows PubMed papers with the key sentences highlighted and the exact search behind them.
+This folder holds the marketing set for PubIntelligence, a free, no-sign-up website. You type a research question in plain English, and it shows PubMed papers with the key sentences highlighted and the exact search behind them.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 > **Key idea:** nothing in this folder may promise more than a measured result or a feature that is live on the public site. Planned and in-testing features are labelled wherever they appear.
 
@@ -53,7 +55,7 @@ The marketing spec sets the rules. These five come up most often:
 2. **Label features that aren't live** in the same sentence: "in testing, not on the public site" or "planned".
 3. **Add no customers, testimonials, user counts or time saved.** None exist.
 4. **Name PubMed and NIH iCite only as data sources.** Never imply that the US National Library of Medicine or NIH endorses the product.
-5. **Write `[PLACEHOLDER]`** for the selling brand, contact details and prices until Max decides them.
+5. **Write `[PLACEHOLDER]`** for contact details and prices until Max decides them. The selling brand is PubIntelligence, decided on 2026-12-11.
 
 Examples follow Dana, an illustrative clinical data scientist who uses they/them.
 

@@ -1,15 +1,17 @@
-# PaperGraph Lite for Clinical Data Scientists and Study Designers
+# PubIntelligence for Clinical Data Scientists and Study Designers
 *Created: 2026-12-10 21:09 EST*
 
 **Get from a study question to the relevant papers and their key sentences, and see exactly how they were found.**
 
 Meet Dana, an illustrative clinical data scientist. They're planning a 30-day heart failure readmission model with a partner hospital's analytics team, and they need the background literature before they write the study plan.
 
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
+
 <!-- toc -->
 ## Contents
 
 - [Your Problem](#your-problem)
-- [What PaperGraph Lite Does for You](#what-papergraph-lite-does-for-you)
+- [What PubIntelligence Does for You](#what-pubintelligence-does-for-you)
 - [Try It in Five Minutes](#try-it-in-five-minutes)
 - [Coming Next](#coming-next)
 - [Next Step](#next-step)
@@ -22,7 +24,7 @@ Meet Dana, an illustrative clinical data scientist. They're planning a 30-day he
 - Search tools hide the query they ran, so you can't check what was missed or repeat it later.
 - A long result list mixes study types, and sorting them takes another pass.
 
-## What PaperGraph Lite Does for You
+## What PubIntelligence Does for You
 
 - **You ask in plain English.** Fixed rules, not AI, turn your question into key words (at most 6 terms on the first try) and search PubMed for up to 100 papers, most relevant first.
 - You see the exact search sent to PubMed, and you can edit it and run it again.

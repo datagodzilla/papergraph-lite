@@ -1,15 +1,17 @@
-# PaperGraph Lite for Librarians, Educators and Students
+# PubIntelligence for Librarians, Educators and Students
 *Created: 2026-12-10 21:09 EST*
 
 **Show how a literature search is built, and how changing one word changes the results.**
 
-Search strategies are hard to teach when the tool hides the search. PaperGraph Lite turns a plain-English question into a PubMed search and puts that search on screen, where your class can read it, change it and run it again.
+Search strategies are hard to teach when the tool hides the search. PubIntelligence turns a plain-English question into a PubMed search and puts that search on screen, where your class can read it, change it and run it again.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 <!-- toc -->
 ## Contents
 
 - [Your Problem](#your-problem)
-- [What PaperGraph Lite Does for You](#what-papergraph-lite-does-for-you)
+- [What PubIntelligence Does for You](#what-pubintelligence-does-for-you)
 - [Try It in Five Minutes](#try-it-in-five-minutes)
 - [Coming Next](#coming-next)
 - [Next Step](#next-step)
@@ -22,7 +24,7 @@ Search strategies are hard to teach when the tool hides the search. PaperGraph L
 - Most tools hide the query they actually ran, so students can't see why a paper was found or missed.
 - Class time runs out on accounts, installs and logins.
 
-## What PaperGraph Lite Does for You
+## What PubIntelligence Does for You
 
 - **The search is visible and editable.** The exact search sent to PubMed is shown, and anyone can edit it and run it again.
 - Fixed rules, not AI, build the search: at most 6 terms on the first try. If too few papers come back, words are dropped in a fixed order, up to 3 tries.

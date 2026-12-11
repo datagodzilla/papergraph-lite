@@ -1,15 +1,17 @@
-# PaperGraph Lite for Health-Economics, Outcomes and Medical-Affairs Analysts
+# PubIntelligence for Health-Economics, Outcomes and Medical-Affairs Analysts
 *Created: 2026-12-10 21:09 EST*
 
 **Screen the published evidence on a treatment or outcome quickly: filter by study type and year, see citation counts, and spot retracted papers.**
 
-You often have to decide which papers deserve a full read before a deadline. PaperGraph Lite gives you a ranked, filterable list of PubMed papers to screen first. It's for research use only.
+You often have to decide which papers deserve a full read before a deadline. PubIntelligence gives you a ranked, filterable list of PubMed papers to screen first. It's for research use only.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 <!-- toc -->
 ## Contents
 
 - [Your Problem](#your-problem)
-- [What PaperGraph Lite Does for You](#what-papergraph-lite-does-for-you)
+- [What PubIntelligence Does for You](#what-pubintelligence-does-for-you)
 - [Try It in Five Minutes](#try-it-in-five-minutes)
 - [Coming Next](#coming-next)
 - [Next Step](#next-step)
@@ -22,7 +24,7 @@ You often have to decide which papers deserve a full read before a deadline. Pap
 - You need to know what kind of study each paper is before you trust its result.
 - A withdrawn paper can slip into a summary unnoticed.
 
-## What PaperGraph Lite Does for You
+## What PubIntelligence Does for You
 
 - **You narrow a long list fast.** A comparison table shows year, study type and citation counts, with filters for study type and year.
 - Each card shows a study-type label and says where it came from (PubMed's article types or subject headings), or "Not labelled".

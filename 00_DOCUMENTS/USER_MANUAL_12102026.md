@@ -1,9 +1,9 @@
-# PaperGraph Lite User Manual
+# PubIntelligence User Manual
 *Created: 2026-12-10 21:13 EST*
 
 Version 0.1 · Audience: people searching the medical literature, and the presenters who demo the tool
 
-This manual walks you through PaperGraph Lite one task at a time, using real searches and dated PubMed counts. Each customer chapter pairs with a one-page demo pamphlet, so a presenter can hand over the pamphlet and point here for the details.
+This manual walks you through PubIntelligence one task at a time, using real searches and dated PubMed counts. Each customer chapter pairs with a one-page demo pamphlet, so a presenter can hand over the pamphlet and point here for the details.
 
 <!-- toc -->
 ## Contents
@@ -42,7 +42,7 @@ This manual walks you through PaperGraph Lite one task at a time, using real sea
 
 ## What It Does
 
-PaperGraph Lite is a free website that turns your research question, typed in plain English, into a PubMed search and shows you up to 100 matching papers, most relevant first. Each paper card highlights the abstract sentences that best match your question, and **the exact search sent to PubMed stays on screen** for you to edit and run again.
+PubIntelligence is a free website that turns your research question, typed in plain English, into a PubMed search and shows you up to 100 matching papers, most relevant first. Each paper card highlights the abstract sentences that best match your question, and **the exact search sent to PubMed stays on screen** for you to edit and run again.
 
 PubMed is the US National Library of Medicine's free index of biomedical literature. The site needs no account and no install, and it keeps no stored searches and runs no analytics.
 
@@ -75,7 +75,7 @@ Screenshots were taken from the live site on 10 December 2026. PubMed adds paper
 
 Open the site and run your first search in a few minutes:
 
-1. Open the live demo at <https://datagodzilla.github.io/papergraph-lite/>. There's no account and nothing to install.
+1. Open the live demo at <https://datagodzilla.github.io/papergraph-lite/>. There's no account and nothing to install. PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite", as in every screenshot in this manual.
 2. Type a research question in plain English, then run the search. Never type patient information.
 
    Here's the start page with a question typed in, ready to search:
@@ -155,7 +155,7 @@ Here's the page after the fallback, with the second try in the search line:
 
 ## Use Case 1: Clinical Data Scientists
 
-Pairs with: [PaperGraph Lite for Clinical Data Scientists and Study Designers](../marketing/pamphlets/DEMO_CLINICAL_DATA_SCIENTISTS_12102026.md)
+Pairs with: [PubIntelligence for Clinical Data Scientists and Study Designers](../marketing/pamphlets/DEMO_CLINICAL_DATA_SCIENTISTS_12102026.md)
 
 This chapter is for clinical data scientists and study designers who need the background literature before they write a study plan. Mode: interactive, in the browser.
 
@@ -244,7 +244,7 @@ Run it, read the search line again to confirm what was sent, and compare the two
 
 ## Use Case 2: Medical Writers
 
-Pairs with: [PaperGraph Lite for Medical, Grant and Scientific Writers](../marketing/pamphlets/DEMO_MEDICAL_WRITERS_12102026.md)
+Pairs with: [PubIntelligence for Medical, Grant and Scientific Writers](../marketing/pamphlets/DEMO_MEDICAL_WRITERS_12102026.md)
 
 This chapter is for medical, grant and scientific writers who need a citable sentence and the exact paper behind it. Mode: interactive, in the browser.
 
@@ -328,7 +328,7 @@ Run it, read the search line again to confirm what was sent, and compare the two
 
 ## Use Case 3: Outcomes Analysts
 
-Pairs with: [PaperGraph Lite for Health-Economics, Outcomes and Medical-Affairs Analysts](../marketing/pamphlets/DEMO_OUTCOMES_ANALYSTS_12102026.md)
+Pairs with: [PubIntelligence for Health-Economics, Outcomes and Medical-Affairs Analysts](../marketing/pamphlets/DEMO_OUTCOMES_ANALYSTS_12102026.md)
 
 This chapter is for health-economics, outcomes and medical-affairs analysts who need to decide which papers deserve a full read. Mode: interactive, in the browser, for research use only.
 
@@ -420,7 +420,7 @@ Run it, read the search line again to confirm what was sent, and compare the two
 
 ## Use Case 4: Librarians and Educators
 
-Pairs with: [PaperGraph Lite for Librarians, Educators and Students](../marketing/pamphlets/DEMO_LIBRARIANS_EDUCATORS_12102026.md)
+Pairs with: [PubIntelligence for Librarians, Educators and Students](../marketing/pamphlets/DEMO_LIBRARIANS_EDUCATORS_12102026.md)
 
 This chapter is for librarians, educators and students who need to see how a literature search is built and how changing one word changes the results. Mode: interactive, in the browser.
 
@@ -499,7 +499,7 @@ Compare the two lists and talk through the difference. This manual gives no coun
 
 ## Use Case 5: Clinical AI Buyers
 
-Pairs with: [PaperGraph Lite for Hospital and Vendor Teams Buying Clinical AI](../marketing/pamphlets/DEMO_CLINICAL_AI_BUYERS_12102026.md)
+Pairs with: [PubIntelligence for Hospital and Vendor Teams Buying Clinical AI](../marketing/pamphlets/DEMO_CLINICAL_AI_BUYERS_12102026.md)
 
 This chapter is for hospital and vendor teams buying clinical AI who need to see how an evidence tool shows its work and handles data. Mode: interactive, in the browser.
 

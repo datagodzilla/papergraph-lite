@@ -1,15 +1,17 @@
-# PaperGraph Lite for Medical, Grant and Scientific Writers
+# PubIntelligence for Medical, Grant and Scientific Writers
 *Created: 2026-12-10 21:09 EST*
 
 **Find the sentence that backs your claim, and the paper it came from, without reading every abstract in full.**
 
-You often need one sentence to support one claim in a grant, a manuscript or a review. PaperGraph Lite puts the sentences that match your question in front of you, on the card of the paper they came from.
+You often need one sentence to support one claim in a grant, a manuscript or a review. PubIntelligence puts the sentences that match your question in front of you, on the card of the paper they came from.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 <!-- toc -->
 ## Contents
 
 - [Your Problem](#your-problem)
-- [What PaperGraph Lite Does for You](#what-papergraph-lite-does-for-you)
+- [What PubIntelligence Does for You](#what-pubintelligence-does-for-you)
 - [Try It in Five Minutes](#try-it-in-five-minutes)
 - [Coming Next](#coming-next)
 - [Next Step](#next-step)
@@ -22,7 +24,7 @@ You often need one sentence to support one claim in a grant, a manuscript or a r
 - Finding them means reading whole abstracts, one after another.
 - Citing a paper that has since been retracted is an easy mistake to make and a hard one to undo.
 
-## What PaperGraph Lite Does for You
+## What PubIntelligence Does for You
 
 - **You read the evidence sentences first.** Each paper card highlights the abstract sentences that best match your question, under the paper's title, so you know what to cite.
 - A paper is marked "Retracted" when PubMed's record says so.

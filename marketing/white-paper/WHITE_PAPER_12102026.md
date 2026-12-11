@@ -1,13 +1,15 @@
 # Quotes, Not Paraphrase: Keeping a Small In-Browser AI Honest About the Medical Literature
 *Created: 2026-12-10 21:10 EST*
 
-If you buy or build clinical AI, your first question about any literature tool is whether you can trust what it says a paper found. This paper walks through how PaperGraph Lite answers that question, including the test runs where it got the answer wrong. Every number comes with the test that produced it and the date.
+If you buy or build clinical AI, your first question about any literature tool is whether you can trust what it says a paper found. This paper walks through how PubIntelligence answers that question, including the test runs where it got the answer wrong. Every number comes with the test that produced it and the date.
 
 > **Intended use:** a research tool, not for patient care. Don't enter patient information.
 
 ## Executive Summary
 
-PaperGraph Lite is a free website that turns a plain-English research question into a ranked list of PubMed papers, with the most relevant sentences highlighted. Its search is live on the public site. Its short AI answer is in testing and not on the public site.
+PubIntelligence is a free website that turns a plain-English research question into a ranked list of PubMed papers, with the most relevant sentences highlighted. Its search is live on the public site. Its short AI answer is in testing and not on the public site.
+
+PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 The answer went through four designs. When a small model wrote its own sentences, our tests held most answers back, mostly because a sentence used words its sources didn't contain. A looser check raised the answer rate to 10 of 10 and 7 of 10, but a pre-review found at least 6 unsupported claims it had let through, so the change was reverted on 10 December 2026.
 
@@ -53,7 +55,7 @@ A literature tool for clinical work therefore has two jobs. It has to find the r
 
 ## Design Principles
 
-Six principles shape PaperGraph Lite. Each one answers the question "how would you know if this went wrong?"
+Six principles shape PubIntelligence. Each one answers the question "how would you know if this went wrong?"
 
 ### Rules before models
 
@@ -102,7 +104,7 @@ Because each live answer goes out unreviewed, Max reviews the test answers befor
 
 ## How Search Works
 
-Search is the part of PaperGraph Lite that is live today. Before release, Max rated the results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026.
+Search is the part of PubIntelligence that is live today. Before release, Max rated the results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026.
 
 Here's what happens when Dana, an illustrative clinical data scientist planning a 30-day heart failure readmission model, types a question:
 
@@ -254,6 +256,6 @@ Here are the product, its code and the services it relies on:
 
 The code is open source under the Apache License 2.0. Data from PubMed and NIH iCite is not part of the code and not covered by its licence, and neither the National Library of Medicine nor NIH endorses this product.
 
-Contact: `[PLACEHOLDER: contact]` · Selling brand: `[PLACEHOLDER: selling brand]`
+Contact: `[PLACEHOLDER: contact]` · Selling brand: PubIntelligence
 
 Research tool, not for patient care. Don't enter patient information.
