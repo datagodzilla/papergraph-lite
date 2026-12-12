@@ -236,3 +236,18 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## DECISION-OMOP-FILE-20261212: the MeSH-to-OMOP file stays local (option A)
 
 **Decided by Max, 2026-12-12 about 13:43 EST (T-031):** "A: keep it local", with "No answer / not posted" for the written OK from OHDSI or SNOMED International. Option A of the [OMOP file licence brief](../docs/briefs/OMOP_FILE_LICENCE_BRIEF_12012026.md). The file is built only to the gitignored `data/local/` and never published, and the site gets no OMOP feature, so M3 Task 8 is skipped. Written up as [SPEC-026](../docs/specs/SPEC-026-omop-file-stays-local.md). A written OK would reopen this with a new decision spec (option B or the full file).
+
+## RESULT-T032-OMOP-COUNTS-20261212: the live build re-checks the brief (SPEC-026 D3)
+
+**Result, 2026-12-12 15:41 EST:** Max ran `make omop-file` (commit fe0f551) as `omop_agent_ro` and saved the output to the gitignored `data/local/omop_counts.txt`; the `live_db` test passed (1 passed). Versions: MeSH "2026 Release", vocabulary "v5.0 29-AUG-26", the same release the [OMOP file licence brief](../docs/briefs/OMOP_FILE_LICENCE_BRIEF_12012026.md) counted. The file passes `validate_file` and holds no names.
+
+| Measure | Live build (descriptors only) | Brief (Athena download, all MeSH) |
+| -- | -- | -- |
+| Descriptor codes (D + digits) | 31,110 | 31,130 (D…) |
+| Codes with a valid "Maps to" | 8,072 | 14,310, supplementary concepts included |
+| Distinct target IDs | 7,978 | not counted (14,324 rows) |
+| SNOMED | 5,787 IDs (72.5%) | 8,696 rows (~61%) |
+| RxNorm | 2,186 IDs (27.4%) | 5,619 rows (~39%) |
+| OMOP Genomic, HCPCS, RxNorm Extension | 3, 1, 1 | 4, 1, 1 rows |
+
+**Reading:** the descriptor count agrees to 20 codes (0.06%); the brief counted every `D…` code, the builder only valid concepts with `D` and digits, which likely explains the gap. The mapped counts differ by design: SPEC-025 D10 keeps descriptors only, while the brief's 14,310 includes supplementary concepts. The builder counts distinct IDs and the brief counted rows, so the vocabulary shares compare only roughly; without the supplementary concepts the file leans further towards SNOMED. Nothing here changes SPEC-026: the file stays local, and SNOMED IDs are most of it.

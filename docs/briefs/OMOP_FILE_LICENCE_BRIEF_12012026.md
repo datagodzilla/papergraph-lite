@@ -142,6 +142,8 @@ Once posted, the thread link becomes the evidence for the M3 decision spec.
 
 **Addendum, 2026-12-12 (T-031 decided):** Max chose option A, keep the file local, on 2026-12-12 (DECISION-OMOP-FILE-20261212, [SPEC-026](../specs/SPEC-026-omop-file-stays-local.md)). The forum question was never posted, so no written answer exists. The live-database counts come from the M3 Task 7 builder when Max runs it. The rows with missing targets drop out under SPEC-026 D5. The OMOP Genomic, HCPCS and UMLS items stay open and matter only if option B is chosen later.
 
+**Addendum, 2026-12-12 (live counts):** the M3 Task 7 builder ran against the local database on 2026-12-12 (same release). It found 31,110 descriptor codes (the download count above: 31,130) and kept 8,072 descriptors with a valid "Maps to", mapping to 7,978 distinct concept IDs: SNOMED 5,787, RxNorm 2,186, OMOP Genomic 3, HCPCS 1, RxNorm Extension 1. The table above counts all MeSH concepts and rows, so the figures differ by design. Details: RESULT-T032-OMOP-COUNTS-20261212 in `00_PROJECT_TRACKER/decisions.md`.
+
 ## Sources
 
 These are the sources behind the evidence above:
