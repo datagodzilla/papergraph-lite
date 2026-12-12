@@ -408,9 +408,10 @@ tasks:
   title: LangSmith answer evals (R24, AC14)
   owner: Claude
   points: 2
-  status: in_progress
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-09'
+  actual_finish: '2026-12-11'
   depends_on:
   - T-022
   evidence:
@@ -420,20 +421,30 @@ tasks:
     ref: 440618a
   - kind: git
     ref: 0455109
-  next_action: Live answer eval built (0290582), with the ISSUE-019 fix (440618a) and missing-word capture (0455109,
-    SPEC-017 D3); 8 live runs so far, best 4 of 10. LangSmith uploads approved (DECISION-LANGSMITH-UPLOADS-20261209).
-    Waits for the M2 gate runs
+  - kind: git
+    ref: cd075ab
+  next_action: 'Done 2026-12-11 on Max''s M2 sign-off (SIGNOFF-M2-20261211): gate runs 10 and 9 of 10, review 0
+    of 35 unsupported (cd075ab).'
 - id: M2.G
   phase: M2
   title: 'M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass'
   owner: Max (datagodzilla)
   points: 1
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-11'
+  actual_finish: '2026-12-11'
   depends_on:
   - T-020
   - T-023
   gate: M2 exit gate
+  evidence:
+  - kind: git
+    ref: cd075ab
+  - kind: git
+    ref: c58586d
+  next_action: 'Signed off by Max 2026-12-11 (SIGNOFF-M2-20261211): answers 10 and 9 of 10, review 0 of 35 unsupported,
+    AC11 to AC14 pass. Public answer stays off (SPEC-019 D1) until its own decision.'
 - id: T-030
   phase: M3
   title: MedCPT experiment (R10, AC15)
@@ -737,3 +748,9 @@ history:
 - date: '2026-12-09'
   task: T-022
   change: updated
+- date: '2026-12-11'
+  task: T-023
+  change: evidence +1; status in_progress → done
+- date: '2026-12-11'
+  task: M2.G
+  change: evidence +2; status todo → done

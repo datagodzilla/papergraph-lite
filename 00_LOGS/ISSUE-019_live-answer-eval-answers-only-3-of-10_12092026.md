@@ -2,16 +2,19 @@
 id: ISSUE-019
 title: The live answer eval answers only 3 of 10 questions
 created: 2026-12-09 14:51 EST
-status: open
+status: resolved
 milestone: M2
 area: eval
 workflow_step: verify
 task: T-023
 spec: SPEC-014
 command: cd web && ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts && npm run eval:answers
-resolved:
+resolved: 2026-12-11
 commit:
 pinned_by:
+  - web/tests/pubmed/query.test.ts (buildQueries: SPEC-024 phrases)
+  - web/tests/answer/select.test.ts (selectEvidence: SPEC-024 background)
+  - web/tests/answer/checks.test.ts (AC11)
 concepts:
   - lexical grounding check
   - small-model paraphrase
@@ -65,7 +68,11 @@ Answer these before you scroll:
 
 ## Explanation
 
-`<explanation>`
+The answer had two jobs the 3B model did badly together: write a claim in its own words and cite a sentence that holds every word the claim uses. The first fixes (constrained JSON, narrower asked words, better evidence selection, telling the retry which word was missing, dropping only the failed claims) each moved the count but never past 6 of 10 (rows 10 to 25). Grounding a claim in its whole paper (SPEC-022) passed the count but let claims borrow results from another part of the abstract (row 29), so it was reverted.
+
+SPEC-023 removed the rewording: the model only picks sentence IDs and the page quotes them word for word. That met the count, but Max's review found 24 of 38 quotes unsupported (row 33). Most were background sentences, or came from papers that weren't about the question's topic, because the query builder had dropped the topic (Q03 never searched "sepsis").
+
+SPEC-024 fixed the inputs in code, before the model picks: the query keeps the question's topic phrases, and background-labelled sentences can't be picked. With the search on topic and the evidence limited to results, the model's picks were supported.
 
 ## Approach
 
@@ -112,10 +119,11 @@ The checks, in the order they were run:
 | 37 | With SPEC-024, the live answer eval answers at least 7 of 10 (AC9, run 1 of 2) | Max rebuilt `out-answers-eval/` after the SPEC-024 commits, ran `ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts`, then `npm run eval:answers`. A first attempt ran only `eval:answers`, which re-summarises the newest existing answers file (a run from before A1), so it produced no new run; that summary was deleted | Run `answers-2026-12-12T01-18-17Z`: 10 of 10 answered, every answer cites its own results, 1 pick dropped by the checks (Q09), 23 distinct quotes. Review sheet built outside the repo with the app's own search and sentence splitter | In for run 1. Run 2 and Max's review (0 unsupported) still owed |
 | 38 | AC9 run 2 also answers at least 7 of 10 | Max ran the live eval again on the same build; `eval:answers` summarised `answers-2026-12-12T01-26-00Z` (8 minutes after run 1). A third raw run, `answers-2026-12-12T01-22-23Z`, exists on the same build with no summary | Run 2: 9 of 10 answered (Q10 `failed:search_failed`), every answer cites its own results, 2 quotes not seen in run 1. The extra 01-22 run: 10 of 10 answered, 10 quotes not seen in run 1. Part 2 review sheet built outside the repo | In: AC9's count holds in both gate runs (10 and 9 of 10; threshold 7). Max chose to include the extra run in the review and the record; its summary was written with the app's own `buildSummary` (no upload). Max's quote review still owed |
 | 39 | With SPEC-024, Max's review finds 0 unsupported quotes (SPEC-023 D9) | Max marked every distinct quote from the three runs on two review sheets outside the repo (23 + 12; the last two Q01 marks given in chat). Counts per question written to `eval/answer_review_spec024.json` (the SPEC-023 file is unchanged). Ran the AC11, AC12 and AC14 test files by name | 35 quotes reviewed, 0 unsupported (SPEC-023 gate review: 24 of 38). `tests/answer/checks.test.ts`, `tests/graph.test.ts`, `tests/evals/payload.test.ts`: 129 of 129 passed; full suite 1135 of 1135. AC13 (`e2e/answer.spec.ts`) not re-run: it needs fresh builds and a local server | In: the M2 answer thresholds are met on the reviewed runs. AC13 run and Max's sign-off still owed |
+| 40 | The answer screen still meets AC13 on the SPEC-024 code | Max rebuilt the test sites (`npm run build:e2e`; `out/`, `out-metrics-on/`, `out-fake-model/` dated 2026-12-11 20:50) and ran `npx playwright test e2e/answer.spec.ts` | Max reported a pass; `web/test-results/.last-run.json` reads `"status": "passed"`, `"failedTests": []` | In: AC11 to AC14 all pass. Every M2 threshold is met; the gate is Max's to sign |
 
 ## Root Cause
 
-`<root cause>`
+Two inputs, not the model alone. The query builder cut the question to its first few words, so the search often lost the question's topic and returned off-topic papers. Evidence selection then offered background and introduction sentences, which state context rather than findings. A 3B model asked to reword those sentences into grounded claims failed the grounding check; asked to pick among them (SPEC-023), it picked sentences that were true but didn't answer the question.
 
 ## Reasoning
 
@@ -123,24 +131,36 @@ The options considered:
 
 | Option | Trade-off for this project | Chosen |
 | -- | -- | -- |
-| `<option A>` | `<trade-off>` | `<yes or no, and why>` |
+| Keep tuning the prompt and the retry (SPEC-020, SPEC-021) | Cheap, but each change moved the count by one or two and never reached 7 | No: four runs, best 6 |
+| Ground claims in the whole paper (SPEC-022) | Passed the count, but let claims credit one result to another topic | No: reverted after review |
+| Extractive answers: the model picks, the page quotes (SPEC-023) | Removes reworded claims; quality then depends on what the model is offered | Yes, kept |
+| A larger model | Not runnable in the visitor's browser within the project's limits | No |
+| Code filters before the model picks: topic phrases in the query, no background sentences (SPEC-024) | Some searches find fewer papers (`MIN_RESULTS` = 1, A1); a filtered answer can come back "not enough evidence" | Yes: fixes the inputs in tested code, not in the model |
 
 ## Resolution
 
-`<what changed, and the task, decision or SPEC-NNN it led to>`
+SPEC-023 (extractive answers) and SPEC-024 (topic phrases in the query, D1 to D3 and D6; background sentences skipped, D4; `MIN_RESULTS` = 1, amendment A1), built test-first from `docs/superpowers/plans/SPEC024_BUILD_PLAN_12102026.md` and committed in `8f5b3cc` and `204398c`; the ISSUE-021 splitter fix in `b871c3a`. Gate evidence in `c58586d` (M1 search, 10 of 10) and `cd075ab` (answer runs and review). Max signed off M2 (SIGNOFF-M2-20261211). The public answer stays off until its own decision (SPEC-019 D1).
 
 ## Verification
 
-`<The command that proves the fix.>` Its output:
+Max's live runs (`ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts`, then `npm run eval:answers`) on the SPEC-024 build, read from the committed summaries on 2026-12-11:
 
 ```text
-<output excerpt>
+01-18-17Z 10 of 10 {'answered': 10}
+01-26-00Z 9 of 10 {'answered': 9, 'failed:search_failed': 1}
+01-22-23Z 10 of 10 {'answered': 10}
 ```
 
-`<The regression test that pins it>`
+Max's review (`eval/answer_review_spec024.json`): 35 quotes, 0 unsupported. AC11 to AC14 pass (129 of 129 in the named unit files; `e2e/answer.spec.ts` passed). The regression tests that pin the fix, run after it:
+
+```text
+npx vitest run tests/pubmed/query.test.ts tests/answer/select.test.ts -t "SPEC-024"
+ Test Files  2 passed (2)
+      Tests  13 passed | 32 skipped (45)
+```
 
 ## Takeaways
 
-- **Concepts:** `<concept, concept>`
-- **Recognise it faster:** `<the signal to look for next time>`
-- **Notes to review:** `<link to the section or note>`
+- **Concepts:** lexical grounding check, extractive answers, query construction, evidence selection, gate review by a person
+- **Recognise it faster:** when a small model's output keeps failing a check, look at what it was given before changing the model or the prompt: here the search had lost the topic and the evidence was background text. A count that passes while a review fails means the metric isn't measuring support.
+- **Notes to review:** Approach rows 15, 19, 29, 33 and 34; `docs/specs/SPEC-023-*.md`, `docs/specs/SPEC-024-the-search-keeps-the-questions-topic.md`

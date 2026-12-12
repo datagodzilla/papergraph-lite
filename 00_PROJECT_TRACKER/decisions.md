@@ -175,3 +175,14 @@ Review notes on the SPEC-023 build (2026-12-10):
 ## AMEND-SPEC-024-MIN-RESULTS-20261210: MIN_RESULTS becomes 1
 
 **Decided by Max, 2026-12-10 about 20:51 EST:** "Set MIN_RESULTS to 1". The final review of the SPEC-024 build found that `client.search` still stopped only at `MIN_RESULTS` = 10 and otherwise kept the query with the most results, so a topic-complete first query with 1 to 9 papers lost to a broader fallback. SPEC-024 D5 ("no minimum… as now") had been accepted on the wrong belief that no minimum existed. Amendment A1 in SPEC-024 changes the SPEC-001 §5 budget `MIN_RESULTS` from 10 to 1; the client tests that pinned the 10-paper stop change as spec-changed values.
+
+## SIGNOFF-M2-20261211: the M2 gate passes
+
+**Signed off by Max, 2026-12-11 about 20:52 EST:** "Sign off M2". The evidence, on the SPEC-024 code (`8f5b3cc`, `204398c`, with the ISSUE-021 fix `b871c3a`):
+
+- **Answers (SPEC-001 §6, at least 7 of 10 in two runs):** gate runs `answers-2026-12-12T01-18-17Z` (10 of 10) and `answers-2026-12-12T01-26-00Z` (9 of 10, Q10 `failed:search_failed`). A third run on the same build, `answers-2026-12-12T01-22-23Z` (10 of 10), was included in the review and the record at Max's choice. Summaries committed in `cd075ab`.
+- **Max's review (0 unsupported, SPEC-023 D9):** 35 distinct quotes from the three runs, 0 unsupported, in `eval/answer_review_spec024.json` (`cd075ab`). The SPEC-023 review (`eval/answer_review.json`, 24 of 38) is unchanged.
+- **AC11 to AC14:** `tests/answer/checks.test.ts`, `tests/graph.test.ts` and `tests/evals/payload.test.ts` 129 of 129; `e2e/answer.spec.ts` passed on builds dated 2026-12-11 20:50; full unit suite 1135 of 1135.
+- **M1 still holds after the search change (AC8):** 10 of 10 return results and 10 of 10 have a relevant paper in the top 5 (`c58586d`).
+
+ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER = false` (SPEC-019 D1). Max chose to turn the answer on as a separate step, with its own decision row, the switch changed test-first and SPEC-019 D5's guard updated.
