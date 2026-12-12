@@ -103,6 +103,18 @@ Still open after sign-off (the sign-off doesn't answer these):
 - T-017.
 - ~~The first public release: deployment (`PAGES_ENABLED`) stays off until Max decides.~~ Superseded 2026-12-06 by DECISION-RELEASE-1-20261206.
 
+### GATE-M2 signed off
+
+**2026-12-11 about 20:52 EST, by Max:** "Sign off M2" (fix-it round in the SPEC-024 session). The full evidence is in SIGNOFF-M2-20261211 below:
+- Answers: gate runs `answers-2026-12-12T01-18-17Z` (10 of 10) and `answers-2026-12-12T01-26-00Z` (9 of 10), against at least 7 of 10 in two runs; a third run on the same build, `01-22-23Z`, answered 10 of 10 and was included at Max's choice (`cd075ab`).
+- Max's review: 0 of 35 quotes unsupported (`eval/answer_review_spec024.json`).
+- AC11 to AC14 pass; M1's search re-check on the SPEC-024 code is 10 of 10 (`c58586d`).
+
+Still open after sign-off (the sign-off doesn't answer these):
+- The final M2 whole-branch review, then Max's done decisions on T-021 and T-022.
+- Turning the answer on for the public site (SPEC-019 D1), as its own step.
+- Pushing the SPEC-024 commits and CI on them.
+
 ## ACCEPT-SPEC-019-20261209: the answer stays off the public site until the M2 gate passes
 
 **Accepted by Max, 2026-12-09 about 23:00 EST:** "Accept, build it." [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md), from [ISSUE-020](../00_LOGS/ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md): CI run 48467822263 deployed the cited answer while the M2 gate was open. Max's earlier choice, relayed from the M0/M1 session: "Roll back, then add a switch". Max re-runs the search-only deploy and sets `PAGES_ENABLED` to `false`; deploys come back once SPEC-019 is built and committed. `SHOW_ANSWER = false` in `web/lib/config.ts`; it turns on only by a decision row naming both passing M2 gate runs and Max's review with 0 unsupported claims.

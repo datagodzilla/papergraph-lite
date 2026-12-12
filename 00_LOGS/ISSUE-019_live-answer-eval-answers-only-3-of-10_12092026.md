@@ -10,7 +10,7 @@ task: T-023
 spec: SPEC-014
 command: cd web && ANSWER_EVAL=1 npx playwright test -c playwright.answers-live.config.ts && npm run eval:answers
 resolved: 2026-12-11
-commit:
+commit: 7b3eb4e
 pinned_by:
   - web/tests/pubmed/query.test.ts (buildQueries: SPEC-024 phrases)
   - web/tests/answer/select.test.ts (selectEvidence: SPEC-024 background)
