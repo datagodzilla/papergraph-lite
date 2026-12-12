@@ -133,6 +133,7 @@ One row per issue, newest last, with the ID linking to its file:
 | [ISSUE-020](ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md) | 2026-12-09 | M2 | build | The cited answer went live on the public site before the M2 gate | resolved | | |
 | [ISSUE-021](ISSUE-021_one-quote-holds-four-sentences_12102026.md) | 2026-12-10 | M2 | retrieval | One quoted "sentence" holds four sentences of its abstract | resolved | The splitter needed whitespace right after the stop; abstracts with flattened reference numbers (`nerve.1 It`) never split | |
 | [ISSUE-022](ISSUE-022_medcpt-ranks-past-the-60-second-budget-and-still-shows-its-order_12122026.md) | 2026-12-12 | M3 | frontend | MedCPT ranks for two minutes, past its 60-second budget, and the page still shows its order | resolved | WASM scoring blocked the main thread between microtask-only awaits, so the timeout's timer never ran; fixed by scoring in a Web Worker (SPEC-025 A2) | |
+| [ISSUE-023](ISSUE-023_score-scripts-cant-run-or-reach-pubmed-in-the-claude-code-sandbox_12122026.md) | 2026-12-12 | M3 | env | The rank:sheet script can't start, then can't reach PubMed, inside the Claude Code sandbox | workaround | The sandbox blocks the tsx CLI's IPC pipe, and Node 22's fetch ignores its HTTPS proxy; run with node --import (proxy preload, tsx) | |
 
 > **Note**
 > The frontmatter fields in each issue map one-to-one onto GitHub issue labels and fields. If the project later gets a GitHub remote, the entries can be imported.

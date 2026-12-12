@@ -19,7 +19,9 @@
     "score:search": "tsx scripts/score-search.ts",
     "score:metrics": "tsx scripts/score-metrics.ts",
     "pick:test-pmids": "tsx scripts/pick-test-pmids.ts",
-    "eval:answers": "tsx scripts/eval-answers.ts"
+    "eval:answers": "tsx scripts/eval-answers.ts",
+    "rank:sheet": "tsx scripts/rank-sheet.ts",
+    "score:rank": "tsx scripts/score-rank.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
