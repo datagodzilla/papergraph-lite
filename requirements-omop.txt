@@ -1,0 +1,6 @@
+# Tools for the MeSH-to-OMOP builder (scripts/build_mesh_omop.py, SPEC-025 D10, SPEC-026).
+# Only needed on Max's Mac, where the local OMOP vocabulary lives; CI and the site don't use them.
+# Versions from Max's install on 2026-12-12 (pip freeze). Install with:
+#   .venv/bin/python -m pip install -r requirements-omop.txt
+psycopg[binary]==3.3.10
+click==8.5.1
