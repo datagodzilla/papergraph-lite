@@ -238,11 +238,11 @@ None of the items below is live:
 | Item | Status |
 | -- | -- |
 | Side-by-side reported numbers: accuracy figures, sample sizes, follow-up | Planned |
-| Better ranking with a second method (MedCPT, an experiment) | In testing |
-| Links from subject headings to standard medical concepts | Planned |
 | A team progress page | Planned |
 
 The short AI answer is not on this list because it has passed its test. It goes live only after a separate decision to turn it on.
+
+A second ranking method, MedCPT, is not on the list either: it was tested and won't be shipped. On 12 December 2026, with the developer's blind ratings of the papers for 10 test questions, it scored 0.90 against PubMed's 0.82 on a standard ranking measure (nDCG@10), above the agreed margin. But it took about 2 minutes to rank 50 papers in the browser, against a 15-second limit, so it stays off the public site.
 
 ## Sources and Links
 

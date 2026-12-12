@@ -102,13 +102,14 @@ When a sentence needs a fact this guide doesn't list, write `[PLACEHOLDER: <what
 
 ## Status Labels
 
-Every feature carries one of four labels, in words, in the same sentence that mentions it:
+Every feature carries one of five labels, in words, in the same sentence that mentions it:
 
 | Label | Meaning | Required wording |
 | -- | -- | -- |
 | **Live** | A visitor can use it on the public site today | "Live" or "on the public site" |
 | **Passed, not live** | Built and passed its pass mark, but switched off on the public site until a separate decision | "Passed its test on <date>, not on the public site", plus the test and date of any number quoted |
 | **In testing** | Built and being measured against a pass mark set before testing. Not on the public site | "In testing, not on the public site", plus the test and date of any number quoted |
+| **Tested, not shipped** | Built and tested against a pass mark set before testing, but it missed the mark, so it won't go on the public site. No retry is planned | "Tested on <date>, not shipped", plus the reason and the test and date of any number quoted |
 | **Planned** | Not built. No date promised | "Planned" |
 
 Here is where each feature stands on 12 December 2026:
@@ -120,8 +121,7 @@ Here is where each feature stands on 12 December 2026:
 | Privacy notice and the patient-information stop | Live |
 | A short answer made of quotes picked by a small AI model | Passed, not live (passed its test on 11 December 2026) |
 | Side-by-side reported numbers (accuracy figures, sample sizes, follow-up) | Planned |
-| Better ranking with a second method (MedCPT, an experiment) | In testing |
-| Links from subject headings to standard medical concepts | Planned |
+| Better ranking with a second method (MedCPT, an experiment) | Tested, not shipped (tested on 12 December 2026: ranked papers better, but too slow in the browser) |
 | A team progress page | Planned |
 
 Recheck this table against the latest test records before each asset goes out.
@@ -135,6 +135,7 @@ These pill styles are **proposed**, not agreed. They reuse colours from the pale
 | Live | Sage `#788C5D` | Ivory `#FAF9F5` |
 | Passed, not live | Kraft `#C4916E` | Ink `#141413` |
 | In testing | Kraft `#C4916E` | Ink `#141413` |
+| Tested, not shipped | Cloud grey `#B6B5AB` | Ink `#141413` |
 | Planned | Cloud grey `#B6B5AB` | Ink `#141413` |
 
 Always print the label's word inside the pill, so colour is never the only signal. Check each pair's contrast before print.
@@ -154,7 +155,7 @@ This palette is **proposed** and comes from the developer's house document style
 | Kraft | `#C4916E` | Emphasis, arrows, the "Passed, not live" and "In testing" labels |
 | Clay | `#B5694B` | The one key element on a page |
 | Sage | `#788C5D` | The "Live" label |
-| Cloud grey | `#B6B5AB` | The "Planned" label, inactive items |
+| Cloud grey | `#B6B5AB` | The "Planned" and "Tested, not shipped" labels, inactive items |
 
 Use clay for one element per page at most. Screenshots keep the live site's own colours and are never recoloured.
 
