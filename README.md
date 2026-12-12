@@ -7,17 +7,21 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 ## Status
 
 **PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and metrics off.
-M0 Foundation, M1 Live search and M2 Cited answer are signed off (Max, 2026-12-01, 2026-12-04 and 2026-12-11), and
+M0 Foundation, M1 Live search, M2 Cited answer and M3 Better ranking and concepts are signed off (Max, 2026-12-01,
+2026-12-04, 2026-12-11 and 2026-12-12), and
 Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved to M5 "Metrics
 (new approach)", so metrics stay off. M2 passed with an extractive answer (SPEC-023: the model picks sentences, the
 page quotes them) and code filters before the pick (SPEC-024: the query keeps the question's topic phrases, and
 background sentences are left out). The gate runs answered 10 and 9 of 10, Max found 0 of 35 quotes unsupported, and
 AC11 to AC14 pass (SIGNOFF-M2-20261211). The answer stays off the public site behind `SHOW_ANSWER` (SPEC-019) until
-its own decision.** The tracker is at 64.3% (36 of 56 points, 3 of 6 gates). SPEC-001 to SPEC-016 and SPEC-018 to
-SPEC-024 are accepted (SPEC-022 was reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
+its own decision. M3 tested MedCPT ranking: better order (nDCG@10 +0.080) but about 119 s for 50 papers against a
+15 s limit, so the switch isn't shipped (`SHOW_MEDCPT` stays off). The MeSH-to-OMOP file is built only to the
+gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212).** The tracker is
+at 87.5% (49 of 56 points, 4 of 6 gates). SPEC-001 to SPEC-016 and SPEC-018 to SPEC-026 are accepted (SPEC-022 was
+reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12112026.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12122026.md`.
 
 | Read | For |
 |---|---|
@@ -46,10 +50,13 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `docs/specs/SPEC-022-topic-words-grounded-in-the-cited-paper.md` | Topic words grounded in the cited paper (reverted the same day) |
 | `docs/specs/SPEC-023-extractive-answer-quotes-the-chosen-sentences.md` | The answer quotes the sentences the model picks |
 | `docs/specs/SPEC-024-the-search-keeps-the-questions-topic.md` | The search keeps the question's topic phrases; background sentences stay out of the evidence |
+| `docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md` | The M3 setup: the MedCPT experiment and the OMOP builder, with known limit K1 |
+| `docs/specs/SPEC-026-omop-file-stays-local.md` | The MeSH-to-OMOP file stays local and is never published |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
 | `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
 | `docs/superpowers/plans/SPEC024_BUILD_PLAN_12102026.md` | The SPEC-024 build plan |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12112026.md` | **Start here when you come back to the project:** the current status |
+| `docs/superpowers/plans/M3_BUILD_PLAN_12112026.md` | The M3 build plan (MedCPT experiment and OMOP builder) |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12122026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
