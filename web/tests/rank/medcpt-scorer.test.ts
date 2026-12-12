@@ -2,21 +2,26 @@
 // stands in for it here and nothing downloads.
 import { describe, expect, it } from "vitest";
 
+import { MEDCPT_DTYPE, MEDCPT_REVISION } from "@/lib/config";
 import { OriginNotAllowedError } from "@/lib/net";
-import { createMedcptScorer, type TransformersLike } from "@/lib/rank/medcpt-scorer";
+import { createMedcptScorer, MEDCPT_WARMUP, type TransformersLike } from "@/lib/rank/medcpt-scorer";
 
 const SITE = "https://datagodzilla.github.io";
 
 function fakeTransformers() {
   const calls: { kind: string; repo: string; opts: Record<string, unknown> }[] = [];
   const tokenized: { queries: string[]; pairs: string[]; opts: Record<string, unknown> }[] = [];
+  // The load's warm-up pair (SPEC-027 D3) is kept apart, so `tokenized` holds only the real scoring batches.
+  const warmups: { queries: string[]; pairs: string[] }[] = [];
   const tf = {
     env: { allowLocalModels: true, fetch: undefined as unknown, backends: { onnx: { wasm: {} as { wasmPaths?: string } } } },
     AutoTokenizer: {
       from_pretrained: async (repo: string, opts: Record<string, unknown>) => {
         calls.push({ kind: "tokenizer", repo, opts });
         return (queries: string[], o: { text_pair: string[] } & Record<string, unknown>) => {
-          tokenized.push({ queries, pairs: o.text_pair, opts: o });
+          const isWarmup = queries.length === 1 && queries[0] === MEDCPT_WARMUP.query;
+          if (isWarmup) warmups.push({ queries, pairs: o.text_pair });
+          else tokenized.push({ queries, pairs: o.text_pair, opts: o });
           return { n: queries.length };
         };
       },
@@ -24,23 +29,61 @@ function fakeTransformers() {
     AutoModelForSequenceClassification: {
       from_pretrained: async (repo: string, opts: Record<string, unknown>) => {
         calls.push({ kind: "model", repo, opts });
-        let base = 0;
+        // Starts at -1: the load's one warm-up pair (SPEC-027 D3) takes 0, so later scores count from 1.
+        let base = -1;
         return async (inputs: { n: number }) => ({ logits: { data: Float32Array.from({ length: inputs.n }, () => (base += 1)) } });
       },
     },
   };
-  return { tf: tf as unknown as TransformersLike, raw: tf, calls, tokenized };
+  return { tf: tf as unknown as TransformersLike, raw: tf, calls, tokenized, warmups };
 }
 
 describe("the MedCPT scorer inside the worker (SPEC-025 D1, D5, A2)", () => {
-  it("loads the pinned repository at the pinned commit, 8-bit", async () => {
+  it("loads the pinned repository at the pinned commit in MEDCPT_DTYPE on WebGPU (AC1)", async () => {
     const { tf, calls } = fakeTransformers();
     await createMedcptScorer(tf, SITE, fetch);
     expect(calls.map((c) => [c.kind, c.repo, c.opts.revision])).toEqual([
       ["tokenizer", "datagodzilla/MedCPT-Cross-Encoder-ONNX", "cfc791bc52e286d79a52d4656788fb792e29222b"],
       ["model", "datagodzilla/MedCPT-Cross-Encoder-ONNX", "cfc791bc52e286d79a52d4656788fb792e29222b"],
     ]);
-    expect(calls[1].opts.dtype).toBe("q8");
+    expect(calls[1].opts).toMatchObject({ revision: MEDCPT_REVISION, dtype: MEDCPT_DTYPE, device: "webgpu" });
+  });
+
+  it("runs one warm-up call on MEDCPT_WARMUP before it resolves, and reports progress 1 after it (D3)", async () => {
+    const { tf, raw, tokenized, warmups } = fakeTransformers();
+    const events: string[] = [];
+    const orig = raw.AutoModelForSequenceClassification.from_pretrained;
+    raw.AutoModelForSequenceClassification.from_pretrained = async (repo, opts) => {
+      (opts.progress_callback as (p: object) => void)({ status: "progress", progress: 100 });
+      const model = await orig(repo, opts);
+      return (async (inputs: { n: number }) => {
+        events.push("model-call");
+        return model(inputs);
+      }) as typeof model;
+    };
+    await createMedcptScorer(tf, SITE, fetch, (f) => events.push(`progress:${f}`));
+    expect(tokenized).toHaveLength(0);
+    expect(warmups).toHaveLength(1);
+    expect(warmups[0].queries).toEqual([MEDCPT_WARMUP.query]);
+    expect(warmups[0].pairs).toEqual([MEDCPT_WARMUP.text]);
+    expect(events.indexOf("model-call")).toBeGreaterThanOrEqual(0);
+    const firstOne = events.indexOf("progress:1");
+    expect(firstOne).toBeGreaterThan(events.indexOf("model-call"));
+    expect(events.filter((e) => e === "progress:1")).toHaveLength(1);
+    expect(events[events.length - 1]).toBe("progress:1");
+  });
+
+  it("rejects the load when the warm-up call fails", async () => {
+    const { tf, raw } = fakeTransformers();
+    raw.AutoModelForSequenceClassification.from_pretrained = async () => (async () => Promise.reject(new Error("gpu lost"))) as never;
+    await expect(createMedcptScorer(tf, SITE, fetch)).rejects.toThrow("gpu lost");
+  });
+
+  it("refuses to load when the ONNX runtime path can't be set, and fetches nothing (M4 fail closed)", async () => {
+    const { tf, raw, calls } = fakeTransformers();
+    (raw.env.backends.onnx as { wasm?: unknown }).wasm = undefined;
+    await expect(createMedcptScorer(tf, SITE, fetch)).rejects.toThrow(/runtime path/);
+    expect(calls).toEqual([]);
   });
 
   it("scores one logit per pair, in order, in batches of at most 8, truncated at 512 tokens", async () => {

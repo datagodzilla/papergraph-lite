@@ -124,6 +124,8 @@ export const MEDCPT_MODEL_REPO: string = "datagodzilla/MedCPT-Cross-Encoder-ONNX
 export const MEDCPT_REVISION: string = "cfc791bc52e286d79a52d4656788fb792e29222b";
 /** SPEC-025 D1: 8-bit first; full precision ("fp32") only if the copy check fails on it. */
 export const MEDCPT_DTYPE = "q8";
+/** SPEC-027 D2: the scorer runs on WebGPU; there is no WASM fallback. */
+export const MEDCPT_DEVICE = "webgpu" as const;
 /** SPEC-025 D5: NCBI's model reads at most 512 tokens per pair. */
 export const MEDCPT_MAX_TOKENS = 512;
 

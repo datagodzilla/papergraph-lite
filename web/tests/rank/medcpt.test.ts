@@ -141,6 +141,13 @@ describe("rerankTop: failures give PubMed's order back (AC15, R20)", () => {
 
   it("when a score is not a finite number (Review Focus 4)", () => fallback(async () => [0.9, Number.NaN, 0.1]));
 
+  // SPEC-027 Review Focus 5: a fp16 model can emit NaN or Infinity. Pin test: rerankTop already rejects them.
+  it("a non-finite score gives PubMed's order with the fallback label (Review Focus 5)", async () => {
+    await fallback(async () => [0.9, Number.POSITIVE_INFINITY, 0.1]);
+    await fallback(async () => [Number.NEGATIVE_INFINITY, 0.5, 0.1]);
+    await fallback(async () => [0.9, Number.NaN, 0.1]);
+  });
+
   it("a cancelled request rejects with AbortError, so the page can drop it", async () => {
     const ctl = new AbortController();
     ctl.abort();
