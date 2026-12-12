@@ -70,3 +70,15 @@ The medical ranking model chose better papers than PubMed but took two minutes, 
 - A different ranking model, shorter text, or fewer than 50 papers.
 - Multi-threaded CPU scoring (needs response headers a static host can't send).
 - Deploying, or turning the switch on: Max's steps after a passing result.
+
+## Amendment A1, 2026-12-12 18:33 EST: the WebGPU runtime files are the asyncify build (accepted by Max, 2026-12-12)
+
+D4 (M8) and the Context named `ort-wasm-simd-threaded.jsep.*` as the WebGPU runtime files. Task 7 showed that this is wrong for the installed packages (ISSUE-024). transformers.js 4.3.2 imports `onnxruntime-web/webgpu`, and that bundle (`ort.webgpu.bundle.min.mjs`) loads only `ort-wasm-simd-threaded.asyncify.mjs` and `.wasm`; the jsep files belong to the `all` bundle. With `wasmPaths` set to `/ort/`, a jsep-only folder would answer the runtime's request with a 404. Max chose to correct the file names and keep the rule just as strict (2026-12-12).
+
+| Change | From | To | Why |
+| -- | -- | -- | -- |
+| Runtime files a switch build may hold | `ort-wasm-simd-threaded.jsep.*` only | `ort-wasm-simd-threaded.asyncify.*` only; `ort/ort-wasm-simd-threaded.asyncify.mjs` and `.wasm` must exist, and any other `ort-wasm*` variant anywhere in the output is a problem | These are the files the imported WebGPU bundle fetches. No bundler override of the library's import |
+| The eval build's copy step | Every `ort-wasm-simd-threaded*` file (Task 7 draft: jsep only) | `/^ort-wasm-simd-threaded\.asyncify\.(mjs|wasm)$/` | Copies only what is loaded |
+| The public build's rule | No MedCPT worker, no `ort-wasm*` file, no `/ort/` | Unchanged | — |
+
+**Not changed by A1:** the strictness of the check, the D3 load budget, D6's thresholds. The load-budget amendment the plan calls "A1" (Task 10) becomes **A2**.

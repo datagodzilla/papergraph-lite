@@ -291,3 +291,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## ACCEPT-SPEC-028-20261212: Claude Code hooks block pushes and merges
 
 **Accepted by Max, 2026-12-12 about 18:11 EST:** "accept SPEC-028 and write the hook test script" for [SPEC-028](../docs/specs/SPEC-028-agent-hooks-block-pushes-and-merges.md), as written: the Bash rule that blocks `git … push` and fails closed when `jq` is missing (D1), the GitHub connector rule for `push_files`, `create_or_update_file`, `delete_file` and `merge_pull_request` (D2), both in the committed `.claude/settings.json` (D3), as a backstop rather than a security boundary (D4). AC1 to AC5 are covered by `scripts/test_agent_hooks.sh`. Still open for Max: `git stash push` over-blocking, whether to block `create_branch`, `create_pull_request` and `create_repository`, and whether the hook test runs in CI. No app requirement, threshold or budget changes.
+
+## AMEND-SPEC-027-A1-20261212: the WebGPU runtime files are the asyncify build
+
+**Accepted by Max, 2026-12-12 18:33 EST** ("Amend D4 to asyncify"): [SPEC-027](../docs/specs/SPEC-027-medcpt-on-webgpu.md) amendment A1 corrects D4 (M8). The switch build may hold only `ort-wasm-simd-threaded.asyncify.*`, the files transformers.js's `onnxruntime-web/webgpu` bundle loads, not the jsep files the spec named (ISSUE-024). The check stays just as strict; the public-build rule is unchanged. Max runs the real builds in his terminal, because Turbopack can't bind a port in the sandbox (the ISSUE-001 cause). The plan's load-budget amendment becomes A2.

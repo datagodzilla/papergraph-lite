@@ -11,8 +11,8 @@ Here is where the project stands on 2026-12-12:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 78.1% (57 of 73) |
-| Complete (tasks) | 75.6% (31 of 41) |
+| Complete (points) | 82.2% (60 of 73) |
+| Complete (tasks) | 80.5% (33 of 41) |
 | In progress or review | 1 |
 | Blocked | 1 |
 | Overdue | 0 |
@@ -74,6 +74,8 @@ gantt
   SPEC-027 Task 3  The switch shows only w :done, T-044, 2026-12-12, 2026-12-13
   SPEC-027 Task 4  The scorer on WebGPU, w :done, T-045, 2026-12-12, 2026-12-13
   SPEC-027 Task 5  The worker's guard (M4) :done, T-046, 2026-12-12, 2026-12-13
+  SPEC-027 Task 6  Results screen and swit :done, T-047, 2026-12-12, 2026-12-13
+  SPEC-027 Task 7  Build-output check (M8) :done, T-048, 2026-12-12, 2026-12-13
 ```
 
 ## Checklist
@@ -109,7 +111,7 @@ gantt
 - [x] **T-023** LangSmith answer evals (R24, AC14) · Claude · 2 pts · done 2026-12-11
 - [x] **M2.G** M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass · Max (datagodzilla) · 1 pts · done 2026-12-11 · gate M2 exit gate
 
-### M3 Better ranking and concepts (15/24 points · gates M3 exit gate)
+### M3 Better ranking and concepts (18/24 points · gates M3 exit gate)
 
 - [x] **T-030** MedCPT experiment (R10, AC15) · Claude · 3 pts · done 2026-12-12
 - [x] **T-031** Choose whether the OMOP file can be published · Max (datagodzilla) · 1 pts · done 2026-12-12
@@ -120,9 +122,9 @@ gantt
 - [x] **T-044** SPEC-027 Task 3: The switch shows only with a shader-f16 WebGPU adapter (D2, AC2) · Claude · 1 pts · done 2026-12-12
 - [x] **T-045** SPEC-027 Task 4: The scorer on WebGPU, with warm-up and a closed runtime path (D1, D2, D3, part of M4) · Claude · 2 pts · done 2026-12-12
 - [x] **T-046** SPEC-027 Task 5: The worker's guard (M4) · Claude · 1 pts · done 2026-12-12
-- [ ] **T-047** SPEC-027 Task 6: Results screen and switch fixes (M1, M2, M3, M6, M12, load time) **[in progress]** · Claude · 2 pts · unscheduled
-- [ ] **T-048** SPEC-027 Task 7: Build-output check (M8) · Claude · 1 pts · unscheduled
-- [ ] **T-049** SPEC-027 Task 8: The live spec records the adapter, the cold load time and the origins (D5, M5) · Claude · 1 pts · unscheduled
+- [x] **T-047** SPEC-027 Task 6: Results screen and switch fixes (M1, M2, M3, M6, M12, load time) · Claude · 2 pts · done 2026-12-12
+- [x] **T-048** SPEC-027 Task 7: Build-output check (M8) · Claude · 1 pts · done 2026-12-12
+- [ ] **T-049** SPEC-027 Task 8: The live spec records the adapter, the cold load time and the origins (D5, M5) **[in progress]** · Claude · 1 pts · unscheduled
 - [ ] **T-050** SPEC-027 Task 9: A rating sheet of new pairs only, and merging new ratings (D5) · Claude · 2 pts · unscheduled
 - [ ] **T-051** SPEC-027 Task 10: Pin the fp16 file, measure the cold load, set the budget (D1, D3). Needs Max · Max (datagodzilla) · 1 pts · unscheduled
 - [ ] **T-052** SPEC-027 Task 11: Rate, score and gate (D5, D6, AC5, AC6). Needs Max · Max (datagodzilla) · 2 pts · unscheduled
