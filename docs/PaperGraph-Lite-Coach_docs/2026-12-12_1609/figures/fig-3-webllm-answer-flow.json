@@ -1,0 +1,25 @@
+{
+  "type": "flow",
+  "width": 1100,
+  "alt": "WebLLM in the answer half of the graph: select_evidence chooses up to 8 sentences, generate builds the prompt and calls the in-browser model, Llama 3.2 3B on WebGPU returns sentence IDs as JSON, verify checks the picks and output_guard screens each quote; a failed check gets one retry; the run ends answered, not enough evidence, or a model error with No answer this time",
+  "gap": 60,
+  "titleSize": 17,
+  "bodySize": 14,
+  "nodes": [
+    {"title": "Choose evidence", "body": "`select_evidence`\nup to 8 sentences with IDs", "fill": "light"},
+    {"title": "Ask the model", "body": "`generate`\nprompt in, JSON parsed", "fill": "kraft"},
+    {"title": "Pick sentences", "body": "`createWebLlmModel`\nLlama 3.2 3B on WebGPU", "fill": "clay"},
+    {"title": "Check the picks", "body": "`verify`\ncitation, then relevance"},
+    {"title": "Final screen", "body": "`output_guard`\neach quote, at most 4"}
+  ],
+  "links": ["evidence", "messages", "IDs", "quotes"],
+  "loop": {"from": 3, "to": 1, "label": "one retry (attempts below 2)", "above": true},
+  "detail": {
+    "under": 2, "branch": true, "title": "How the model's part ends", "titleSize": 16, "bodySize": 14,
+    "nodes": [
+      {"title": "Picks pass the checks", "body": "`answered`\nquotes shown word for word"},
+      {"title": "Model declines", "body": "`not_enough_evidence`\n*Not enough evidence in these abstracts to answer.*"},
+      {"title": "Model trouble", "body": "`model_error`\n*No answer this time.*"}
+    ]
+  }
+}

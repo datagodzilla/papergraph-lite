@@ -1,0 +1,9 @@
+{
+  "title": "MedCPT on the CPU (8-bit, worker): seconds to rank each question",
+  "yLabel": "Seconds after the model loaded",
+  "yMax": 150,
+  "categories": ["Q01\n18", "Q02\n1", "Q03\n50", "Q04\n20", "Q05\n50", "Q06\n14", "Q07\n47", "Q08\n50", "Q09\n50", "Q10\n2"],
+  "series": [{"name": "CPU 8-bit, measured", "values": [43.0, 2.4, 120.1, 48.4, 118.2, 34.8, 115.6, 117.8, 120.1, 4.7]}],
+  "line": {"value": 15, "label": "speed bar: 15 s median for 50 papers"},
+  "source": "eval/results/rank-run-2026-12-12T16-50-16Z.json (rankMs); paper counts from score-rank-2026-12-12T18-41-07Z.json. Label: question / papers ranked"
+}

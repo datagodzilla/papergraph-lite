@@ -1,0 +1,11 @@
+{
+  "title": "SPEC-014 model trial: 6 synthetic questions per WebLLM model",
+  "yLabel": "Questions (of 6)",
+  "yMax": 6,
+  "categories": ["Llama-3.2-3B\n(chosen)", "Qwen2.5-1.5B", "Phi-3.5-mini", "Qwen2.5-3B"],
+  "series": [
+    {"name": "Right outcome", "values": [4, 3, 3, 1]},
+    {"name": "Readable reply", "values": [6, 5, 3, 6]}
+  ],
+  "source": "docs/specs/SPEC-014 (eval/results/model-trial-2026-12-09T13-01-05Z.json); headed Chrome, Apple GPU"
+}

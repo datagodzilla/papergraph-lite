@@ -1,0 +1,60 @@
+{
+  "type": "flow",
+  "width": 1100,
+  "alt": "SPEC-027 proposed flow: the results arrive in PubMed's order; the Rank with MedCPT switch shows only when the browser offers WebGPU with shader-f16; turning it on loads the half-precision model within a load budget, scores the top 50 papers on the GPU in a worker, and rerankTop reorders them within 60 seconds; the run ends in MedCPT's order, PubMed's order with the fallback label, or no switch at all",
+  "gap": 60,
+  "titleSize": 17,
+  "bodySize": 14,
+  "nodes": [
+    {
+      "title": "PubMed's order",
+      "body": "`rank`\nup to 50 papers listed",
+      "fill": "light"
+    },
+    {
+      "title": "Rank with MedCPT",
+      "body": "`RankedResults`\nshown only with shader-f16",
+      "fill": "kraft"
+    },
+    {
+      "title": "Load the model",
+      "body": "`loadMedcptScorer`\nfp16, about 220 MB"
+    },
+    {
+      "title": "Score on the GPU",
+      "body": "`createMedcptScorer`\ndevice webgpu, in a worker",
+      "fill": "clay"
+    },
+    {
+      "title": "Reorder the top 50",
+      "body": "`rerankTop`\nwithin 60 s"
+    }
+  ],
+  "links": [
+    "papers",
+    "on",
+    "ready",
+    "scores"
+  ],
+  "detail": {
+    "under": 4,
+    "branch": true,
+    "title": "How the ranking ends (proposed)",
+    "titleSize": 16,
+    "bodySize": 14,
+    "nodes": [
+      {
+        "title": "Ranked in time",
+        "body": "`medcpt`\n*Order: MedCPT (top 50)*"
+      },
+      {
+        "title": "Too slow or failed",
+        "body": "`pubmed-fallback`\n*Order: PubMed's (MedCPT didn't load)*"
+      },
+      {
+        "title": "No WebGPU f16",
+        "body": "no switch rendered\nPubMed's order, no label"
+      }
+    ]
+  }
+}

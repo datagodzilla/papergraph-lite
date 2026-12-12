@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="534" viewBox="0 0 760 534">
+<rect width="760" height="534" fill="#FAF9F5"/>
+<text x="380.0" y="26.0" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#141413" text-anchor="middle" >SPEC-014 model trial: 6 synthetic questions per WebLLM model</text>
+<rect x="248.8" y="40" width="12" height="12" rx="2" fill="#B5694B"/>
+<text x="266.8" y="51.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="start" >Right outcome</text>
+<rect x="392.4" y="40" width="12" height="12" rx="2" fill="#3A73B8"/>
+<text x="410.4" y="51.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="start" >Readable reply</text>
+<path d="M64,440.0 L740,440.0" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="444.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >0</text>
+<path d="M64,378.3 L740,378.3" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="382.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >1</text>
+<path d="M64,316.7 L740,316.7" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="321.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >2</text>
+<path d="M64,255.0 L740,255.0" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="259.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >3</text>
+<path d="M64,193.3 L740,193.3" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="197.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >4</text>
+<path d="M64,131.7 L740,131.7" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="136.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >5</text>
+<path d="M64,70.0 L740,70.0" stroke="#E6E3DA" stroke-width="1"/>
+<text x="54.0" y="74.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="end" >6</text>
+<path d="M64,440 L740,440" stroke="#141413" stroke-width="1.5"/>
+<text x="18.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#141413" text-anchor="middle" transform="rotate(-90 18 255.0)">Questions (of 6)</text>
+<rect x="97.8" y="193.3" width="48.7" height="246.7" rx="4" fill="#B5694B"/>
+<text x="122.2" y="186.3" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >4</text>
+<rect x="150.5" y="70.0" width="48.7" height="370.0" rx="4" fill="#3A73B8"/>
+<text x="174.8" y="63.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >6</text>
+<text x="148.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >Llama-3.2-3B</text>
+<text x="148.5" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >(chosen)</text>
+<rect x="266.8" y="255.0" width="48.7" height="185.0" rx="4" fill="#B5694B"/>
+<text x="291.2" y="248.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >3</text>
+<rect x="319.5" y="131.7" width="48.7" height="308.3" rx="4" fill="#3A73B8"/>
+<text x="343.9" y="124.7" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >5</text>
+<text x="317.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >Qwen2.5-1.5B</text>
+<rect x="435.8" y="255.0" width="48.7" height="185.0" rx="4" fill="#B5694B"/>
+<text x="460.2" y="248.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >3</text>
+<rect x="488.5" y="255.0" width="48.7" height="185.0" rx="4" fill="#3A73B8"/>
+<text x="512.9" y="248.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >3</text>
+<text x="486.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >Phi-3.5-mini</text>
+<rect x="604.8" y="378.3" width="48.7" height="61.7" rx="4" fill="#B5694B"/>
+<text x="629.1" y="371.3" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >1</text>
+<rect x="657.5" y="70.0" width="48.7" height="370.0" rx="4" fill="#3A73B8"/>
+<text x="681.9" y="63.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >6</text>
+<text x="655.5" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#141413" text-anchor="middle" >Qwen2.5-3B</text>
+<text x="64.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#141413" text-anchor="start" >docs/specs/SPEC-014 (eval/results/model-trial-2026-12-09T13-01-05Z.json); headed Chrome, Apple GPU</text>
+</svg>
