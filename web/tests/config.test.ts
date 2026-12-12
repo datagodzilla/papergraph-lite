@@ -5,7 +5,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { prebuiltAppConfig } from "@mlc-ai/web-llm";
 
-import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, SHOW_ANSWER, SHOW_METRICS, answerShown, metricsShown } from "@/lib/config";
+import {
+  ALLOWED_ORIGINS,
+  ANSWER_MODEL_DOWNLOAD_MB,
+  ANSWER_MODEL_ID,
+  MEDCPT_MODEL_REPO,
+  MEDCPT_REVISION,
+  SHOW_ANSWER,
+  SHOW_MEDCPT,
+  SHOW_METRICS,
+  answerShown,
+  medcptPinned,
+  medcptShown,
+  metricsShown,
+} from "@/lib/config";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -72,5 +85,36 @@ describe("answer model (SPEC-014 D1, D2)", () => {
     expect(entry).toBeDefined();
     expect(new URL(entry!.model).origin).toBe("https://huggingface.co");
     expect(new URL(entry!.model_lib).origin).toBe("https://raw.githubusercontent.com");
+  });
+});
+
+// SPEC-025 D9: the MedCPT switch is off on deployed builds; only the test-only flag shows it.
+describe("SHOW_MEDCPT and medcptShown() (SPEC-025 D9, AC1)", () => {
+  it("SHOW_MEDCPT is a literal false in the source", () => {
+    expect(SHOW_MEDCPT).toBe(false);
+    const src = readFileSync(join(process.cwd(), "lib", "config.ts"), "utf8");
+    expect(src).toMatch(/export const SHOW_MEDCPT(: boolean)? = false;/);
+  });
+
+  it("medcptShown() is true only with NEXT_PUBLIC_TEST_MEDCPT=1", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "");
+    expect(medcptShown()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "0");
+    expect(medcptShown()).toBe(false);
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+    expect(medcptShown()).toBe(true);
+  });
+});
+
+// SPEC-025 D1: the model repository and commit are pinned only after Max uploads the converted file (plan Task 4).
+describe("MedCPT model pins (SPEC-025 D1, D3)", () => {
+  it("are unpinned placeholders until Task 4, and medcptPinned() says so", () => {
+    expect(MEDCPT_MODEL_REPO).toBe("<pin>");
+    expect(MEDCPT_REVISION).toBe("<pin>");
+    expect(medcptPinned()).toBe(false);
+  });
+
+  it("the model host is already on the allowlist (D3: https://huggingface.co)", () => {
+    expect(ALLOWED_ORIGINS).toContain("https://huggingface.co");
   });
 });

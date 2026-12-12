@@ -210,3 +210,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## ACCEPT-SPEC-025-20261211: the M3 setup
 
 **Accepted by Max, 2026-12-11 about 21:14 EST:** "Accept as written" for [SPEC-025](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md). For D8 Max chose "Re-rate everything": every paper in either order's top 10 is rated again, blind, including papers rated in M1. SPEC-001 §6 thresholds unchanged. Same round, for the final M2 review: citation links show the quoted sentence on its card ("Quoted in the answer") and jump to it (Important 1); superscripts and subscripts are written with a caret and an underscore, for example `10^9/L` and `CO_2` (Important 3).
+
+## PROPOSE-SPEC-025-A1-20261211: the ONNX runtime comes from the site itself, waiting for Max
+
+**Proposed by Claude, 2026-12-11 23:07 EST, not yet accepted:** [SPEC-025 amendment A1](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md). By default transformers.js 4.3.2 downloads the ONNX runtime files from `cdn.jsdelivr.net`, which isn't allowlisted, so every MedCPT run would fall back. A1 serves those files from the site's own `/ort/` folder, copied in from the locked `onnxruntime-web` package, and only in the MedCPT eval build (`scripts/build-medcpt-eval.mjs`; `/web/public/ort/` gitignored). It adds no host. The public build is unchanged while `SHOW_MEDCPT = false`. Task 3 code already does this; if Max rejects A1, the alternative is to allowlist jsDelivr by amendment.

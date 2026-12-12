@@ -52,6 +52,17 @@ M3 decides whether a "Rank with MedCPT" switch ships (R10), and builds the MeSH-
 | D9 | **Switch and labels.** `SHOW_MEDCPT = false` in `web/lib/config.ts`. The test-only build flag `NEXT_PUBLIC_TEST_MEDCPT=1` turns the switch on in a separate build (`out-medcpt-eval/`), never in a deployed one. The order label on the results reads exactly: `Order: PubMed's`, `Order: MedCPT (top 50)` or `Order: PubMed's (MedCPT didn't load)`. `SHOW_MEDCPT` becomes `true` only by a decision row that names a passing `score-rank` result file | R10 asks that cards say which order is in use. The same off-by-default pattern as `SHOW_METRICS` and `SHOW_ANSWER` |
 | D10 | **OMOP builder tools.** `scripts/build_mesh_omop.py` uses `psycopg[binary]` `<pin>` and `click` `<pin>`, listed in a new `requirements-omop.txt`. The builder keeps MeSH descriptor codes (`D` followed by digits) that have a valid `Maps to` relationship to a valid standard concept, and writes whole-number IDs only. It connects as `omop_agent_ro` through the Unix socket, with no password | Follows the repository's `requirements*.txt` pattern. The rule matches the counts in the OMOP licence brief |
 
+## Amendment A1, 2026-12-11 23:07 EST: the ONNX runtime comes from the site itself (proposed, waiting for Max)
+
+Installing transformers.js 4.3.2 showed that, by default, it downloads the ONNX runtime (`ort-wasm-simd-threaded*.mjs` and `.wasm`, 14 to 27 MB each, from `onnxruntime-web`) from `https://cdn.jsdelivr.net`. That host isn't on the allowlist, so the content security policy would block it and every MedCPT run would fall back to PubMed's order.
+
+| Change | From | To | Why |
+| -- | -- | -- | -- |
+| Where the runtime files come from | jsDelivr (transformers.js default) | The site's own `/ort/` folder: `loadMedcptScorer` sets `env.backends.onnx.wasm.wasmPaths` | Adds no host: `'self'` is already allowed. The files are the same `onnxruntime-web` version the lockfile pins |
+| Which builds carry them | none | Only the MedCPT eval build: `scripts/build-medcpt-eval.mjs` copies them into `web/public/ort/` before building and deletes them afterwards. `/web/public/ort/` is gitignored | The public build stays as it is while `SHOW_MEDCPT` is false. If the switch ships, the public build needs the same copy step, decided then |
+
+Also recorded under D3: the scorer runs on the CPU (WebAssembly), not WebGPU. Task 4's speed check measures that setting.
+
 ## Consequences
 
 - **Gets better:** the MedCPT question is answered from Max's own ratings, on a model file with a known source. The OMOP file can be rebuilt by anyone with Athena vocabularies.

@@ -1,0 +1,115 @@
+"use client";
+
+// SPEC-001 R10, R20 and SPEC-025 D9: the "Rank with MedCPT" switch. Absent unless medcptShown(); PubMed's order is
+// the default; the scorer loads only when the switch is turned on; a failure or a stale result never hides a paper.
+import * as React from "react";
+
+import { RERANK_TOP, medcptShown } from "@/lib/config";
+import type { ArticleView } from "@/lib/graph";
+import { rerankTop, type PairScorer, type RankOrder } from "@/lib/rank/medcpt";
+import { loadMedcptScorer } from "@/lib/rank/medcpt-model";
+
+/** SPEC-025 D9: the exact label for each order. */
+export const ORDER_LABEL: Record<RankOrder, string> = {
+  pubmed: "Order: PubMed's",
+  medcpt: `Order: MedCPT (top ${RERANK_TOP})`,
+  "pubmed-fallback": "Order: PubMed's (MedCPT didn't load)",
+};
+
+/** One model per page: turning the switch on again reuses it. A failed load is forgotten, so the next try reloads. */
+let shared: Promise<PairScorer> | null = null;
+function defaultLoad(): Promise<PairScorer> {
+  shared ??= loadMedcptScorer().catch((e: unknown) => {
+    shared = null;
+    throw e;
+  });
+  return shared;
+}
+
+const byRank = (articles: ArticleView[]) => [...articles].sort((a, b) => a.rank - b.rank);
+
+/**
+ * Calls `render` with the papers in the order in use. With the switch hidden (every deployed build while
+ * SHOW_MEDCPT is false) it adds nothing to the page and passes the papers through unchanged.
+ */
+export function RankedResults(props: {
+  question: string;
+  articles: ArticleView[];
+  /** Tests pass a fake; the page loads MedCPT. */
+  loadScorer?: () => Promise<PairScorer>;
+  render: (articles: ArticleView[]) => React.ReactNode;
+}) {
+  if (!medcptShown()) return <>{props.render(props.articles)}</>;
+  return <Switchable {...props} />;
+}
+
+function Switchable({
+  question,
+  articles,
+  loadScorer = defaultLoad,
+  render,
+}: {
+  question: string;
+  articles: ArticleView[];
+  loadScorer?: () => Promise<PairScorer>;
+  render: (articles: ArticleView[]) => React.ReactNode;
+}) {
+  const [on, setOn] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  // The finished ranking as PMIDs, so new citation counts (a new array of the same papers) keep the order.
+  const [ranked, setRanked] = React.useState<{ order: RankOrder; pmids: string[] } | null>(null);
+  const controller = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => () => controller.current?.abort(), []);
+
+  const turn = async (next: boolean) => {
+    controller.current?.abort(); // a late result from an earlier turn is dropped (Review Focus 2)
+    controller.current = null;
+    setOn(next);
+    setRanked(null);
+    setBusy(false);
+    if (!next) return;
+    const ctl = new AbortController();
+    controller.current = ctl;
+    setBusy(true);
+    let result: { order: RankOrder; pmids: string[] };
+    try {
+      const scorer = await loadScorer();
+      if (ctl.signal.aborted) return;
+      const r = await rerankTop(question, articles, scorer, { signal: ctl.signal });
+      result = { order: r.order, pmids: r.articles.map((a) => a.record.pmid) };
+    } catch {
+      if (ctl.signal.aborted) return;
+      result = { order: "pubmed-fallback", pmids: byRank(articles).map((a) => a.record.pmid) };
+    }
+    if (ctl.signal.aborted) return;
+    setRanked(result);
+    setBusy(false);
+  };
+
+  const order: RankOrder = on && ranked ? ranked.order : "pubmed";
+  let shown = byRank(articles);
+  if (order === "medcpt" && ranked) {
+    const byPmid = new Map(articles.map((a) => [a.record.pmid, a]));
+    const listed = ranked.pmids.flatMap((p) => byPmid.get(p) ?? []);
+    shown = [...listed, ...shown.filter((a) => !ranked.pmids.includes(a.record.pmid))];
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={on} onChange={(e) => void turn(e.target.checked)} />
+          Rank with MedCPT
+        </label>
+        <span data-testid="rank-order">{ORDER_LABEL[order]}</span>
+        {busy ? (
+          <span role="status" className="text-muted-foreground">
+            Ranking with MedCPT…
+          </span>
+        ) : null}
+      </div>
+      {render(shown)}
+    </>
+  );
+}

@@ -27,6 +27,8 @@ export const RECURSION_LIMIT = 30;
 /** SPEC-024 A1 (was 10, SPEC-001 §5): the first query that finds any paper is used. */
 export const MIN_RESULTS = 1;
 export const RERANK_TOP = 50;
+/** SPEC-025 D4: MedCPT may take this long to score the top RERANK_TOP papers, counted after the model loads. */
+export const RANK_TIMEOUT_S = 60;
 export const SENTENCES_PER_PAPER = 3;
 export const MAX_ANSWER_TOKENS = 1500;
 /** Covers all synthesis attempts together; starts after the model has loaded. */
@@ -64,6 +66,32 @@ export const SHOW_ANSWER: boolean = false;
  */
 export function answerShown(): boolean {
   return SHOW_ANSWER || process.env.NEXT_PUBLIC_TEST_SHOW_ANSWER === "1";
+}
+
+/** SPEC-025 D9: the "Rank with MedCPT" switch is off on the public site. Changes only by a decision row that names a
+ * passing score-rank result file. */
+export const SHOW_MEDCPT: boolean = false;
+
+/**
+ * Whether the results show the MedCPT switch. The one place that reads the test-only build flag
+ * NEXT_PUBLIC_TEST_MEDCPT=1, which only scripts/build-medcpt-eval.mjs sets. Never set it for a deployed build.
+ */
+export function medcptShown(): boolean {
+  return SHOW_MEDCPT || process.env.NEXT_PUBLIC_TEST_MEDCPT === "1";
+}
+
+/** SPEC-025 D1: our ONNX copy of ncbi/MedCPT-Cross-Encoder (revision 71caf65d4927987813984f54c284405a13fcca49), on
+ * huggingface.co. Both stay "<pin>" until Max uploads the file and records its repository and commit (plan Task 4). */
+export const MEDCPT_MODEL_REPO = "<pin>";
+export const MEDCPT_REVISION = "<pin>";
+/** SPEC-025 D1: 8-bit first; full precision ("fp32") only if the copy check fails on it. */
+export const MEDCPT_DTYPE = "q8";
+/** SPEC-025 D5: NCBI's model reads at most 512 tokens per pair. */
+export const MEDCPT_MAX_TOKENS = 512;
+
+/** Whether the MedCPT model repository and commit are pinned; until then the loader refuses to run. */
+export function medcptPinned(): boolean {
+  return MEDCPT_MODEL_REPO !== "<pin>" && MEDCPT_REVISION !== "<pin>";
 }
 
 /**

@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { ArticleCard } from "@/components/results/article-card";
 import { Filters, NO_FILTERS, applyFilters, type Filters as FilterState } from "@/components/results/filters";
+import { RankedResults } from "@/components/results/rank-switch";
 import { ResultsTable } from "@/components/results/results-table";
 import { QueryEditor, SearchForm } from "@/components/results/search-form";
 import { AnswerPanel } from "@/components/answer/answer-panel";
@@ -226,20 +227,29 @@ function OkResults({
               No paper matches these filters.
             </p>
           ) : (
-            <>
-              <ResultsTable articles={shown} terms={terms} citationsPending={citationsPending} />
-              <div className="flex w-full flex-col gap-3">
-                {shown.map((a) => (
-                  <ArticleCard
-                    key={a.record.pmid}
-                    article={a}
-                    terms={terms}
-                    citationsPending={citationsPending}
-                    quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
-                  />
-                ))}
-              </div>
-            </>
+            <RankedResults key={outcome.articles.map((a) => a.record.pmid).join(",")} question={question}
+              articles={outcome.articles}
+              render={(ordered) => {
+                // Ranking covers every paper; the filters then pick from the ranked list, so changing a filter keeps the order.
+                const visible = applyFilters(ordered, filters);
+                return (
+                  <>
+                    <ResultsTable articles={visible} terms={terms} citationsPending={citationsPending} />
+                    <div className="flex w-full flex-col gap-3">
+                      {visible.map((a) => (
+                        <ArticleCard
+                          key={a.record.pmid}
+                          article={a}
+                          terms={terms}
+                          citationsPending={citationsPending}
+                          quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
+                        />
+                      ))}
+                    </div>
+                  </>
+                );
+              }}
+            />
           )}
         </>
       )}

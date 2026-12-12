@@ -1,0 +1,170 @@
+// @vitest-environment jsdom
+// SPEC-001 R10, R20 and SPEC-025 D2, D9 (AC3, AC4): the "Rank with MedCPT" switch. It is absent unless the test-only
+// flag is set; it loads the scorer only when turned on; its label says which order is in use; a failure or a stale
+// result never hides papers. The scorer here is a fake: nothing downloads a model.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { RankedResults } from "@/components/results/rank-switch";
+import type { ArticleView } from "@/lib/graph";
+import type { PairScorer } from "@/lib/rank/medcpt";
+import { loadMedcptScorer } from "@/lib/rank/medcpt-model";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const LABEL_PUBMED = "Order: PubMed's";
+const LABEL_MEDCPT = "Order: MedCPT (top 50)";
+const LABEL_FALLBACK = "Order: PubMed's (MedCPT didn't load)";
+
+function papers(n: number): ArticleView[] {
+  return Array.from({ length: n }, (_, i) => ({
+    record: {
+      pmid: String(2000 + i),
+      title: `Synthetic paper ${2000 + i}`,
+      titleSource: "article",
+      abstract: [{ label: null, text: `Synthetic abstract ${2000 + i}.` }],
+      mesh: [],
+      keywords: [],
+      articleTypes: [],
+      journal: "Invented Journal",
+      year: 2024,
+      retracted: false,
+    },
+    rank: i + 1,
+    sentences: [],
+    top: [],
+    criteria: [],
+    metrics: [],
+    studyType: { label: "Unclassified", source: null },
+    citations: null,
+  })) as unknown as ArticleView[];
+}
+
+/** Reverses PubMed's order: the last paper scores highest. */
+const reverse: PairScorer = async (_q, texts) => texts.map((_, i) => i);
+
+let host: HTMLElement;
+let root: Root;
+
+const render = (loadScorer: () => Promise<PairScorer>, articles = papers(3)) =>
+  act(async () => {
+    root.render(
+      createElement(RankedResults, {
+        question: "synthetic question",
+        articles,
+        loadScorer,
+        render: (shown: ArticleView[]) =>
+          createElement("ol", { "data-testid": "list" }, shown.map((a) => createElement("li", { key: a.record.pmid }, a.record.pmid))),
+      }),
+    );
+  });
+const order = () => [...host.querySelectorAll('[data-testid="list"] li')].map((li) => li.textContent);
+const toggle = () => host.querySelector('input[type="checkbox"]') as HTMLInputElement | null;
+const flip = () => act(async () => toggle()!.click());
+
+beforeEach(() => {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  vi.unstubAllEnvs();
+});
+
+describe("RankedResults with the switch off (deployed builds)", () => {
+  it("shows no switch and no order label, keeps PubMed's order, and never loads the scorer", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "");
+    const load = vi.fn(async () => reverse);
+    await render(load);
+    expect(toggle()).toBeNull();
+    expect(host.textContent).not.toContain("Order:");
+    expect(order()).toEqual(["2000", "2001", "2002"]);
+    expect(load).not.toHaveBeenCalled();
+  });
+});
+
+describe("RankedResults with the test-only flag (SPEC-025 D9)", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1"));
+
+  it("starts in PubMed's order with its label, and loads nothing before the switch is turned on", async () => {
+    const load = vi.fn(async () => reverse);
+    await render(load);
+    expect(toggle()?.checked).toBe(false);
+    expect(host.textContent).toContain("Rank with MedCPT");
+    expect(host.textContent).toContain(LABEL_PUBMED);
+    expect(order()).toEqual(["2000", "2001", "2002"]);
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("turning it on reorders the papers and shows the MedCPT label", async () => {
+    await render(async () => reverse);
+    await flip();
+    expect(order()).toEqual(["2002", "2001", "2000"]);
+    expect(host.textContent).toContain(LABEL_MEDCPT);
+  });
+
+  it("turning it off again goes back to PubMed's order and label", async () => {
+    await render(async () => reverse);
+    await flip();
+    await flip();
+    expect(order()).toEqual(["2000", "2001", "2002"]);
+    expect(host.textContent).toContain(LABEL_PUBMED);
+    expect(host.textContent).not.toContain(LABEL_MEDCPT);
+  });
+
+  it("a scorer that fails to load gives PubMed's order with the fallback label, and every paper stays (R20)", async () => {
+    await render(async () => Promise.reject(new Error("model failed")));
+    await flip();
+    expect(order()).toEqual(["2000", "2001", "2002"]);
+    expect(host.textContent).toContain(LABEL_FALLBACK);
+  });
+
+  it("turning it off before the scorer finishes keeps PubMed's order when the late result arrives (Review Focus 2)", async () => {
+    let release!: (s: PairScorer) => void;
+    const slow = new Promise<PairScorer>((resolve) => (release = resolve));
+    await render(() => slow);
+    await flip(); // on: waiting for the model
+    await flip(); // off before it arrives
+    await act(async () => release(reverse));
+    expect(order()).toEqual(["2000", "2001", "2002"]);
+    expect(host.textContent).toContain(LABEL_PUBMED);
+    expect(host.textContent).not.toContain(LABEL_MEDCPT);
+  });
+
+  it("new citation counts for the same papers keep MedCPT's order (a new array, same PMIDs)", async () => {
+    const first = papers(3);
+    await render(async () => reverse, first);
+    await flip();
+    const updated = first.map((a) => ({ ...a, citations: 7 }));
+    await render(async () => reverse, updated);
+    expect(order()).toEqual(["2002", "2001", "2000"]);
+  });
+});
+
+describe("the MedCPT model loader (SPEC-025 D1, D2, AC3)", () => {
+  it("refuses to load while the model repository and commit are unpinned", async () => {
+    await expect(loadMedcptScorer()).rejects.toThrow(/not pinned/);
+  });
+
+  it("transformers.js is imported only in lib/rank/medcpt-model.ts, and only with a dynamic import()", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (/\.(ts|tsx|mjs|js)$/.test(name)) files.push(p);
+      }
+    };
+    for (const d of ["app", "components", "lib"]) walk(join(process.cwd(), d));
+    const users = files.filter((f) => readFileSync(f, "utf8").includes("@huggingface/transformers"));
+    expect(users.map((f) => f.slice(process.cwd().length + 1))).toEqual([join("lib", "rank", "medcpt-model.ts")]);
+    const src = readFileSync(users[0], "utf8");
+    expect(src).toMatch(/import\(\s*"@huggingface\/transformers"\s*\)/);
+    expect(src).not.toMatch(/^\s*import\s[^(]*from\s+"@huggingface\/transformers"/m);
+  });
+});

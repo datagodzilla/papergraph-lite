@@ -387,3 +387,21 @@ jobs:
     expect(flagSetters(wf, SHOW_ANSWER_FLAG)).toEqual(["job web step run"]);
   });
 });
+
+// SPEC-025 D9: the MedCPT switch is shown only in the MedCPT eval build, never in a deployed build.
+const MEDCPT_FLAG = "NEXT_PUBLIC_TEST_MEDCPT";
+
+describe("the MedCPT switch stays off deployed builds (SPEC-025 D9)", () => {
+  const script = (name: string) => readFileSync(path.resolve(here, "..", "scripts", name), "utf8");
+  it("no workflow sets NEXT_PUBLIC_TEST_MEDCPT at workflow, job or step level", () => {
+    for (const { file, wf } of all) expect(flagSetters(wf, MEDCPT_FLAG), file).toEqual([]);
+  });
+  it("only build-medcpt-eval.mjs sets it, and it moves its build to out-medcpt-eval/", () => {
+    const setters = readdirSync(path.resolve(here, "..", "scripts")).filter((f) => script(f).includes(MEDCPT_FLAG));
+    expect(setters).toEqual(["build-medcpt-eval.mjs"]);
+    expect(script("build-medcpt-eval.mjs")).toContain(`${MEDCPT_FLAG}: "1"`);
+    expect(script("build-medcpt-eval.mjs")).toContain('renameSync("out", "out-medcpt-eval")');
+    const pkg = JSON.parse(readFileSync(path.resolve(here, "..", "package.json"), "utf8")) as { scripts: Record<string, string> };
+    expect(Object.values(pkg.scripts).filter((cmd) => cmd.includes(MEDCPT_FLAG))).toEqual([]);
+  });
+});
