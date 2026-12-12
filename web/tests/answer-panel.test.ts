@@ -164,6 +164,38 @@ describe("AnswerPanel: outcomes (R14, R15, SPEC-016 AC1)", () => {
     expect(hrefs).toEqual(["#s-90:1", "#s-90:2"]);
   });
 
+  it("tells the page which sentences were quoted, and clears them when there is no answer", async () => {
+    const onQuotes = vi.fn();
+    h.runAnswer = async () => ({ status: "answered", timings, claims: [{ text: S2.text, citations: [S2] }] });
+    await act(async () =>
+      root.render(createElement(AnswerPanel, { question: "q", articles: [article()], createModel: () => model, onQuotes })),
+    );
+    await click();
+    expect(onQuotes).toHaveBeenLastCalledWith([S2]);
+    h.runAnswer = async () => ({ status: "not_enough_evidence", timings });
+    await click();
+    expect(onQuotes).toHaveBeenLastCalledWith([]);
+  });
+
+  it("a citation whose sentence is not on the page asks the page to reveal it (a filtered-out card)", async () => {
+    const onCitation = vi.fn();
+    h.runAnswer = async () => ({ status: "answered", timings, claims: [{ text: S2.text, citations: [S2] }] });
+    await act(async () =>
+      root.render(createElement(AnswerPanel, { question: "q", articles: [article()], createModel: () => model, onCitation })),
+    );
+    await click();
+    const link = host.querySelector('a[href="#s-90:2"]') as HTMLAnchorElement;
+    await act(async () => link.click());
+    expect(onCitation).toHaveBeenCalledWith("90:2");
+    const target = document.createElement("li");
+    target.id = "s-90:2";
+    document.body.appendChild(target);
+    onCitation.mockClear();
+    await act(async () => link.click());
+    expect(onCitation).not.toHaveBeenCalled();
+    target.remove();
+  });
+
   it("a quote whose paper is not in the results shows no title, and nothing breaks", async () => {
     const stray = { id: "77:1", pmid: "77", section: null, text: "A sentence from elsewhere." };
     h.runAnswer = async () => ({ status: "answered", timings, claims: [{ text: stray.text, citations: [stray] }] });
@@ -323,6 +355,34 @@ describe("citation targets and notices", () => {
     );
     expect(html).toContain('id="s-90:1"');
     expect(html).toContain('id="s-90:2"');
+  });
+
+  // Final M2 review, Important 1 (ACCEPT-SPEC-025-20261211): a quoted sentence that is not a best-matching sentence
+  // still gets its target, in a "Quoted in the answer" list on its card, so each citation opens its sentence (R15).
+  it("a quoted sentence that is not a best-matching sentence is shown on its card with id s-<id> (regression: dead citation links)", () => {
+    const a = { ...article(), top: [S1] } as ArticleView;
+    const html = renderToStaticMarkup(
+      createElement(ArticleCard, { article: a, terms: [], citationsPending: false, showMetrics: false, quoted: [S2] }),
+    );
+    expect(html).toContain('aria-label="Quoted in the answer"');
+    expect(html).toMatch(new RegExp(`id="s-90:2"><span[^>]*>${S2.text}</span></li>`));
+    expect(html.split('id="s-90:2"')).toHaveLength(2); // exactly one element carries the id
+  });
+
+  it("a sentence both quoted and best-matching carries its id once, in the quoted list", () => {
+    const html = renderToStaticMarkup(
+      createElement(ArticleCard, { article: article(), terms: [], citationsPending: false, showMetrics: false, quoted: [S1] }),
+    );
+    expect(html.split('id="s-90:1"')).toHaveLength(2);
+    const quotedPart = html.slice(html.indexOf('aria-label="Quoted in the answer"'), html.indexOf('aria-label="Best-matching sentences"'));
+    expect(quotedPart).toContain('id="s-90:1"');
+  });
+
+  it("with nothing quoted the card has no quoted list", () => {
+    const html = renderToStaticMarkup(
+      createElement(ArticleCard, { article: article(), terms: [], citationsPending: false, showMetrics: false }),
+    );
+    expect(html).not.toContain("Quoted in the answer");
   });
 
   it("the privacy notice says Built with Llama and names the model hosts (SPEC-014 AC3, R17)", () => {

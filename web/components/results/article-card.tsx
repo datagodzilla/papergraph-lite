@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
 import { metricsShown } from "@/lib/config";
+import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import type { ArticleView } from "@/lib/graph";
 import type { TitleSource } from "@/lib/types";
 
@@ -28,14 +29,18 @@ export function ArticleCard({
   terms,
   citationsPending,
   showMetrics = metricsShown(),
+  quoted = [],
 }: {
   article: ArticleView;
   terms: string[];
   citationsPending: boolean;
   /** SPEC-011: with false the card has no Metrics section at all. */
   showMetrics?: boolean;
+  /** This paper's sentences quoted in the answer. Each gets the citation target `s-<id>` (R15). */
+  quoted?: EvidenceSentence[];
 }) {
   const r = a.record;
+  const quotedIds = new Set(quoted.map((s) => s.id));
   const byId = new Map(a.sentences.map((s) => [s.id, s]));
   const note = titleNote(r.titleSource);
   return (
@@ -66,6 +71,18 @@ export function ArticleCard({
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 text-sm">
+        {quoted.length > 0 ? (
+          <section aria-label="Quoted in the answer">
+            <h3 className="font-medium">Quoted in the answer</h3>
+            <ul className="list-disc pl-5">
+              {quoted.map((s) => (
+                <li key={s.id} id={`s-${s.id}`}>
+                  <HighlightedText text={s.text} terms={terms} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <section aria-label="Best-matching sentences">
           <h3 className="font-medium">Best-matching sentences</h3>
           {a.top.length === 0 ? (
@@ -73,7 +90,7 @@ export function ArticleCard({
           ) : (
             <ul className="list-disc pl-5">
               {a.top.map((s) => (
-                <li key={s.id} id={`s-${s.id}`}>
+                <li key={s.id} id={quotedIds.has(s.id) ? undefined : `s-${s.id}`}>
                   <HighlightedText text={s.text} terms={terms} />
                 </li>
               ))}

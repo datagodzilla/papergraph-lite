@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import type { EvidenceSentence } from "@/lib/evidence/sentences";
+
 import { createScriptedModel } from "@/components/answer/test-model";
 import { Button } from "@/components/ui/button";
 import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
@@ -45,6 +47,10 @@ export function AnswerPanel(props: {
   articles: ArticleView[];
   /** Tests pass a fake; the page uses WebLLM (or the scripted model in the browser-test build). */
   createModel?: () => AnswerModel;
+  /** The sentences the shown answer quotes (empty when there is none), so their cards can show them (R15). */
+  onQuotes?: (sentences: EvidenceSentence[]) => void;
+  /** A citation was clicked whose sentence isn't on the page (its card is filtered out): the page reveals it. */
+  onCitation?: (sentenceId: string) => void;
 }) {
   const papers = props.articles.map((a) => a.record.pmid).join(",");
   return <Panel key={`${props.question}\u0000${papers}`} {...props} />;
@@ -54,10 +60,14 @@ function Panel({
   question,
   articles,
   createModel = defaultModel,
+  onQuotes,
+  onCitation,
 }: {
   question: string;
   articles: ArticleView[];
   createModel?: () => AnswerModel;
+  onQuotes?: (sentences: EvidenceSentence[]) => void;
+  onCitation?: (sentenceId: string) => void;
 }) {
   const [state, setState] = React.useState<State>({ phase: "idle" });
   // Server and first client render assume WebGPU; the browser's real answer follows without an effect.
@@ -72,6 +82,7 @@ function Panel({
     const ctl = new AbortController();
     controller.current = ctl;
     setState({ phase: "running", progress: null });
+    onQuotes?.([]);
     const t0 = performance.now();
     // R22: every finished run is saved to diagnostics as step codes and times only (never the question or a claim).
     const save = (steps: { name: string; ms: number; code: string }[]) =>
@@ -85,6 +96,7 @@ function Panel({
       if (ctl.signal.aborted) return;
       save(stepsFor(outcome));
       setState({ phase: "done", outcome });
+      onQuotes?.(outcome.status === "answered" ? outcome.claims.flatMap((c) => c.citations) : []);
     } catch {
       if (ctl.signal.aborted) return; // the visitor cancelled (a new search or leaving); any other failure is shown
       save([{ name: "answer", ms: performance.now() - t0, code: "error" }]);
@@ -125,13 +137,21 @@ function Panel({
                 : "Writing the answer… 100% downloaded"}
           </p>
         ) : null}
-        {state.phase === "done" ? <Outcome outcome={state.outcome} articles={articles} /> : null}
+        {state.phase === "done" ? <Outcome outcome={state.outcome} articles={articles} onCitation={onCitation} /> : null}
       </div>
     </section>
   );
 }
 
-function Outcome({ outcome, articles }: { outcome: AnswerOutcome | "failed"; articles: ArticleView[] }) {
+function Outcome({
+  outcome,
+  articles,
+  onCitation,
+}: {
+  outcome: AnswerOutcome | "failed";
+  articles: ArticleView[];
+  onCitation?: (sentenceId: string) => void;
+}) {
   if (outcome === "failed" || outcome.status === "model_error") return <p role="status">{NO_ANSWER}</p>;
   if (outcome.status === "held_back") {
     // SPEC-017 D3: only the answer-eval build exposes the words grounding named, for the live eval to read.
@@ -168,7 +188,17 @@ function Outcome({ outcome, articles }: { outcome: AnswerOutcome | "failed"; art
               {`\u201c${c.text}\u201d`}{" "}
               {title ? <span className="text-xs text-muted-foreground">{title}{" "}</span> : null}
               {c.citations.map((s) => (
-                <a key={s.id} href={`#s-${s.id}`} className="mr-1 text-xs underline underline-offset-4">
+                <a
+                  key={s.id}
+                  href={`#s-${s.id}`}
+                  className="mr-1 text-xs underline underline-offset-4"
+                  onClick={(e) => {
+                    // The target is on the page unless a filter hides the card; then the page clears filters first.
+                    if (document.getElementById(`s-${s.id}`)) return;
+                    e.preventDefault();
+                    onCitation?.(s.id);
+                  }}
+                >
                   [{s.id}]
                 </a>
               ))}

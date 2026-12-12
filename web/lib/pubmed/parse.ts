@@ -32,9 +32,19 @@ function path(el: Element | null | undefined, ...tags: string[]): Element | null
   return cur ?? null;
 }
 
-/** Plain text with inline markup (<i>, <sup>) flattened and whitespace collapsed. Never HTML. */
+/** Text of a node with markup flattened, except <sup> as "^…" and <sub> as "_…" (final M2 review, Important 3). */
+function rawText(node: Node): string {
+  if (node.nodeType !== 1) return node.textContent ?? "";
+  const tag = (node as Element).localName.toLowerCase();
+  const inner = Array.from(node.childNodes, rawText).join("");
+  if (tag !== "sup" && tag !== "sub") return inner;
+  const t = inner.trim();
+  return t ? (tag === "sup" ? "^" : "_") + t : "";
+}
+
+/** Plain text with whitespace collapsed. Never HTML: "10<sup>9</sup>" becomes "10^9", never "109". */
 function textOf(el: Element | null | undefined): string {
-  return el ? (el.textContent ?? "").split(/\s+/).filter(Boolean).join(" ") : "";
+  return el ? rawText(el).split(/\s+/).filter(Boolean).join(" ") : "";
 }
 
 /** Python's str.capitalize: first letter upper, the rest lower. */

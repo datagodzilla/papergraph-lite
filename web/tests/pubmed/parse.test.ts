@@ -97,10 +97,12 @@ describe("parsePubmed: edge cases", () => {
     expect(r.articleTypes).toEqual(["Journal Article", "Randomized Controlled Trial"]);
   });
 
-  it("returns plain text for <i> and <sup> in the title and abstract", () => {
+  // Final M2 review, Important 3 (ACCEPT-SPEC-025-20261211): <sup> and <sub> keep their meaning as ^ and _,
+  // so "10<sup>3</sup>" is never shown as the number 103. <i> and other markup still flatten.
+  it("returns plain text for <i>, and writes <sup> as ^ and <sub> as _ (regression: superscripts flattened)", () => {
     const r = by("91000003");
-    expect(r.title).toBe("Effect of invented gene on CO2 levels (synthetic)");
-    expect(r.abstract).toEqual([{ label: "Results", text: "The value was 5 x 103 for E. invented samples." }]);
+    expect(r.title).toBe("Effect of invented gene on CO_2 levels (synthetic)");
+    expect(r.abstract).toEqual([{ label: "Results", text: "The value was 5 x 10^3 for E. invented samples." }]);
     expect(r.title).not.toMatch(/[<>]/);
     expect(r.abstract[0].text).not.toMatch(/[<>]/);
   });
@@ -151,7 +153,7 @@ describe("parsePubmed: missing English title", () => {
 
   it("leaves a normal title unchanged, with titleSource article", () => {
     for (const pmid of ["91000001", "91000003", "91000009"]) expect(by(pmid).titleSource).toBe("article");
-    expect(by("91000003").title).toBe("Effect of invented gene on CO2 levels (synthetic)");
+    expect(by("91000003").title).toBe("Effect of invented gene on CO_2 levels (synthetic)");
     for (const r of parsePubmed(fixture("pubmed_efetch.xml"))) expect(r.titleSource).toBe("article");
   });
 
@@ -162,6 +164,28 @@ describe("parsePubmed: missing English title", () => {
 
   it("never shows PubMed's placeholder text", () => {
     for (const r of records) expect(r.title).not.toMatch(/not available\]/i);
+  });
+});
+
+describe("parsePubmed: superscripts and subscripts (final M2 review, Important 3)", () => {
+  const xml = (abstract: string) =>
+    `<?xml version="1.0"?><PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>92000001</PMID><Article>` +
+    `<Journal><Title>Invented Journal</Title></Journal><ArticleTitle>Synthetic title</ArticleTitle>` +
+    `<Abstract><AbstractText>${abstract}</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>`;
+  const text = (abstract: string) => parsePubmed(xml(abstract))[0].abstract[0].text;
+
+  it("keeps a negative exponent and a unit power apart from the number", () => {
+    expect(text("P = 2 \u00d7 10<sup>\u22128</sup> and 100 \u00d7 10<sup>9</sup>/L (synthetic)")).toBe(
+      "P = 2 \u00d7 10^\u22128 and 100 \u00d7 10^9/L (synthetic)",
+    );
+  });
+
+  it("marks a superscript nested in italics, and trims spaces inside the tag", () => {
+    expect(text("<i>k<sup> 2 </sup></i> rose (synthetic)")).toBe("k^2 rose (synthetic)");
+  });
+
+  it("drops an empty superscript instead of leaving a bare caret", () => {
+    expect(text("value 10<sup></sup> (synthetic)")).toBe("value 10 (synthetic)");
   });
 });
 

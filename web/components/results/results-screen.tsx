@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { record as recordRun } from "@/lib/diagnostics";
 import { highlightTerms } from "@/lib/evidence/highlight";
+import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import { runSearch, type SearchOutcome } from "@/lib/graph";
 import { addCitations, citationCounts } from "@/lib/icite";
 import { stepsFor } from "@/lib/run-steps";
@@ -41,6 +42,8 @@ export function ResultsScreen() {
   const [view, setView] = React.useState<View>({ phase: "idle" });
   const [filters, setFilters] = React.useState<FilterState>(NO_FILTERS);
   const [runsSaved, setRunsSaved] = React.useState(0);
+  // The sentences the shown answer quotes, so their cards can show them as citation targets (R15).
+  const [quoted, setQuoted] = React.useState<EvidenceSentence[]>([]);
   const latest = React.useRef(0);
   const controller = React.useRef<AbortController | null>(null);
   const lastRun = React.useRef<{ question: string; query?: string } | null>(null);
@@ -60,6 +63,7 @@ export function ResultsScreen() {
     const id = ++latest.current;
     lastRun.current = input;
     setFilters(NO_FILTERS);
+    setQuoted([]);
     setView({ phase: "loading" });
     const t0 = performance.now();
     try {
@@ -150,6 +154,8 @@ export function ResultsScreen() {
             busy={busy}
             question={view.question}
             onRunQuery={(query) => start({ question: view.question, query })}
+            quoted={quoted}
+            onQuotes={setQuoted}
           />
         ) : null}
       </div>
@@ -168,6 +174,8 @@ function OkResults({
   busy,
   question,
   onRunQuery,
+  quoted,
+  onQuotes,
 }: {
   outcome: Extract<SearchOutcome, { status: "ok" }>;
   terms: string[];
@@ -177,8 +185,22 @@ function OkResults({
   busy: boolean;
   question: string;
   onRunQuery: (q: string) => void;
+  quoted: EvidenceSentence[];
+  onQuotes: (sentences: EvidenceSentence[]) => void;
 }) {
   const shown = applyFilters(outcome.articles, filters);
+  // A citation whose card a filter hides: clear the filters, then scroll to the sentence once it is rendered.
+  const reveal = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const el = reveal.current ? document.getElementById(`s-${reveal.current}`) : null;
+    if (!el) return;
+    el.scrollIntoView({ block: "center" });
+    reveal.current = null;
+  });
+  const onCitation = (sentenceId: string) => {
+    reveal.current = sentenceId;
+    onFilters(NO_FILTERS);
+  };
   return (
     <>
       <QueryEditor key={outcome.search.query} sent={outcome.search.query} onRun={onRunQuery} busy={busy} />
@@ -193,7 +215,7 @@ function OkResults({
         </p>
       ) : (
         <>
-          <AnswerSlot question={question} articles={outcome.articles} />
+          <AnswerSlot question={question} articles={outcome.articles} onQuotes={onQuotes} onCitation={onCitation} />
           <p className="text-sm" data-testid="summary">
             PubMed order · {outcome.search.count.toLocaleString("en-US")} papers found · showing {shown.length} of{" "}
             {outcome.articles.length}
@@ -208,7 +230,13 @@ function OkResults({
               <ResultsTable articles={shown} terms={terms} citationsPending={citationsPending} />
               <div className="flex w-full flex-col gap-3">
                 {shown.map((a) => (
-                  <ArticleCard key={a.record.pmid} article={a} terms={terms} citationsPending={citationsPending} />
+                  <ArticleCard
+                    key={a.record.pmid}
+                    article={a}
+                    terms={terms}
+                    citationsPending={citationsPending}
+                    quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
+                  />
                 ))}
               </div>
             </>

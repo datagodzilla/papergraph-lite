@@ -372,7 +372,10 @@ describe("the answer stays off deployed builds (SPEC-019)", () => {
     const src = readFileSync(path.resolve(here, "..", "components", "results", "results-screen.tsx"), "utf8");
     expect(src.match(/<AnswerPanel\b/g)).toHaveLength(1);
     expect(src).toMatch(/answerShown\(\) \? <AnswerPanel \{\.\.\.props\} \/> : null/);
-    expect(src).toContain("<AnswerSlot question={question} articles={outcome.articles} />");
+    // Final M2 review, Important 1: the slot also passes the quote and citation callbacks (R15).
+    expect(src).toContain(
+      "<AnswerSlot question={question} articles={outcome.articles} onQuotes={onQuotes} onCitation={onCitation} />",
+    );
   });
   it("the guard can fail: a step that sets the flag is found", () => {
     const wf = parse(`
