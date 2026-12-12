@@ -198,3 +198,15 @@ Review notes on the SPEC-023 build (2026-12-10):
 - **M1 still holds after the search change (AC8):** 10 of 10 return results and 10 of 10 have a relevant paper in the top 5 (`c58586d`).
 
 ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER = false` (SPEC-019 D1). Max chose to turn the answer on as a separate step, with its own decision row, the switch changed test-first and SPEC-019 D5's guard updated.
+
+## APPROVE-M3-PLAN-20261211: the M3 build plan, run in this session
+
+**Approved by Max, 2026-12-11 about 21:10 EST:** "Native, start Task 1". The plan is `docs/superpowers/plans/M3_BUILD_PLAN_12112026.md` (9 tasks: SPEC-025, the ranking core, the switch, the copy check and live run, blind ratings and the score, the OMOP publishing decision, the OMOP builder, OMOP IDs on cards if published, and the M3 gate). Claude builds each task test-first in this session; one independent review on the most capable model checks the whole branch at the end. Same fix-it round: Max pushes the 9 unpushed commits and checks CI now; the public answer (SPEC-019 D1) stays parked until the final M2 review's fixes are in; Critical and Important findings from that review are fixed in build mode.
+
+## PROPOSE-SPEC-025-20261211: the M3 setup, waiting for Max
+
+**Proposed by Claude, 2026-12-11 21:11 EST, not yet accepted:** [SPEC-025](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md) sets our own ONNX conversion of NCBI's MedCPT at the pinned revision, hosted under Max's Hugging Face account (D1); transformers.js 4.3.2 loaded only after the switch is turned on (D2); hosts measured with a cold cache (D3); a new budget `RANK_TIMEOUT_S` = 60 (D4); the scorer input and tie rule (D5); development-only Python for conversion (D6); 20 synthetic copy-check pairs (D7); the blind rating protocol, with Max choosing re-rate-all or reuse (D8); `SHOW_MEDCPT = false` and the three label texts (D9); and the OMOP builder's tools in `requirements-omop.txt` (D10). No code is written until Max accepts it.
+
+## ACCEPT-SPEC-025-20261211: the M3 setup
+
+**Accepted by Max, 2026-12-11 about 21:14 EST:** "Accept as written" for [SPEC-025](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md). For D8 Max chose "Re-rate everything": every paper in either order's top 10 is rated again, blind, including papers rated in M1. SPEC-001 §6 thresholds unchanged. Same round, for the final M2 review: citation links show the quoted sentence on its card ("Quoted in the answer") and jump to it (Important 1); superscripts and subscripts are written with a caret and an underscore, for example `10^9/L` and `CO_2` (Important 3).
