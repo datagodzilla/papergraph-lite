@@ -7,9 +7,9 @@ const urlOn = `http://127.0.0.1:${PORT_ON}`;
 const PORT_FAKE = Number(process.env.PORT_FAKE ?? PORT_OFF + 2);
 const urlFake = `http://127.0.0.1:${PORT_FAKE}`;
 
-// answer.spec.ts runs only in fake-model; the live specs (answers-live, model-trial) have their own configs and must
+// answer.spec.ts runs only in fake-model; the live specs (answers-live, model-trial, medcpt-live/copy-and-run) have their own configs and must
 // never run here, where two projects would run each on one Chrome profile.
-const LIVE_AND_ANSWER_SPECS = /(^|\/)(answer|answers-live|model-trial)\.spec\.ts$/;
+const LIVE_AND_ANSWER_SPECS = /(^|\/)(answer|answers-live|model-trial|copy-and-run)\.spec\.ts$/;
 
 // Two builds, two projects (SPEC-011 AC6). Make both first, from web/:
 //   NEXT_PUBLIC_BASE_PATH=/papergraph-lite npm run build:e2e

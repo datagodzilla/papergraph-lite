@@ -52,7 +52,7 @@ M3 decides whether a "Rank with MedCPT" switch ships (R10), and builds the MeSH-
 | D9 | **Switch and labels.** `SHOW_MEDCPT = false` in `web/lib/config.ts`. The test-only build flag `NEXT_PUBLIC_TEST_MEDCPT=1` turns the switch on in a separate build (`out-medcpt-eval/`), never in a deployed one. The order label on the results reads exactly: `Order: PubMed's`, `Order: MedCPT (top 50)` or `Order: PubMed's (MedCPT didn't load)`. `SHOW_MEDCPT` becomes `true` only by a decision row that names a passing `score-rank` result file | R10 asks that cards say which order is in use. The same off-by-default pattern as `SHOW_METRICS` and `SHOW_ANSWER` |
 | D10 | **OMOP builder tools.** `scripts/build_mesh_omop.py` uses `psycopg[binary]` `<pin>` and `click` `<pin>`, listed in a new `requirements-omop.txt`. The builder keeps MeSH descriptor codes (`D` followed by digits) that have a valid `Maps to` relationship to a valid standard concept, and writes whole-number IDs only. It connects as `omop_agent_ro` through the Unix socket, with no password | Follows the repository's `requirements*.txt` pattern. The rule matches the counts in the OMOP licence brief |
 
-## Amendment A1, 2026-12-11 23:07 EST: the ONNX runtime comes from the site itself (proposed, waiting for Max)
+## Amendment A1, 2026-12-11 23:07 EST: the ONNX runtime comes from the site itself (accepted by Max, 2026-12-12)
 
 Installing transformers.js 4.3.2 showed that, by default, it downloads the ONNX runtime (`ort-wasm-simd-threaded*.mjs` and `.wasm`, 14 to 27 MB each, from `onnxruntime-web`) from `https://cdn.jsdelivr.net`. That host isn't on the allowlist, so the content security policy would block it and every MedCPT run would fall back to PubMed's order.
 

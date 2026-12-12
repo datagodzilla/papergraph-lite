@@ -1,0 +1,12 @@
+# Don't run `pip install -r` on this file while any version below still reads <pin>: pip rejects the placeholder.
+# Follow tools/medcpt/README.md step 1 instead (unpinned install), then replace each <pin> with the version
+# `pip freeze` shows and commit, so the conversion can be repeated.
+
+# SPEC-025 D6: development only, for tools/medcpt/. Never installed by the site, the tests or CI.
+torch==<pin>
+transformers==<pin>
+onnx==<pin>
+onnxruntime==<pin>
+numpy==<pin>
+click==<pin>
+huggingface_hub==<pin>

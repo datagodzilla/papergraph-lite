@@ -10,6 +10,9 @@ const OUT = resolve(process.cwd(), process.env.SERVE_DIR ?? "out");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  // The ONNX runtime's files in the MedCPT eval build (SPEC-025 A1): a module script and its WebAssembly.
+  ".mjs": "text/javascript; charset=utf-8",
+  ".wasm": "application/wasm",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",

@@ -140,6 +140,8 @@ describe("the default Playwright config leaves the live specs to their own confi
       expect(ignores(name, "/w/e2e/answers-live.spec.ts")).toBe(true);
       expect(ignores(name, "/w/e2e/model-trial.spec.ts")).toBe(true);
       expect(ignores(name, "/w/e2e/answer.spec.ts")).toBe(true);
+      // M3 Task 4: the MedCPT copy check and live run has its own config too.
+      expect(ignores(name, "/w/e2e/medcpt-live/copy-and-run.spec.ts")).toBe(true);
       expect(ignores(name, "/w/e2e/results.spec.ts")).toBe(false);
       expect(ignores(name, "/w/e2e/guards.spec.ts")).toBe(false);
     }

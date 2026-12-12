@@ -1,0 +1,55 @@
+{
+  "spec": "SPEC-025 D7",
+  "synthetic": true,
+  "note": "Synthetic sentences written for the MedCPT copy check. Not taken from any article. The passage order in this file means nothing; NCBI's reference scores (medcpt_reference_scores.json) set the expected order.",
+  "model": {
+    "repo": "ncbi/MedCPT-Cross-Encoder",
+    "revision": "71caf65d4927987813984f54c284405a13fcca49"
+  },
+  "queries": [
+    {
+      "id": "M1",
+      "text": "Does metformin use lower the risk of dementia in adults with type 2 diabetes?",
+      "passages": [
+        { "id": "M1-a", "text": "Metformin reduced HbA1c by about one percentage point compared with placebo in adults newly diagnosed with type 2 diabetes." },
+        { "id": "M1-b", "text": "Hip fracture rates in postmenopausal women fell after a community falls-prevention program." },
+        { "id": "M1-c", "text": "In a retrospective cohort of older adults with type 2 diabetes, metformin users had a lower incidence of dementia than sulfonylurea users after adjustment for age, kidney function and HbA1c." },
+        { "id": "M1-d", "text": "Poor glycemic control in type 2 diabetes was linked to a higher risk of mild cognitive impairment." },
+        { "id": "M1-e", "text": "Metformin exposure was associated with slower cognitive decline in adults with type 2 diabetes followed for six years." }
+      ]
+    },
+    {
+      "id": "M2",
+      "text": "How well do risk scores predict 30-day readmission after a hospital stay for heart failure?",
+      "passages": [
+        { "id": "M2-a", "text": "Thirty-day readmission after pneumonia was more common among patients discharged to skilled nursing facilities." },
+        { "id": "M2-b", "text": "A risk score for 30-day readmission after heart failure hospitalization reached a c-statistic of 0.72 in an external validation cohort drawn from claims data." },
+        { "id": "M2-c", "text": "Dietary fiber intake was not associated with colorectal adenoma recurrence." },
+        { "id": "M2-d", "text": "Patients with heart failure taking sacubitril-valsartan had fewer hospital admissions over two years than those taking enalapril." },
+        { "id": "M2-e", "text": "Models predicting early readmission among patients discharged with heart failure generally showed modest discrimination." }
+      ]
+    },
+    {
+      "id": "M3",
+      "text": "Is statin use associated with lower mortality in patients with sepsis?",
+      "passages": [
+        { "id": "M3-a", "text": "Statin therapy lowered LDL cholesterol and reduced major cardiovascular events in adults with a prior myocardial infarction." },
+        { "id": "M3-b", "text": "Continuing statin therapy during critical illness was associated with fewer in-hospital deaths among patients with severe infection." },
+        { "id": "M3-c", "text": "Children who read every day scored higher on vocabulary tests at age ten." },
+        { "id": "M3-d", "text": "Among adults admitted with sepsis, prior statin use was associated with lower 90-day mortality after propensity score matching." },
+        { "id": "M3-e", "text": "Sepsis mortality declined over a decade across intensive care units, largely because antibiotics were given earlier." }
+      ]
+    },
+    {
+      "id": "M4",
+      "text": "How often does acute kidney injury follow contrast-enhanced CT in outpatients?",
+      "passages": [
+        { "id": "M4-a", "text": "Acute kidney injury after cardiac surgery was associated with longer hospital stays and higher costs." },
+        { "id": "M4-b", "text": "Seasonal influenza vaccination coverage rose among health care workers after mandatory policies." },
+        { "id": "M4-c", "text": "Low-dose computed tomography screening reduced lung cancer mortality in heavy smokers." },
+        { "id": "M4-d", "text": "In outpatients having contrast-enhanced computed tomography, acute kidney injury occurred in under two percent and was no more frequent than in matched patients scanned without contrast." },
+        { "id": "M4-e", "text": "Acute kidney injury after intravenous contrast for imaging was uncommon in patients with normal baseline kidney function." }
+      ]
+    }
+  ]
+}

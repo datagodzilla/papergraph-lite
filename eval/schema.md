@@ -37,3 +37,13 @@ PubMed query, PMIDs, metric kinds, values and units, and the scores. Titles, abs
 - **Exit codes:** 0 pass, 1 threshold missed, 2 incomplete, 3 invalid input or an internal error (nothing is scored and no file is written).
   - `score:search`: a PubMed outage or timeout on a question is a failed search, so it is saved and counts toward exit 1 (or 2 when papers are also unrated). It is not exit 3. A bug in our own code is exit 3 with no file.
   - `score:metrics`: PubMed unreachable while fetching the labelled abstracts is exit 3 and writes no file, because nothing can be scored without the records. A labelled PMID that PubMed does not return is exit 2.
+
+## MedCPT experiment files (M3, SPEC-025)
+
+| File | Written by | Shape |
+| -- | -- | -- |
+| `medcpt_pairs.json` | Claude, by hand | `{ spec, synthetic: true, model: { repo, revision }, queries: { id, text, passages: { id, text }[] }[] }`. Exactly 4 queries of 5 passages; the passages are synthetic sentences under 400 characters, never abstract text (`tests/test_medcpt_pairs.py`). Passage order in the file means nothing |
+| `medcpt_reference_scores.json` | `tools/medcpt/reference_scores.py` (Max) | `{ spec, model: { repo, revision }, generatedAt, versions, scores: { <passage id>: logit } }`, NCBI's PyTorch logits, unrounded. The revision must match the pairs file |
+| `results/rank-run-<stamp>.json` | `web/e2e/medcpt-live/copy-and-run.spec.ts` (Max) | `{ spec, script, date, model: { repo, revision, dtype }, copyCheck: { pass, queries: { queryId, same, referenceOrder, browserOrder }[] }, origins, blocked: { origin, directive }[], modelBytes, runs: { questionId, status, query, searchedAt, pubmedTop, medcptOrder, rankMs }[] }`. Ids, PMIDs, the PubMed query, times and origins only |
+
+**Copy-check rule (SPEC-025 D5, D7):** scores are rounded to 4 decimals and sorted highest first; equal rounded scores keep the file order. A query passes when the browser's order of its 5 passages equals the reference order, and the check passes when all 4 do.

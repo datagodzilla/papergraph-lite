@@ -16,6 +16,15 @@ export const ORDER_LABEL: Record<RankOrder, string> = {
   "pubmed-fallback": "Order: PubMed's (MedCPT didn't load)",
 };
 
+/**
+ * M3 Task 4: the live spec scores the copy-check pairs (SPEC-025 D7) through this window property, with the page's
+ * own model. It exists only where the switch does, so only in the MedCPT eval build.
+ */
+export const MEDCPT_EVAL_HOOK = "__papergraphMedcptEval";
+export interface MedcptEvalHook {
+  score: PairScorer;
+}
+
 /** One model per page: turning the switch on again reuses it. A failed load is forgotten, so the next try reloads. */
 let shared: Promise<PairScorer> | null = null;
 function defaultLoad(): Promise<PairScorer> {
@@ -57,10 +66,19 @@ function Switchable({
   const [on, setOn] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   // The finished ranking as PMIDs, so new citation counts (a new array of the same papers) keep the order.
-  const [ranked, setRanked] = React.useState<{ order: RankOrder; pmids: string[] } | null>(null);
+  // `ms` is the scoring time after the model loaded (SPEC-025 D4), kept for a MedCPT order only.
+  const [ranked, setRanked] = React.useState<{ order: RankOrder; pmids: string[]; ms?: number } | null>(null);
   const controller = React.useRef<AbortController | null>(null);
 
   React.useEffect(() => () => controller.current?.abort(), []);
+
+  React.useEffect(() => {
+    const w = window as unknown as Record<string, MedcptEvalHook | undefined>;
+    w[MEDCPT_EVAL_HOOK] = { score: async (query, texts) => (await loadScorer())(query, texts) };
+    return () => {
+      delete w[MEDCPT_EVAL_HOOK];
+    };
+  }, [loadScorer]);
 
   const turn = async (next: boolean) => {
     controller.current?.abort(); // a late result from an earlier turn is dropped (Review Focus 2)
@@ -72,12 +90,14 @@ function Switchable({
     const ctl = new AbortController();
     controller.current = ctl;
     setBusy(true);
-    let result: { order: RankOrder; pmids: string[] };
+    let result: { order: RankOrder; pmids: string[]; ms?: number };
     try {
       const scorer = await loadScorer();
       if (ctl.signal.aborted) return;
+      const started = performance.now();
       const r = await rerankTop(question, articles, scorer, { signal: ctl.signal });
-      result = { order: r.order, pmids: r.articles.map((a) => a.record.pmid) };
+      const ms = Math.round(performance.now() - started);
+      result = { order: r.order, pmids: r.articles.map((a) => a.record.pmid), ...(r.order === "medcpt" ? { ms } : {}) };
     } catch {
       if (ctl.signal.aborted) return;
       result = { order: "pubmed-fallback", pmids: byRank(articles).map((a) => a.record.pmid) };
@@ -102,7 +122,9 @@ function Switchable({
           <input type="checkbox" checked={on} onChange={(e) => void turn(e.target.checked)} />
           Rank with MedCPT
         </label>
-        <span data-testid="rank-order">{ORDER_LABEL[order]}</span>
+        <span data-testid="rank-order" data-rank-ms={order === "medcpt" && ranked?.ms !== undefined ? String(ranked.ms) : undefined}>
+          {ORDER_LABEL[order]}
+        </span>
         {busy ? (
           <span role="status" className="text-muted-foreground">
             Ranking with MedCPT…

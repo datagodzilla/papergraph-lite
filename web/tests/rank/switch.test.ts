@@ -8,7 +8,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RankedResults } from "@/components/results/rank-switch";
+import { MEDCPT_EVAL_HOOK, RankedResults, type MedcptEvalHook } from "@/components/results/rank-switch";
 import type { ArticleView } from "@/lib/graph";
 import type { PairScorer } from "@/lib/rank/medcpt";
 import { loadMedcptScorer } from "@/lib/rank/medcpt-model";
@@ -143,6 +143,51 @@ describe("RankedResults with the test-only flag (SPEC-025 D9)", () => {
     const updated = first.map((a) => ({ ...a, citations: 7 }));
     await render(async () => reverse, updated);
     expect(order()).toEqual(["2002", "2001", "2000"]);
+  });
+});
+
+describe("the MedCPT eval hooks (M3 Task 4 live spec)", () => {
+  const hook = () => (window as unknown as Record<string, MedcptEvalHook | undefined>)[MEDCPT_EVAL_HOOK];
+  const label = () => host.querySelector('[data-testid="rank-order"]') as HTMLElement | null;
+
+  it("deployed builds expose no scoring hook", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "");
+    await render(async () => reverse);
+    expect(hook()).toBeUndefined();
+  });
+
+  it("the eval build exposes a hook that scores pairs with the same loader, and removes it on unmount", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+    const scorer: PairScorer = async (q, texts) => texts.map((t) => (q === "q" ? t.length : -1));
+    const load = vi.fn(async () => scorer);
+    await render(load);
+    expect(load).not.toHaveBeenCalled();
+    await expect(hook()!.score("q", ["ab", "abcd"])).resolves.toEqual([2, 4]);
+    expect(load).toHaveBeenCalledTimes(1);
+    await act(async () => root.unmount());
+    expect(hook()).toBeUndefined();
+    root = createRoot(host); // afterEach unmounts again
+  });
+
+  it("the MedCPT label carries the scoring time after load; PubMed's and the fallback label carry none", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+    await render(async () => reverse);
+    expect(label()!.hasAttribute("data-rank-ms")).toBe(false);
+    await flip();
+    expect(label()!.textContent).toBe(LABEL_MEDCPT);
+    expect(label()!.getAttribute("data-rank-ms")).toMatch(/^\d+$/);
+    const ms = Number(label()!.getAttribute("data-rank-ms"));
+    expect(Number.isFinite(ms) && ms >= 0).toBe(true);
+    await flip();
+    expect(label()!.hasAttribute("data-rank-ms")).toBe(false);
+  });
+
+  it("a failed load gives the fallback label with no scoring time", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+    await render(async () => Promise.reject(new Error("model failed")));
+    await flip();
+    expect(label()!.textContent).toBe(LABEL_FALLBACK);
+    expect(label()!.hasAttribute("data-rank-ms")).toBe(false);
   });
 });
 
