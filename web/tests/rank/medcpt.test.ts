@@ -104,7 +104,8 @@ describe("rerankTop: failures give PubMed's order back (AC15, R20)", () => {
 
   it("when the scorer throws", () => fallback(async () => Promise.reject(new Error("model failed"))));
 
-  it("when the scorer is slower than the timeout (Review Focus 1)", () =>
+  // A slow scorer only; a model download that never finishes is SPEC-025 known limit K1.
+  it("when the scorer is slower than the timeout", () =>
     fallback(() => new Promise((resolve) => setTimeout(() => resolve([3, 2, 1]), 200)), { timeoutMs: 20 }));
 
   describe("with no timeoutMs, the budget comes from rankTimeoutS() (SPEC-025 A3)", () => {

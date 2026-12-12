@@ -251,3 +251,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 | OMOP Genomic, HCPCS, RxNorm Extension | 3, 1, 1 | 4, 1, 1 rows |
 
 **Reading:** the descriptor count agrees to 20 codes (0.06%); the brief counted every `D…` code, the builder only valid concepts with `D` and digits, which likely explains the gap. The mapped counts differ by design: SPEC-025 D10 keeps descriptors only, while the brief's 14,310 includes supplementary concepts. The builder counts distinct IDs and the brief counted rows, so the vocabulary shares compare only roughly; without the supplementary concepts the file leans further towards SNOMED. Nothing here changes SPEC-026: the file stays local, and SNOMED IDs are most of it.
+
+## KNOWN-LIMIT-SPEC-025-K1-20261212: a stuck MedCPT download never falls back; blocks shipping the switch
+
+**Decided by Max, 2026-12-12 about 15:57 EST:** "Known limit in SPEC-025" for M3 final review finding I1. `RANK_TIMEOUT_S` counts only after the model loads (SPEC-025 D4), so a stalled 110 MB download leaves "Ranking with MedCPT…" on screen and never shows the fallback label. No visitor sees it, because `SHOW_MEDCPT` is `false`. Recorded as [SPEC-025 known limit K1](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md): turning the switch on needs a later decision spec with a load budget, a test and a retry. No budget changed.

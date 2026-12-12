@@ -97,6 +97,12 @@ With scoring in the worker, two live runs (`eval/results/rank-run-2026-12-12T13-
 
 **Tests:** `RANK_TIMEOUT_S` is still 60 and `EVAL_RANK_TIMEOUT_S` is 180; `rankTimeoutS()` gives 60 without the test flag and 180 with it; `rerankTop` with no `timeoutMs` uses `rankTimeoutS()` (fake scorer: a reply after 60 s but before 180 s gives MedCPT's order only with the flag); the live check's order wait is longer than the eval budget; the run file carries `rankTimeoutS`.
 
+## Known limit K1, 2026-12-12 15:57 EST: a stuck model download never falls back (recorded by Max's choice, 2026-12-12)
+
+The M3 final review (I1) found that `RANK_TIMEOUT_S` starts only after the model has loaded (D4). If the download stalls, the page keeps showing "Ranking with MedCPT…" under PubMed's order and never shows the fallback label, and turning the switch off and on again reuses the stuck load instead of retrying. Results stay usable (R20). The plan's Review Focus 1 asked for a fallback on a stuck download, which would need a load budget, and a new budget needs a decision spec.
+
+Max chose to record this as a known limit rather than add a budget in M3, because the switch isn't shipped (RESULT-T030-MEDCPT-20261212). **Setting `SHOW_MEDCPT = true` is blocked until a later decision spec adds a load budget or stall rule**, a test where the model never loads and the fallback label appears, and a reset so the next try loads again. The existing test for a slow scorer is renamed to say what it checks.
+
 ## Consequences
 
 - **Gets better:** the MedCPT question is answered from Max's own ratings, on a model file with a known source. The OMOP file can be rebuilt by anyone with Athena vocabularies.

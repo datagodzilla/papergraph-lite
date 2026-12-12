@@ -265,7 +265,8 @@ def test_run_writes_a_valid_file_with_no_names_and_returns_aggregate_counts(
 
 
 def test_the_default_output_is_under_data_local_and_data_local_is_gitignored() -> None:
-    assert bmo.DEFAULT_OUT.as_posix() == "data/local/mesh_omop.json"
+    # Anchored to the repository root, so it doesn't depend on where the script runs (final review I2).
+    assert bmo.DEFAULT_OUT == ROOT / "data" / "local" / "mesh_omop.json"
     lines = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "/data/local/" in lines  # SPEC-026 D1, AC1
 
@@ -317,3 +318,49 @@ def test_live_build_from_ohdsi_learning_validates() -> None:
         )
     bmo.validate_file(doc)
     assert doc["map"], "no MeSH code mapped: check the vocabulary schema"
+
+
+@pytest.mark.parametrize(
+    "inside",
+    [
+        "web/public/mesh_omop.json",
+        "WEB/public/mesh_omop.json",
+        "data/mesh_omop.json",
+        "mesh_omop.json",
+    ],
+)
+def test_check_out_path_refuses_the_repository_outside_data_local_regression(
+    inside: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Final review I2: SPEC-026 D1 allows the file only in data/local/; the repository is public.
+    monkeypatch.chdir(
+        ROOT / "scripts"
+    )  # relative paths resolve from here, not the root
+    for out in (ROOT / inside, Path("..") / inside):
+        with pytest.raises(ValueError, match="data/local"):
+            bmo.check_out_path(out)
+
+
+def test_run_checks_the_output_path_before_writing_regression(
+    conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Final review I2. Writes are blocked here, so a missing check fails without touching the repository.
+    def no_write(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("run() wrote before checking the output path")
+
+    monkeypatch.setattr(Path, "write_text", no_write)
+    monkeypatch.setattr(Path, "mkdir", no_write)
+    with pytest.raises(ValueError, match="data/local"):
+        bmo.run(
+            conn,
+            ROOT / "web" / "public" / "mesh_omop.json",
+            exclude_vocabularies=(),
+            built_on="2026-12-12",
+        )
+
+
+def test_check_out_path_allows_data_local_and_places_outside_the_repository(
+    tmp_path: Path,
+) -> None:
+    assert bmo.check_out_path(bmo.DEFAULT_OUT) == bmo.DEFAULT_OUT
+    assert bmo.check_out_path(tmp_path / "x.json") == (tmp_path / "x.json").resolve()

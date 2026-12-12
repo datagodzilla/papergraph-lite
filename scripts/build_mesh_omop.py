@@ -25,7 +25,10 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-DEFAULT_OUT = Path("data/local/mesh_omop.json")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LOCAL_DIR = REPO_ROOT / "data" / "local"
+# Anchored to the repository root, so the default doesn't depend on the current directory (SPEC-026 D1).
+DEFAULT_OUT = LOCAL_DIR / "mesh_omop.json"
 
 #: SPEC-026 D4: the exact attribution, filled with the versions read from the vocabulary table.
 ATTRIBUTION = (
@@ -191,6 +194,23 @@ def validate_file(doc: Mapping[str, Any]) -> None:
             raise ValueError(f"{code}: IDs must be sorted and unique")
 
 
+def check_out_path(out: Path) -> Path:
+    """The resolved output path, or ValueError if it is in the repository but not under data/local/.
+
+    The repository is public and the file is mostly SNOMED mappings (SPEC-026 D1), so inside the
+    repository only the gitignored data/local/ is allowed; paths outside the repository are allowed.
+    Compared case-insensitively, because macOS disks usually are.
+    """
+    resolved = out.expanduser().resolve()
+    path, repo, local = (str(p).casefold() for p in (resolved, REPO_ROOT, LOCAL_DIR))
+    in_repo = path == repo or path.startswith(repo + os.sep)
+    if in_repo and not path.startswith(local + os.sep):
+        raise ValueError(
+            f"inside the repository the file may go only to data/local/ (SPEC-026 D1), not {out}"
+        )
+    return resolved
+
+
 def run(
     conn: Any,
     out: Path,
@@ -198,6 +218,7 @@ def run(
     built_on: str | None = None,
 ) -> dict[str, Any]:
     """Build, validate and write the file; return aggregate counts only (no codes, IDs or names)."""
+    out = check_out_path(out)
     rows = fetch_mapping_rows(conn, exclude_vocabularies)
     mappings = fetch_mappings(conn, exclude_vocabularies)
     versions = fetch_versions(conn)
