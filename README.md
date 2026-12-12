@@ -7,16 +7,17 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 ## Status
 
 **PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and metrics off.
-M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the site on
-2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate closed as not passed (SPEC-013)
-and moved to M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) has its model,
-Llama-3.2-3B (SPEC-014), and the answer panel and live answer eval are built, but the eval answers 1 to 4 of 10
-questions, and the two gate runs on 2026-12-10 answered 3 and 2 of 10, against 7 of 10 on both. The answer stays off the public site behind `SHOW_ANSWER`
-(SPEC-019) until M2 passes.** The tracker is at 58.9% (33 of 56 points, 2 of 6 gates). SPEC-001 to SPEC-016 and
-SPEC-018 to SPEC-021 are accepted; SPEC-017 is proposed. The app is a Next.js static site in `web/`, with CI in
-`.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the `PAGES_ENABLED`
-repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12102026.md`.
+M0 Foundation, M1 Live search and M2 Cited answer are signed off (Max, 2026-12-01, 2026-12-04 and 2026-12-11), and
+Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved to M5 "Metrics
+(new approach)", so metrics stay off. M2 passed with an extractive answer (SPEC-023: the model picks sentences, the
+page quotes them) and code filters before the pick (SPEC-024: the query keeps the question's topic phrases, and
+background sentences are left out). The gate runs answered 10 and 9 of 10, Max found 0 of 35 quotes unsupported, and
+AC11 to AC14 pass (SIGNOFF-M2-20261211). The answer stays off the public site behind `SHOW_ANSWER` (SPEC-019) until
+its own decision.** The tracker is at 64.3% (36 of 56 points, 3 of 6 gates). SPEC-001 to SPEC-016 and SPEC-018 to
+SPEC-024 are accepted (SPEC-022 was reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
+with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
+`PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
+`00_PROJECT_STATUS/PROJECT_STATUS_12112026.md`.
 
 | Read | For |
 |---|---|
@@ -42,9 +43,13 @@ repository variable is on. Run `make check-committed` before every push. Current
 | `docs/specs/SPEC-019-answer-off-until-the-m2-gate.md` | The answer stays off the public site until the M2 gate |
 | `docs/specs/SPEC-020-grounding-retry-names-the-sentences.md` | A grounding retry names the sentences that hold each missing word |
 | `docs/specs/SPEC-021-drop-ungrounded-claims.md` | Claims that fail grounding are dropped, and the rest are shown with a note |
+| `docs/specs/SPEC-022-topic-words-grounded-in-the-cited-paper.md` | Topic words grounded in the cited paper (reverted the same day) |
+| `docs/specs/SPEC-023-extractive-answer-quotes-the-chosen-sentences.md` | The answer quotes the sentences the model picks |
+| `docs/specs/SPEC-024-the-search-keeps-the-questions-topic.md` | The search keeps the question's topic phrases; background sentences stay out of the evidence |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
 | `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12102026.md` | **Start here when you come back to the project:** the current status |
+| `docs/superpowers/plans/SPEC024_BUILD_PLAN_12102026.md` | The SPEC-024 build plan |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12112026.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |

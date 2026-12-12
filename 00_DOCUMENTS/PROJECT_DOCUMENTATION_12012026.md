@@ -4,18 +4,17 @@
 How it works and what was learned (SPEC-001 §12).
 
 **Bottom line:** PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and
-metrics off. M0 Foundation and M1 Live search are signed off (Max, 2026-12-01 and 2026-12-04), and Max released the
-site on 2026-12-06. Search passed its threshold (9 of 10 questions). The M1-metrics gate closed as not passed
-(SPEC-013) and moved to M5 "Metrics (new approach)", so metrics stay off. M2 (cited answer in the browser) has its
-model, Llama-3.2-3B (SPEC-014), and the answer panel and live answer eval are built. The eval answers 1 to 4 of 10
-questions, and the two gate runs on 2026-12-10 answered 3 and 2 of 10, against 7 of 10 on both. The evidence holds
-almost every word the grounding check misses (72 of 75), so the model's claims are the problem; SPEC-021 (`5acc0f6`), built
-but not yet live-tested, drops ungrounded claims instead of holding back the whole answer. A push on 2026-12-09 deployed the
-answer by mistake (ISSUE-020, resolved); `SHOW_ANSWER` (SPEC-019) now keeps it off, and the site deploys search only. The tracker is at 58.9% (33 of 56 points, 2 of 6
+metrics off. M0 Foundation, M1 Live search and M2 Cited answer are signed off (Max, 2026-12-01, 2026-12-04 and
+2026-12-11), and Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved
+to M5 "Metrics (new approach)", so metrics stay off. The answer model, Llama-3.2-3B (SPEC-014), no longer writes
+claims: it picks sentence IDs and the page quotes them (SPEC-023). Code filters what it can pick from: the query
+keeps the question's topic phrases and background sentences are left out (SPEC-024). The gate runs answered 10 and 9
+of 10, Max found 0 of 35 quotes unsupported, and AC11 to AC14 pass (SIGNOFF-M2-20261211). The answer stays off the
+public site behind `SHOW_ANSWER` (SPEC-019) until its own decision. The tracker is at 64.3% (36 of 56 points, 3 of 6
 gates). See
-[`PROJECT_STATUS_12102026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12102026.md).
+[`PROJECT_STATUS_12112026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12112026.md).
 
-![Vertical milestone line, 58.9% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 18%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12092026.png)
+![Vertical milestone line, 64.3% complete overall, pointer at M2 Cited answer. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 45%; M3 Better ranking and concepts 0%; M4 Admin 0%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12112026.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
