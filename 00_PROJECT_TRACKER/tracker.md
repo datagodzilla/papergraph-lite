@@ -11,9 +11,9 @@ Here is where the project stands on 2026-12-11:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 64.3% (36 of 56) |
-| Complete (tasks) | 66.7% (20 of 30) |
-| In progress or review | 2 |
+| Complete (points) | 75.0% (42 of 56) |
+| Complete (tasks) | 73.3% (22 of 30) |
+| In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
 | Gates passed | M0 exit gate, M1 exit gate, M2 exit gate (3 of 6 gate tasks) |
@@ -60,6 +60,8 @@ gantt
   SPEC-012  study types for observational :done, T-024, 2026-12-07, 2026-12-09
   section M2 Cited answer
   Browser model test  Max chooses the mode :done, T-020, 2026-12-08, 2026-12-10
+  Citation, grounding, number and output c :done, T-021, 2026-12-08, 2026-12-12
+  Graph, limits and answer screen (R12 to :done, T-022, 2026-12-08, 2026-12-12
   LangSmith answer evals (R24, AC14) :done, T-023, 2026-12-09, 2026-12-12
   M2 gate  SPEC-001 section 6 M2 threshold :done, M2_G, 2026-12-11, 2026-12-12
 ```
@@ -89,11 +91,11 @@ gantt
 - [x] **T-018** SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7) · Claude · 2 pts · done 2026-12-04
 - [x] **T-024** SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles (D1 to D6, AC7a to AC7c, AC12, AC13) · Claude · 2 pts · done 2026-12-08
 
-### M2 Cited answer (5/11 points · gates M2 exit gate)
+### M2 Cited answer (11/11 points · gates M2 exit gate)
 
 - [x] **T-020** Browser model test; Max chooses the model (R12) · Claude · 2 pts · done 2026-12-09
-- [ ] **T-021** Citation, grounding, number and output checks (R14, AC11) **[review]** · Claude · 3 pts · unscheduled
-- [ ] **T-022** Graph, limits and answer screen (R12 to R15, AC12, AC13) **[review]** · Claude · 3 pts · unscheduled
+- [x] **T-021** Citation, grounding, number and output checks (R14, AC11) · Claude · 3 pts · done 2026-12-11
+- [x] **T-022** Graph, limits and answer screen (R12 to R15, AC12, AC13) · Claude · 3 pts · done 2026-12-11
 - [x] **T-023** LangSmith answer evals (R24, AC14) · Claude · 2 pts · done 2026-12-11
 - [x] **M2.G** M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass · Max (datagodzilla) · 1 pts · done 2026-12-11 · gate M2 exit gate
 

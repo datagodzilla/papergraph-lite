@@ -372,9 +372,10 @@ tasks:
   title: Citation, grounding, number and output checks (R14, AC11)
   owner: Claude
   points: 3
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-08'
+  actual_finish: '2026-12-11'
   depends_on:
   - M1.G
   evidence:
@@ -382,17 +383,18 @@ tasks:
     ref: cac568a
   - kind: git
     ref: 7d40199
-  next_action: 'Built and reviewed in M2 Task 1 (cac568a); number-check follow-ups committed: percent ranges (7d40199)
-    and a minus glued to a percent (22f1b7c). Waits for Max''s done decision; the final M2 whole-branch review is
-    still owed'
+  next_action: 'Done 2026-12-11. Max''s instruction 2026-12-11 about 21:15 EST, verbatim: "record them now". M2
+    gate passed in SIGNOFF-M2-20261211 (decisions.md; AC11 to AC14 pass); M2.G is done. Commits cac568a, 7d40199
+    verified by sync.'
 - id: T-022
   phase: M2
   title: Graph, limits and answer screen (R12 to R15, AC12, AC13)
   owner: Claude
   points: 3
-  status: review
+  status: done
   added: '2026-12-01'
   actual_start: '2026-12-08'
+  actual_finish: '2026-12-11'
   depends_on:
   - T-021
   evidence:
@@ -400,9 +402,9 @@ tasks:
     ref: 2338c8f
   - kind: git
     ref: bc2ecfd
-  next_action: Built and reviewed in M2 Tasks 4 (2338c8f) and 5 (bc2ecfd, review clean after one fix round); the
-    two pre-deploy minors were fixed in 6d94fcc. The answer stays off the public site behind SHOW_ANSWER (SPEC-019,
-    add75fa) until M2 passes. Waits for the final M2 whole-branch review and Max's done decision
+  next_action: 'Done 2026-12-11. Max''s instruction 2026-12-11 about 21:15 EST, verbatim: "record them now". M2
+    gate passed in SIGNOFF-M2-20261211 (decisions.md; AC11 to AC14 pass); M2.G is done. Commits 2338c8f, bc2ecfd
+    verified by sync.'
 - id: T-023
   phase: M2
   title: LangSmith answer evals (R24, AC14)
@@ -754,3 +756,9 @@ history:
 - date: '2026-12-11'
   task: M2.G
   change: evidence +2; status todo → done
+- date: '2026-12-11'
+  task: T-021
+  change: status review → done
+- date: '2026-12-11'
+  task: T-022
+  change: status review → done
