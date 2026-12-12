@@ -266,4 +266,16 @@ describe("where the MedCPT model library is loaded (SPEC-025 D1, D2, A2)", () =>
     expect(src).toMatch(/import\(\s*"@huggingface\/transformers"\s*\)/);
     expect(src).not.toMatch(/^\s*import\s[^(]*from\s+"@huggingface\/transformers"/m);
   });
+
+  it("the worker installs both guards before transformers.js loads", () => {
+    const src = readFileSync(join(process.cwd(), "lib", "rank", "medcpt.worker.ts"), "utf8");
+    const load = src.indexOf("import(");
+    const importScriptsGuard = src.indexOf("guardImportScripts(");
+    const fetchGuard = src.indexOf("scope.fetch =");
+    expect(load).toBeGreaterThan(-1);
+    expect(importScriptsGuard).toBeGreaterThan(-1);
+    expect(fetchGuard).toBeGreaterThan(-1);
+    expect(importScriptsGuard).toBeLessThan(load);
+    expect(fetchGuard).toBeLessThan(load);
+  });
 });

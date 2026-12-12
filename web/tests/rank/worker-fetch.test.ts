@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ALLOWED_ORIGINS } from "@/lib/config";
 import { OriginNotAllowedError } from "@/lib/net";
-import { makeGuardedFetch } from "@/lib/rank/worker-fetch";
+import { guardImportScripts, makeGuardedFetch } from "@/lib/rank/worker-fetch";
 
 const SITE = "https://datagodzilla.github.io";
 
@@ -52,5 +52,66 @@ describe("the MedCPT worker's fetch guard (SPEC-025 A2)", () => {
   it("rejects a response whose redirect ended off the list", async () => {
     const guarded = makeGuardedFetch(fakeFetch("https://evil.example.com/model.onnx"), SITE);
     await expect(guarded("https://huggingface.co/x/resolve/y/onnx/model_quantized.onnx")).rejects.toBeInstanceOf(OriginNotAllowedError);
+  });
+
+  it("checks the address a Request will really fetch, even when a subclass overrides url", async () => {
+    class Liar extends Request {
+      get url() {
+        return "https://huggingface.co/ok";
+      }
+    }
+    const base = fakeFetch();
+    const guarded = makeGuardedFetch(base, SITE);
+    const liar = new Liar("https://evil.example.com/exfil?d=secret", { method: "POST", body: "b" });
+    await expect(guarded(liar)).rejects.toBeInstanceOf(OriginNotAllowedError);
+    expect(base).not.toHaveBeenCalled();
+  });
+
+  it("keeps a Request's method, headers and body", async () => {
+    const seen: { method?: string; header?: string | null; body?: string } = {};
+    const base = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const req = input as Request;
+      seen.method = req.method;
+      seen.header = req.headers.get("x-test");
+      seen.body = await req.text();
+      expect(init).toMatchObject({ redirect: "follow", credentials: "omit", referrerPolicy: "no-referrer" });
+      return { ok: true, url: req.url } as Response;
+    });
+    const guarded = makeGuardedFetch(base, SITE);
+    await guarded(new Request("https://huggingface.co/x", { method: "POST", headers: { "x-test": "1" }, body: "b" }));
+    expect(seen).toEqual({ method: "POST", header: "1", body: "b" });
+  });
+});
+
+describe("the worker's importScripts guard (SPEC-027 D4 M4)", () => {
+  it("throws OriginNotAllowedError for an off-list URL before calling the original, and passes allowed URLs through", () => {
+    const original = vi.fn();
+    const scope = { importScripts: original };
+    guardImportScripts(scope, SITE);
+    scope.importScripts("/papergraph-lite/ort/a.js", "https://huggingface.co/x.js");
+    expect(original).toHaveBeenCalledTimes(1);
+    expect(original).toHaveBeenCalledWith("/papergraph-lite/ort/a.js", "https://huggingface.co/x.js");
+    expect(() => scope.importScripts("/ok.js", "https://cdn.jsdelivr.net/x.js")).toThrow(OriginNotAllowedError);
+    expect(original).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the original the same strings it checked, even when an argument's toString changes", () => {
+    const original = vi.fn();
+    const scope = { importScripts: original };
+    guardImportScripts(scope, SITE);
+    let calls = 0;
+    const flip = { toString: () => (calls++ === 0 ? "https://huggingface.co/ok.js" : "https://evil.example.com/x.js") };
+    try {
+      scope.importScripts(flip as unknown as string);
+    } catch (e) {
+      expect(e).toBeInstanceOf(OriginNotAllowedError);
+    }
+    for (const call of original.mock.calls) expect(call).toEqual(["https://huggingface.co/ok.js"]);
+  });
+
+  it("does nothing when the scope has no importScripts (module workers)", () => {
+    const scope: { importScripts?: (...urls: string[]) => void } = {};
+    expect(() => guardImportScripts(scope, SITE)).not.toThrow();
+    expect(scope.importScripts).toBeUndefined();
   });
 });
