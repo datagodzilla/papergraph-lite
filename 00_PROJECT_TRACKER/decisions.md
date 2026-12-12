@@ -115,6 +115,17 @@ Still open after sign-off (the sign-off doesn't answer these):
 - Turning the answer on for the public site (SPEC-019 D1), as its own step.
 - Pushing the SPEC-024 commits and CI on them.
 
+### GATE-M3 signed off
+
+**2026-12-12 about 16:03 EST, by Max:** "sign off M3 first, then MedCPT on WebGPU". The full evidence is in SIGNOFF-M3-20261212 below:
+- MedCPT decision recorded: RESULT-T030-MEDCPT-20261212 (FAIL on speed, switch not shipped); SPEC-025 known limit K1 (KNOWN-LIMIT-SPEC-025-K1-20261212).
+- OMOP publishing decision recorded: DECISION-OMOP-FILE-20261212 (SPEC-026, keep the file local), re-checked by RESULT-T032-OMOP-COUNTS-20261212.
+- AC15 and AC16 pass; final whole-branch review fixed (`178a232`).
+
+Still open after sign-off (the sign-off doesn't answer these):
+- MedCPT on WebGPU, Max's next step: a new decision spec before any code; thresholds unchanged.
+- 14 deferred Minor findings from the M3 final review.
+
 ## ACCEPT-SPEC-019-20261209: the answer stays off the public site until the M2 gate passes
 
 **Accepted by Max, 2026-12-09 about 23:00 EST:** "Accept, build it." [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md), from [ISSUE-020](../00_LOGS/ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md): CI run 48467822263 deployed the cited answer while the M2 gate was open. Max's earlier choice, relayed from the M0/M1 session: "Roll back, then add a switch". Max re-runs the search-only deploy and sets `PAGES_ENABLED` to `false`; deploys come back once SPEC-019 is built and committed. `SHOW_ANSWER = false` in `web/lib/config.ts`; it turns on only by a decision row naming both passing M2 gate runs and Max's review with 0 unsupported claims.
@@ -255,3 +266,16 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## KNOWN-LIMIT-SPEC-025-K1-20261212: a stuck MedCPT download never falls back; blocks shipping the switch
 
 **Decided by Max, 2026-12-12 about 15:57 EST:** "Known limit in SPEC-025" for M3 final review finding I1. `RANK_TIMEOUT_S` counts only after the model loads (SPEC-025 D4), so a stalled 110 MB download leaves "Ranking with MedCPT…" on screen and never shows the fallback label. No visitor sees it, because `SHOW_MEDCPT` is `false`. Recorded as [SPEC-025 known limit K1](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md): turning the switch on needs a later decision spec with a load budget, a test and a retry. No budget changed.
+
+## SIGNOFF-M3-20261212: the M3 gate passes
+
+**Signed off by Max, 2026-12-12 about 16:03 EST** ("sign off M3 first, then MedCPT on WebGPU"). Gate M3.G: the MedCPT and OMOP publishing decisions are recorded, and AC15 and AC16 pass.
+
+| Check | Result |
+| -- | -- |
+| AC15 (`web/tests/rank/medcpt.test.ts`) | 17/17 at `fe0f551` and after `178a232` |
+| AC16 (`tests/test_mesh_omop.py`) | 23 passed at `fe0f551`, 29 after `178a232`; Max's `live_db` run passed |
+| Full suites after `178a232` | vitest 1256/1256, tsc 0, eslint 0, pytest 147 passed, 1 skipped |
+| MedCPT result | `score-rank-2026-12-12T18-41-07Z`: FAIL (speed); switch not shipped (RESULT-T030-MEDCPT-20261212) |
+| OMOP decision | DECISION-OMOP-FILE-20261212 (SPEC-026); counts RESULT-T032-OMOP-COUNTS-20261212 |
+| Final whole-branch review (`057b4f6..fe0f551`) | 0 Critical; I2 fixed test-first, I1 recorded as SPEC-025 K1 by Max's choice; 14 Minor deferred |

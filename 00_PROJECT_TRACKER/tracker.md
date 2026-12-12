@@ -11,12 +11,12 @@ Here is where the project stands on 2026-12-12:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 85.7% (48 of 56) |
-| Complete (tasks) | 83.3% (25 of 30) |
+| Complete (points) | 87.5% (49 of 56) |
+| Complete (tasks) | 86.7% (26 of 30) |
 | In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
-| Gates passed | M0 exit gate, M1 exit gate, M2 exit gate (3 of 6 gate tasks) |
+| Gates passed | M0 exit gate, M1 exit gate, M2 exit gate, M3 exit gate (4 of 6 gate tasks) |
 | Baseline finish | None (baseline v1, **proposed**) |
 | Forecast finish | 2026-12-12 (+0 days) |
 
@@ -68,6 +68,7 @@ gantt
   MedCPT experiment (R10, AC15) :done, T-030, 2026-12-12, 2026-12-13
   Choose whether the OMOP file can be publ :done, T-031, 2026-12-12, 2026-12-13
   MeSH-to-OMOP file builder  Max runs it o :done, T-032, 2026-12-12, 2026-12-13
+  M3 gate  MedCPT and OMOP publishing deci :done, M3_G, 2026-12-12, 2026-12-13
 ```
 
 ## Checklist
@@ -103,12 +104,12 @@ gantt
 - [x] **T-023** LangSmith answer evals (R24, AC14) · Claude · 2 pts · done 2026-12-11
 - [x] **M2.G** M2 gate: SPEC-001 section 6 M2 thresholds are met, and AC11 to AC14 pass · Max (datagodzilla) · 1 pts · done 2026-12-11 · gate M2 exit gate
 
-### M3 Better ranking and concepts (6/7 points · gates M3 exit gate)
+### M3 Better ranking and concepts (7/7 points · gates M3 exit gate)
 
 - [x] **T-030** MedCPT experiment (R10, AC15) · Claude · 3 pts · done 2026-12-12
 - [x] **T-031** Choose whether the OMOP file can be published · Max (datagodzilla) · 1 pts · done 2026-12-12
 - [x] **T-032** MeSH-to-OMOP file builder; Max runs it on live data (R11, AC16) · Claude · 2 pts · done 2026-12-12
-- [ ] **M3.G** M3 gate: MedCPT and OMOP publishing decisions are recorded, and AC15 and AC16 pass · Max (datagodzilla) · 1 pts · unscheduled · gate M3 exit gate
+- [x] **M3.G** M3 gate: MedCPT and OMOP publishing decisions are recorded, and AC15 and AC16 pass · Max (datagodzilla) · 1 pts · done 2026-12-12 · gate M3 exit gate
 
 ### M4 Admin (0/5 points · gates M4 exit gate)
 
