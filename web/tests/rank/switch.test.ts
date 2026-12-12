@@ -65,7 +65,12 @@ const order = () => [...host.querySelectorAll('[data-testid="list"] li')].map((l
 const toggle = () => host.querySelector('input[type="checkbox"]') as HTMLInputElement | null;
 const flip = () => act(async () => toggle()!.click());
 
+/** jsdom has no WebGPU: tests define navigator.gpu themselves (SPEC-027 D2). */
+const setGpu = (gpu: unknown) => Object.defineProperty(navigator, "gpu", { value: gpu, configurable: true });
+const f16Gpu = { requestAdapter: async () => ({ features: { has: (n: string) => n === "shader-f16" } }) };
+
 beforeEach(() => {
+  setGpu(f16Gpu);
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -74,6 +79,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
   vi.unstubAllEnvs();
+  setGpu(undefined);
 });
 
 describe("RankedResults with the switch off (deployed builds)", () => {
@@ -167,6 +173,32 @@ describe("RankedResults with the test-only flag (SPEC-025 D9)", () => {
     const updated = first.map((a) => ({ ...a, citations: 7 }));
     await render(async () => reverse, updated);
     expect(order()).toEqual(["2002", "2001", "2000"]);
+  });
+});
+
+describe("RankedResults without shader-f16 WebGPU (SPEC-027 D2, AC2)", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1"));
+
+  const expectNoSwitch = (load: ReturnType<typeof vi.fn>) => {
+    expect(toggle()).toBeNull();
+    expect(host.textContent).not.toContain("Rank with MedCPT");
+    expect(host.textContent).not.toContain("Order:");
+    expect(order()).toEqual(["2000", "2001", "2002"]);
+    expect(load).not.toHaveBeenCalled();
+  };
+
+  it("no WebGPU: no switch and no order label, PubMed's order, scorer never loaded (AC2)", async () => {
+    setGpu(undefined);
+    const load = vi.fn(async () => reverse);
+    await render(load);
+    expectNoSwitch(load);
+  });
+
+  it("WebGPU without shader-f16: the same (AC2)", async () => {
+    setGpu({ requestAdapter: async () => ({ features: { has: () => false } }) });
+    const load = vi.fn(async () => reverse);
+    await render(load);
+    expectNoSwitch(load);
   });
 });
 

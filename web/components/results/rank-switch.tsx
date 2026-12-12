@@ -7,6 +7,7 @@ import * as React from "react";
 import { RERANK_TOP, medcptLoadTimeoutMs, medcptShown } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
 import { rerankTop, type PairScorer, type RankOrder } from "@/lib/rank/medcpt";
+import { medcptSupported } from "@/lib/rank/medcpt-support";
 import { makeSharedLoader } from "@/lib/rank/shared-loader";
 
 /** SPEC-025 D9: the exact label for each order. */
@@ -68,9 +69,21 @@ function Switchable({
   // The finished ranking as PMIDs, so new citation counts (a new array of the same papers) keep the order.
   // `ms` is the scoring time after the model loaded (SPEC-025 D4), kept for a MedCPT order only.
   const [ranked, setRanked] = React.useState<{ order: RankOrder; pmids: string[]; ms?: number } | null>(null);
+  // SPEC-027 D2: null while the WebGPU check runs; the switch shows only once it is true.
+  const [supported, setSupported] = React.useState<boolean | null>(null);
   const controller = React.useRef<AbortController | null>(null);
 
   React.useEffect(() => () => controller.current?.abort(), []);
+
+  React.useEffect(() => {
+    let live = true;
+    void medcptSupported().then((ok) => {
+      if (live) setSupported(ok);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   React.useEffect(() => {
     const w = window as unknown as Record<string, MedcptEvalHook | undefined>;
@@ -114,6 +127,8 @@ function Switchable({
     const listed = ranked.pmids.flatMap((p) => byPmid.get(p) ?? []);
     shown = [...listed, ...shown.filter((a) => !ranked.pmids.includes(a.record.pmid))];
   }
+
+  if (supported !== true) return <>{render(byRank(articles))}</>;
 
   return (
     <>
