@@ -86,3 +86,58 @@ def test_medcpt_readme_reads_the_commit_hash_from_the_hub_regression() -> None:
     step4 = readme.split("4. **Upload**")[1].split("5. **Run the browser checks**")[0]
     assert "prints the commit URL" not in step4
     assert "HfApi().model_info(" in step4 and ".sha" in step4
+
+
+# SPEC-027 D1: fp16 export, checked locally before anything is uploaded.
+def _report(sha: str = "ab" * 32) -> dict:
+    return {
+        "source": {"repo": "r", "revision": "v"},
+        "opset": 17,
+        "q8WeightType": "qint8",
+        "files": {
+            "onnx/model.onnx": {"dtype": "fp32", "bytes": 1, "sha256": sha, "localCopyCheck": {"q1": True}},
+            "onnx/model_quantized.onnx": {"dtype": "q8", "bytes": 1, "sha256": "ef" * 32, "localCopyCheck": {"q1": False}},
+        },
+    }
+
+
+def test_source_sha_problem_accepts_the_reported_fp32_sha() -> None:
+    assert _common().source_sha_problem(_report("ab" * 32), "ab" * 32) is None
+
+
+def test_source_sha_problem_names_a_changed_or_missing_fp32_file() -> None:
+    common = _common()
+    assert "onnx/model.onnx" in (common.source_sha_problem(_report("ab" * 32), "cd" * 32) or "")
+    assert isinstance(common.source_sha_problem({"files": {}}, "ab" * 32), str)
+
+
+def test_local_check_passed_needs_every_query_true() -> None:
+    check = _common().local_check_passed
+    assert check({"q1": True, "q2": True}, ["q1", "q2"]) is True
+    assert check({"q1": True, "q2": False}, ["q1", "q2"]) is False
+    assert check(None, ["q1"]) is False
+    assert check({"q1": True}, ["q1", "q2"]) is False
+
+
+def test_report_with_fp16_adds_one_entry_and_keeps_the_rest() -> None:
+    import copy
+
+    report = _report()
+    before = copy.deepcopy(report)
+    entry = {"dtype": "fp16", "bytes": 5, "sha256": "12" * 32, "localCopyCheck": {"q1": True}}
+    out = _common().report_with_fp16(report, entry)
+    assert out["files"]["onnx/model_fp16.onnx"] == entry
+    assert {k: v for k, v in out["files"].items() if k != "onnx/model_fp16.onnx"} == before["files"]
+    assert {k: v for k, v in out.items() if k != "files"} == {k: v for k, v in before.items() if k != "files"}
+    assert report == before
+
+
+def test_report_with_fp16_refuses_a_failed_check() -> None:
+    entry = {"dtype": "fp16", "bytes": 5, "sha256": "12" * 32, "localCopyCheck": {"q1": False}}
+    with pytest.raises(ValueError):
+        _common().report_with_fp16(_report(), entry)
+
+
+def test_readme_documents_the_fp16_step_regression() -> None:
+    readme = (TOOLS / "README.md").read_text(encoding="utf-8")
+    assert "--fp16-only" in readme and "model_fp16.onnx" in readme

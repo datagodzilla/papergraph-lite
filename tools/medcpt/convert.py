@@ -13,6 +13,7 @@ web/e2e/medcpt-live/ decides (SPEC-025 D7).
 
 Usage (development only, SPEC-025 D6; see tools/medcpt/README.md):
     python tools/medcpt/convert.py
+    python tools/medcpt/convert.py --fp16-only    (SPEC-027 D1: adds onnx/model_fp16.onnx to an existing build)
 """
 
 from __future__ import annotations
@@ -33,7 +34,21 @@ import torch  # noqa: E402
 from onnxruntime.quantization import QuantType, quantize_dynamic  # noqa: E402
 from transformers import AutoModelForSequenceClassification, AutoTokenizer  # noqa: E402
 
-from common import BUILD, MAX_LENGTH, REFERENCE, load_pairs, order_by_score  # noqa: E402
+import onnx  # noqa: E402
+from onnxruntime.transformers.float16 import convert_float_to_float16  # noqa: E402
+
+from common import (  # noqa: E402
+    BUILD,
+    FP16_PATH,
+    FP32_PATH,
+    MAX_LENGTH,
+    REFERENCE,
+    load_pairs,
+    local_check_passed,
+    order_by_score,
+    report_with_fp16,
+    source_sha_problem,
+)
 
 INPUTS = ("input_ids", "attention_mask", "token_type_ids")
 OPSET = 17
@@ -119,11 +134,48 @@ def _local_check(path: Path, tokenizer, pairs: dict, reference: dict | None) -> 
     return verdicts
 
 
+def _fp16_only(pairs: dict) -> None:
+    """Adds onnx/model_fp16.onnx to the existing build, after the local copy check passes (SPEC-027 D1)."""
+    report_path = BUILD / "conversion_report.json"
+    fp32 = BUILD / FP32_PATH
+    if not report_path.exists() or not fp32.exists():
+        raise click.ClickException("no build found; run convert.py without --fp16-only first")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    problem = source_sha_problem(report, _sha256(fp32))
+    if problem:
+        raise click.ClickException(problem)
+
+    fp16 = BUILD / FP16_PATH
+    # keep_io_types: the inputs stay int64 and the logits stay float32, so transformers.js feeds it as before.
+    onnx.save(convert_float_to_float16(onnx.load(str(fp32)), keep_io_types=True), str(fp16))
+
+    repo, revision = pairs["model"]["repo"], pairs["model"]["revision"]
+    reference = json.loads(REFERENCE.read_text(encoding="utf-8")) if REFERENCE.exists() else None
+    if reference is not None and reference["model"]["revision"] != revision:
+        raise click.ClickException("the reference file was scored at another revision")
+    tokenizer = AutoTokenizer.from_pretrained(repo, revision=revision, use_fast=True)
+    check = _local_check(fp16, tokenizer, pairs, reference)
+    size = fp16.stat().st_size
+    if not local_check_passed(check, [q["id"] for q in pairs["queries"]]):
+        bad = "no reference file" if check is None else [k for k, v in check.items() if not v]
+        click.echo(f"fp16 {size / 1e6:7.1f} MB  differs: {bad}")
+        click.echo("FAIL: do not upload (SPEC-027 D1)")
+        raise SystemExit(1)
+    entry = {"dtype": "fp16", "bytes": size, "sha256": _sha256(fp16), "localCopyCheck": check}
+    report_path.write_text(json.dumps(report_with_fp16(report, entry), indent=2) + "\n", encoding="utf-8")
+    click.echo(f"fp16 {size / 1e6:7.1f} MB  same order")
+    click.echo("PASS: upload onnx/model_fp16.onnx and conversion_report.json (README step 6)")
+
+
 @click.command()
 @click.option("--weight-type", type=click.Choice(["qint8", "quint8"]), default="qint8", show_default=True, help="8-bit weight type.")
-def main(weight_type: str) -> None:
+@click.option("--fp16-only", is_flag=True, help="Only add onnx/model_fp16.onnx to the existing build (SPEC-027 D1).")
+def main(weight_type: str, fp16_only: bool) -> None:
     """Export, quantize, write the model card and report, and run the local copy check."""
     pairs = load_pairs()
+    if fp16_only:
+        _fp16_only(pairs)
+        return
     repo, revision = pairs["model"]["repo"], pairs["model"]["revision"]
     if BUILD.exists():
         shutil.rmtree(BUILD)

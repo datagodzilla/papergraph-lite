@@ -8,7 +8,7 @@ installed by CI, or imported by the app. Run every command from the repository r
 | File | What it does |
 | -- | -- |
 | `reference_scores.py` | Scores the 20 synthetic pairs in `eval/medcpt_pairs.json` with NCBI's PyTorch model at the pinned revision and writes `eval/medcpt_reference_scores.json` |
-| `convert.py` | Exports the same model to ONNX (full precision and 8-bit) in `tools/medcpt/build/`, writes the model card and `conversion_report.json`, and runs a local copy check of both files |
+| `convert.py` | Exports the same model to ONNX (full precision and 8-bit; `--fp16-only` adds the fp16 file) in `tools/medcpt/build/`, writes the model card and `conversion_report.json`, and runs a local copy check of both files |
 | `common.py` | Paths, the 512-token limit and the order rule (SPEC-025 D5) shared by both |
 | `requirements.txt` | The tools' own packages; versions are filled in after the first install |
 
@@ -62,6 +62,18 @@ installed by CI, or imported by the app. Run every command from the repository r
 
    This writes `eval/results/rank-run-<time>.json`. It must show the copy check passing for all 4 queries and no
    blocked requests. A failed copy check gets an issue-log entry; the check is never relaxed.
+
+6. **fp16 for WebGPU (SPEC-027 D1).** After step 3, from the repository root with the venv active:
+
+   ```bash
+   python tools/medcpt/convert.py --fp16-only
+   ```
+
+   It checks that `onnx/model.onnx` is the file the report describes, converts it to `onnx/model_fp16.onnx`
+   (inputs and logits keep their types), and runs the local copy check. On `FAIL: do not upload` it stops and
+   leaves the report unchanged; open an issue-log entry and go back to Max. On PASS, upload only
+   `tools/medcpt/build/onnx/model_fp16.onnx` (as `onnx/model_fp16.onnx`) and `tools/medcpt/build/conversion_report.json`
+   with the same `hf upload` command as step 4, then paste the new commit hash from the same `model_info(...).sha` line.
 
 ## Rules
 
