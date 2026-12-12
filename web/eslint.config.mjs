@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "out-metrics-on/**",
     "out-fake-model/**",
     "out-answers-eval/**",
+    "out-medcpt-eval/**",
     "build/**",
     "next-env.d.ts",
   ]),

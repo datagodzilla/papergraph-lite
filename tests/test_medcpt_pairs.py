@@ -92,3 +92,26 @@ def test_marker_check_catches_a_copied_citation() -> None:
     """The marker patterns do fire on citation-like text, so a pass above means something."""
     copied = "RESULTS: AUC was 0.81 (Smith et al, PMID 12345678, doi 10.1000/xyz)."
     assert sum(bool(p.search(copied)) for p in NOT_SYNTHETIC) >= 4
+
+
+REFERENCE = ROOT / "eval" / "medcpt_reference_scores.json"
+REQUIREMENTS = ROOT / "tools" / "medcpt" / "requirements.txt"
+
+
+def test_medcpt_reference_scores_cover_every_pair_at_the_pinned_revision() -> None:
+    # Made once by tools/medcpt/reference_scores.py (SPEC-025 D7); the browser copy check compares against it.
+    pairs = json.loads(PAIRS.read_text(encoding="utf-8"))
+    ref = json.loads(REFERENCE.read_text(encoding="utf-8"))
+    assert ref["spec"] == "SPEC-025 D7"
+    assert ref["model"] == pairs["model"]
+    ids = {p["id"] for q in pairs["queries"] for p in q["passages"]}
+    assert set(ref["scores"]) == ids
+    assert all(isinstance(s, float) and s == s and abs(s) < 1e6 for s in ref["scores"].values())
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", ref["generatedAt"])
+
+
+def test_medcpt_reference_scores_were_made_with_the_pinned_libraries() -> None:
+    ref = json.loads(REFERENCE.read_text(encoding="utf-8"))
+    pins = dict(line.split("==") for line in REQUIREMENTS.read_text(encoding="utf-8").splitlines() if "==" in line)
+    assert pins["torch"] == ref["versions"]["torch"]
+    assert pins["transformers"] == ref["versions"]["transformers"]

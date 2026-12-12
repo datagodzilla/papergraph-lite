@@ -11,7 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MEDCPT_EVAL_HOOK, RankedResults, type MedcptEvalHook } from "@/components/results/rank-switch";
 import type { ArticleView } from "@/lib/graph";
 import type { PairScorer } from "@/lib/rank/medcpt";
-import { loadMedcptScorer } from "@/lib/rank/medcpt-model";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -191,12 +190,10 @@ describe("the MedCPT eval hooks (M3 Task 4 live spec)", () => {
   });
 });
 
-describe("the MedCPT model loader (SPEC-025 D1, D2, AC3)", () => {
-  it("refuses to load while the model repository and commit are unpinned", async () => {
-    await expect(loadMedcptScorer()).rejects.toThrow(/not pinned/);
-  });
-
-  it("transformers.js is imported only in lib/rank/medcpt-model.ts, and only with a dynamic import()", () => {
+describe("where the MedCPT model library is loaded (SPEC-025 D1, D2, A2)", () => {
+  // The loader's behaviour moved with A2: tests/rank/medcpt-model.test.ts (the page's worker client, including the
+  // unpinned refusal) and tests/rank/medcpt-scorer.test.ts (pinned repository, commit and 8-bit file, batches).
+  it("transformers.js is imported only in the worker, lib/rank/medcpt.worker.ts, and only with a dynamic import()", () => {
     const files: string[] = [];
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
@@ -207,7 +204,7 @@ describe("the MedCPT model loader (SPEC-025 D1, D2, AC3)", () => {
     };
     for (const d of ["app", "components", "lib"]) walk(join(process.cwd(), d));
     const users = files.filter((f) => readFileSync(f, "utf8").includes("@huggingface/transformers"));
-    expect(users.map((f) => f.slice(process.cwd().length + 1))).toEqual([join("lib", "rank", "medcpt-model.ts")]);
+    expect(users.map((f) => f.slice(process.cwd().length + 1))).toEqual([join("lib", "rank", "medcpt.worker.ts")]);
     const src = readFileSync(users[0], "utf8");
     expect(src).toMatch(/import\(\s*"@huggingface\/transformers"\s*\)/);
     expect(src).not.toMatch(/^\s*import\s[^(]*from\s+"@huggingface\/transformers"/m);

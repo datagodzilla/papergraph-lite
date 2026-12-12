@@ -81,9 +81,10 @@ export function medcptShown(): boolean {
 }
 
 /** SPEC-025 D1: our ONNX copy of ncbi/MedCPT-Cross-Encoder (revision 71caf65d4927987813984f54c284405a13fcca49), on
- * huggingface.co. Both stay "<pin>" until Max uploads the file and records its repository and commit (plan Task 4). */
-export const MEDCPT_MODEL_REPO = "<pin>";
-export const MEDCPT_REVISION = "<pin>";
+ * huggingface.co, uploaded by Max on 2026-12-12 (plan Task 4). Loaded by commit, never by branch, so the file can't
+ * change under the site. sha256 of onnx/model_quantized.onnx: a95eafb2b21fdb1e69257b4d210646620771b37ca7ea6250d8a2651f769f0188. */
+export const MEDCPT_MODEL_REPO: string = "datagodzilla/MedCPT-Cross-Encoder-ONNX";
+export const MEDCPT_REVISION: string = "cfc791bc52e286d79a52d4656788fb792e29222b";
 /** SPEC-025 D1: 8-bit first; full precision ("fp32") only if the copy check fails on it. */
 export const MEDCPT_DTYPE = "q8";
 /** SPEC-025 D5: NCBI's model reads at most 512 tokens per pair. */

@@ -1,12 +1,10 @@
-# Don't run `pip install -r` on this file while any version below still reads <pin>: pip rejects the placeholder.
-# Follow tools/medcpt/README.md step 1 instead (unpinned install), then replace each <pin> with the version
-# `pip freeze` shows and commit, so the conversion can be repeated.
-
 # SPEC-025 D6: development only, for tools/medcpt/. Never installed by the site, the tests or CI.
-torch==<pin>
-transformers==<pin>
-onnx==<pin>
-onnxruntime==<pin>
-numpy==<pin>
-click==<pin>
-huggingface_hub==<pin>
+# Pinned from the first install on 2026-12-12 (Python 3.11.14, arm64), which made the reference scores and the
+# ONNX files in SPEC-025 D1. Make the venv as tools/medcpt/README.md step 1 shows, then `pip install -r` this file.
+torch==2.15.0
+transformers==5.27.1
+onnx==1.23.2
+onnxruntime==1.32.0
+numpy==2.4.6
+click==8.5.1
+huggingface_hub==2.7.0

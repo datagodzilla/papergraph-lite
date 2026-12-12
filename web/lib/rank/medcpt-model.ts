@@ -1,42 +1,75 @@
-// SPEC-025 D1, D2, D5: the browser's MedCPT cross-encoder, loaded only after the visitor turns the switch on.
-// transformers.js is imported dynamically here and nowhere else, so it never ships in the first page load.
-import { MEDCPT_DTYPE, MEDCPT_MAX_TOKENS, MEDCPT_MODEL_REPO, MEDCPT_REVISION, medcptPinned } from "@/lib/config";
+// SPEC-025 D1, D2, A2: the page's side of the MedCPT cross-encoder. The model runs in a Web Worker
+// (lib/rank/medcpt.worker.ts), started only after the visitor turns the switch on, so the page stays usable while it
+// scores and the RANK_TIMEOUT_S timer in rerankTop can fire (ISSUE-022). The page never loads the model library.
+import { medcptPinned } from "@/lib/config";
 import type { PairScorer } from "@/lib/rank/medcpt";
+import type { FromWorker, ToWorker } from "@/lib/rank/medcpt-worker-handler";
 
-/** Pairs scored per model call; keeps memory flat on small machines. */
-const BATCH = 8;
+/** The parts of a Worker the page uses; tests pass a fake. */
+export interface MedcptWorker {
+  postMessage(message: ToWorker): void;
+  addEventListener(type: "message" | "error", listener: (event: { data?: FromWorker }) => void): void;
+  terminate(): void;
+}
+
+function startWorker(): MedcptWorker {
+  // A same-origin module script, which `script-src 'self'` allows; never an object URL (SPEC-025 A2).
+  return new Worker(new URL("./medcpt.worker.ts", import.meta.url), { type: "module", name: "medcpt" }) as unknown as MedcptWorker;
+}
 
 /**
- * Loads the tokenizer and the model from the pinned Hugging Face repository and commit, and returns a scorer that
- * gives one logit per (question, paper text) pair. Rejects while the repository or commit is unpinned, so the
- * switch falls back to PubMed's order instead of loading an unchecked file.
+ * Starts the MedCPT worker, loads the model from the pinned repository and commit, and returns a scorer that gives
+ * one logit per (question, paper text) pair. Rejects while the repository or commit is unpinned (no worker is
+ * started), or if the worker fails to load, so the switch falls back to PubMed's order.
+ *
+ * Args:
+ *   onProgress: Model load progress, 0 to 1.
+ *   makeWorker: Starts the worker; tests pass a fake.
  */
-export async function loadMedcptScorer(onProgress?: (fraction: number) => void): Promise<PairScorer> {
+export async function loadMedcptScorer(
+  onProgress?: (fraction: number) => void,
+  makeWorker: () => MedcptWorker = startWorker,
+): Promise<PairScorer> {
   if (!medcptPinned()) throw new Error("MedCPT model not pinned (SPEC-025 D1)");
-  const { AutoModelForSequenceClassification, AutoTokenizer, env } = await import("@huggingface/transformers");
-  env.allowLocalModels = false;
-  // The ONNX runtime's own files come from this site (copied in by the MedCPT eval build), never from a CDN: the
-  // content security policy allows only 'self' and ALLOWED_ORIGINS (SPEC-025 D3, A1).
-  const onnx = env.backends.onnx;
-  if (onnx.wasm) onnx.wasm.wasmPaths = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/ort/`;
-  const progress = (p: { status?: string; progress?: number }) => {
-    if (p.status === "progress" && typeof p.progress === "number") onProgress?.(Math.min(1, p.progress / 100));
+  const worker = makeWorker();
+  const pending = new Map<number, { resolve: (s: number[]) => void; reject: (e: Error) => void }>();
+  let nextId = 1;
+  let settleLoad: { resolve: () => void; reject: (e: Error) => void } | null = null;
+
+  const fail = (error: Error) => {
+    settleLoad?.reject(error);
+    settleLoad = null;
+    for (const p of pending.values()) p.reject(error);
+    pending.clear();
+    worker.terminate();
   };
-  const opts = { revision: MEDCPT_REVISION, progress_callback: progress };
-  const tokenizer = await AutoTokenizer.from_pretrained(MEDCPT_MODEL_REPO, opts);
-  const model = await AutoModelForSequenceClassification.from_pretrained(MEDCPT_MODEL_REPO, { ...opts, dtype: MEDCPT_DTYPE });
-  onProgress?.(1);
-  return async (query, texts) => {
-    const scores: number[] = [];
-    for (let i = 0; i < texts.length; i += BATCH) {
-      const batch = texts.slice(i, i + BATCH);
-      const inputs = tokenizer(
-        batch.map(() => query),
-        { text_pair: batch, padding: true, truncation: true, max_length: MEDCPT_MAX_TOKENS },
-      );
-      const { logits } = await model(inputs);
-      scores.push(...Array.from(logits.data as Float32Array, Number));
+
+  worker.addEventListener("message", ({ data }) => {
+    if (!data) return;
+    if (data.type === "progress") onProgress?.(data.fraction);
+    else if (data.type === "ready") {
+      settleLoad?.resolve();
+      settleLoad = null;
+    } else if (data.type === "error") fail(new Error(data.message));
+    else if (data.type === "scores") {
+      const p = pending.get(data.id);
+      if (!p) return; // a reply for a request nobody waits on
+      pending.delete(data.id);
+      if ("error" in data) p.reject(new Error(data.error));
+      else p.resolve(data.scores);
     }
-    return scores;
-  };
+  });
+  worker.addEventListener("error", () => fail(new Error("MedCPT worker failed")));
+
+  await new Promise<void>((resolve, reject) => {
+    settleLoad = { resolve, reject };
+    worker.postMessage({ type: "load" });
+  });
+
+  return (query, texts) =>
+    new Promise<number[]>((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
+      worker.postMessage({ type: "score", id, query, texts });
+    });
 }

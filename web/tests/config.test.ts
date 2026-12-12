@@ -9,6 +9,7 @@ import {
   ALLOWED_ORIGINS,
   ANSWER_MODEL_DOWNLOAD_MB,
   ANSWER_MODEL_ID,
+  MEDCPT_DTYPE,
   MEDCPT_MODEL_REPO,
   MEDCPT_REVISION,
   SHOW_ANSWER,
@@ -106,12 +107,14 @@ describe("SHOW_MEDCPT and medcptShown() (SPEC-025 D9, AC1)", () => {
   });
 });
 
-// SPEC-025 D1: the model repository and commit are pinned only after Max uploads the converted file (plan Task 4).
+// SPEC-025 D1: Max uploaded the converted file on 2026-12-12 (plan Task 4); the site loads it by repository commit.
 describe("MedCPT model pins (SPEC-025 D1, D3)", () => {
-  it("are unpinned placeholders until Task 4, and medcptPinned() says so", () => {
-    expect(MEDCPT_MODEL_REPO).toBe("<pin>");
-    expect(MEDCPT_REVISION).toBe("<pin>");
-    expect(medcptPinned()).toBe(false);
+  it("pin the uploaded repository at its upload commit, 8-bit first, and medcptPinned() says so", () => {
+    expect(MEDCPT_MODEL_REPO).toBe("datagodzilla/MedCPT-Cross-Encoder-ONNX");
+    expect(MEDCPT_REVISION).toMatch(/^[0-9a-f]{40}$/); // a commit, never a branch name such as "main"
+    expect(MEDCPT_REVISION).toBe("cfc791bc52e286d79a52d4656788fb792e29222b");
+    expect(MEDCPT_DTYPE).toBe("q8");
+    expect(medcptPinned()).toBe(true);
   });
 
   it("the model host is already on the allowlist (D3: https://huggingface.co)", () => {

@@ -218,3 +218,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## ACCEPT-SPEC-025-A1-20261212: the ONNX runtime comes from the site itself
 
 **Accepted by Max, 2026-12-12 about 00:02 EST:** "accept A1" for [SPEC-025 amendment A1](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md). The MedCPT eval build serves the ONNX runtime files from its own `/ort/` folder; no host is added. Code in `e92a468`. Same message: Tasks 2 and 3 committed, e2e passed, start Task 4.
+
+## ACCEPT-SPEC-025-A2-20261212: MedCPT scores in a Web Worker
+
+**Accepted by Max, 2026-12-12 about 08:47 EST:** "Accept A2" for [SPEC-025 amendment A2](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md), after choosing "move scoring into a Web Worker" for [ISSUE-022](../00_LOGS/ISSUE-022_medcpt-ranks-past-the-60-second-budget-and-still-shows-its-order_12122026.md). Scoring moves to a same-origin module worker; inside it a fetch guard enforces `ALLOWED_ORIGINS` (the `<meta>` content security policy doesn't reach workers). No host added; the D4 budget, `RERANK_TOP` and `MEDCPT_MAX_TOKENS` are unchanged and get their own decision after a live run with the worker.
