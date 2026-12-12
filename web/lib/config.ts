@@ -29,6 +29,9 @@ export const MIN_RESULTS = 1;
 export const RERANK_TOP = 50;
 /** SPEC-025 D4: MedCPT may take this long to score the top RERANK_TOP papers, counted after the model loads. */
 export const RANK_TIMEOUT_S = 60;
+/** SPEC-025 A3: the MedCPT eval build's budget, 1.5 times the slowest measured question, so the experiment ranks the
+ * top RERANK_TOP papers as designed. Never the site's budget. */
+export const EVAL_RANK_TIMEOUT_S = 180;
 export const SENTENCES_PER_PAPER = 3;
 export const MAX_ANSWER_TOKENS = 1500;
 /** Covers all synthesis attempts together; starts after the model has loaded. */
@@ -78,6 +81,12 @@ export const SHOW_MEDCPT: boolean = false;
  */
 export function medcptShown(): boolean {
   return SHOW_MEDCPT || process.env.NEXT_PUBLIC_TEST_MEDCPT === "1";
+}
+
+/** SPEC-025 A3: the ranking budget in seconds. EVAL_RANK_TIMEOUT_S only in the MedCPT eval build (the same test-only
+ * flag as medcptShown()), RANK_TIMEOUT_S everywhere else. */
+export function rankTimeoutS(): number {
+  return process.env.NEXT_PUBLIC_TEST_MEDCPT === "1" ? EVAL_RANK_TIMEOUT_S : RANK_TIMEOUT_S;
 }
 
 /** SPEC-025 D1: our ONNX copy of ncbi/MedCPT-Cross-Encoder (revision 71caf65d4927987813984f54c284405a13fcca49), on

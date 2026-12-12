@@ -9,9 +9,11 @@ import {
   ALLOWED_ORIGINS,
   ANSWER_MODEL_DOWNLOAD_MB,
   ANSWER_MODEL_ID,
+  EVAL_RANK_TIMEOUT_S,
   MEDCPT_DTYPE,
   MEDCPT_MODEL_REPO,
   MEDCPT_REVISION,
+  RANK_TIMEOUT_S,
   SHOW_ANSWER,
   SHOW_MEDCPT,
   SHOW_METRICS,
@@ -19,6 +21,7 @@ import {
   medcptPinned,
   medcptShown,
   metricsShown,
+  rankTimeoutS,
 } from "@/lib/config";
 
 afterEach(() => {
@@ -104,6 +107,22 @@ describe("SHOW_MEDCPT and medcptShown() (SPEC-025 D9, AC1)", () => {
     expect(medcptShown()).toBe(false);
     vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
     expect(medcptShown()).toBe(true);
+  });
+});
+
+describe("ranking budget (SPEC-025 D4, A3)", () => {
+  it("the site keeps 60 s and the eval build gets 180 s", () => {
+    expect(RANK_TIMEOUT_S).toBe(60);
+    expect(EVAL_RANK_TIMEOUT_S).toBe(180);
+  });
+
+  it("rankTimeoutS() gives the eval budget only with NEXT_PUBLIC_TEST_MEDCPT=1", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "");
+    expect(rankTimeoutS()).toBe(60);
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "0");
+    expect(rankTimeoutS()).toBe(60);
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+    expect(rankTimeoutS()).toBe(180);
   });
 });
 

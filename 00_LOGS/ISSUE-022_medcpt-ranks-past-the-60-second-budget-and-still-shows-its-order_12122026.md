@@ -2,16 +2,16 @@
 id: ISSUE-022
 title: MedCPT ranks for two minutes, past its 60-second budget, and the page still shows its order
 created: 2026-12-12 08:36 EST
-status: open
+status: resolved
 milestone: M3
 area: frontend
 workflow_step: rank
 task: T-030
 spec: SPEC-025
 command: cd web && npm run build:medcpt-eval && npx playwright test -c playwright.medcpt-live.config.ts (eval/results/rank-run-2026-12-12T13-07-03Z.json)
-resolved:
+resolved: 2026-12-12
 commit:
-pinned_by:
+pinned_by: web/tests/rank/medcpt-model.test.ts (a ranking whose scores arrive after the budget gives PubMed's order)
 concepts:
   - event loop (macrotasks and microtasks)
   - timeouts with Promise.race
@@ -91,7 +91,7 @@ The checks, in the order they were run:
 
 ## Root Cause
 
-`<root cause>`
+transformers.js ran the ONNX model with WebAssembly on the page's main thread. Each batch blocks the thread, and the `await` between batches resumes as a microtask, which runs before any timer. So the `setTimeout` in `rerankTop`'s `withTimeout` race never ran until every score was in, and the scores always won the race, however long they took.
 
 ## Reasoning
 
@@ -99,24 +99,30 @@ The options considered:
 
 | Option | Trade-off for this project | Chosen |
 | -- | -- | -- |
-| `<option A>` | `<trade-off>` | `<yes or no, and why>` |
+| Yield with `setTimeout(0)` between batches | Smallest change; the timer can fire between batches, but the page still freezes for a whole batch (about 19 s for 8 papers) | No: the page stays unusable while ranking |
+| Run scoring in a Web Worker (SPEC-025 A2) | The main thread only passes messages, so the timer and the page stay live; needs a module worker, a message protocol, and its own fetch guard, because a worker loaded from a URL doesn't inherit the page's meta CSP | Yes: fixes the budget and the frozen page together; accepted by Max |
+| Raise `RANK_TIMEOUT_S` to fit 50 papers | Hides the bug; the timer still couldn't fire, and a budget change needs a decision spec | No |
 
 ## Resolution
 
-`<what changed, and the task, decision or SPEC-NNN it led to>`
+SPEC-025 amendment A2: scoring moved to `web/lib/rank/medcpt.worker.ts` (model library imported dynamically, only there). `web/lib/rank/medcpt-model.ts` is now the page's message client. The worker guards its own fetch (`web/lib/rank/worker-fetch.ts`: same origin or `ALLOWED_ORIGINS`, final redirect URL re-checked). When the budget runs out, the page shows PubMed's order and the worker finishes its current request. The switch is unchanged. The time budget itself (`RANK_TIMEOUT_S`, `RERANK_TOP`, `MEDCPT_MAX_TOKENS`) is a separate decision for Max.
 
 ## Verification
 
-`<The command that proves the fix.>` Its output:
+`cd web && npm run build:medcpt-eval && npx playwright test -c playwright.medcpt-live.config.ts`, run twice by Max after the fix (`eval/results/rank-run-2026-12-12T13-58-05Z.json` and `eval/results/rank-run-2026-12-12T16-24-04Z.json`). The second run, per question (status, papers, rankMs):
 
 ```text
-<output excerpt>
+Q01 ok 18 44520 | Q02 ok 1 2382 | Q03 fallback 50 - | Q04 ok 20 48420 | Q05 fallback 50 -
+Q06 ok 14 34093 | Q07 fallback 47 - | Q08 fallback 50 - | Q09 fallback 50 - | Q10 ok 2 5217
+copyCheck pass, blocked [], modelBytes 110334344
 ```
 
-`<The regression test that pins it>`
+Before the fix, the same 47-to-50-paper questions showed the MedCPT order after 115 to 120 s. Now they fall back to PubMed's order at the 60-second budget. Questions under the budget still rank, at the same speed in the worker (about 2.4 s per paper).
+
+Regression test: `web/tests/rank/medcpt-model.test.ts`, "a ranking whose scores arrive after the budget gives PubMed's order (regression: ISSUE-022)". Full suite after the fix: vitest 48 files, 1228/1228.
 
 ## Takeaways
 
-- **Concepts:** `<concept, concept>`
-- **Recognise it faster:** `<the signal to look for next time>`
-- **Notes to review:** `<link to the section or note>`
+- **Concepts:** event loop (macrotasks and microtasks), timeouts with `Promise.race`, WebAssembly on the main thread, Web Workers and CSP
+- **Recognise it faster:** a timeout that never fires while CPU-heavy async work runs means the work never yields to a macrotask. Check whether the "async" work only awaits promises that are already resolved, or runs synchronously inside them.
+- **Notes to review:** [SPEC-025 amendment A2](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md)

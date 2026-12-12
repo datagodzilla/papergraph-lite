@@ -137,6 +137,12 @@ export function rankRunFileName(startedAt: string): string {
   return `rank-run-${startedAt.replace(/\.\d+Z$/, "Z").replace(/:/g, "-")}.json`;
 }
 
+/** SPEC-025 A3: how long the live check waits for an order label: the ranking budget plus 60 s, so the fallback label
+ * always has time to appear. */
+export function rankWaitMs(budgetS: number): number {
+  return (budgetS + 60) * 1000;
+}
+
 export interface BlockedRequest {
   origin: string;
   directive: string;
@@ -150,6 +156,8 @@ export function buildRankRun(input: {
   blocked: BlockedRequest[];
   /** Bytes of the ONNX model file downloaded (cold cache), when a response reported it. */
   modelBytes: number | null;
+  /** SPEC-025 A3: the ranking budget of the build that was served (EVAL_RANK_TIMEOUT_S for the eval build). */
+  rankTimeoutS: number;
   runs: RunRecord[];
 }) {
   return {
@@ -161,6 +169,7 @@ export function buildRankRun(input: {
     origins: input.origins,
     blocked: input.blocked,
     modelBytes: input.modelBytes,
+    rankTimeoutS: input.rankTimeoutS,
     runs: input.runs,
   };
 }

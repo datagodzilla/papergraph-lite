@@ -222,3 +222,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## ACCEPT-SPEC-025-A2-20261212: MedCPT scores in a Web Worker
 
 **Accepted by Max, 2026-12-12 about 08:47 EST:** "Accept A2" for [SPEC-025 amendment A2](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md), after choosing "move scoring into a Web Worker" for [ISSUE-022](../00_LOGS/ISSUE-022_medcpt-ranks-past-the-60-second-budget-and-still-shows-its-order_12122026.md). Scoring moves to a same-origin module worker; inside it a fetch guard enforces `ALLOWED_ORIGINS` (the `<meta>` content security policy doesn't reach workers). No host added; the D4 budget, `RERANK_TOP` and `MEDCPT_MAX_TOKENS` are unchanged and get their own decision after a live run with the worker.
+
+## ACCEPT-SPEC-025-A3-20261212: a longer ranking budget in the eval build only
+
+**Accepted by Max, 2026-12-12 about 11:46 EST:** "Accept A3" for [SPEC-025 amendment A3](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md), after choosing "longer eval-only budget". The two live runs with the worker (`rank-run-2026-12-12T13-58-05Z`, `T16-24-04Z`) scored about 2.4 s per paper, so 5 of 10 questions fell back at 60 s. The MedCPT eval build gets `EVAL_RANK_TIMEOUT_S` = 180 behind `NEXT_PUBLIC_TEST_MEDCPT=1`; `RANK_TIMEOUT_S` stays 60 everywhere else. A question that still falls back counts as PubMed's order in the D8 rating. The site's budget is set only if MedCPT passes, by a further amendment.

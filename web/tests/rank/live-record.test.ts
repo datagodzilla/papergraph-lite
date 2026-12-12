@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { ORDER_LABEL } from "@/components/results/rank-switch";
+import { EVAL_RANK_TIMEOUT_S } from "@/lib/config";
 import type { RankOrder } from "@/lib/rank/medcpt";
 import {
   buildRankRun,
@@ -14,6 +15,7 @@ import {
   outsideOrigins,
   parseReference,
   rankRunFileName,
+  rankWaitMs,
   runRecord,
   type PairsFile,
 } from "../../e2e/medcpt-live/record";
@@ -121,11 +123,13 @@ describe("the rank-run file", () => {
       origins: ["https://huggingface.co"],
       blocked: [],
       modelBytes: 1234,
+      rankTimeoutS: 180,
       runs: [runRecord({ questionId: "Q01", query: "q", searchedAt: "t", pubmedTop: ["1"], shown: ["1"], order: "medcpt", rankMs: 3 })],
     });
     expect(file.copyCheck.pass).toBe(true);
     expect(file.copyCheck.queries).toHaveLength(4);
     expect(file.spec).toBe("SPEC-025");
+    expect(file.rankTimeoutS).toBe(180); // SPEC-025 A3: the budget that produced the run
     const json = JSON.stringify(file);
     for (const q of pairs.queries) {
       expect(json).not.toContain(q.text);
@@ -135,7 +139,7 @@ describe("the rank-run file", () => {
   it("fails the copy check when any query differs", () => {
     const ref = parseReference(reference(), pairs);
     const checks = pairs.queries.map((q, i) => copyCheckQuery(q, ref, q.passages.map((p) => (i === 2 ? "abcde".indexOf(p.id.slice(-1)) : 10 - "abcde".indexOf(p.id.slice(-1))))));
-    const file = buildRankRun({ startedAt: "2026-12-12T05:06:07.890Z", model: { repo: "r", revision: "c", dtype: "q8" }, copyCheck: checks, origins: [], blocked: [], modelBytes: null, runs: [] });
+    const file = buildRankRun({ startedAt: "2026-12-12T05:06:07.890Z", model: { repo: "r", revision: "c", dtype: "q8" }, copyCheck: checks, origins: [], blocked: [], modelBytes: null, rankTimeoutS: 180, runs: [] });
     expect(file.copyCheck.pass).toBe(false);
   });
 });
@@ -146,5 +150,19 @@ describe("orderFromLabel (SPEC-025 D9 label texts)", () => {
     expect(orderFromLabel("  Order: PubMed's  ")).toBe("pubmed");
     expect(orderFromLabel("Order: MedCPT")).toBeNull();
     expect(orderFromLabel("")).toBeNull();
+  });
+});
+
+describe("the live check's budget (SPEC-025 A3)", () => {
+  it("waits for an order 60 s longer than the ranking budget", () => {
+    expect(rankWaitMs(180)).toBe(240_000);
+    expect(rankWaitMs(EVAL_RANK_TIMEOUT_S)).toBeGreaterThan(EVAL_RANK_TIMEOUT_S * 1000);
+  });
+
+  it("the spec waits on and records the eval build's budget", () => {
+    const src = readFileSync(path.resolve(__dirname, "..", "..", "e2e", "medcpt-live", "copy-and-run.spec.ts"), "utf8");
+    expect(src).toMatch(/rankWaitMs\(EVAL_RANK_TIMEOUT_S\)/);
+    expect(src).toMatch(/rankTimeoutS: EVAL_RANK_TIMEOUT_S/);
+    expect(src).not.toMatch(/RANK_WAIT_MS = 3 \* 60_000/);
   });
 });

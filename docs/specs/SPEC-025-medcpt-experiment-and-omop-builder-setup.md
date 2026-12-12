@@ -77,6 +77,26 @@ The first live run (ISSUE-022) showed that the D4 budget can't take effect. tran
 
 **Tests:** the page never imports transformers.js; the worker is created from a same-origin module URL; `loadMedcptScorer` refuses while unpinned and creates no worker; load progress, ready and error messages reach the page; score replies are matched to requests; a reply that arrives after the budget gives PubMed's order; the worker's fetch guard allows the site and the allowlist, follows a redirect to an allowed host, and rejects an off-list request or redirect.
 
+## Amendment A3, 2026-12-12 11:45 EST: a longer ranking budget in the eval build only (accepted by Max, 2026-12-12)
+
+With scoring in the worker, two live runs (`eval/results/rank-run-2026-12-12T13-58-05Z.json` and `rank-run-2026-12-12T16-24-04Z.json`) showed the D4 timeout working. They also showed that scoring takes about 2.4 seconds per paper on Max's Mac, so only about 24 papers fit in 60 seconds. Five of the 10 questions (47 to 50 papers) fell back to PubMed's order, which leaves D8's blind rating without a MedCPT top 10 for half the questions. Max chose to give the eval build a longer budget and keep the site's as it is (2026-12-12), so the experiment measures MedCPT over the top 50 as designed. The site's budget is decided only if MedCPT passes.
+
+| Change | From | To | Why |
+| -- | -- | -- | -- |
+| Ranking budget in the MedCPT eval build | `RANK_TIMEOUT_S` = 60 | A new `EVAL_RANK_TIMEOUT_S` = **180** in `web/lib/config.ts`, used only when the existing test flag `NEXT_PUBLIC_TEST_MEDCPT=1` is set, which only `scripts/build-medcpt-eval.mjs` sets. A function `rankTimeoutS()` picks the value, and `rerankTop`'s default timeout comes from it | The slowest measured question took 119.8 s (rank-run 13-07-03Z, before the worker), so 180 s is 1.5 times that and still ends a stall. No new flag: the eval build is the only one where the switch can be on |
+| Budget everywhere else | `RANK_TIMEOUT_S` = 60 | Unchanged | `SHOW_MEDCPT` is false, so no deployed build ranks. The unit tests and every other build see 60 |
+| The live check's wait for an order | `RANK_WAIT_MS` = 3 minutes, fixed | The eval budget plus 60 seconds, read from `rankTimeoutS()`'s eval value | With a 180 s budget the old 3-minute wait would fail the check before the fallback label could appear |
+| The run file | No budget recorded | A top-level `rankTimeoutS` field (180 in eval runs), also added to the `rank-run` row in `eval/schema.md` | Anyone reading a result can see which budget produced it |
+| A question that still falls back at 180 s | Not covered | The run is reported as it is, and Max decides whether to rerun it. If a fallback is kept, D8 lists PubMed's top 10 as that question's MedCPT top 10, which is what a visitor would see, and the `score-rank` result names the question | Counting it as PubMed's order can only make MedCPT's margin smaller, so it never helps MedCPT pass |
+
+**Turning the switch on:** the D9 decision row that sets `SHOW_MEDCPT = true` must also set a site budget measured with the worker, by a further amendment. The eval budget is never the site's.
+
+**Known limit (from A2):** a request that ran past the budget still holds the worker, so the next question waits behind it. With 180 s, a timeout in the eval run should be rare. If one happens, the next question's time includes the wait, and the run should be rerun.
+
+**Not changed by A3:** `RANK_TIMEOUT_S` (60), `RERANK_TOP` (50), `MEDCPT_MAX_TOKENS` (512), the copy check (D7), the labels (D9), and every SPEC-001 §6 threshold.
+
+**Tests:** `RANK_TIMEOUT_S` is still 60 and `EVAL_RANK_TIMEOUT_S` is 180; `rankTimeoutS()` gives 60 without the test flag and 180 with it; `rerankTop` with no `timeoutMs` uses `rankTimeoutS()` (fake scorer: a reply after 60 s but before 180 s gives MedCPT's order only with the flag); the live check's order wait is longer than the eval budget; the run file carries `rankTimeoutS`.
+
 ## Consequences
 
 - **Gets better:** the MedCPT question is answered from Max's own ratings, on a model file with a known source. The OMOP file can be rebuilt by anyone with Athena vocabularies.

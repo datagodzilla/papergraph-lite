@@ -1,6 +1,6 @@
 // SPEC-001 AC15 (R10, R20), SPEC-025 D4 D5: reranking is repeatable, and when MedCPT fails, times out or returns bad
 // scores, PubMed's order comes back. Every scorer here is a fake; nothing downloads a model.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ArticleView } from "@/lib/graph";
 import { MISSING_TITLE } from "@/lib/pubmed/parse";
@@ -106,6 +106,35 @@ describe("rerankTop: failures give PubMed's order back (AC15, R20)", () => {
 
   it("when the scorer is slower than the timeout (Review Focus 1)", () =>
     fallback(() => new Promise((resolve) => setTimeout(() => resolve([3, 2, 1]), 200)), { timeoutMs: 20 }));
+
+  describe("with no timeoutMs, the budget comes from rankTimeoutS() (SPEC-025 A3)", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+    // Scores arrive after 90 s: past the site's 60 s budget, inside the eval build's 180 s.
+    const at90s = async () => {
+      vi.useFakeTimers();
+      const slow: PairScorer = () => new Promise((resolve) => setTimeout(() => resolve([1, 3, 2]), 90_000));
+      const pending = rerankTop("q", papers(3), slow);
+      await vi.advanceTimersByTimeAsync(90_000);
+      return pending;
+    };
+
+    it("the site's 60 s budget gives PubMed's order", async () => {
+      vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "");
+      const r = await at90s();
+      expect(r.order).toBe("pubmed-fallback");
+      expect(pmids(r.articles)).toEqual(["1000", "1001", "1002"]);
+    });
+
+    it("the eval build's 180 s budget gives MedCPT's order", async () => {
+      vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+      const r = await at90s();
+      expect(r.order).toBe("medcpt");
+      expect(pmids(r.articles)).toEqual(["1001", "1002", "1000"]);
+    });
+  });
 
   it("when the scorer returns the wrong number of scores (Review Focus 4)", () => fallback(async () => [0.9, 0.1]));
 

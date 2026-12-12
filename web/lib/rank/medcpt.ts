@@ -1,6 +1,6 @@
 // SPEC-001 R10, R20, AC15 and SPEC-025 D4, D5: reorder the first RERANK_TOP papers by a cross-encoder's scores.
 // PubMed's order is the default and comes back whenever the scorer fails, is too slow or returns bad scores.
-import { RANK_TIMEOUT_S, RERANK_TOP } from "@/lib/config";
+import { RERANK_TOP, rankTimeoutS } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
 import type { PubmedRecord } from "@/lib/types";
 
@@ -50,7 +50,7 @@ function withTimeout(p: Promise<number[]>, ms: number, signal?: AbortSignal): Pr
 
 /**
  * Reorders the first `top` papers (default RERANK_TOP) by the scorer, ties kept in PubMed's order; the rest stay
- * below in PubMed's order. Any scorer failure, timeout (default RANK_TIMEOUT_S) or bad score list gives PubMed's
+ * below in PubMed's order. Any scorer failure, timeout (default rankTimeoutS(), SPEC-025 A3) or bad score list gives PubMed's
  * order with `order: "pubmed-fallback"`. A cancelled `signal` rejects with an AbortError so the caller can drop it.
  */
 export async function rerankTop(
@@ -72,7 +72,7 @@ export async function rerankTop(
   } catch {
     return { articles: pubmed, order: "pubmed-fallback" };
   }
-  const scores = await withTimeout(call, opts.timeoutMs ?? RANK_TIMEOUT_S * 1000, opts.signal);
+  const scores = await withTimeout(call, opts.timeoutMs ?? rankTimeoutS() * 1000, opts.signal);
   if (!scores || scores.length !== head.length || !scores.every(Number.isFinite)) {
     return { articles: pubmed, order: "pubmed-fallback" };
   }

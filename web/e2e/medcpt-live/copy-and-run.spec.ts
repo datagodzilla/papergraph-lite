@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { MEDCPT_DTYPE, MEDCPT_MODEL_REPO, MEDCPT_REVISION, RERANK_TOP, medcptPinned } from "../../lib/config";
+import { EVAL_RANK_TIMEOUT_S, MEDCPT_DTYPE, MEDCPT_MODEL_REPO, MEDCPT_REVISION, RERANK_TOP, medcptPinned } from "../../lib/config";
 import {
   buildRankRun,
   copyCheckQuery,
@@ -9,6 +9,7 @@ import {
   outsideOrigins,
   parseReference,
   rankRunFileName,
+  rankWaitMs,
   runRecord,
   searchFailed,
   type BlockedRequest,
@@ -34,7 +35,8 @@ const SITE_ORIGIN = SITE ? new URL(SITE).origin : "";
 const SEARCH_WAIT_MS = 60_000;
 /** The first scoring call downloads the model with a cold cache; later ones reuse the browser's copy. */
 const FIRST_LOAD_MS = 20 * 60_000;
-const RANK_WAIT_MS = 3 * 60_000;
+/** SPEC-025 A3: the served build is the eval build, so its budget is EVAL_RANK_TIMEOUT_S. */
+const RANK_WAIT_MS = rankWaitMs(EVAL_RANK_TIMEOUT_S);
 const SETTLED = /^Order: (MedCPT \(top \d+\)|PubMed's \(MedCPT didn't load\))$/;
 
 interface Question {
@@ -137,7 +139,7 @@ test.describe("MedCPT copy check and live ranking run @live", () => {
     const runs: RunRecord[] = [];
     const save = async () => {
       await mkdir(RESULTS_DIR, { recursive: true });
-      const out = buildRankRun({ startedAt, model, copyCheck: checks, origins: outsideOrigins(w.urls, SITE_ORIGIN), blocked: w.blocked, modelBytes: w.modelBytes, runs });
+      const out = buildRankRun({ startedAt, model, copyCheck: checks, origins: outsideOrigins(w.urls, SITE_ORIGIN), blocked: w.blocked, modelBytes: w.modelBytes, rankTimeoutS: EVAL_RANK_TIMEOUT_S, runs });
       await writeFile(file, JSON.stringify(out, null, 2) + "\n");
       return out;
     };
