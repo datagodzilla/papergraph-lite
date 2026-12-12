@@ -664,6 +664,136 @@ tasks:
   - kind: git
     ref: d22dfbb
   next_action: None. Done 2026-12-08 (DECISION-T024-DONE-20261208), committed in d22dfbb
+- id: T-042
+  phase: M3
+  title: 'SPEC-027 Task 1: fp16 export in the converter (D1)'
+  owner: Claude
+  points: 2
+  status: done
+  added: '2026-12-12'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: 1f344ca
+  - kind: git
+    ref: f3944d7
+  - kind: file
+    ref: docs/specs/SPEC-027-medcpt-on-webgpu.md
+  - kind: file
+    ref: docs/superpowers/plans/SPEC027_BUILD_PLAN_12122026.md
+  - kind: decision
+    ref: ACCEPT-SPEC-027-20261212
+  next_action: 'Done 2026-12-12 at 1f344ca. Max''s step also verified (recorded by Max, not a network check): local
+    convert run passed all 4 copy-check queries at 16:42 EST; Hugging Face commit df98c9787f19058d557407b362beff54e608c0b0
+    holds onnx/model_fp16.onnx and its LFS sha256 equals the local report''s. Pinning that hash in config is T-051.
+    f3944d7 is the spec and plan commit.'
+- id: T-043
+  phase: M3
+  title: 'SPEC-027 Task 2: Shared loader with the load budget, and crash recovery (D3 / K1, M7, part of M8)'
+  owner: Claude
+  points: 2
+  status: done
+  added: '2026-12-12'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: e5e425c
+  next_action: Done 2026-12-12 at e5e425c (committed).
+- id: T-044
+  phase: M3
+  title: 'SPEC-027 Task 3: The switch shows only with a shader-f16 WebGPU adapter (D2, AC2)'
+  owner: Claude
+  points: 1
+  status: done
+  added: '2026-12-12'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: 8c676cb
+  next_action: Done 2026-12-12 at 8c676cb (committed).
+- id: T-045
+  phase: M3
+  title: 'SPEC-027 Task 4: The scorer on WebGPU, with warm-up and a closed runtime path (D1, D2, D3, part of M4)'
+  owner: Claude
+  points: 2
+  status: done
+  added: '2026-12-12'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: a5d229a
+  next_action: Done 2026-12-12 at a5d229a (committed).
+- id: T-046
+  phase: M3
+  title: 'SPEC-027 Task 5: The worker''s guard (M4)'
+  owner: Claude
+  points: 1
+  status: done
+  added: '2026-12-12'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: 5d80c0d
+  next_action: Done 2026-12-12 at 5d80c0d (committed).
+- id: T-047
+  phase: M3
+  title: 'SPEC-027 Task 6: Results screen and switch fixes (M1, M2, M3, M6, M12, load time)'
+  owner: Claude
+  points: 2
+  status: in_progress
+  added: '2026-12-12'
+  actual_start: '2026-12-12'
+  next_action: Built and in review, not committed (working-tree changes to web/components/results/rank-switch.tsx,
+    results-screen.tsx, web/tests/rank/medcpt.test.ts, switch.test.ts, results-order.test.ts). No done evidence
+    until Max commits.
+- id: T-048
+  phase: M3
+  title: 'SPEC-027 Task 7: Build-output check (M8)'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-12'
+- id: T-049
+  phase: M3
+  title: 'SPEC-027 Task 8: The live spec records the adapter, the cold load time and the origins (D5, M5)'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-12'
+- id: T-050
+  phase: M3
+  title: 'SPEC-027 Task 9: A rating sheet of new pairs only, and merging new ratings (D5)'
+  owner: Claude
+  points: 2
+  status: todo
+  added: '2026-12-12'
+- id: T-051
+  phase: M3
+  title: 'SPEC-027 Task 10: Pin the fp16 file, measure the cold load, set the budget (D1, D3). Needs Max'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-12'
+  depends_on:
+  - T-042
+  - T-047
+  - T-048
+  - T-049
+  - T-050
+- id: T-052
+  phase: M3
+  title: 'SPEC-027 Task 11: Rate, score and gate (D5, D6, AC5, AC6). Needs Max'
+  owner: Max (datagodzilla)
+  points: 2
+  status: todo
+  added: '2026-12-12'
+  depends_on:
+  - T-051
 issues: []
 history:
 - date: '2026-12-04'
@@ -836,3 +966,76 @@ history:
 - date: '2026-12-12'
   task: M3.G
   change: evidence +5; status todo → done
+- date: '2026-12-12'
+  task: T-042
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 1
+- date: '2026-12-12'
+  task: T-043
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 2
+- date: '2026-12-12'
+  task: T-044
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 3
+- date: '2026-12-12'
+  task: T-045
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 4
+- date: '2026-12-12'
+  task: T-046
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 5
+- date: '2026-12-12'
+  task: T-047
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 6
+- date: '2026-12-12'
+  task: T-048
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 7
+- date: '2026-12-12'
+  task: T-049
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 8
+- date: '2026-12-12'
+  task: T-050
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 9
+- date: '2026-12-12'
+  task: T-051
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 10
+- date: '2026-12-12'
+  task: T-052
+  change: added
+  reason: SPEC-027 accepted 2026-12-12 (ACCEPT-SPEC-027-20261212); Max chose 'Add tasks now' in the fix-it round;
+    plan SPEC027_BUILD_PLAN_12122026.md Task 11
+- date: '2026-12-12'
+  task: T-042
+  change: evidence +5; status todo → done
+- date: '2026-12-12'
+  task: T-047
+  change: status todo → in_progress
+- date: '2026-12-12'
+  task: T-043
+  change: evidence +1; status todo → done
+- date: '2026-12-12'
+  task: T-044
+  change: evidence +1; status todo → done
+- date: '2026-12-12'
+  task: T-045
+  change: evidence +1; status todo → done
+- date: '2026-12-12'
+  task: T-046
+  change: evidence +1; status todo → done
