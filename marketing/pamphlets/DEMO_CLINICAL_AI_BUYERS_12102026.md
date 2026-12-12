@@ -57,13 +57,14 @@ Step-by-step guide with worked examples: [User Manual, Use Case 5: Clinical AI B
 
 ## Coming Next
 
-The short answer is **in testing** and is not on the public site. Its design keeps the AI on a short leash:
+The short answer **passed its test** on 11 December 2026 and is not on the public site yet. Its design keeps the AI on a short leash:
 
 - The model, Llama-3.2-3B-Instruct, runs in the visitor's browser through WebLLM and downloads only after the visitor opts in. The question, the abstracts and the answer go to no model service.
-- It sees up to 8 abstract sentences from the current search and returns only sentence IDs. It writes no text, has no tools and plans nothing.
+- It sees up to 8 abstract sentences from the current search, leaving out background sentences, and returns only sentence IDs. It writes no text, has no tools and plans nothing.
 - Code checks each pick, and the page quotes at most 4 sentences word for word with their sources. If nothing passes, no answer is shown and the page says why.
 - The pass mark was set before testing and never lowered: at least 7 of 10 test questions answered on two separate runs, every answer passing every check, and 0 unsupported quotes found in review.
-- Two test runs on 10 December 2026 each answered 10 of 10. A review found one bug, so the answer stays off until the fix is re-tested and approved. An earlier, looser check was reverted on 10 December 2026 after a pre-review found at least 6 unsupported claims it let through.
+- The first runs of this design on 10 December 2026 each answered 10 of 10, but the developer's review found 24 of 38 quotes unsupported. It had two causes: the search had dropped the question's topic, and background sentences were being quoted. After the search was fixed to keep the topic and background sentences were left out, the final runs on 11 December 2026 answered 10 and 9 of 10, and the review found 0 unsupported quotes out of 35.
+- The answer stays off the public site until a separate decision to turn it on. An earlier, looser check was reverted on 10 December 2026 after a pre-review found at least 6 unsupported claims it let through.
 
 ## Next Step
 

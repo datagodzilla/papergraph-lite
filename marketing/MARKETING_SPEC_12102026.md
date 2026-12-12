@@ -93,7 +93,7 @@ Each use case is told from the searcher's side: what they type, what they do and
 
 - **Who:** Dana, starting the background section of their study plan.
 - **They want:** a short answer made of sentences quoted word for word from the papers, each with its source, and labelled as picked by a small AI model.
-- **Status:** in testing, not on the public site. Two test runs on 10 December 2026 each answered 10 of 10 test questions. The developer's review found one bug, and the answer stays off until the fix is re-tested and approved.
+- **Status:** passed its test, not on the public site. The final runs on 11 December 2026 answered 10 and 9 of 10 test questions, and the developer's review found 0 unsupported quotes out of 35. The answer stays off until a separate decision to turn it on.
 
 ## Why It Is Easy to Use
 
@@ -111,7 +111,7 @@ Each feature maps to one thing the user gets, with its status on the public site
 | Filters by study type and year | Narrow a long list fast | Live |
 | Privacy notice on the page | Know what leaves the browser, and where it goes | Live |
 | Side-by-side reported numbers | Compare results without copying them by hand | Planned |
-| Short answer of checked quotes | A sourced starting paragraph | In testing |
+| Short answer of checked quotes | A sourced starting paragraph | Passed, not live |
 
 ## Core Messages
 
@@ -121,9 +121,9 @@ Each feature maps to one thing the user gets, with its status on the public site
 2. **Your question stays yours.**
    - The app runs in the visitor's browser. It has no accounts, analytics or stored searches.
    - Only the search words go to PubMed, and paper IDs go to PubMed and NIH iCite. The page's privacy notice says so.
-3. **Every AI sentence will be a quote you can check.** *(Coming: use this message only with "in testing".)*
+3. **Every AI sentence will be a quote you can check.** *(Coming: use this message only with "passed its test, not on the public site".)*
    - The AI only picks sentences, the page quotes them word for word, and code checks each one before it is shown.
-   - Proof so far: two test runs answered 10 of 10. It is not live until the fix and the developer's review pass.
+   - Proof so far: the final runs on 11 December 2026 answered 10 and 9 of 10, with 0 unsupported quotes out of 35 in the developer's review. It is not live until a separate decision turns it on.
 
 ## Claims Rules
 
@@ -131,7 +131,7 @@ Every asset stays on the left side of this line:
 
 | We can say | We can't say yet |
 | -- | -- |
-| Searches PubMed live and highlights the evidence sentences | "AI answers your research question" (in testing, not live) |
+| Searches PubMed live and highlights the evidence sentences | "AI answers your research question" (passed its test, not live) |
 | Shows and lets you edit the exact search | "Extracts AUCs, odds ratios and sample sizes" (off; failed its accuracy test) |
 | Search passed 9 of 10 test questions in a pre-release check | Any time saved (not measured) |
 | No account, no stored searches, runs in your browser | "Clinically validated" or "for patient care" |
@@ -170,7 +170,7 @@ Each asset has its own audience, folder and timing:
 | Live demo | Everyone | <https://datagodzilla.github.io/papergraph-lite/> | Now | Live |
 | Demo pamphlets, one per customer type, each paired with a user-manual chapter | Data scientists, writers, analysts, librarians and educators, clinical AI buyers | `pamphlets/` | Before outreach | Draft, 2026-12-10 |
 | Brochure | Hospital and vendor teams | `brochure/` | After the AI answer is live | Draft, 2026-12-10 |
-| White paper: how the answer stays grounded | Clinical AI buyers | `white-paper/` | After the answer's first measured results are approved | Draft, labelled as such; keep out of outreach until the AI answer passes its test |
+| White paper: how the answer stays grounded | Clinical AI buyers | `white-paper/` | After the answer's first measured results are approved | Draft, labelled as such; the AI answer passed its test on 11 December 2026, so it can go to outreach once the developer approves the copy |
 | Brand guide | Internal | `brand/` | After this spec is agreed | Draft, 2026-12-10 |
 
 ## Channels and Calls to Action

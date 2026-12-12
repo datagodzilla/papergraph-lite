@@ -25,7 +25,7 @@ Every asset points to the same place, the live demo:
 
 <https://datagodzilla.github.io/papergraph-lite/>
 
-The public site is search-only. The AI answer is in testing and is not on it.
+The public site is search-only. The AI answer passed its test on 11 December 2026 and is not on it yet.
 
 ## What's Inside
 
@@ -37,7 +37,7 @@ Each file has its own audience and job:
 | [`brand/BRAND_GUIDE_12102026.md`](brand/BRAND_GUIDE_12102026.md) | Name, pitch, voice, words to use and avoid, status labels, proposed colours and type, imagery and the intended-use line | Internal | Draft, 2026-12-10 |
 | [`brochure/BROCHURE_12102026.md`](brochure/BROCHURE_12102026.md) | Page-by-page copy for a five-page brochure. The designed PDF goes in `brochure/source/` later | Hospital and vendor teams | Draft, 2026-12-10 |
 | [`pamphlets/`](pamphlets/) | A `README.md` and five `DEMO_*_12102026.md` pamphlets, one per customer type (listed below) | Five customer types | Draft, 2026-12-10, being written |
-| [`white-paper/WHITE_PAPER_12102026.md`](white-paper/WHITE_PAPER_12102026.md) | How the answer stays grounded | Clinical AI buyers | Draft, labelled as such; keep out of outreach until the AI answer passes its test |
+| [`white-paper/WHITE_PAPER_12102026.md`](white-paper/WHITE_PAPER_12102026.md) | How the answer stays grounded | Clinical AI buyers | Draft, labelled as such; the AI answer passed its test on 11 December 2026, so it can go to outreach once the developer approves the copy |
 
 The pamphlets cover these five customer types, one pamphlet each:
 
@@ -52,7 +52,7 @@ The pamphlets cover these five customer types, one pamphlet each:
 The marketing spec sets the rules. These five come up most often:
 
 1. **Name the test and date with every number.** For example: before release, the developer rated the results on 10 test questions, and 9 passed (signed off 4 December 2026).
-2. **Label features that aren't live** in the same sentence: "in testing, not on the public site" or "planned".
+2. **Label features that aren't live** in the same sentence: "passed its test, not on the public site", "in testing, not on the public site" or "planned".
 3. **Add no customers, testimonials, user counts or time saved.** None exist.
 4. **Name PubMed and NIH iCite only as data sources.** Never imply that the US National Library of Medicine or NIH endorses the product.
 5. **Point contact requests to GitHub Issues:** <https://github.com/datagodzilla/papergraph-lite/issues>, decided on 2026-12-11. The only offer is the free demo, so no prices appear. The selling brand is PubIntelligence, decided on 2026-12-11.

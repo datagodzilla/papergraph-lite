@@ -1,7 +1,7 @@
 # Quotes, Not Paraphrase: Keeping a Small In-Browser AI Honest About the Medical Literature
 *Created: 2026-12-10 21:10 EST*
 
-> **Status: draft.** The AI answer this paper describes is in testing and isn't on the public site. The results will be updated when it passes its test.
+> **Status: draft for the developer's review.** The AI answer this paper describes passed its test on 11 December 2026 and isn't on the public site yet. It goes live only after a separate decision to turn it on.
 
 If you buy or build clinical AI, your first question about any literature tool is whether you can trust what it says a paper found. This paper walks through how PubIntelligence answers that question, including the test runs where it got the answer wrong. Every number comes with the test that produced it and the date.
 
@@ -9,15 +9,15 @@ If you buy or build clinical AI, your first question about any literature tool i
 
 ## Executive Summary
 
-PubIntelligence is a free website that turns a plain-English research question into a ranked list of PubMed papers, with the most relevant sentences highlighted. Its search is live on the public site. Its short AI answer is in testing and not on the public site.
+PubIntelligence is a free website that turns a plain-English research question into a ranked list of PubMed papers, with the most relevant sentences highlighted. Its search is live on the public site. Its short AI answer passed its test and is not on the public site yet.
 
 PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite".
 
 The answer went through four designs. When a small model wrote its own sentences, our tests held most answers back, mostly because a sentence used words its sources didn't contain. A looser check raised the answer rate to 10 of 10 and 7 of 10, but a pre-review found at least 6 unsupported claims it had let through, so the change was reverted on 10 December 2026.
 
-The current design asks the model only to pick sentence IDs, and the page quotes those sentences word for word after code checks each pick. Two test runs on 10 December 2026 each answered 10 of 10 test questions, and the developer's review of them found one bug that is being fixed.
+The current design asks the model only to pick sentence IDs, and the page quotes those sentences word for word after code checks each pick. Its first two runs on 10 December 2026 each answered 10 of 10 test questions, but the developer's review found 24 of 38 quotes unsupported. It had two causes: the search had dropped the question's topic, and background sentences were being quoted. After the search was fixed to keep the topic and background sentences were left out, the final runs on 11 December 2026 answered 10 and 9 of 10, and the review found 0 unsupported quotes out of 35. The answer passed its test and stays off the public site until a separate decision to turn it on.
 
-**Bottom line: a higher answer rate is not evidence of honesty. Have the model pick quotes instead of writing prose, check every pick in code, and keep a person reviewing test answers before launch, because the looser check hid unsupported claims behind a better score.**
+**Bottom line: a higher answer rate is not evidence of honesty. Twice, runs that answered 10 of 10 hid unsupported quotes or claims that only a person's review caught. Have the model pick quotes instead of writing prose, check every pick in code, and keep a person reviewing test answers before launch.**
 
 <!-- toc -->
 ## Contents
@@ -90,7 +90,7 @@ A question that looks like it holds patient identifiers, or asks for advice abou
 
 ### The model picks and code checks
 
-The answer model never writes a sentence. It sees up to 8 abstract sentences from your search, each with an ID, and returns IDs only. It has no tools and plans nothing.
+The answer model never writes a sentence. It sees up to 8 abstract sentences from your search, each with an ID, and returns IDs only. Background sentences, such as an abstract's introduction, are left out. It has no tools and plans nothing.
 
 ### A label on every answer
 
@@ -102,7 +102,7 @@ The label is there because no person approves each live answer. If no pick passe
 
 ### A person reviews before launch
 
-Because each live answer goes out unreviewed, the developer reviews the test answers before the feature launches. A pre-review caught the looser check's unsupported claims, and the developer's review found the bug in the current design.
+Because each live answer goes out unreviewed, the developer reviews the test answers before the feature launches. A pre-review caught the looser check's unsupported claims, and the developer's review of the current design's first runs found 24 of 38 quotes unsupported, which led to the search fix.
 
 ## How Search Works
 
@@ -129,7 +129,7 @@ A comparison table shows each paper's year, study type and citations, with filte
 
 ## The Answer Journey: Four Designs
 
-The short AI answer is in testing and **not on the public site**. This section reports every design we tried, including the one we reverted, because the reverted one carries the main lesson.
+The short AI answer passed its test and is **not on the public site** yet. This section reports every design we tried, including the one we reverted, because the reverted one carries the main lesson.
 
 Each test run asked 10 test questions on the live site with live PubMed.
 
@@ -144,7 +144,7 @@ Here's the path a question takes through the current design:
 In words, the path has five steps and one exit:
 
 1. **Search.** The live PubMed search runs with fixed rules and is shown on screen.
-2. **Sentences.** Up to 8 abstract sentences from this search are given to the model, each with an ID.
+2. **Sentences.** Up to 8 abstract sentences from this search are given to the model, each with an ID. Background sentences are left out.
 3. **Model picks.** The model, Llama-3.2-3B-Instruct running in your browser through WebLLM, returns sentence IDs and nothing else.
 4. **Code checks.** Each ID must come from this search, and the sentence or its paper's title must contain a word the question asks about.
 5. **Quotes shown.** At most 4 quotes appear, in quotation marks, each with its paper's title, a link to the sentence and the label.
@@ -160,9 +160,10 @@ Here's how each design performed on the 10 test questions:
 | 1. Model writes, code checks | Wrote its own sentences | 1 to 4 per run | Most held back: a sentence used words not found in its sources | 9 to 10 December 2026 | Replaced |
 | 2. Drop unsupported sentences | As design 1, but only the unsupported sentences dropped | 5 to 6 per run | More answers shown, but no answer review was recorded before the next design | 10 December 2026 | Replaced |
 | 3. Looser check | As design 1, with topic words allowed from anywhere in the cited paper | 10 and 7 | At least 6 unsupported claims let through | Reverted 10 Dec 2026 | Runs don't count |
-| 4. Pick and quote (current) | Picks sentence IDs; the page quotes them word for word | 10 and 10 | Every answer cited its own search results; one bug found | 10 Dec 2026 | Being fixed; not live |
+| 4. Pick and quote, first runs | Picks sentence IDs; the page quotes them word for word | 10 and 10 | 24 of 38 quotes unsupported: the search dropped the question's topic, and background sentences were quoted; one splitting bug | 10 Dec 2026 | Search fixed |
+| 4. Pick and quote, after the search fix (current) | The same, with a search that keeps the question's topic and no background sentences | 10 and 9 | 0 of 35 quotes unsupported | 11 Dec 2026 | Passed; not live |
 
-Read down the "Answered" column and design 3 looks like the winner. Read the "What the review found" column and it is the one design that had to be thrown out.
+Read down the "Answered" column and design 3, or design 4's first runs, look like winners. Read the "What the review found" column and one had to be thrown out and the other had to be fixed.
 
 ### The looser check, and why it was reverted
 
@@ -182,7 +183,7 @@ The pass mark (gate) was set before testing and has never been lowered. The answ
 - Every shown answer passes every check
 - The developer finds 0 unsupported quotes
 
-The current design's two runs met the first condition. The bug from the developer's review means the gate is not yet passed: the fix comes first, then two new runs and another review.
+The current design's first runs met the first condition but failed the third. After the search fix, the final runs on 11 December 2026 met all three: 10 and 9 of 10 answered, every shown answer passing every check, and 0 unsupported quotes out of 35. The gate passed on 11 December 2026.
 
 ## Why Quoting Works, and What It Gives Up
 
@@ -200,17 +201,16 @@ Quotes don't read like a summary. You get up to 4 sentences lifted from differen
 
 A quote can also be true and still miss the point. The relevance check only asks that the sentence or its paper's title contain a word from the question, so an accurate sentence can be off topic. That gap is why every answer carries its label and why a person reviews test answers before launch.
 
-Quoting also depends on splitting abstracts into sentences correctly. The bug found in review, described next, was a splitting error.
+Quoting also depends on splitting abstracts into sentences correctly. The developer's review found one quoted "sentence" that held four, because reference numbers after a full stop hid the breaks. That bug is fixed.
 
 ## What Isn't Solved Yet
 
-Three problems are open, and each one is stated with its measured result:
+Two problems are open, and each one is stated with its measured result:
 
 | Problem | Measured result | Status |
 | -- | -- | -- |
 | Automatic number reader (accuracy figures, odds and hazard ratios, sample sizes) | On a fresh, hand-labelled test set locked before scoring: right value 70 of 78 times it reported one (precision 0.897); found 70 of 116 values present (recall 0.603). Targets: 0.95 and 0.70 | Gate closed as not passed on 8 December 2026. Numbers are off on the public site, targets unchanged, moved to the last milestone with a new approach |
-| Quote splitting bug | In the developer's review of the 10 December 2026 runs, one quoted "sentence" held four sentences, because reference numbers after a full stop hid the breaks | Being fixed; two new runs and the developer's review follow |
-| The answer is not live | Two runs on 10 December 2026 answered 10 of 10 each | In testing, not on the public site |
+| The answer is not live | It passed its test: the final runs on 11 December 2026 answered 10 and 9 of 10, with 0 unsupported quotes out of 35 | Passed, not live; a separate decision turns it on |
 
 Release safety was also tested the hard way. A routine update on 9 to 10 December 2026 briefly published the unfinished answer feature.
 
@@ -233,16 +233,16 @@ These questions come from the lessons above. Ask them of any tool you are buying
 
 ## Roadmap
 
-Every item below is planned, not built or live:
+None of the items below is live:
 
 | Item | Status |
 | -- | -- |
 | Side-by-side reported numbers: accuracy figures, sample sizes, follow-up | Planned |
-| Better ranking with a second method (MedCPT, an experiment) | Planned |
+| Better ranking with a second method (MedCPT, an experiment) | In testing |
 | Links from subject headings to standard medical concepts | Planned |
 | A team progress page | Planned |
 
-The short AI answer is not on this list because it is in testing. It goes live only after the splitting fix, two new runs and the developer's review pass the gate.
+The short AI answer is not on this list because it has passed its test. It goes live only after a separate decision to turn it on.
 
 ## Sources and Links
 

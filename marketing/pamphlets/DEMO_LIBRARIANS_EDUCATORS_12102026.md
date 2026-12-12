@@ -55,9 +55,9 @@ Step-by-step guide with worked examples: [User Manual, Use Case 4: Librarians an
 
 ## Coming Next
 
-- **Short answer of quoted sentences (in testing).** Up to 4 sentences quoted word for word from the abstracts, each labelled as picked by a small AI model. Two test runs on 10 December 2026 each answered 10 of 10 test questions; a review found one bug, so it stays off the public site until the fix is re-tested and approved.
+- **Short answer of quoted sentences (passed its test, not on the public site).** Up to 4 sentences quoted word for word from the abstracts, each labelled as picked by a small AI model. It passed its test: the final runs on 11 December 2026 answered 10 and 9 of 10 test questions, and the developer's review found 0 unsupported quotes out of 35. It stays off the public site until a separate decision to turn it on.
 - **Links from subject headings to standard medical concepts (planned).**
-- **Better ranking with a second method, MedCPT (planned, an experiment).**
+- **Better ranking with a second method, MedCPT (in testing, an experiment, not on the public site).**
 
 ## Next Step
 

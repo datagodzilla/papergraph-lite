@@ -75,7 +75,7 @@ These pairs show the difference:
 | -- | -- |
 | "Type a question in plain English and see the exact search sent to PubMed." | "Smart AI search finds every paper you need." |
 | "Before release, the developer rated the results on 10 test questions, and 9 passed (signed off 4 December 2026)." | "Highly accurate results." |
-| "A short answer made of quoted sentences is in testing and not on the public site." | "AI answers your research question." |
+| "A short answer made of quoted sentences passed its test and is not on the public site yet." | "AI answers your research question." |
 | "Your search words go to PubMed, and paper IDs go to PubMed and NIH iCite. Each service sees your IP address." | "Nothing ever leaves your browser." |
 | "Dana, an illustrative clinical data scientist, asks…" | "Our customer Dana says…" |
 | "Side-by-side reported numbers are planned." | "Extracts AUCs, odds ratios and sample sizes." |
@@ -91,7 +91,7 @@ Choose words that match what the product does today:
 | "highlighted sentences", "evidence sentences" | "AI summary" | The live site highlights the abstracts' own sentences. It writes nothing |
 | "the exact search, shown and editable" | "AI-powered search", "smart search" | Fixed rules, not AI, build the search |
 | "research tool" | "clinical decision support", "for patient care", "clinically validated" | The intended use is research only |
-| "a short answer made of quotes, in testing" | "AI answers your question" | The answer is not on the public site |
+| "a short answer made of quotes, passed its test, not live" | "AI answers your question" | The answer is not on the public site |
 | "planned" | "coming soon", or any launch date | No planned feature has a date |
 | "no account, no stored searches, no analytics" | "anonymous", "fully private" | PubMed and NIH iCite see the visitor's IP address |
 | "free, open source (Apache License 2.0)" | "all open data" | The licence covers the code. Data from PubMed and NIH iCite is not part of the code and not covered by it |
@@ -102,24 +102,25 @@ When a sentence needs a fact this guide doesn't list, write `[PLACEHOLDER: <what
 
 ## Status Labels
 
-Every feature carries one of three labels, in words, in the same sentence that mentions it:
+Every feature carries one of four labels, in words, in the same sentence that mentions it:
 
 | Label | Meaning | Required wording |
 | -- | -- | -- |
 | **Live** | A visitor can use it on the public site today | "Live" or "on the public site" |
+| **Passed, not live** | Built and passed its pass mark, but switched off on the public site until a separate decision | "Passed its test on <date>, not on the public site", plus the test and date of any number quoted |
 | **In testing** | Built and being measured against a pass mark set before testing. Not on the public site | "In testing, not on the public site", plus the test and date of any number quoted |
 | **Planned** | Not built. No date promised | "Planned" |
 
-Here is where each feature stands on 10 December 2026:
+Here is where each feature stands on 12 December 2026:
 
 | Feature | Status |
 | -- | -- |
 | Plain-English search, highlighted sentences, the editable search line | Live |
 | Study-type labels, "Retracted" badge, citation counts, filters by study type and year | Live |
 | Privacy notice and the patient-information stop | Live |
-| A short answer made of quotes picked by a small AI model | In testing |
+| A short answer made of quotes picked by a small AI model | Passed, not live (passed its test on 11 December 2026) |
 | Side-by-side reported numbers (accuracy figures, sample sizes, follow-up) | Planned |
-| Better ranking with a second method (MedCPT, an experiment) | Planned |
+| Better ranking with a second method (MedCPT, an experiment) | In testing |
 | Links from subject headings to standard medical concepts | Planned |
 | A team progress page | Planned |
 
@@ -132,6 +133,7 @@ These pill styles are **proposed**, not agreed. They reuse colours from the pale
 | Label | Fill | Text |
 | -- | -- | -- |
 | Live | Sage `#788C5D` | Ivory `#FAF9F5` |
+| Passed, not live | Kraft `#C4916E` | Ink `#141413` |
 | In testing | Kraft `#C4916E` | Ink `#141413` |
 | Planned | Cloud grey `#B6B5AB` | Ink `#141413` |
 
@@ -149,7 +151,7 @@ This palette is **proposed** and comes from the developer's house document style
 | Heading | `#2C2B25` | Headings |
 | Stone | `#5E5B4E` | Captions, the intended-use line |
 | Manilla | `#E3D8B8` | Default panels and cards |
-| Kraft | `#C4916E` | Emphasis, arrows, the "In testing" label |
+| Kraft | `#C4916E` | Emphasis, arrows, the "Passed, not live" and "In testing" labels |
 | Clay | `#B5694B` | The one key element on a page |
 | Sage | `#788C5D` | The "Live" label |
 | Cloud grey | `#B6B5AB` | The "Planned" label, inactive items |
@@ -200,7 +202,7 @@ Follow these rules for every image:
 
 - Use a question from the user manual, so anyone can run it again and see the same screen.
 - Never type patient information into the site, even for a screenshot.
-- Show the answer feature only with the label "In testing, not on the public site".
+- Show the answer feature only with the label "Passed its test, not on the public site".
 - Skip stock photos of clinicians with patients, because they suggest patient care.
 - Crop to the feature, and give each image alt text and a short caption.
 

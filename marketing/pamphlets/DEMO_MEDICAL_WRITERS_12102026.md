@@ -57,7 +57,7 @@ Step-by-step guide with worked examples: [User Manual, Use Case 2: Medical Write
 
 ## Coming Next
 
-- **Short answer of quoted sentences (in testing).** Up to 4 sentences quoted word for word from the abstracts, each with its paper's title and a link to the sentence, and a label saying a small AI model picked them. Two test runs on 10 December 2026 each answered 10 of 10 test questions; a review found one bug, so it stays off the public site until the fix is re-tested and approved.
+- **Short answer of quoted sentences (passed its test, not on the public site).** Up to 4 sentences quoted word for word from the abstracts, each with its paper's title and a link to the sentence, and a label saying a small AI model picked them. It passed its test: the final runs on 11 December 2026 answered 10 and 9 of 10 test questions, and the developer's review found 0 unsupported quotes out of 35. It stays off the public site until a separate decision to turn it on.
 - **Side-by-side reported numbers (planned).** Accuracy figures, sample sizes and follow-up lined up across papers.
 
 ## Next Step
