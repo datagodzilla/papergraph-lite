@@ -452,28 +452,75 @@ tasks:
   title: MedCPT experiment (R10, AC15)
   owner: Claude
   points: 3
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
   depends_on:
   - M1.G
+  evidence:
+  - kind: git
+    ref: ce9a3c4
+  - kind: git
+    ref: 240c4e1
+  - kind: git
+    ref: fe0f551
+  - kind: file
+    ref: eval/rank_relevance.json
+  - kind: file
+    ref: eval/results/score-rank-2026-12-12T18-41-07Z.json
+  - kind: file
+    ref: web/tests/rank/medcpt.test.ts
+  - kind: decision
+    ref: RESULT-T030-MEDCPT-20261212
+  next_action: 'Experiment ran and its outcome is recorded; the switch was not shipped (FAIL on speed: nDCG@10 +0.080
+    met, 50-paper median 119 s vs 15 s). AC15 test web/tests/rank/medcpt.test.ts 17/17 at fe0f551. Approved by Max
+    2026-12-12.'
 - id: T-031
   phase: M3
   title: Choose whether the OMOP file can be published
   owner: Max (datagodzilla)
   points: 1
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
   depends_on:
   - T-000
+  evidence:
+  - kind: git
+    ref: 240c4e1
+  - kind: file
+    ref: docs/specs/SPEC-026-omop-file-stays-local.md
+  - kind: decision
+    ref: DECISION-OMOP-FILE-20261212
+  next_action: 'DECISION-OMOP-FILE-20261212: option A, keep the file local; M3 Task 8 skipped. Approved by Max 2026-12-12.'
 - id: T-032
   phase: M3
   title: MeSH-to-OMOP file builder; Max runs it on live data (R11, AC16)
   owner: Claude
   points: 2
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
   depends_on:
   - M1.G
+  evidence:
+  - kind: git
+    ref: fe0f551
+  - kind: git
+    ref: b98a2a2
+  - kind: file
+    ref: scripts/build_mesh_omop.py
+  - kind: file
+    ref: tests/test_mesh_omop.py
+  - kind: file
+    ref: requirements-omop.txt
+  - kind: decision
+    ref: RESULT-T032-OMOP-COUNTS-20261212
+  next_action: Live build by Max; tests/test_mesh_omop.py 23 passed, live_db test passed; 8,072 descriptor codes
+    mapped to 7,978 concept IDs. Approved by Max 2026-12-12.
 - id: M3.G
   phase: M3
   title: 'M3 gate: MedCPT and OMOP publishing decisions are recorded, and AC15 and AC16 pass'
@@ -762,3 +809,12 @@ history:
 - date: '2026-12-11'
   task: T-022
   change: status review → done
+- date: '2026-12-12'
+  task: T-030
+  change: evidence +7; status todo → done
+- date: '2026-12-12'
+  task: T-031
+  change: evidence +3; status todo → done
+- date: '2026-12-12'
+  task: T-032
+  change: evidence +6; status todo → done
