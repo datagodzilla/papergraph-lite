@@ -1,0 +1,18 @@
+{
+  "spec": "SPEC-023 D9 (SPEC-024 gate runs)",
+  "run_ids": ["answers-2026-12-12T01-18-17Z", "answers-2026-12-12T01-26-00Z", "answers-2026-12-12T01-22-23Z"],
+  "note": "Runs 1 and 2 are the AC9 gate runs; the third ran on the same build and Max chose to include it. Each distinct quote is reviewed once.",
+  "reviewer": "Max",
+  "reviews": [
+    { "id": "Q01", "quotes_reviewed": 4, "unsupported_claims": 0 },
+    { "id": "Q02", "quotes_reviewed": 1, "unsupported_claims": 0 },
+    { "id": "Q03", "quotes_reviewed": 3, "unsupported_claims": 0 },
+    { "id": "Q04", "quotes_reviewed": 4, "unsupported_claims": 0 },
+    { "id": "Q05", "quotes_reviewed": 3, "unsupported_claims": 0 },
+    { "id": "Q06", "quotes_reviewed": 3, "unsupported_claims": 0 },
+    { "id": "Q07", "quotes_reviewed": 6, "unsupported_claims": 0 },
+    { "id": "Q08", "quotes_reviewed": 2, "unsupported_claims": 0 },
+    { "id": "Q09", "quotes_reviewed": 7, "unsupported_claims": 0 },
+    { "id": "Q10", "quotes_reviewed": 2, "unsupported_claims": 0 }
+  ]
+}
