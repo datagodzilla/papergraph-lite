@@ -279,3 +279,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 | MedCPT result | `score-rank-2026-12-12T18-41-07Z`: FAIL (speed); switch not shipped (RESULT-T030-MEDCPT-20261212) |
 | OMOP decision | DECISION-OMOP-FILE-20261212 (SPEC-026); counts RESULT-T032-OMOP-COUNTS-20261212 |
 | Final whole-branch review (`057b4f6..fe0f551`) | 0 Critical; I2 fixed test-first, I1 recorded as SPEC-025 K1 by Max's choice; 14 Minor deferred |
+
+## ACCEPT-SPEC-027-20261212: MedCPT runs on WebGPU in half precision, with a load limit
+
+**Accepted by Max, 2026-12-12:** "approve SPEC-027, write the plan". [SPEC-027](../docs/specs/SPEC-027-medcpt-on-webgpu.md): an fp16 model file on WebGPU (no switch without WebGPU and `shader-f16`), `MEDCPT_LOAD_TIMEOUT_S` measured then set (settles SPEC-025 K1), warm-up counts as loading, the switch-only M3 review findings fixed, then a new copy check, ranking run, ratings of new pairs and `score:rank`. If the fp16 file fails, the work stops for Max. Thresholds unchanged; `SHOW_MEDCPT` stays `false` until a passing result is recorded.
