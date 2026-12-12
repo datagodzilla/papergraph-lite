@@ -26,7 +26,7 @@ PubIntelligence is built on PaperGraph Lite, an open-source project (Apache Lice
 
 ## What PubIntelligence Does for You
 
-- **You ask in plain English.** Fixed rules, not AI, turn your question into key words (at most 6 terms on the first try) and search PubMed for up to 100 papers, most relevant first.
+- **You ask in plain English.** Fixed rules, not AI, turn your question into key phrases (at most 6 on the first try) and search PubMed for up to 100 papers, most relevant first.
 - You see the exact search sent to PubMed, and you can edit it and run it again.
 - Each paper card highlights the abstract sentences that best match your question and marks your question's words.
 - Each card shows a study-type label and says where it came from (PubMed's article types or subject headings), or "Not labelled".

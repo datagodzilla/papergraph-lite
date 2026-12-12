@@ -1,7 +1,7 @@
 # PubIntelligence User Manual
 *Created: 2026-12-10 21:13 EST*
 
-Version 0.1 · Audience: people searching the medical literature, and the presenters who demo the tool
+Version 0.2 · Audience: people searching the medical literature, and the presenters who demo the tool
 
 This manual walks you through PubIntelligence one task at a time, using real searches and dated PubMed counts. Each customer chapter pairs with a one-page demo pamphlet, so a presenter can hand over the pamphlet and point here for the details.
 
@@ -61,9 +61,9 @@ Here's what you can use today and what's still coming:
 | Citation counts from NIH iCite, or "Not available" | Live |
 | A comparison table of year, study type and citations, with filters for study type and year | Live |
 | A stop for questions that look like patient information, and a privacy notice | Live |
-| A short answer: up to 4 abstract sentences picked by a small AI model in your browser and quoted word for word | In testing, not on the public site |
+| A short answer: up to 4 abstract sentences picked by a small AI model in your browser and quoted word for word | Passed its test on 11 December 2026; not on the public site yet |
 | Side-by-side reported numbers (accuracy figures, sample sizes, follow-up) | Planned |
-| Better ranking with a second method, MedCPT | Planned (an experiment) |
+| Better ranking with a second method, MedCPT | In testing (an experiment), not on the public site |
 | Links from subject headings to standard medical concepts | Planned |
 | A team progress page | Planned |
 
@@ -71,7 +71,7 @@ Every step in this manual uses only the Live rows. The other rows are listed so 
 
 ## Getting Started
 
-Screenshots were taken from the live site on 10 December 2026. PubMed adds papers every day, so your counts and papers may differ.
+Screenshots were taken on 12 December 2026 from the current version of the site. PubMed adds papers every day, so your counts and papers may differ.
 
 Open the site and run your first search in a few minutes:
 
@@ -100,18 +100,18 @@ The search line tells you exactly what PubMed was asked. **Fixed rules, not AI, 
 
 ### The rules
 
-The live rules work like this:
+The rules work like this:
 
-1. **Small words and question words are dropped.** Small words include a, the, of, to, in, with, how, what, does and use. Question-framing words include well, compare, predict, model, models, patient, patients, people, reduce, improve, effect, study, evidence and reported.
-2. Hyphens and punctuation become spaces. "30-day" becomes `30 day`, "DPP-4" becomes `dpp 4`, and "cost-effectiveness" becomes `cost effectiveness`.
-3. The remaining words are kept in their original order, lower-cased, at most 6 on the first try.
-4. If PubMed finds fewer than 10 papers, the site drops words in a fixed order and asks again, up to 3 tries. It uses the first search that finds 10 or more papers, or else the one that found the most.
+1. **Small words, question words and framing words split your question.** Small words include a, the, of, to, in, with, how, what, does and use. Question words include well, compare, predict, model, models, patient, patients, people, reduce, improve, effect, study, evidence and reported. Framing words describe how a study was set up or measured rather than its topic, such as performance, risk, adults, data, external, validated, detect, real and world.
+2. **The words between them are kept as phrases.** A hyphen joins its two sides, so "30-day" becomes `30 day`, "DPP-4" becomes `dpp 4` and "cost-effectiveness" becomes `cost effectiveness`. Text in brackets is left out, and a phrase of a single letter or digit is dropped.
+3. **The first try holds up to 6 phrases**, lower-cased and in the question's order. A phrase longer than 6 words keeps its first 6.
+4. **If PubMed finds no papers, the site drops the last phrase and asks again**, up to 3 tries. When one phrase is left, it drops that phrase's last word instead. The site uses the first search that finds any papers.
 5. The page then shows up to 100 of the papers found, most relevant first.
 
-Two drops surprise people: "models" and "people" are on the question-word list, so a question about prediction models or about people with a condition loses that word.
+Two kinds of drop surprise people: "models" and "people" are question words, and "risk" and "adults" are framing words. So a question about risk prediction models, or about older adults, loses those words.
 
 > **Key idea**
-> The 6-word cap can cut the end of a long question, and in four of the worked examples below that end held topic words. Read the search line every time, and add missing topic words back by editing it.
+> The rules pick words by their place in the question, not by their meaning. A framing word such as "detect" can drop out of a search that needs it, and a word such as "after" or "literature" can stay in a search that doesn't. Read the search line every time, and edit it to add or remove words.
 
 ### Example: a search that stops at the first try
 
@@ -122,13 +122,13 @@ Question: How well does the LACE index predict hospital readmission compared wit
 Search:   lace index hospital readmission machine learning
 ```
 
-The rules dropped how, well, does, the, predict, compared, with and models, which left exactly 6 words. PubMed found 12 papers for this search on 2026-12-10, enough to stop at the first try.
+The rules dropped how, does, the and with as small words, and well, predict, compared and models as question words. That left three phrases: `lace index`, `hospital readmission` and `machine learning`. PubMed found 12 papers for this search on 2026-12-12, so the site used the first try.
 
 On the page, the search line sits under the label "Query sent to PubMed (you can edit it)":
 
 ![The search line holding lace index hospital readmission machine learning, with a Search with this query button, PubMed's expanded reading of the query in grey, and the line 12 papers found, showing 12 of 12](../00_IMAGES/user-manual/02-search-line-lace.png)
 
-*Figure 2: The search line holds the six kept words, and the count line reads 12 papers found, showing 12 of 12.*
+*Figure 2: The search line holds the three kept phrases, and the count line reads 12 papers found, showing 12 of 12.*
 
 The grey "PubMed read the query as:" line below the search line shows how PubMed expanded each word before it searched.
 
@@ -137,21 +137,21 @@ The grey "PubMed read the query as:" line below the search line shows how PubMed
 This question needed a second try:
 
 ```text
-Question:  How is the performance of sepsis prediction models monitored after deployment?
-Try 1:     performance sepsis prediction monitored after deployment   (3 papers)
-Try 2:     performance sepsis prediction monitored after              (243 papers)
+Question:  How is the performance of sepsis prediction models monitored after deployment in community hospitals?
+Try 1:     sepsis prediction monitored after deployment community hospitals   (0 papers)
+Try 2:     sepsis prediction monitored after deployment                       (6 papers)
 ```
 
-The first search found 3 papers on 2026-12-10, under 10, so the site dropped the last word and asked again. The second search found 243 papers, and that's the one shown on screen. Notice that "models" is gone from both tries, because the rules treat it as a question word.
+The first search found no papers on 2026-12-12, so the site dropped the last phrase, `community hospitals`, and asked again. The second search found 6 papers, and that's the one shown on screen. Notice that "performance" is gone from both tries as a framing word, and "models" as a question word.
 
 Here's the page after the fallback, with the second try in the search line:
 
-![The search line holding performance sepsis prediction monitored after, with PubMed's expanded reading of the query in grey and the line 243 papers found, showing 100 of 100](../00_IMAGES/user-manual/03-search-line-sepsis-fallback.png)
+![The search line holding sepsis prediction monitored after deployment, with PubMed's expanded reading of the query in grey and the line 6 papers found, showing 6 of 6](../00_IMAGES/user-manual/03-search-line-sepsis-fallback.png)
 
-*Figure 3: The search line ends at "after", and the count line reads 243 papers found, showing 100 of 100.*
+*Figure 3: The search line ends at "deployment", and the count line reads 6 papers found, showing 6 of 6. The page shows only the search it used, not the first try.*
 
 > **Note**
-> The developers are improving these rules; a pending change keeps the question's topic words. A later version may build a different search from the same question, so re-check any search before you rely on it in a demo.
+> The developer has already changed these rules once, so that a search keeps the question's topic phrases, and may change them again. Re-check any search before you rely on it in a demo.
 
 ## Use Case 1: Clinical Data Scientists
 
@@ -176,13 +176,13 @@ Follow these steps for a background review:
 
 These are the three questions from your pamphlet, with the searches the live rules built and PubMed's counts:
 
-| Question | Search the site sends | Papers found on 2026-12-10 |
+| Question | Search the site sends | Papers found on 2026-12-12 |
 | -- | -- | --: |
 | How well does the LACE index predict hospital readmission compared with machine learning models? | `lace index hospital readmission machine learning` | 12 |
-| What predictors of 30-day readmission after heart failure hospitalization are reported in the literature? | `predictors 30 day readmission after heart` | 881 |
-| How are machine learning readmission models validated on external data? | `machine learning readmission validated external data` | 101 |
+| What predictors of 30-day readmission after heart failure hospitalization are reported in the literature? | `predictors 30 day readmission after heart failure literature` | 20 |
+| How are machine learning readmission models validated on external data? | `machine learning readmission` | 968 |
 
-Counts change as PubMed grows, so quote them only with their date. For the 881-paper search, the page shows up to 100 of the most relevant.
+Counts change as PubMed grows, so quote them only with their date. For the 968-paper search, the page shows up to 100 of the most relevant. That search lost "validated", "external" and "data" as framing words, so it finds readmission papers on machine learning whether or not the models were validated on outside data. If you need those words, add them back by editing the search line.
 
 ### Walkthrough: predictors of 30-day readmission
 
@@ -192,40 +192,40 @@ Dana wants the predictors other studies have reported. Type this question:
 What predictors of 30-day readmission after heart failure hospitalization are reported in the literature?
 ```
 
-The search line shows this search, which found 881 papers on 2026-12-10:
+The search line shows this search, which found 20 papers on 2026-12-12:
 
 ```text
-predictors 30 day readmission after heart
+predictors 30 day readmission after heart failure literature
 ```
 
 Here's the question and its search on the page:
 
-![The readmission question in the question box, and below it the search line holding predictors 30 day readmission after heart, with the line 881 papers found, showing 100 of 100](../00_IMAGES/user-manual/uc1-readmission-1-question-and-search.png)
+![The readmission question in the question box, and below it the search line holding predictors 30 day readmission after heart failure literature, with the line 20 papers found, showing 20 of 20](../00_IMAGES/user-manual/uc1-readmission-1-question-and-search.png)
 
-*Figure 4: The full question sits in the question box, but the search line stops at "heart"; the count line reads 881 papers found, showing 100 of 100.*
+*Figure 4: The search line keeps "after" and "literature" but not "hospitalization"; the count line reads 20 papers found, showing 20 of 20.*
 
 Here's what the rules did to the question:
 
-- Dropped the small words "What" and "of".
-- Turned "30-day" into `30 day`, which uses two of the 6 word slots.
-- Stopped at 6 words, so "failure" and "hospitalization" never reached PubMed.
+- Dropped "What", "of", "are", "in" and "the" as small words, and "reported" as a question word.
+- Joined "30-day" into the phrase `30 day readmission after heart failure hospitalization`, which is 7 words long, and cut it to its first 6, so "hospitalization" never reached PubMed.
+- Kept "predictors" and "literature" as phrases of their own.
 
-The comparison table shows what that cut does to the results:
+The comparison table shows what "after" and "literature" do to the results:
 
-![The comparison table for the readmission search, with empty Study type and year filters and six rows: four cohort studies on readmission after other procedures, then a systematic review and a cohort study on heart failure](../00_IMAGES/user-manual/uc1-readmission-2-filters-and-table.png)
+![The comparison table for the readmission search, with empty Study type and year filters and six rows: three on readmission after other procedures and three on heart failure, labelled meta-analysis, systematic review, cohort study, review, not labelled and review](../00_IMAGES/user-manual/uc1-readmission-2-filters-and-table.png)
 
-*Figure 5: Without "failure", rows 1 to 4 are about readmission after congenital heart surgery, stroke thrombectomy, carotid stenting and coronary bypass, and heart failure first appears in rows 5 and 6.*
+*Figure 5: Rows 1, 3 and 5 are about readmission after pancreatic resection, cervical fusion and aortic aneurysm repair, and only rows 2 and 4 are about predictors of heart failure readmission. "After" and "Literature" are marked in their titles.*
 
 Open the top card to see what a paper card holds:
 
-![The top paper card for the readmission search, a cohort study on 30-day readmission after congenital heart surgery, with its rank, study-type label, journal, year, PubMed ID and citation count above three shaded blocks](../00_IMAGES/user-manual/uc1-readmission-3-paper-card.png)
+![The top paper card for the readmission search, a 2017 meta-analysis on 30-day readmission after pancreatic resection, with its rank, study-type label, journal, year, PubMed ID and citation count above shaded blocks](../00_IMAGES/user-manual/uc1-readmission-3-paper-card.png)
 
-*Figure 6: The top card is the congenital heart surgery cohort study, with its rank, its "Cohort study" label, the journal, year, PubMed ID and citation count.*
+*Figure 6: The top card is a 2017 meta-analysis of 30-day readmission after pancreatic resection, with its rank, its "Meta-analysis" label, the journal, year, PubMed ID and 39 citations.*
 
 > **Note**
 > In this manual's paper-card screenshots, shaded blocks cover the best-matching sentences, the possible inclusion or exclusion criteria and the full abstract. Abstracts may be under copyright held by their publishers or authors, so this manual doesn't reproduce them. On the live site, those blocks show the abstract text with the best-matching sentences highlighted.
 
-Without "failure", the search isn't limited to heart failure. To put it back within 6 words, edit the search line and swap "after" for "failure":
+The search found heart failure papers, but "after" and "literature" pulled in papers on other procedures and literature reviews. Edit the search line and drop both words:
 
 ```text
 predictors 30 day readmission heart failure
@@ -237,7 +237,7 @@ Here's the edited search typed into the search line:
 
 *Figure 7: The edited search is typed in but hasn't been run yet, so the screenshot shows no count.*
 
-Run it, read the search line again to confirm what was sent, and compare the two lists. This manual gives no count for the edited search, because it wasn't checked.
+Run it, read the search line again to confirm what was sent, and compare the two lists. On 2026-12-12 the edited search found 1,234 papers, and with "hospitalization" added back it found 1,206, so the page shows the 100 most relevant of a much wider set.
 
 > **Warning**
 > Watch for: don't expect side-by-side numbers. Reported values such as accuracy figures, sample sizes and follow-up in one table are planned, not live: the automatic number reader didn't pass its accuracy test on 8 December 2026 (precision 0.897 and recall 0.603 against targets of 0.95 and 0.70), so numbers are off on the public site. Read each abstract for the values your plan needs.
@@ -263,13 +263,13 @@ Follow these steps to find a sentence for one claim:
 
 These are the three questions from your pamphlet, with the searches the live rules built and PubMed's counts:
 
-| Question | Search the site sends | Papers found on 2026-12-10 |
+| Question | Search the site sends | Papers found on 2026-12-12 |
 | -- | -- | --: |
-| Does vitamin D supplementation reduce fracture risk in older adults? | `vitamin d supplementation fracture risk older` | 321 |
-| What barriers to telehealth use among older adults are reported? | `barriers telehealth among older adults` | 3126 |
-| Does exercise training improve quality of life in people with heart failure? | `exercise training quality life heart failure` | 3564 |
+| Does vitamin D supplementation reduce fracture risk in older adults? | `vitamin d supplementation fracture older` | 417 |
+| What barriers to telehealth use among older adults are reported? | `barriers telehealth older` | 995 |
+| Does exercise training improve quality of life in people with heart failure? | `exercise training quality life heart failure` | 3,565 |
 
-Two of these searches found thousands of papers, but the page shows only up to 100 of the most relevant, so your wording decides which ones you see. In the exercise question, "people" was dropped as a question word.
+The exercise search found thousands of papers, but the page shows only up to 100 of the most relevant, so your wording decides which ones you see. In the exercise question, "people" was dropped as a question word, and in the telehealth question, "among" and "adults" were dropped as framing words.
 
 ### Walkthrough: vitamin D and fracture risk
 
@@ -279,29 +279,29 @@ Type this question:
 Does vitamin D supplementation reduce fracture risk in older adults?
 ```
 
-The search line shows this search, which found 321 papers on 2026-12-10:
+The search line shows this search, which found 417 papers on 2026-12-12:
 
 ```text
-vitamin d supplementation fracture risk older
+vitamin d supplementation fracture older
 ```
 
 Here's the question and its search on the page:
 
-![The vitamin D question in the question box, and below it the search line holding vitamin d supplementation fracture risk older, with PubMed's expanded reading in grey and the line 321 papers found](../00_IMAGES/user-manual/uc2-vitamin-d-1-question-and-search.png)
+![The vitamin D question in the question box, and below it the search line holding vitamin d supplementation fracture older, with PubMed's expanded reading in grey and the line 417 papers found](../00_IMAGES/user-manual/uc2-vitamin-d-1-question-and-search.png)
 
-*Figure 8: The search line ends at "older", and the count line reads 321 papers found.*
+*Figure 8: The search line ends at "older", and the count line reads 417 papers found.*
 
 Here's what the rules did to the question:
 
 - Dropped "Does" and "in" as small words, and "reduce" as a question word.
-- Lower-cased "D" to `d`.
-- Stopped at 6 words, so "adults" was cut and "older" stands alone.
+- Dropped "risk" and "adults" as framing words, so "older" stands alone.
+- Lower-cased "D" to `d` and kept it in the phrase `vitamin d supplementation`.
 
 The comparison table lists the papers in PubMed's order:
 
-![The comparison table for the vitamin D search, with empty filters and six rows labelled meta-analysis, randomized controlled trial, review and systematic review](../00_IMAGES/user-manual/uc2-vitamin-d-2-filters-and-table.png)
+![The comparison table for the vitamin D search, with empty filters and six rows labelled meta-analysis, randomized controlled trial, randomized controlled trial, randomized controlled trial, meta-analysis and review](../00_IMAGES/user-manual/uc2-vitamin-d-2-filters-and-table.png)
 
-*Figure 9: The top six rows include two meta-analyses and two papers labelled randomized controlled trial on vitamin D supplementation, plus a review of osteoporosis care and a systematic review of fall-prevention guidelines.*
+*Figure 9: The top six rows include two meta-analyses, three papers labelled randomized controlled trial and a narrative review. Row 2's title calls it a multicountry analysis, a reminder to confirm the design in the abstract.*
 
 Open the top card to look for a candidate sentence:
 
@@ -309,7 +309,7 @@ Open the top card to look for a candidate sentence:
 
 *Figure 10: The top card is a 2017 JAMA meta-analysis on calcium or vitamin D supplementation and fractures in community-dwelling older adults, cited 401 times.*
 
-Because "reduce" is gone, the search finds papers on vitamin D and fractures whichever way their results point. To bring "adults" back within 6 words, edit the search line and swap "risk" for "adults":
+Because "reduce" is gone, the search finds papers on vitamin D and fractures whichever way their results point. "Adults" is gone too, so edit the search line to add it back:
 
 ```text
 vitamin d supplementation fracture older adults
@@ -321,7 +321,7 @@ Here's the edited search typed into the search line:
 
 *Figure 11: The edited search is typed in but hasn't been run yet, so the screenshot shows no count.*
 
-Run it, read the search line again to confirm what was sent, and compare the two lists. This manual gives no count for the edited search, because it wasn't checked.
+Run it, read the search line again to confirm what was sent, and compare the two lists. On 2026-12-12 the edited search found 1,135 papers, against 417 without "adults". The grey line explains the jump: PubMed reads "older adults" as its subject heading for aged people, which matches far more papers than the word "older" on its own.
 
 > **Warning**
 > Watch for: never cite a highlighted sentence without reading the paper. The highlight marks the sentences that best match your question's words, not the paper's conclusion, and a sentence can read differently in context. Check the "Retracted" mark as well, every time.
@@ -347,13 +347,13 @@ Follow these steps to screen a topic:
 
 These are the three questions from your pamphlet, with the searches the live rules built and PubMed's counts:
 
-| Question | Search the site sends | Papers found on 2026-12-10 |
+| Question | Search the site sends | Papers found on 2026-12-12 |
 | -- | -- | --: |
 | What is the cost-effectiveness of remote monitoring for heart failure? | `cost effectiveness remote monitoring heart failure` | 107 |
-| What real-world outcomes are reported after switching to a biosimilar in rheumatoid arthritis? | `real world outcomes after switching biosimilar` | 76 |
-| How do SGLT2 inhibitors compare with DPP-4 inhibitors for heart failure hospitalization in type 2 diabetes? | `sglt2 inhibitors dpp 4 inhibitors heart` | 384 |
+| What real-world outcomes are reported after switching to a biosimilar in rheumatoid arthritis? | `outcomes after switching biosimilar rheumatoid arthritis` | 88 |
+| How do SGLT2 inhibitors compare with DPP-4 inhibitors for heart failure hospitalization in type 2 diabetes? | `sglt2 inhibitors dpp 4 inhibitors heart failure hospitalization type 2 diabetes` | 219 |
 
-Two of the three searches lost topic words to the 6-word cap: the biosimilar search has no "rheumatoid arthritis", and the SGLT2 search is walked through below.
+All three searches keep their topic phrases. The biosimilar search lost "real" and "world" as framing words, so it isn't limited to real-world studies. The SGLT2 search is walked through below.
 
 ### Walkthrough: SGLT2 and DPP-4 inhibitors
 
@@ -363,45 +363,45 @@ Type this question:
 How do SGLT2 inhibitors compare with DPP-4 inhibitors for heart failure hospitalization in type 2 diabetes?
 ```
 
-The search line shows this search, which found 384 papers on 2026-12-10:
+The search line shows this search, which found 219 papers on 2026-12-12:
 
 ```text
-sglt2 inhibitors dpp 4 inhibitors heart
+sglt2 inhibitors dpp 4 inhibitors heart failure hospitalization type 2 diabetes
 ```
 
 Here's the question and its search on the page:
 
-![The SGLT2 question in the question box, and below it the search line holding sglt2 inhibitors dpp 4 inhibitors heart, with PubMed's expanded reading in grey and the line 384 papers found](../00_IMAGES/user-manual/uc3-sglt2-1-question-and-search.png)
+![The SGLT2 question in the question box, and below it the search line holding sglt2 inhibitors dpp 4 inhibitors heart failure hospitalization type 2 diabetes, with PubMed's expanded reading in grey and the line 219 papers found](../00_IMAGES/user-manual/uc3-sglt2-1-question-and-search.png)
 
-*Figure 12: The search line ends at "heart", and the count line reads 384 papers found.*
+*Figure 12: The search line holds all four topic phrases, and the count line reads 219 papers found.*
 
 Here's what the rules did to the question:
 
-- Dropped "How", "do", "with" and "for" as small words, and "compare" as a question word.
-- Turned "DPP-4" into `dpp 4`, which uses two word slots, and kept "inhibitors" twice.
-- Stopped at 6 words, so "failure hospitalization in type 2 diabetes" was cut.
+- Dropped "How", "do", "with", "for" and "in" as small words, and "compare" as a question word.
+- Joined "DPP-4" into `dpp 4`, inside the phrase `dpp 4 inhibitors`.
+- Kept four phrases: `sglt2 inhibitors`, `dpp 4 inhibitors`, `heart failure hospitalization` and `type 2 diabetes`.
 
-The comparison table shows the cost of that cut:
+The comparison table gives you a spread of designs to screen:
 
-![The comparison table for the SGLT2 search, with empty filters and six rows labelled review, not labelled, meta-analysis, not labelled, systematic review and cohort study](../00_IMAGES/user-manual/uc3-sglt2-2-filters-and-table.png)
+![The comparison table for the SGLT2 search, with empty filters and six rows labelled meta-analysis, systematic review, cohort study, commentary, cohort study and review](../00_IMAGES/user-manual/uc3-sglt2-2-filters-and-table.png)
 
-*Figure 13: Of the top six rows, only row 4's title is about heart failure hospitalization, and two rows show the study type "Not labelled".*
+*Figure 13: The top six rows run from a Cochrane meta-analysis and a systematic review to two cohort studies, a commentary and a review.*
 
 Open the top card to check its study-type label and citation count:
 
-![The top paper card for the SGLT2 search, a 2024 review of DPP-4 inhibitors in patients with diabetes and heart failure, labelled Review, above shaded blocks](../00_IMAGES/user-manual/uc3-sglt2-3-paper-card.png)
+![The top paper card for the SGLT2 search, a 2024 Cochrane review of SGLT2 inhibitors for people with chronic kidney disease and diabetes, labelled Meta-analysis, above shaded blocks](../00_IMAGES/user-manual/uc3-sglt2-3-paper-card.png)
 
-*Figure 14: The top card is a 2024 review of DPP-4 inhibitors in patients with diabetes mellitus and heart failure, labelled "Review" and cited 13 times.*
+*Figure 14: The top card is a 2024 Cochrane review of SGLT2 inhibitors for people with chronic kidney disease and diabetes, labelled "Meta-analysis" and cited 53 times. Its title doesn't mention heart failure, so read the abstract to see how it covers your outcome.*
 
 To screen, filter the table to one study type and then to recent years, as in step 3 above:
 
-![The filters set to Study type Randomized controlled trial and From year 2020, with the line 384 papers found, showing 4 of 99](../00_IMAGES/user-manual/uc3-sglt2-4-filtered.png)
+![The filters set to Study type Randomized controlled trial and From year 2020, with the line 219 papers found, showing 2 of 100](../00_IMAGES/user-manual/uc3-sglt2-4-filtered.png)
 
-*Figure 15: With Study type set to "Randomized controlled trial" and From year set to 2020, the count line reads showing 4 of 99.*
+*Figure 15: With Study type set to "Randomized controlled trial" and From year set to 2020, the count line reads showing 2 of 100.*
 
-The filters narrow the papers already on the page, so PubMed's total stays at 384 while the table shrinks to 4 rows.
+The filters narrow the papers already on the page, so PubMed's total stays at 219 while the table shrinks to 2 rows.
 
-The search you need is about heart failure hospitalization, and the outcome words are exactly what the cap removed. To bring them back within 6 words, edit the search line, keep the two drug names and drop the repeated "inhibitors":
+A shorter search isn't always a wider one. To see this, edit the search line, drop the repeated "inhibitors" and the diabetes phrase, and keep the outcome:
 
 ```text
 sglt2 dpp 4 heart failure hospitalization
@@ -413,7 +413,7 @@ Here's the edited search typed into the search line:
 
 *Figure 16: The edited search is typed in but hasn't been run yet, so the screenshot shows no count.*
 
-Run it, read the search line again to confirm what was sent, and compare the two lists. This manual gives no count for the edited search, because it wasn't checked; if you also need "diabetes", try a second version and compare.
+Run it and read the grey line. On 2026-12-12 this search found 131 papers, fewer than the 219 for the full search. PubMed reads `sglt2 inhibitors` as its heading for the whole drug class, but reads `sglt2` on its own as the transporter protein, and without "inhibitors" it splits `dpp 4` into the separate words "dpp" and "4". Keep drug-class names whole when you edit a search.
 
 > **Warning**
 > Watch for: don't treat citation counts as a measure of quality. A count from NIH iCite says how often a paper is cited, not whether its methods are sound, and a newer paper has had less time to collect citations. "Not available" means iCite has no count, not zero. Judge each paper by its study type and its methods.
@@ -438,13 +438,13 @@ Follow these steps in a class or a workshop:
 
 These are the three questions from your pamphlet, with the searches the live rules built and PubMed's counts:
 
-| Question | Search the site sends | Papers found on 2026-12-10 |
+| Question | Search the site sends | Papers found on 2026-12-12 |
 | -- | -- | --: |
 | Does mindfulness training reduce burnout in nurses? | `mindfulness training burnout nurses` | 184 |
-| What is the effect of screen time on sleep in adolescents? | `screen time sleep adolescents` | 1544 |
-| Do flipped classrooms improve exam performance in medical education? | `flipped classrooms exam performance medical education` | 69 |
+| What is the effect of screen time on sleep in adolescents? | `screen time sleep adolescents` | 1,544 |
+| Do flipped classrooms improve exam performance in medical education? | `flipped classrooms exam medical education` | 109 |
 
-The screen-time question shows the rules at their plainest: "What", "is", "the", "effect", "of", "on" and "in" all go, and four topic words stay.
+The screen-time question shows the rules at their plainest: "What", "is", "the", "effect", "of", "on" and "in" all go, and four topic words stay. In the flipped-classroom question, "performance" goes as a framing word.
 
 ### Walkthrough: mindfulness and burnout
 
@@ -454,7 +454,7 @@ Type this question:
 Does mindfulness training reduce burnout in nurses?
 ```
 
-The search line shows this search, which found 184 papers on 2026-12-10:
+The search line shows this search, which found 184 papers on 2026-12-12:
 
 ```text
 mindfulness training burnout nurses
@@ -470,9 +470,9 @@ The rules dropped "Does" and "in" as small words, and "reduce" as a question wor
 
 The comparison table gives the class a mix of designs to talk through:
 
-![The comparison table for the mindfulness search, with empty filters and six rows labelled randomized controlled trial, systematic review, systematic review, not labelled, meta-analysis and meta-analysis](../00_IMAGES/user-manual/uc4-mindfulness-2-filters-and-table.png)
+![The comparison table for the mindfulness search, with empty filters and six rows labelled randomized controlled trial, systematic review, not labelled, meta-analysis, meta-analysis and systematic review](../00_IMAGES/user-manual/uc4-mindfulness-2-filters-and-table.png)
 
-*Figure 18: The top six rows mix a randomized controlled trial, systematic reviews and meta-analyses, and row 4 shows the study type "Not labelled".*
+*Figure 18: The top six rows mix a randomized controlled trial, systematic reviews and meta-analyses, and row 3 shows the study type "Not labelled".*
 
 Open the top card and talk through its study-type label:
 
@@ -492,10 +492,10 @@ Here's the edited search typed into the search line:
 
 *Figure 20: The edited search is typed in but hasn't been run yet, so the screenshot shows no count.*
 
-Compare the two lists and talk through the difference. This manual gives no count for the edited search, because it wasn't checked.
+Compare the two lists and talk through the difference. On 2026-12-12 the edited search found 407 papers, more than twice the 184 with "training", because papers no longer need that word to match.
 
 > **Warning**
-> Watch for: don't present the search line as a complete search strategy. It's a keyword search of at most 6 words on the first try, and the page shows up to 100 papers, so it teaches how wording changes results rather than replacing a structured search. A "Not labelled" card means neither source gave a study type, not that the study has no design.
+> Watch for: don't present the search line as a complete search strategy. It's a keyword search of at most 6 phrases on the first try, and the page shows up to 100 papers, so it teaches how wording changes results rather than replacing a structured search. A "Not labelled" card means neither source gave a study type, not that the study has no design.
 
 ## Use Case 5: Clinical AI Buyers
 
@@ -518,13 +518,13 @@ Follow these steps to inspect the design:
 
 These are the three questions from your pamphlet, with the searches the live rules built and PubMed's counts:
 
-| Question | Search the site sends | Papers found on 2026-12-10 |
+| Question | Search the site sends | Papers found on 2026-12-12 |
 | -- | -- | --: |
-| What methods are used to detect hallucinations in clinical large language models? | `methods detect hallucinations clinical large language` | 62 |
-| How is the performance of sepsis prediction models monitored after deployment? | First try `performance sepsis prediction monitored after deployment` (3 papers), then `performance sepsis prediction monitored after` | 243 |
-| What privacy risks are reported for clinical natural language processing? | `privacy risks clinical natural language processing` | 173 |
+| What methods are used to detect hallucinations in clinical large language models? | `methods hallucinations clinical large language` | 652 |
+| How is the performance of sepsis prediction models monitored after deployment? | `sepsis prediction monitored after deployment` | 6 |
+| What privacy risks are reported for clinical natural language processing? | `privacy clinical natural language processing` | 539 |
 
-The sepsis question shows the fallback at work, as explained in [the fallback example](#example-the-fallback-in-action). The page shows only the search that was finally sent, so compare it with your question to see which words the rules dropped.
+The sepsis search found only 6 papers but stopped at the first try, because the site uses the first search that finds any. [The fallback example](#example-the-fallback-in-action) adds "in community hospitals" to the same question to show a second try. The page shows only the search that was finally sent, so compare it with your question to see which words the rules dropped.
 
 ### Walkthrough: detecting hallucinations
 
@@ -534,31 +534,31 @@ Type this question:
 What methods are used to detect hallucinations in clinical large language models?
 ```
 
-The search line shows this search, which found 62 papers on 2026-12-10:
+The search line shows this search, which found 652 papers on 2026-12-12:
 
 ```text
-methods detect hallucinations clinical large language
+methods hallucinations clinical large language
 ```
 
 Here's the question and its search on the page:
 
-![The hallucinations question in the question box, and below it the search line holding methods detect hallucinations clinical large language, with PubMed's expanded reading in grey and the line 62 papers found, showing 62 of 62](../00_IMAGES/user-manual/uc5-hallucinations-1-question-and-search.png)
+![The hallucinations question in the question box, and below it the search line holding methods hallucinations clinical large language, with PubMed's expanded reading in grey and the line 652 papers found, showing 100 of 100](../00_IMAGES/user-manual/uc5-hallucinations-1-question-and-search.png)
 
-*Figure 21: The search line ends at "large language", and the count line reads 62 papers found, showing 62 of 62.*
+*Figure 21: The search line has lost "detect" and "models", and the count line reads 652 papers found, showing 100 of 100.*
 
 The grey line under the search shows how PubMed expanded each word. For example, it also matched "language" to "programming languages".
 
 Here's what the rules did to the question:
 
 - Dropped "What", "are", "used", "to" and "in" as small words.
-- Dropped "models" as a question word, so the search ends at "large language".
-- Kept the 6 remaining words in order.
+- Dropped "detect" as a framing word, which splits `methods` from `hallucinations`.
+- Dropped "models" as a question word, so the last phrase ends at "large language".
 
 The comparison table shows how wide the search reaches:
 
-![The comparison table for the hallucinations search, with empty filters and six rows on large language models and AI in clinical areas, labelled systematic review, review and not labelled](../00_IMAGES/user-manual/uc5-hallucinations-2-filters-and-table.png)
+![The comparison table for the hallucinations search, with empty filters and six rows on large language models in clinical areas, labelled systematic review, review, not labelled, not labelled, systematic review and systematic review](../00_IMAGES/user-manual/uc5-hallucinations-2-filters-and-table.png)
 
-*Figure 22: Of the top six rows, only row 3's title mentions hallucinations; the others cover wider uses of AI and large language models.*
+*Figure 22: None of the top six titles mentions hallucinations; they cover large language models in mental health, gut and liver disease, clinical documentation, virtual patients and knee osteoarthritis.*
 
 Open the top card to see why it ranked first:
 
@@ -566,9 +566,9 @@ Open the top card to see why it ranked first:
 
 *Figure 23: The top card is a 2024 systematic review of large language models for mental health applications, cited 148 times; only "Large" and "Language" are marked in its title.*
 
-This is the drift to watch for. PubMed matches each word with its own variants, so papers on AI in hepatitis B care and in urological surgery reach the top six without being about hallucinations. Narrow the search line before you trust the list.
+This is the drift to watch for. Without "detect" and "models", the search matches any clinical paper on large language models that mentions hallucinations somewhere, and PubMed matches each word with its own variants. So reviews of AI in mental health and liver disease reach the top six without being about detecting hallucinations. Narrow the search line before you trust the list.
 
-To bring "models" back within 6 words, edit the search line and drop "methods":
+To bring "detect" and "models" back, edit the search line and drop "methods":
 
 ```text
 detect hallucinations clinical large language models
@@ -580,10 +580,10 @@ Here's the edited search typed into the search line:
 
 *Figure 24: The edited search is typed in but hasn't been run yet, so the screenshot shows no count.*
 
-Run it, read the search line again to confirm what was sent, and compare the two lists. This manual gives no count for the edited search, because it wasn't checked.
+Run it, read the search line again to confirm what was sent, and compare the two lists. On 2026-12-12 the edited search found 81 papers. Without "detect" it found 877, so "detect" is the word that narrows the list to detection.
 
 > **Warning**
-> Watch for: don't expect the AI short answer. It's in testing and isn't on the public site. Two test runs on 10 December 2026 each answered 10 of 10 test questions, but a review found one bug (a quoted "sentence" held four sentences), so the answer stays off until the fix is re-tested and approved. Its pass mark, set before testing and never lowered, is at least 7 of 10 answered on two separate runs, every shown answer passing every check, and 0 unsupported quotes found in review.
+> Watch for: don't expect the AI short answer on the public site. It passed its test: the final runs on 11 December 2026 answered 10 and 9 of 10 test questions, and the developer's review found 0 unsupported quotes out of 35. It stays off the public site until a separate decision to turn it on. Its pass mark, set before testing and never lowered, is at least 7 of 10 answered on two separate runs, every shown answer passing every check, and 0 unsupported quotes found in review.
 
 ## Reading the Results
 
@@ -611,13 +611,13 @@ The page doesn't keep what you read: article text stays in your browser's memory
 
 Keep these limits in mind every time you use the site or demo it:
 
-- **PubMed counts change over time.** Every count in this manual was taken on 2026-12-10, so quote a count only with its date.
+- **PubMed counts change over time.** Every count in this manual was taken on 2026-12-12, so quote a count only with its date.
 - What the paper cards show was not checked for these examples. Only the searches and the counts were.
-- The search rules are being improved, so the same question may build a different search later. Re-check a search before a demo.
-- Before release, the developer rated the search results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026.
+- The search rules may change again, so the same question may build a different search later. Re-check a search before a demo.
+- Before release, the developer rated the search results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026. After the search rules changed, all 10 passed again on 11 December 2026.
 - No patient data. Never type patient information, and never test the patient-information stop with real details.
 - Research use only. The site isn't for clinical decisions or patient care.
-- Side-by-side reported numbers are planned, and the AI short answer is in testing. Neither is live on the public site.
+- Side-by-side reported numbers are planned, the AI short answer has passed its test but is switched off, and MedCPT ranking is an experiment. None of them is on the public site.
 - The site may contact only a fixed list of addresses, enforced in code and by the page's security policy, and it sends at most 3 requests a second to NCBI from each browser.
 - Data comes from PubMed and NIH iCite, which are named only as data sources; no endorsement by NLM, NIH or PubMed is implied. The code is open source under the Apache License 2.0, and that licence doesn't cover the data.
 

@@ -27,7 +27,7 @@ PubIntelligence is built on PaperGraph Lite, an open-source project (Apache Lice
 ## What PubIntelligence Does for You
 
 - **The search is visible and editable.** The exact search sent to PubMed is shown, and anyone can edit it and run it again.
-- Fixed rules, not AI, build the search: at most 6 terms on the first try. If too few papers come back, words are dropped in a fixed order, up to 3 tries.
+- Fixed rules, not AI, build the search from the question's key phrases: at most 6 on the first try. If no papers come back, the last phrase is dropped and PubMed is asked again, up to 3 tries.
 - Each card shows a study-type label and says where it came from, which makes a good discussion point on study design.
 - Papers are marked "Retracted" when PubMed's record says so.
 - It's a free website with no account and no install, and the code is open source under the Apache License 2.0.

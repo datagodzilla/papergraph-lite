@@ -111,9 +111,9 @@ Search is the part of PubIntelligence that is live today. Before release, the de
 Here's what happens when Dana, an illustrative clinical data scientist planning a 30-day heart failure readmission model, types a question:
 
 1. Dana asks, "How well does the LACE index predict hospital readmission compared with machine learning models?" (LACE is a simple bedside readmission score.)
-2. Fixed rules, not AI, turn the question into key words, at most 6 terms in the first try.
+2. Fixed rules, not AI, turn the question into key phrases, at most 6 in the first try.
 3. The page asks PubMed, the US National Library of Medicine's free index of biomedical literature, for up to 100 papers, most relevant first.
-4. If too few papers come back, words are dropped in a fixed order, up to 3 tries.
+4. If no papers come back, the last phrase is dropped and PubMed is asked again, up to 3 tries.
 5. The exact search appears on screen, and Dana can edit it and run it again.
 
 Each paper card then gives Dana what they need to screen it:
