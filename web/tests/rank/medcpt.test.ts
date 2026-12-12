@@ -157,6 +157,19 @@ describe("rerankTop: failures give PubMed's order back (AC15, R20)", () => {
   });
 });
 
+describe("rerankTop: a paper with nothing to score (M12)", () => {
+  it("a paper with no title and no abstract is still ranked, with an empty text", async () => {
+    const list = papers(3);
+    list[1] = { ...list[1], record: rec("1001", { title: MISSING_TITLE, titleSource: "missing", abstract: [] }) } as ArticleView;
+    const seen: string[][] = [];
+    const r = await rerankTop("q", list, async (_q, texts) => (seen.push(texts), texts.map((t, i) => (t === "" ? 5 : i))));
+    expect(seen[0]).toHaveLength(3);
+    expect(seen[0][1]).toBe("");
+    expect(r.order).toBe("medcpt");
+    expect(pmids(r.articles)).toEqual(["1001", "1002", "1000"]);
+  });
+});
+
 describe("pairText (SPEC-025 D5, Review Focus 3)", () => {
   it("is the title, a space, then the abstract parts joined by spaces, without labels", () => {
     const r = rec("1", {

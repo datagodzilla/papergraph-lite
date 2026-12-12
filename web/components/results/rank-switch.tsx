@@ -4,7 +4,7 @@
 // the default; the scorer loads only when the switch is turned on; a failure or a stale result never hides a paper.
 import * as React from "react";
 
-import { RERANK_TOP, medcptLoadTimeoutMs, medcptShown } from "@/lib/config";
+import { RERANK_TOP, medcptEvalBuild, medcptLoadTimeoutMs, medcptShown } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
 import { rerankTop, type PairScorer, type RankOrder } from "@/lib/rank/medcpt";
 import { medcptSupported } from "@/lib/rank/medcpt-support";
@@ -15,6 +15,13 @@ export const ORDER_LABEL: Record<RankOrder, string> = {
   pubmed: "Order: PubMed's",
   medcpt: `Order: MedCPT (top ${RERANK_TOP})`,
   "pubmed-fallback": "Order: PubMed's (MedCPT didn't load)",
+};
+
+/** SPEC-027 D4 (M1): how the results summary names the order in use. A fallback is PubMed's order. */
+export const SUMMARY_ORDER: Record<RankOrder, string> = {
+  pubmed: "PubMed order",
+  "pubmed-fallback": "PubMed order",
+  medcpt: `MedCPT order (top ${RERANK_TOP})`,
 };
 
 /**
@@ -47,9 +54,9 @@ export function RankedResults(props: {
   articles: ArticleView[];
   /** Tests pass a fake; the page loads MedCPT. */
   loadScorer?: () => Promise<PairScorer>;
-  render: (articles: ArticleView[]) => React.ReactNode;
+  render: (articles: ArticleView[], order: RankOrder) => React.ReactNode;
 }) {
-  if (!medcptShown()) return <>{props.render(props.articles)}</>;
+  if (!medcptShown()) return <>{props.render(props.articles, "pubmed")}</>;
   return <Switchable {...props} />;
 }
 
@@ -62,13 +69,13 @@ function Switchable({
   question: string;
   articles: ArticleView[];
   loadScorer?: () => Promise<PairScorer>;
-  render: (articles: ArticleView[]) => React.ReactNode;
+  render: (articles: ArticleView[], order: RankOrder) => React.ReactNode;
 }) {
   const [on, setOn] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   // The finished ranking as PMIDs, so new citation counts (a new array of the same papers) keep the order.
   // `ms` is the scoring time after the model loaded (SPEC-025 D4), kept for a MedCPT order only.
-  const [ranked, setRanked] = React.useState<{ order: RankOrder; pmids: string[]; ms?: number } | null>(null);
+  const [ranked, setRanked] = React.useState<{ order: RankOrder; pmids: string[]; ms?: number; loadMs?: number } | null>(null);
   // SPEC-027 D2: null while the WebGPU check runs; the switch shows only once it is true.
   const [supported, setSupported] = React.useState<boolean | null>(null);
   const controller = React.useRef<AbortController | null>(null);
@@ -86,12 +93,14 @@ function Switchable({
   }, []);
 
   React.useEffect(() => {
+    // Only the eval build, and only where the switch shows (M6).
+    if (!medcptEvalBuild() || supported !== true) return;
     const w = window as unknown as Record<string, MedcptEvalHook | undefined>;
     w[MEDCPT_EVAL_HOOK] = { score: async (query, texts) => (await loadScorer())(query, texts) };
     return () => {
       delete w[MEDCPT_EVAL_HOOK];
     };
-  }, [loadScorer]);
+  }, [loadScorer, supported]);
 
   const turn = async (next: boolean) => {
     controller.current?.abort(); // a late result from an earlier turn is dropped (Review Focus 2)
@@ -103,14 +112,16 @@ function Switchable({
     const ctl = new AbortController();
     controller.current = ctl;
     setBusy(true);
-    let result: { order: RankOrder; pmids: string[]; ms?: number };
+    let result: { order: RankOrder; pmids: string[]; ms?: number; loadMs?: number };
     try {
+      const loadStarted = performance.now();
       const scorer = await loadScorer();
+      const loadMs = Math.round(performance.now() - loadStarted);
       if (ctl.signal.aborted) return;
       const started = performance.now();
       const r = await rerankTop(question, articles, scorer, { signal: ctl.signal });
       const ms = Math.round(performance.now() - started);
-      result = { order: r.order, pmids: r.articles.map((a) => a.record.pmid), ...(r.order === "medcpt" ? { ms } : {}) };
+      result = { order: r.order, pmids: r.articles.map((a) => a.record.pmid), ...(r.order === "medcpt" ? { ms, loadMs } : {}) };
     } catch {
       if (ctl.signal.aborted) return;
       result = { order: "pubmed-fallback", pmids: byRank(articles).map((a) => a.record.pmid) };
@@ -120,6 +131,7 @@ function Switchable({
     setBusy(false);
   };
 
+  const evalBuild = medcptEvalBuild();
   const order: RankOrder = on && ranked ? ranked.order : "pubmed";
   let shown = byRank(articles);
   if (order === "medcpt" && ranked) {
@@ -128,7 +140,7 @@ function Switchable({
     shown = [...listed, ...shown.filter((a) => !ranked.pmids.includes(a.record.pmid))];
   }
 
-  if (supported !== true) return <>{render(byRank(articles))}</>;
+  if (supported !== true) return <>{render(byRank(articles), "pubmed")}</>;
 
   return (
     <>
@@ -137,7 +149,11 @@ function Switchable({
           <input type="checkbox" checked={on} onChange={(e) => void turn(e.target.checked)} />
           Rank with MedCPT
         </label>
-        <span data-testid="rank-order" data-rank-ms={order === "medcpt" && ranked?.ms !== undefined ? String(ranked.ms) : undefined}>
+        <span
+          data-testid="rank-order"
+          data-rank-ms={evalBuild && order === "medcpt" && ranked?.ms !== undefined ? String(ranked.ms) : undefined}
+          data-load-ms={evalBuild && order === "medcpt" && ranked?.loadMs !== undefined ? String(ranked.loadMs) : undefined}
+        >
           {ORDER_LABEL[order]}
         </span>
         {busy ? (
@@ -146,7 +162,7 @@ function Switchable({
           </span>
         ) : null}
       </div>
-      {render(shown)}
+      {render(shown, order)}
     </>
   );
 }

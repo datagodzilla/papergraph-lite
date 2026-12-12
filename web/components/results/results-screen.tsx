@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { ArticleCard } from "@/components/results/article-card";
 import { Filters, NO_FILTERS, applyFilters, type Filters as FilterState } from "@/components/results/filters";
-import { RankedResults } from "@/components/results/rank-switch";
+import { RankedResults, SUMMARY_ORDER } from "@/components/results/rank-switch";
 import { ResultsTable } from "@/components/results/results-table";
 import { QueryEditor, SearchForm } from "@/components/results/search-form";
 import { AnswerPanel } from "@/components/answer/answer-panel";
@@ -18,6 +18,7 @@ import { runSearch, type SearchOutcome } from "@/lib/graph";
 import { addCitations, citationCounts } from "@/lib/icite";
 import { stepsFor } from "@/lib/run-steps";
 import { answerShown } from "@/lib/config";
+import type { PairScorer } from "@/lib/rank/medcpt";
 import { allowedFetch } from "@/lib/net";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
 
@@ -166,7 +167,8 @@ export function ResultsScreen() {
   );
 }
 
-function OkResults({
+/** The results of one search: summary, filters, switch and list. Exported so tests render it with a fake scorer. */
+export function OkResults({
   outcome,
   terms,
   citationsPending,
@@ -177,6 +179,7 @@ function OkResults({
   onRunQuery,
   quoted,
   onQuotes,
+  loadScorer,
 }: {
   outcome: Extract<SearchOutcome, { status: "ok" }>;
   terms: string[];
@@ -188,6 +191,8 @@ function OkResults({
   onRunQuery: (q: string) => void;
   quoted: EvidenceSentence[];
   onQuotes: (sentences: EvidenceSentence[]) => void;
+  /** Tests pass a fake scorer; the page loads MedCPT. */
+  loadScorer?: () => Promise<PairScorer>;
 }) {
   const shown = applyFilters(outcome.articles, filters);
   // A citation whose card a filter hides: clear the filters, then scroll to the sentence once it is rendered.
@@ -217,40 +222,45 @@ function OkResults({
       ) : (
         <>
           <AnswerSlot question={question} articles={outcome.articles} onQuotes={onQuotes} onCitation={onCitation} />
-          <p className="text-sm" data-testid="summary">
-            PubMed order · {outcome.search.count.toLocaleString("en-US")} papers found · showing {shown.length} of{" "}
-            {outcome.articles.length}
-          </p>
-          <Filters articles={outcome.articles} value={filters} onChange={onFilters} />
-          {shown.length === 0 ? (
-            <p role="status" className="text-sm">
-              No paper matches these filters.
-            </p>
-          ) : (
-            <RankedResults key={outcome.articles.map((a) => a.record.pmid).join(",")} question={question}
-              articles={outcome.articles}
-              render={(ordered) => {
-                // Ranking covers every paper; the filters then pick from the ranked list, so changing a filter keeps the order.
-                const visible = applyFilters(ordered, filters);
-                return (
-                  <>
-                    <ResultsTable articles={visible} terms={terms} citationsPending={citationsPending} />
-                    <div className="flex w-full flex-col gap-3">
-                      {visible.map((a) => (
-                        <ArticleCard
-                          key={a.record.pmid}
-                          article={a}
-                          terms={terms}
-                          citationsPending={citationsPending}
-                          quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
-                        />
-                      ))}
-                    </div>
-                  </>
-                );
-              }}
-            />
-          )}
+          <RankedResults
+            key={`${question}\u0000${outcome.articles.map((a) => a.record.pmid).join(",")}`}
+            question={question}
+            articles={outcome.articles}
+            {...(loadScorer ? { loadScorer } : {})}
+            render={(ordered, order) => {
+              // Ranking covers every paper; the filters then pick from the ranked list, so changing a filter keeps the order.
+              const visible = applyFilters(ordered, filters);
+              return (
+                <>
+                  <p className="text-sm" data-testid="summary">
+                    {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found · showing {shown.length} of{" "}
+                    {outcome.articles.length}
+                  </p>
+                  <Filters articles={outcome.articles} value={filters} onChange={onFilters} />
+                  {visible.length === 0 ? (
+                    <p role="status" className="text-sm">
+                      No paper matches these filters.
+                    </p>
+                  ) : (
+                    <>
+                      <ResultsTable articles={visible} terms={terms} citationsPending={citationsPending} />
+                      <div className="flex w-full flex-col gap-3">
+                        {visible.map((a) => (
+                          <ArticleCard
+                            key={a.record.pmid}
+                            article={a}
+                            terms={terms}
+                            citationsPending={citationsPending}
+                            quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              );
+            }}
+          />
         </>
       )}
     </>

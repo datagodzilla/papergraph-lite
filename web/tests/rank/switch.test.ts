@@ -225,6 +225,13 @@ describe("the MedCPT eval hooks (M3 Task 4 live spec)", () => {
     root = createRoot(host); // afterEach unmounts again
   });
 
+  it("the eval build in a browser without shader-f16 WebGPU exposes no hook (M6)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
+    setGpu({ requestAdapter: async () => ({ features: { has: () => false } }) });
+    await render(async () => reverse);
+    expect(hook()).toBeUndefined();
+  });
+
   it("the MedCPT label carries the scoring time after load; PubMed's and the fallback label carry none", async () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "1");
     await render(async () => reverse);
