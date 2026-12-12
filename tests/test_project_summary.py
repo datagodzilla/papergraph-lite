@@ -1,6 +1,6 @@
 """Project summary hub: one non-technical page, a tab per progress record.
 
-Tabs: Overview, Traceability matrix, Project status, Project documentation, Project tracker, ETL
+Tabs: Overview, Traceability matrix, Architecture, Project status, Project documentation, Project tracker, ETL
 documentation, Build workflow, Lessons learnt. The generator reads the records and never writes to
 them, and never starts a program. Tracker inputs come from ``tests/fixtures/tracker/``.
 """
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "project_summary.py"
 FIXTURES = ROOT / "tests" / "fixtures" / "tracker"
 
-TABS = ("overview", "traceability", "status", "documentation", "tracker", "etl", "workflow", "lessons")
+TABS = ("overview", "traceability", "architecture", "status", "documentation", "tracker", "etl", "workflow", "lessons")
 WORKFLOW_PAGE = "00_PROJECT_STATUS/workflow/PROJECT_WORKFLOW.html"
 
 
@@ -116,7 +116,7 @@ def test_status_sections_split_on_level_two_headings(ps: ModuleType) -> None:
 # ---------- page ----------
 
 
-def test_page_has_all_eight_tabs_and_is_self_contained(ps: ModuleType, tmp_path: Path) -> None:
+def test_page_has_all_nine_tabs_and_is_self_contained(ps: ModuleType, tmp_path: Path) -> None:
     page = ps.render(_repo(tmp_path), tmp_path / "00_PROJECT_STATUS" / "PROJECT_SUMMARY.html")
     assert page.startswith("<!DOCTYPE html>")
     for tab in TABS:
@@ -124,6 +124,7 @@ def test_page_has_all_eight_tabs_and_is_self_contained(ps: ModuleType, tmp_path:
         _panel(page, tab)
     for label in (
         "Traceability matrix",
+        "Architecture",
         "Project status",
         "Project documentation",
         "Project tracker",
@@ -180,6 +181,39 @@ def test_html_records_open_in_frames_with_relative_paths(ps: ModuleType, tmp_pat
     assert 'href="workflow/PROJECT_WORKFLOW.html"' in flow
 
 
+def _architecture(repo: Path) -> None:
+    arch = repo / "docs" / "architecture"
+    (arch / "figures").mkdir(parents=True)
+    for name in ("fig-2-architecture-old.html", "fig-10-architecture-all-elements.html", "fig-11-request-flow.html"):
+        (arch / "figures" / name).write_text("<html>diagram</html>")
+    (arch / "figures" / "fig-12-architecture-where.png").write_bytes(b"png")
+    for day in ("01102026", "01152026"):
+        (arch / f"ARCHITECTURE_DESIGN_SPEC_{day}.md").write_text("# Architecture\n")
+
+
+def test_architecture_tab_frames_the_highest_numbered_diagram_and_links_the_spec(
+    ps: ModuleType, tmp_path: Path
+) -> None:
+    repo = _repo(tmp_path)
+    _architecture(repo)
+    sources = ps.find_sources(repo)
+    assert sources.architecture.name == "fig-10-architecture-all-elements.html"  # 10 > 2, by number
+    assert sources.architecture_spec.name == "ARCHITECTURE_DESIGN_SPEC_01152026.md"
+    page = ps.render(repo, repo / "00_PROJECT_STATUS" / "PROJECT_SUMMARY.html")
+    panel = _panel(page, "architecture")
+    diagram = "../docs/architecture/figures/fig-10-architecture-all-elements.html"
+    assert re.search(rf'<iframe[^>]*data-src="{re.escape(diagram)}"', panel)
+    assert f'href="{diagram}"' in panel  # open in a new tab
+    assert 'href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_01152026.md"' in panel
+    assert "01102026" not in panel and "request-flow" not in panel
+
+
+def test_architecture_tab_is_optional_for_the_check(ps: ModuleType, tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    assert ps.find_sources(repo).architecture is None
+    assert not [p for p in ps.check(repo) if "architecture" in p]
+
+
 def test_markdown_records_render_with_fixed_image_paths(ps: ModuleType, tmp_path: Path) -> None:
     page = ps.render(_repo(tmp_path), tmp_path / "00_PROJECT_STATUS" / "PROJECT_SUMMARY.html")
     status = _panel(page, "status")
@@ -208,6 +242,7 @@ def test_missing_records_show_a_note_not_an_error(ps: ModuleType, tmp_path: Path
     assert "Not found" in _panel(page, "etl")
     assert "Not found" in _panel(page, "workflow")
     assert "Not found" in _panel(page, "lessons")
+    assert "Not found" in _panel(page, "architecture")
 
 
 def test_no_status_file_still_renders_with_the_tracker_title(ps: ModuleType, tmp_path: Path) -> None:

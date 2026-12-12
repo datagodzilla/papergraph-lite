@@ -8,6 +8,9 @@ Tabs:
 * **Traceability matrix** and **Project tracker**: the generated HTML pages
   (``TRACEABILITY_MATRIX.html``, ``00_PROJECT_TRACKER/dashboard.html``) in frames, loaded when
   the tab is first opened.
+* **Architecture**: the highest-numbered ``docs/architecture/figures/fig-<n>-architecture*.html``
+  diagram in a frame, with a link to the newest ``docs/architecture/ARCHITECTURE_DESIGN_SPEC_*.md``.
+  Optional: a project without them shows a note, and ``--check`` doesn't ask for them.
 * **Project status**, **Project documentation**, **ETL documentation**: the newest Markdown
   records rendered in place, with image paths and in-page links fixed for the hub's folder.
   A project with no ``00_ETL`` log shows a "not found" note in that tab.
@@ -41,10 +44,12 @@ DEFAULT_OUT = "00_PROJECT_STATUS/PROJECT_SUMMARY.html"
 MATRIX = "00_PROJECT_STATUS/TRACEABILITY_MATRIX.html"
 WORKFLOW = "00_PROJECT_STATUS/workflow/PROJECT_WORKFLOW.html"
 LESSONS = "00_LOGS/LESSONS"
+ARCHITECTURE = "docs/architecture"
 
 TABS = (
     ("overview", "Overview"),
     ("traceability", "Traceability matrix"),
+    ("architecture", "Architecture"),
     ("status", "Project status"),
     ("documentation", "Project documentation"),
     ("tracker", "Project tracker"),
@@ -55,6 +60,7 @@ TABS = (
 
 _EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|/|#)", re.I)
 _DATED = re.compile(r"_(\d{2})(\d{2})(\d{4})(?:_(\d{4}))?\.md$")
+_ARCH_FIG = re.compile(r"^fig-(\d+)-architecture[\w-]*\.html$")
 
 
 @dataclass(frozen=True)
@@ -70,6 +76,8 @@ class Sources:
     workflow: Path | None
     lessons_nontechnical: Path | None = None
     lessons_semitechnical: Path | None = None
+    architecture: Path | None = None
+    architecture_spec: Path | None = None
 
 
 def _newest(folder: Path, prefix: str) -> Path | None:
@@ -79,6 +87,12 @@ def _newest(folder: Path, prefix: str) -> Path | None:
 
     files = [p for p in folder.glob(f"{prefix}_*.md") if key(p)[0]] if folder.is_dir() else []
     return max(files, key=key) if files else None
+
+
+def _architecture_diagram(folder: Path) -> Path | None:
+    """The highest-numbered ``fig-<n>-architecture*.html`` in ``folder``, or None."""
+    figs = [(int(m.group(1)), p) for p in folder.glob("fig-*.html") if (m := _ARCH_FIG.match(p.name))]
+    return max(figs)[1] if figs else None
 
 
 def find_sources(root: Path) -> Sources:
@@ -96,6 +110,8 @@ def find_sources(root: Path) -> Sources:
         workflow=workflow if workflow.is_file() else None,
         lessons_nontechnical=_newest(lessons, "LESSONS_LEARNT_NONTECHNICAL"),
         lessons_semitechnical=_newest(lessons, "LESSONS_LEARNT_SEMITECHNICAL"),
+        architecture=_architecture_diagram(root / ARCHITECTURE / "figures"),
+        architecture_spec=_newest(root / ARCHITECTURE, "ARCHITECTURE_DESIGN_SPEC"),
     )
 
 
@@ -376,6 +392,13 @@ def render(root: Path, out: Path) -> str:
     panels = {
         "overview": _overview(model, status_sections),
         "traceability": _frame(src.matrix, out_dir, "Traceability matrix", "the matrix (make traceability)"),
+        "architecture": (_source_note(src.architecture_spec, out_dir, root) if src.architecture_spec else "")
+        + _frame(
+            src.architecture,
+            out_dir,
+            "Architecture diagram",
+            "the architecture diagram (docs/architecture/figures/fig-<n>-architecture*.html, /archify)",
+        ),
         "status": _doc(src.status, out_dir, root, "status", "project status (00_PROJECT_STATUS)"),
         "documentation": _doc(
             src.documentation, out_dir, root, "doc", "project documentation (00_DOCUMENTS)"
@@ -479,6 +502,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "matrix": src.matrix if src.matrix.is_file() else None,
         "workflow": src.workflow,
         "lessons": src.lessons_nontechnical,
+        "architecture": src.architecture,
     }
     parts = " | ".join(f"{k} {v.name if v else 'MISSING'}" for k, v in found.items())
     print(f"wrote {out} | {parts}")
