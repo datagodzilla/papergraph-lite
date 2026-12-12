@@ -1,0 +1,148 @@
+{
+  "type": "swimlane",
+  "width": 1400,
+  "alt": "PaperGraph Lite request flow across five places: the developer pushes and CI deploys the static site to GitHub Pages; the visitor's browser loads it and runs the LangGraph.js graph, which searches PubMed E-utilities through the allowlist, ranks and extracts evidence, and, when answers are on, downloads Llama 3.2 3B from Hugging Face and runs it with WebLLM on WebGPU to pick sentences that code checks before showing them; the developer's machine runs the evals",
+  "labelWidth": 210,
+  "cols": 5,
+  "lanes": [
+    {
+      "id": "dev",
+      "label": "Development machine",
+      "sub": "build and evals",
+      "fill": "gray"
+    },
+    {
+      "id": "gh",
+      "label": "GitHub",
+      "sub": "CI and Pages",
+      "fill": "panel"
+    },
+    {
+      "id": "br",
+      "label": "Visitor's browser",
+      "sub": "all run-time compute",
+      "fill": "kraft"
+    },
+    {
+      "id": "api",
+      "label": "Data APIs",
+      "sub": "allowlisted",
+      "fill": "manilla"
+    },
+    {
+      "id": "hf",
+      "label": "Model and file hosts",
+      "sub": "allowlisted, files only",
+      "fill": "manilla"
+    }
+  ],
+  "steps": [
+    {
+      "id": "d1",
+      "lane": "dev",
+      "col": 0,
+      "text": "developer pushes to main"
+    },
+    {
+      "id": "d2",
+      "lane": "dev",
+      "col": 4,
+      "text": "Playwright evals, scoring, LangSmith upload (Node only)"
+    },
+    {
+      "id": "g1",
+      "lane": "gh",
+      "col": 0,
+      "text": "CI: tests, static build, deploy"
+    },
+    {
+      "id": "g2",
+      "lane": "gh",
+      "col": 1,
+      "text": "Pages serves static files"
+    },
+    {
+      "id": "b1",
+      "lane": "br",
+      "col": 1,
+      "text": "LangGraph.js: input guard, query rules",
+      "fill": "clay"
+    },
+    {
+      "id": "b2",
+      "lane": "br",
+      "col": 2,
+      "text": "rank + extract evidence sentences"
+    },
+    {
+      "id": "b3",
+      "lane": "br",
+      "col": 3,
+      "text": "WebLLM on WebGPU: Llama 3.2 3B picks sentences (off today)"
+    },
+    {
+      "id": "b4",
+      "lane": "br",
+      "col": 4,
+      "text": "checks + output guard, quotes with sources"
+    },
+    {
+      "id": "a1",
+      "lane": "api",
+      "col": 2,
+      "text": "PubMed E-utilities: esearch, efetch"
+    },
+    {
+      "id": "h1",
+      "lane": "hf",
+      "col": 3,
+      "text": "Hugging Face weights, WebLLM library (GitHub raw)"
+    }
+  ],
+  "edges": [
+    {
+      "from": "d1",
+      "to": "g1"
+    },
+    {
+      "from": "g1",
+      "to": "g2"
+    },
+    {
+      "from": "g2",
+      "to": "b1",
+      "label": "static files"
+    },
+    {
+      "from": "b1",
+      "to": "a1",
+      "label": "search"
+    },
+    {
+      "from": "a1",
+      "to": "b2",
+      "label": "papers"
+    },
+    {
+      "from": "b2",
+      "to": "b3",
+      "label": "opt-in",
+      "dashed": true
+    },
+    {
+      "from": "h1",
+      "to": "b3",
+      "label": "weights"
+    },
+    {
+      "from": "b3",
+      "to": "b4"
+    },
+    {
+      "from": "d2",
+      "to": "b4",
+      "label": "measures",
+      "dashed": true
+    }
+  ]
+}

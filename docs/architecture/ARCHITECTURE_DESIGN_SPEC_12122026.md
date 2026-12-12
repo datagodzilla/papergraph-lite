@@ -1,0 +1,238 @@
+# PaperGraph Lite Architecture Design Spec
+*Created: 2026-12-12 16:46 EST*
+
+This page records what the architecture is and where it stands:
+
+| Field | Value |
+| --- | --- |
+| Status | Living document. Records the architecture as built; decides nothing |
+| Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
+| Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
+| As of | 2026-12-12 |
+
+**TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
+
+This page is for engineers and technical reviewers who want the whole system on one page. Each section below lists one layer: what each part is, where it runs, its pinned version and its status. The inventory was built from the code, not from reference documents: `web/package.json` (pinned versions), [web/lib/config.ts](../../web/lib/config.ts), [web/lib/net.ts](../../web/lib/net.ts), [web/next.config.ts](../../web/next.config.ts), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), and the `tools/`, `scripts/` and `eval/` folders.
+
+<!-- toc -->
+## Contents
+
+- [Where Each Part Runs](#where-each-part-runs)
+- [1. Client-Host Architecture](#1-client-host-architecture)
+- [2. In-Browser Application Logic](#2-in-browser-application-logic)
+- [3. Models](#3-models)
+- [4. Compute in the Browser](#4-compute-in-the-browser)
+- [5. Outside Data APIs](#5-outside-data-apis)
+- [6. Model and File Hosts](#6-model-and-file-hosts)
+- [7. Security Boundary](#7-security-boundary)
+- [8. Testing, Evals and Observability](#8-testing-evals-and-observability)
+- [9. Development-Only Tools (Never Shipped)](#9-development-only-tools-never-shipped)
+- [Request Flow, End to End](#request-flow-end-to-end)
+- [Pending Changes](#pending-changes)
+- [Change Control](#change-control)
+- [References](#references)
+
+<!-- /toc -->
+
+## Where Each Part Runs
+
+The figure sorts every part of the system by the place it runs:
+
+![PaperGraph Lite architecture by where each part runs: the visitor's browser, GitHub, outside services, and the development machine](figures/fig-1-architecture-where-it-runs.png)
+
+*Figure 1. There is no application server. GitHub only stores and serves files, the visitor's browser does all the work, and the developer's machine does development and evals.*
+
+**Rule:** at run time, only the visitor's browser computes; everything else is a file host or a public data API on the allowlist.
+
+## 1. Client-Host Architecture
+
+These parts build the site and deliver it to the visitor:
+
+| Element | What it is | Role here | Status |
+| --- | --- | --- | --- |
+| **Static export** | Next.js `output: "export"` | Builds the whole site into plain HTML, JS and CSS files, with no server code | Built |
+| **GitHub Pages** | Static file host | Serves the files at datagodzilla.github.io/papergraph-lite/ | Live since 2026-12-07 |
+| **GitHub Actions CI** | `ci.yml` | Python tests, lint, type check, unit tests, test builds, Tailwind check, browser tests, then deploy | Built; deploys on push to `main` when `PAGES_ENABLED` is on |
+| **Next.js 16.4.6 + React 19.3.0** | Web framework and UI library | The page, results screen, answer panel and switches | Built |
+| **Tailwind 4.3.3, shadcn, Base UI, lucide** | Styling and UI components | Look and layout | Built |
+
+"Client-host" here means a *thick client and a dumb host*. The host never runs code for a visitor, so there is nothing to scale, secure or pay for on the server side ([SPEC-002](../specs/SPEC-002-browser-only-stack.md)).
+
+## 2. In-Browser Application Logic
+
+All application logic is code that runs in the browser, in these parts:
+
+| Element | Package | Role | Status |
+| --- | --- | --- | --- |
+| **LangGraph.js graph** | `@langchain/langgraph` 1.7.5, `@langchain/core` 1.5.1 | One fixed graph in [web/lib/graph.ts](../../web/lib/graph.ts). Search half: `input_guard` → `build_query` → `search` → `fetch` → `rank` → `extract`. Answer half: `select_evidence` → `generate` → `verify` → `output_guard` | Built |
+| **Query rules** | [web/lib/pubmed/](../../web/lib/pubmed/) | Turn the question into PubMed key terms, with fallbacks (code, not a model) | Built |
+| **Evidence** | [web/lib/evidence/](../../web/lib/evidence/) | Sentence splitting, highlighting, study type, criteria, metrics | Built |
+| **Guards** | [web/lib/guards/](../../web/lib/guards/) | Input (PHI, empty), scope, output (advice wording, identifiers) | Built |
+| **Answer checks** | [web/lib/answer/checks.ts](../../web/lib/answer/checks.ts) | Citation and relevance per picked sentence (SPEC-023) | Built |
+| **Reranking** | [web/lib/rank/](../../web/lib/rank/) | `rerankTop`, the MedCPT worker and its fetch guard, nDCG scoring | Built behind a flag |
+
+The graph has 10 steps in two halves, and only the answer half touches a model. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
+
+## 3. Models
+
+These are the models in the code, with where their weights come from:
+
+| Model | Runs with | Job | Weights from | Status |
+| --- | --- | --- | --- | --- |
+| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM `@mlc-ai/web-llm` 0.2.89, on WebGPU | Picks the evidence sentence IDs that answer the question (SPEC-014, SPEC-023) | Hugging Face `mlc-ai/…`, about 1.8 GB | Built; M2 signed off; **off on the public site** (`SHOW_ANSWER = false`) |
+| **MedCPT Cross-Encoder** (NCBI) | transformers.js `@huggingface/transformers` 4.3.2 + ONNX Runtime Web, in a Web Worker | Scores (question, paper) pairs to reorder the top 50 (SPEC-025) | The developer's ONNX copy `datagodzilla/MedCPT-Cross-Encoder-ONNX`, pinned commit; 8-bit, about 110 MB | Built, CPU; **failed on speed** (119 s vs 15 s); switch off |
+| MedCPT fp16 on WebGPU | same, `device: "webgpu"` | Same job, faster | New fp16 file in the same repository, about 220 MB | **Accepted, not shipped** (SPEC-027, 2026-12-12) |
+| Scripted fake model | [web/components/answer/test-model.ts](../../web/components/answer/test-model.ts) | Stands in for Llama in tests and the fake-model build | none | Built (tests only) |
+| Trial candidates: Qwen2.5-1.5B, Phi-3.5-mini, Qwen2.5-3B | WebLLM | Compared in the four-model trial, then not chosen | Hugging Face | Trial only |
+
+Only one model answers questions on the site, and today it is switched off. MedCPT ranks better but was too slow on the CPU, which is why SPEC-027 moves it to WebGPU.
+
+> **Note**
+> Ollama isn't in the code. The project rules allow it for development only, and [web/lib/answer/model.ts](../../web/lib/answer/model.ts) has only WebLLM and the scripted fake.
+
+## 4. Compute in the Browser
+
+The browser supplies all the compute, through these features:
+
+| Element | What it is | Used by | Status |
+| --- | --- | --- | --- |
+| **WebGPU** | Browser access to the graphics chip | Llama via WebLLM; MedCPT under SPEC-027 | Built for Llama; accepted for MedCPT (SPEC-027), not shipped |
+| **WebAssembly** | Compiled code the browser runs at near-native speed | WebLLM's model library; ONNX Runtime (MedCPT on CPU), served from the site's own `/ort/` folder (SPEC-025 A1) | Built; allowed by `'wasm-unsafe-eval'` (SPEC-015) |
+| **Web Worker** | Background thread | MedCPT scoring, so the page and its timeout stay live (SPEC-025 A2, ISSUE-022) | Built |
+| **Browser cache** | Storage for downloaded files | Model weights download once, then load locally | Built-in |
+
+Because weights are cached, a visitor pays the download cost once per model, not once per question.
+
+## 5. Outside Data APIs
+
+The model has no tools. These services are called by code, from the browser:
+
+| Service | Endpoint | Used for | Rules | Status |
+| --- | --- | --- | --- | --- |
+| **PubMed E-utilities** (NCBI) | `eutils.ncbi.nlm.nih.gov/entrez/eutils`: `esearch` (find PMIDs, JSON, sorted by relevance, up to 100) and `efetch` (titles and abstracts, XML) | Search and fetch steps | `tool=papergraph-lite`, never `email` or `api_key`; 3 requests a second; 15 s timeout; one retry after a 429 | Live |
+| **iCite** (NIH) | `icite.od.nih.gov/api/pubs` | Citation counts per paper | Same timeout; metrics stay off until the M1-metrics result passes | Built; **off** (`SHOW_METRICS = false`) |
+
+These are the only 2 data APIs on the allowlist. E-utilities requests carry `tool=papergraph-lite` and never an email address or API key.
+
+## 6. Model and File Hosts
+
+These hosts serve files to the browser and run nothing:
+
+| Host | Serves | Status |
+| --- | --- | --- |
+| **huggingface.co** | Model weights: Llama (`mlc-ai`) and MedCPT (the developer's ONNX copy, pinned by commit) | On the allowlist |
+| **us.aws.cdn.hf.co** | Hugging Face's download CDN, where weight requests are redirected | On the allowlist |
+| **raw.githubusercontent.com** | WebLLM's compiled WebGPU model library (`.wasm`) | On the allowlist |
+
+Hugging Face only **stores** files. Nothing runs there.
+
+## 7. Security Boundary
+
+Four controls keep the browser inside the allowlist and keep unfinished features off:
+
+| Element | Where | Role |
+| --- | --- | --- |
+| **`ALLOWED_ORIGINS`** | [web/lib/config.ts](../../web/lib/config.ts) | The only 5 outside addresses the site may contact: NCBI, iCite, Hugging Face, its CDN, GitHub raw |
+| **Content security policy** | `<meta>` tag from `cspContent()` in [web/lib/net.ts](../../web/lib/net.ts) | The browser enforces the same list (`connect-src`); `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` |
+| **Worker fetch guard** | [web/lib/rank/worker-fetch.ts](../../web/lib/rank/worker-fetch.ts) | Repeats the allowlist inside the MedCPT worker, which the page's `<meta>` policy doesn't reach |
+| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build |
+
+The allowlist is written twice on purpose: once in code, and once in the policy the browser itself enforces.
+
+## 8. Testing, Evals and Observability
+
+These parts measure whether each feature is good enough to switch on:
+
+| Element | Package / command | Role | Where it runs |
+| --- | --- | --- | --- |
+| **Vitest + jsdom** | `vitest` 5.1.2 | Unit tests on synthetic fixtures, no network | The developer's Mac and CI |
+| **Playwright** | `@playwright/test` | Browser tests (CI), and live evals: answers, model trial, MedCPT run | CI; live evals on the developer's Mac |
+| **Scoring scripts** | `score:search`, `score:metrics`, `eval:answers`, `rank:sheet`, `score:rank`, `pick:test-pmids` | Turn live runs into the committed summaries in `eval/results/` | The developer's Mac (Node, `tsx` 4.23.15) |
+| **LangSmith** | `langsmith` 0.14.1, [web/scripts/eval-upload.ts](../../web/scripts/eval-upload.ts) | Uploads answer-eval results (questions, PMIDs, sentence IDs, scores, no abstract text) to the dataset `papergraph-lite-questions`. Does nothing without `LANGSMITH_API_KEY` | Node only, never the browser; **no tracing in the site** |
+| **Eval data** | `eval/questions.json`, `relevance.json`, `rank_relevance.json`, `answer_review*.json`, `medcpt_pairs.json` | Golden questions, the developer's blind ratings, and the reviews that decided M1 to M3 | Repository |
+
+LangSmith never runs in the visitor's browser, so the public site sends no traces anywhere.
+
+## 9. Development-Only Tools (Never Shipped)
+
+These Python and data tools run on the developer's machine and never reach the site:
+
+| Element | What it does | Status |
+| --- | --- | --- |
+| `tools/medcpt/convert.py`, `reference_scores.py` | Export NCBI's MedCPT to ONNX; score the copy-check pairs with the original model | Built (SPEC-025 D6). An fp16 export is part of SPEC-027 D1 |
+| `scripts/build_mesh_omop.py` | MeSH codes → `Maps to` → standard OMOP `concept_id`, from the local OMOP vocabulary in Postgres (`psycopg` 3.3.10, `click` 8.5.1) | Built. The output file **stays local**, under `data/local/` (SPEC-026) |
+| `scripts/project_summary.py`, `traceability_matrix.py`, `check_committed.sh` | Project hub, milestone × spec × task matrix, a check run before each push | Built |
+
+The MeSH-to-OMOP output is a local file by decision (SPEC-026), so it never ships with the public site.
+
+## Request Flow, End to End
+
+Follow Dana, the project's example user, through one visit:
+
+1. Dana's browser loads the static files from **GitHub Pages**.
+2. Her question runs through the **LangGraph.js** graph in her browser, starting with the input guard and the query rules.
+3. The graph calls **PubMed E-utilities** (and, later, **iCite**) through the **allowlist** to search and fetch papers.
+4. Code ranks the papers and extracts the evidence sentences.
+5. If she asks for an answer, **WebLLM** downloads **Llama 3.2 3B** from **Hugging Face** and runs it on **WebGPU**. On the public site this step is off today (`SHOW_ANSWER = false`).
+6. Code checks every sentence the model picks before the page shows it.
+7. If the MedCPT switch ships, **transformers.js** runs **MedCPT** in a **Web Worker** to reorder the top papers.
+8. Behind all this, **Playwright**, the scoring scripts and **LangSmith** on the developer's machine measure whether each part is good enough to switch on.
+
+At no step does a server run code for Dana. Every outside call in steps 3, 5 and 7 goes to an origin on the allowlist.
+
+The figure shows the same visit across the five places it touches:
+
+![PaperGraph Lite request flow across five places: the developer pushes and CI deploys the static site to GitHub Pages; the visitor's browser loads it and runs the LangGraph.js graph, which searches PubMed E-utilities through the allowlist, ranks and extracts evidence, and, when answers are on, downloads Llama 3.2 3B from Hugging Face and runs it with WebLLM on WebGPU to pick sentences that code checks before showing them; the developer's machine runs the evals](figures/fig-2-architecture-request-flow.png)
+
+*Figure 2. Every arrow into the visitor's browser carries files or data, never a request to run code: GitHub serves the site, PubMed returns papers, and Hugging Face serves model weights. The answer step is off on the public site today (`SHOW_ANSWER = false`), and MedCPT and iCite, also off, are left out.*
+
+For every element at once, including the parts Figure 2 leaves out, open the interactive map:
+
+- [Figure 3. Every architecture element](figures/fig-3-architecture-all-elements.html): all 20 components from sections 1 to 9, grouped by the developer machine, GitHub, the visitor's browser and the allowlisted origins. WebLLM, MedCPT and iCite carry an "off" tag, and their lines are dashed. Cards list the feature switches, the 10 graph steps, the pinned versions, the budgets, the tests and evals, and the agent hooks (SPEC-028). It's a standalone HTML page, so it opens in a browser, not in a Markdown preview.
+
+## Pending Changes
+
+One architecture change is in progress:
+
+- **SPEC-027: MedCPT fp16 on WebGPU, plus a load budget.** It is accepted (2026-12-12) but not shipped, so the MedCPT switch stays off. The load budget, `MEDCPT_LOAD_TIMEOUT_S`, is `null` until one cold load is measured; while it is null, the switch stays hidden outside the eval build.
+
+The three feature switches are all `false`, and each one turns on only by a decision row that names a passing result:
+
+| Switch | Value | What turns it on |
+| --- | --- | --- |
+| `SHOW_ANSWER` | `false` | A decision row naming the passing M2 gate (signed off 2026-12-11) |
+| `SHOW_METRICS` | `false` | A decision row naming a passing M1-metrics result |
+| `SHOW_MEDCPT` | `false` | A decision row naming a passing score-rank result |
+
+The M2 gate has passed, but `SHOW_ANSWER` stays `false` until that decision row is written.
+
+## Change Control
+
+The architecture changes only through decisions, in this order:
+
+1. A change of model, data source, host or origin, guardrail, budget or deploy target needs a decision spec in `docs/specs/` before any code.
+2. New outside origins go in `ALLOWED_ORIGINS` and the content security policy together, in the same change.
+3. Update this document in the same change.
+
+## References
+
+Project specs and design documents:
+
+- [SPEC-001: PaperGraph Lite](../specs/SPEC-001-project.md)
+- [SPEC-002: A browser-only app on GitHub Pages](../specs/SPEC-002-browser-only-stack.md)
+- [SPEC-014: Llama-3.2-3B as the answer model](../specs/SPEC-014-llama-3-2-3b-as-the-answer-model.md)
+- [SPEC-015: The content security policy allows WebAssembly](../specs/SPEC-015-allow-webassembly-for-the-answer-model.md)
+- [SPEC-023: The answer quotes the sentences the model picks](../specs/SPEC-023-extractive-answer-quotes-the-chosen-sentences.md)
+- [SPEC-025: The MedCPT experiment and the OMOP file builder](../specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md)
+- [SPEC-026: The MeSH-to-OMOP file stays local](../specs/SPEC-026-omop-file-stays-local.md)
+- [SPEC-027: MedCPT on WebGPU in half precision, with a load limit](../specs/SPEC-027-medcpt-on-webgpu.md)
+- [MULTI_AGENT_WORKFLOW.md: the browser graph](MULTI_AGENT_WORKFLOW.md)
+
+Official documentation:
+
+- [WebLLM documentation](https://webllm.mlc.ai/docs/)
+- [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/)
+- [LangGraph.js](https://langchain-ai.github.io/langgraphjs/)
+- [MedCPT Cross-Encoder on Hugging Face](https://huggingface.co/ncbi/MedCPT-Cross-Encoder)
+- [transformers.js](https://huggingface.co/docs/transformers.js)
+- [WebGPU API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API)
