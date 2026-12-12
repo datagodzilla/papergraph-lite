@@ -140,6 +140,8 @@ Once posted, the thread link becomes the evidence for the M3 decision spec.
 - The 3 rows whose targets aren't in the concept file need a rule: drop them or show the code as unmapped.
 - What the UMLS reference in the VOCABULARY table implies for MeSH and SNOMED hasn't been checked.
 
+**Addendum, 2026-12-12 (T-031 decided):** Max chose option A, keep the file local, on 2026-12-12 (DECISION-OMOP-FILE-20261212, [SPEC-026](../specs/SPEC-026-omop-file-stays-local.md)). The forum question was never posted, so no written answer exists. The live-database counts come from the M3 Task 7 builder when Max runs it. The rows with missing targets drop out under SPEC-026 D5. The OMOP Genomic, HCPCS and UMLS items stay open and matter only if option B is chosen later.
+
 ## Sources
 
 These are the sources behind the evidence above:

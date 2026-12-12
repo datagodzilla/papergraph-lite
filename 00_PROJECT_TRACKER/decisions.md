@@ -226,3 +226,13 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## ACCEPT-SPEC-025-A3-20261212: a longer ranking budget in the eval build only
 
 **Accepted by Max, 2026-12-12 about 11:46 EST:** "Accept A3" for [SPEC-025 amendment A3](../docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md), after choosing "longer eval-only budget". The two live runs with the worker (`rank-run-2026-12-12T13-58-05Z`, `T16-24-04Z`) scored about 2.4 s per paper, so 5 of 10 questions fell back at 60 s. The MedCPT eval build gets `EVAL_RANK_TIMEOUT_S` = 180 behind `NEXT_PUBLIC_TEST_MEDCPT=1`; `RANK_TIMEOUT_S` stays 60 everywhere else. A question that still falls back counts as PubMed's order in the D8 rating. The site's budget is set only if MedCPT passes, by a further amendment.
+
+## RESULT-T030-MEDCPT-20261212: MedCPT experiment fails on speed; switch not shipped
+
+**Result, 2026-12-12 13:41 EST:** Max rated all 127 papers blind ("scored"), and [`eval/results/score-rank-2026-12-12T18-41-07Z.json`](../eval/results/score-rank-2026-12-12T18-41-07Z.json) gives **FAIL**, reason `speed` only, on run `rank-run-2026-12-12T16-50-16Z` (SPEC-025 A3 eval budget, 180 s). nDCG@10: MedCPT 0.9002, PubMed 0.8203, difference **+0.080** (needs at least +0.05: met; better on 7 of 10 questions, tied on 2, worse on Q04). Median time to rank 50 papers: **119,158.5 ms** (needs at most 15,000: missed by about 8 times; CPU WebAssembly, 8-bit model, in a Web Worker). Copy check: same order on 4 of 4. Ratings in `eval/rank_relevance.json` (sha256 `f612b236…f310`).
+
+**Outcome (SPEC-025 D9):** **switch not shipped.** `SHOW_MEDCPT` stays `false`, and the code stays behind the test-only flag. MedCPT's order is better by more than the margin, but it is far too slow on this setup. Any faster attempt (for example WebGPU, a smaller model, fewer tokens or fewer papers) would need a new decision spec and a new run; none is decided here.
+
+## DECISION-OMOP-FILE-20261212: the MeSH-to-OMOP file stays local (option A)
+
+**Decided by Max, 2026-12-12 about 13:43 EST (T-031):** "A: keep it local", with "No answer / not posted" for the written OK from OHDSI or SNOMED International. Option A of the [OMOP file licence brief](../docs/briefs/OMOP_FILE_LICENCE_BRIEF_12012026.md). The file is built only to the gitignored `data/local/` and never published, and the site gets no OMOP feature, so M3 Task 8 is skipped. Written up as [SPEC-026](../docs/specs/SPEC-026-omop-file-stays-local.md). A written OK would reopen this with a new decision spec (option B or the full file).
