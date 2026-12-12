@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MEDCPT_EVAL_HOOK, RankedResults, type MedcptEvalHook } from "@/components/results/rank-switch";
 import type { ArticleView } from "@/lib/graph";
 import type { PairScorer } from "@/lib/rank/medcpt";
+import { makeSharedLoader } from "@/lib/rank/shared-loader";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -121,6 +122,30 @@ describe("RankedResults with the test-only flag (SPEC-025 D9)", () => {
     await flip();
     expect(order()).toEqual(["2000", "2001", "2002"]);
     expect(host.textContent).toContain(LABEL_FALLBACK);
+  });
+
+  it("a load that never finishes shows the fallback label after the injected budget, and the next switch-on starts a new load (AC3)", async () => {
+    vi.useFakeTimers();
+    try {
+      let calls = 0;
+      const neverLoad = () => {
+        calls += 1;
+        return new Promise<PairScorer>(() => undefined);
+      };
+      await render(makeSharedLoader(neverLoad, 5000));
+      await flip();
+      expect(host.textContent).not.toContain(LABEL_FALLBACK);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+      });
+      expect(host.textContent).toContain(LABEL_FALLBACK);
+      expect(order()).toEqual(["2000", "2001", "2002"]);
+      await flip(); // off
+      await flip(); // on again
+      expect(calls).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("turning it off before the scorer finishes keeps PubMed's order when the late result arrives (Review Focus 2)", async () => {

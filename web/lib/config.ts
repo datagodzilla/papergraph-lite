@@ -76,11 +76,39 @@ export function answerShown(): boolean {
 export const SHOW_MEDCPT: boolean = false;
 
 /**
- * Whether the results show the MedCPT switch. The one place that reads the test-only build flag
- * NEXT_PUBLIC_TEST_MEDCPT=1, which only scripts/build-medcpt-eval.mjs sets. Never set it for a deployed build.
+ * SPEC-027 D3: the MedCPT load budget in seconds, from turning the switch on until the model is ready. `null` until one
+ * cold load is measured on Max's machine; then 4 times that, rounded up to the next 30 s (loadBudgetFromColdLoad), set
+ * by an amendment to SPEC-027. While it is null the switch stays hidden outside the eval build.
+ */
+export const MEDCPT_LOAD_TIMEOUT_S: number | null = null;
+
+/** Whether this is the MedCPT eval build: the one place that reads the test-only flag NEXT_PUBLIC_TEST_MEDCPT=1, which
+ * only scripts/build-medcpt-eval.mjs sets. Never set it for a deployed build. */
+export function medcptEvalBuild(): boolean {
+  return process.env.NEXT_PUBLIC_TEST_MEDCPT === "1";
+}
+
+/** The rule behind medcptShown(), with its inputs passed in so a test can set them. */
+export function medcptShownFor(v: { show: boolean; timeoutS: number | null; evalBuild: boolean }): boolean {
+  return (v.show && v.timeoutS !== null) || v.evalBuild;
+}
+
+/** The rule behind medcptLoadTimeoutMs(): the eval build has no load limit, because it measures the cold load. */
+export function medcptLoadTimeoutMsFor(v: { timeoutS: number | null; evalBuild: boolean }): number | null {
+  return v.evalBuild || v.timeoutS === null ? null : v.timeoutS * 1000;
+}
+
+/**
+ * Whether the results show the MedCPT switch: in the eval build, or when SHOW_MEDCPT is on and the load budget is set
+ * (SPEC-027 D3).
  */
 export function medcptShown(): boolean {
-  return SHOW_MEDCPT || process.env.NEXT_PUBLIC_TEST_MEDCPT === "1";
+  return medcptShownFor({ show: SHOW_MEDCPT, timeoutS: MEDCPT_LOAD_TIMEOUT_S, evalBuild: medcptEvalBuild() });
+}
+
+/** SPEC-027 D3: the load budget in milliseconds, or null for no limit (the eval build, or while the value is unset). */
+export function medcptLoadTimeoutMs(): number | null {
+  return medcptLoadTimeoutMsFor({ timeoutS: MEDCPT_LOAD_TIMEOUT_S, evalBuild: medcptEvalBuild() });
 }
 
 /** SPEC-025 A3: the ranking budget in seconds. EVAL_RANK_TIMEOUT_S only in the MedCPT eval build (the same test-only

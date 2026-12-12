@@ -127,6 +127,32 @@ describe("loadMedcptScorer talks to the MedCPT worker (SPEC-025 A2)", () => {
     expect(r.articles.map((a) => a.record.pmid)).toEqual(["3001", "3002", "3000"]);
   });
 
+  it("aborting the signal during load rejects and terminates the worker", async () => {
+    const worker = new FakeWorker();
+    const ctl = new AbortController();
+    const loading = loadMedcptScorer(undefined, () => worker, { signal: ctl.signal });
+    await tick();
+    ctl.abort();
+    await expect(loading).rejects.toThrow(/abort/i);
+    expect(worker.terminated).toBe(true);
+  });
+
+  it("a worker crash after ready calls onCrash, and a later score call rejects at once instead of waiting (M7)", async () => {
+    const worker = new FakeWorker();
+    const onCrash = vi.fn();
+    const loading = loadMedcptScorer(undefined, () => worker, { onCrash });
+    await tick();
+    worker.reply({ type: "ready" });
+    const score = await loading;
+    expect(onCrash).not.toHaveBeenCalled();
+    worker.crash();
+    expect(onCrash).toHaveBeenCalledTimes(1);
+    expect(worker.terminated).toBe(true);
+    const sentBefore = worker.sent.length;
+    await expect(score("q", ["a"])).rejects.toThrow(/worker/i);
+    expect(worker.sent.length).toBe(sentBefore);
+  });
+
   it("starts the real worker from a same-origin module URL (no blob:)", () => {
     const src = readFileSync(join(process.cwd(), "lib", "rank", "medcpt-model.ts"), "utf8");
     expect(src).toMatch(/new Worker\(new URL\("\.\/medcpt\.worker\.ts", import\.meta\.url\), \{ type: "module"/);

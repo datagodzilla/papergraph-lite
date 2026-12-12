@@ -4,10 +4,10 @@
 // the default; the scorer loads only when the switch is turned on; a failure or a stale result never hides a paper.
 import * as React from "react";
 
-import { RERANK_TOP, medcptShown } from "@/lib/config";
+import { RERANK_TOP, medcptLoadTimeoutMs, medcptShown } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
 import { rerankTop, type PairScorer, type RankOrder } from "@/lib/rank/medcpt";
-import { loadMedcptScorer } from "@/lib/rank/medcpt-model";
+import { makeSharedLoader } from "@/lib/rank/shared-loader";
 
 /** SPEC-025 D9: the exact label for each order. */
 export const ORDER_LABEL: Record<RankOrder, string> = {
@@ -25,15 +25,15 @@ export interface MedcptEvalHook {
   score: PairScorer;
 }
 
-/** One model per page: turning the switch on again reuses it. A failed load is forgotten, so the next try reloads. */
-let shared: Promise<PairScorer> | null = null;
-function defaultLoad(): Promise<PairScorer> {
-  shared ??= loadMedcptScorer().catch((e: unknown) => {
-    shared = null;
-    throw e;
-  });
-  return shared;
-}
+/**
+ * One model per page: turning the switch on again reuses it. A failed, timed-out or crashed load is forgotten, so the
+ * next try loads again (SPEC-027 D3, M7). The model code comes in with a dynamic import() so the worker and its runtime
+ * files stay out of the page's own bundle (M8).
+ */
+const defaultLoad = makeSharedLoader(
+  (control) => import("@/lib/rank/medcpt-model").then((m) => m.loadMedcptScorer(undefined, undefined, control)),
+  medcptLoadTimeoutMs(),
+);
 
 const byRank = (articles: ArticleView[]) => [...articles].sort((a, b) => a.rank - b.rank);
 

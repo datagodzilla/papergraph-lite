@@ -25,29 +25,39 @@ function startWorker(): MedcptWorker {
  * Args:
  *   onProgress: Model load progress, 0 to 1.
  *   makeWorker: Starts the worker; tests pass a fake.
+ *   control: `signal` aborts the load (the worker ends and the load rejects). `onCrash` is called once if the worker
+ *     fails after it was ready; scoring then rejects at once (SPEC-027 D3, M7).
  */
 export async function loadMedcptScorer(
   onProgress?: (fraction: number) => void,
   makeWorker: () => MedcptWorker = startWorker,
+  control: { signal?: AbortSignal; onCrash?: () => void } = {},
 ): Promise<PairScorer> {
   if (!medcptPinned()) throw new Error("MedCPT model not pinned (SPEC-025 D1)");
   const worker = makeWorker();
   const pending = new Map<number, { resolve: (s: number[]) => void; reject: (e: Error) => void }>();
   let nextId = 1;
   let settleLoad: { resolve: () => void; reject: (e: Error) => void } | null = null;
+  let dead: Error | null = null;
+  let isReady = false;
 
   const fail = (error: Error) => {
+    if (dead) return;
+    dead = error;
+    const wasReady = isReady;
     settleLoad?.reject(error);
     settleLoad = null;
     for (const p of pending.values()) p.reject(error);
     pending.clear();
     worker.terminate();
+    if (wasReady) control.onCrash?.();
   };
 
   worker.addEventListener("message", ({ data }) => {
     if (!data) return;
     if (data.type === "progress") onProgress?.(data.fraction);
     else if (data.type === "ready") {
+      isReady = true;
       settleLoad?.resolve();
       settleLoad = null;
     } else if (data.type === "error") fail(new Error(data.message));
@@ -61,13 +71,23 @@ export async function loadMedcptScorer(
   });
   worker.addEventListener("error", () => fail(new Error("MedCPT worker failed")));
 
-  await new Promise<void>((resolve, reject) => {
-    settleLoad = { resolve, reject };
-    worker.postMessage({ type: "load" });
-  });
+  const onAbort = () => fail(new Error("MedCPT load aborted"));
+  if (control.signal?.aborted) onAbort();
+  else control.signal?.addEventListener("abort", onAbort, { once: true });
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      settleLoad = { resolve, reject };
+      if (dead) return reject(dead);
+      worker.postMessage({ type: "load" });
+    });
+  } finally {
+    control.signal?.removeEventListener("abort", onAbort);
+  }
 
   return (query, texts) =>
     new Promise<number[]>((resolve, reject) => {
+      if (dead) return reject(dead);
       const id = nextId++;
       pending.set(id, { resolve, reject });
       worker.postMessage({ type: "score", id, query, texts });
