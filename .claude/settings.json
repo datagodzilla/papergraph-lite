@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || { echo \"Blocked: jq is missing, so the git push check cannot run (SPEC-028).\" >&2; exit 2; }; jq -r '.tool_input.command // \"\"' | grep -Eq '(^|[;&|(`[:space:]])git([[:space:]]+[^;&|[:space:]]+)*[[:space:]]+push([[:space:];&|)]|$)' && { echo \"Blocked: Max runs git push (CLAUDE.md).\" >&2; exit 2; } || exit 0",
+            "statusMessage": "Checking for git push"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__delete_file|mcp__github__merge_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Blocked: Max pushes to GitHub (CLAUDE.md). The GitHub connector may not commit files.\" >&2; exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
