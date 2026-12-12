@@ -398,7 +398,12 @@ describe("the MedCPT switch stays off deployed builds (SPEC-025 D9)", () => {
   });
   it("only build-medcpt-eval.mjs sets it, and it moves its build to out-medcpt-eval/", () => {
     const setters = readdirSync(path.resolve(here, "..", "scripts")).filter((f) => script(f).includes(MEDCPT_FLAG));
-    expect(setters).toEqual(["build-medcpt-eval.mjs"]);
+    // SPEC-027 D4 (M8): check-medcpt-output.mjs reads the flag to pick its mode. It may hold the name only in that one
+    // read, so it can never set it; build-medcpt-eval.mjs stays the one setter.
+    expect(setters).toEqual(["build-medcpt-eval.mjs", "check-medcpt-output.mjs"]);
+    const READ = `process.env.${MEDCPT_FLAG} === "1"`;
+    expect(script("check-medcpt-output.mjs").split(READ).length - 1).toBe(1);
+    expect(script("check-medcpt-output.mjs").split(READ).join("")).not.toContain(MEDCPT_FLAG);
     expect(script("build-medcpt-eval.mjs")).toContain(`${MEDCPT_FLAG}: "1"`);
     expect(script("build-medcpt-eval.mjs")).toContain('renameSync("out", "out-medcpt-eval")');
     const pkg = JSON.parse(readFileSync(path.resolve(here, "..", "package.json"), "utf8")) as { scripts: Record<string, string> };

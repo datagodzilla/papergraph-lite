@@ -1,7 +1,9 @@
 // Test-only build for the MedCPT experiment (SPEC-025 D9): the real site plus NEXT_PUBLIC_TEST_MEDCPT=1, which shows
 // the "Rank with MedCPT" switch that the public build leaves off. The ONNX runtime's files are copied into public/ort/
 // for this build only, so the browser loads them from the site itself and not from a CDN (SPEC-025 D3, A1), then
-// removed again. Moved to out-medcpt-eval/, which playwright.medcpt-live.config.ts serves. Run from web/ through
+// removed again. Only the WebGPU runtime is copied, since the CPU path is gone: the asyncify build
+// (ort-wasm-simd-threaded.asyncify.*), which is what onnxruntime-web/webgpu loads. The build's own check
+// (scripts/check-medcpt-output.mjs, run by `npm run build`) fails on any other variant (SPEC-027 D4 M8, Amendment A1). Moved to out-medcpt-eval/, which playwright.medcpt-live.config.ts serves. Run from web/ through
 // `npm run build:medcpt-eval`. The result is never deployed: CI uploads only out/. Rebuild out/ with `npm run build`.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
@@ -16,7 +18,7 @@ rmSync("out", { recursive: true, force: true });
 rmSync("out-medcpt-eval", { recursive: true, force: true });
 
 mkdirSync(ORT_OUT, { recursive: true });
-for (const f of readdirSync(ORT_DIST).filter((n) => /^ort-wasm-simd-threaded.*\.(mjs|wasm)$/.test(n))) {
+for (const f of readdirSync(ORT_DIST).filter((n) => /^ort-wasm-simd-threaded\.asyncify\.(mjs|wasm)$/.test(n))) {
   cpSync(`${ORT_DIST}/${f}`, `${ORT_OUT}/${f}`);
 }
 

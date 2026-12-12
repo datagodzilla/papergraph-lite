@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: root,
   // Tailwind runs through postcss.config.mjs so Turbopack and webpack share one CSS setup.
   turbopack: { root },
+  // SPEC-027 D4 (M8): Next inlines a NEXT_PUBLIC_ variable only when it is set, so the MedCPT eval build's test-only
+  // flag is always defined here: "" in every public build, "1" only when scripts/build-medcpt-eval.mjs sets it. The
+  // guard in components/results/rank-switch.tsx then folds to a constant, and a public build drops the MedCPT worker
+  // and the ONNX runtime. This passes the value through and never sets it.
+  env: { NEXT_PUBLIC_TEST_MEDCPT: process.env.NEXT_PUBLIC_TEST_MEDCPT ?? "" },
 };
 
 export default nextConfig;

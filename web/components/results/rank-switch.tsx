@@ -8,7 +8,7 @@ import { RERANK_TOP, medcptEvalBuild, medcptLoadTimeoutMs, medcptShown } from "@
 import type { ArticleView } from "@/lib/graph";
 import { rerankTop, type PairScorer, type RankOrder } from "@/lib/rank/medcpt";
 import { medcptSupported } from "@/lib/rank/medcpt-support";
-import { makeSharedLoader } from "@/lib/rank/shared-loader";
+import { makeSharedLoader, type ScorerLoad } from "@/lib/rank/shared-loader";
 
 /** SPEC-025 D9: the exact label for each order. */
 export const ORDER_LABEL: Record<RankOrder, string> = {
@@ -34,14 +34,28 @@ export interface MedcptEvalHook {
 }
 
 /**
- * One model per page: turning the switch on again reuses it. A failed, timed-out or crashed load is forgotten, so the
- * next try loads again (SPEC-027 D3, M7). The model code comes in with a dynamic import() so the worker and its runtime
- * files stay out of the page's own bundle (M8).
+ * Loads the MedCPT model code, only in a build that carries it (SPEC-027 D4, M8). A dynamic import() alone keeps the
+ * worker out of the page's first load but still puts it, and the ONNX runtime, in out/. So the import sits behind the
+ * literal below, which next.config.ts always defines ("" unless the eval build sets "1"): the bundler folds it to a
+ * constant and drops the import, and the whole worker graph, from a public build. Elsewhere it rejects at once (fail
+ * closed); a public build never calls it, since no switch renders while medcptShown() is false.
+ *
+ * Keep the literal here, not medcptEvalBuild() or a const from config.ts, which may not fold across modules. The D9
+ * decision that sets SHOW_MEDCPT = true must update this guard (tests/rank/medcpt-build-guard.test.ts trips until it
+ * does).
  */
-const defaultLoad = makeSharedLoader(
-  (control) => import("@/lib/rank/medcpt-model").then((m) => m.loadMedcptScorer(undefined, undefined, control)),
-  medcptLoadTimeoutMs(),
-);
+export function loadMedcptForBuild(control: Parameters<ScorerLoad>[0]): Promise<PairScorer> {
+  if (process.env.NEXT_PUBLIC_TEST_MEDCPT === "1") {
+    return import("@/lib/rank/medcpt-model").then((m) => m.loadMedcptScorer(undefined, undefined, control));
+  }
+  return Promise.reject(new Error("MedCPT is not part of this build (SPEC-027 D4 M8)"));
+}
+
+/**
+ * One model per page: turning the switch on again reuses it. A failed, timed-out or crashed load is forgotten, so the
+ * next try loads again (SPEC-027 D3, M7).
+ */
+const defaultLoad = makeSharedLoader(loadMedcptForBuild, medcptLoadTimeoutMs());
 
 const byRank = (articles: ArticleView[]) => [...articles].sort((a, b) => a.rank - b.rank);
 
