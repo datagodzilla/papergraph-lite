@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// AC21 (SPEC-004 D2, D3). /admin does not exist yet. M4 adds it, and its page must be added to PAGES then.
-const PAGES = ["/papergraph-lite/"];
+// AC21 (SPEC-004 D2, D3). The admin page (M4, SPEC-029 D16) carries the same notice.
+const PAGES = ["/papergraph-lite/", "/papergraph-lite/admin/"];
 
 const POLICIES = "https://www.ncbi.nlm.nih.gov/home/about/policies/";
 
