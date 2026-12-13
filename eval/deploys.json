@@ -1,0 +1,14 @@
+[
+  {
+    "date": "2026-12-07T02:00:37Z",
+    "commit": "6429b73",
+    "summary": "First public release: search on, metrics off (redeploy at a later commit)",
+    "decision": "DECISION-RELEASE-1-20261206"
+  },
+  {
+    "date": "2026-12-07T01:56:40Z",
+    "commit": "940939a",
+    "summary": "First public release: search on, metrics off",
+    "decision": "DECISION-RELEASE-1-20261206"
+  }
+]
