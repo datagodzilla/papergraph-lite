@@ -4,11 +4,13 @@ import * as React from "react";
 
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 
+import { FindingsSummary, ScoreChips, ScoreTable } from "@/components/answer/answer-findings";
 import { createScriptedModel } from "@/components/answer/test-model";
 import { Button } from "@/components/ui/button";
 import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
-import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, answerEvalHookEnabled, fakeModelEnabled } from "@/lib/config";
+import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, answerEvalHookEnabled, answerMetricsShown, fakeModelEnabled } from "@/lib/config";
 import { record as recordRun } from "@/lib/diagnostics";
+import { answerSummary } from "@/lib/answer/summary";
 import { ANSWER_LABEL, ANSWER_LEAD, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
 import { stepsFor } from "@/lib/run-steps";
 
@@ -170,6 +172,9 @@ function Outcome({
   const dropped = outcome.droppedClaims ?? 0;
   const hook = answerEvalHookEnabled();
   const titles = new Map(articles.map((a) => [a.record.pmid, a.record.title]));
+  // SPEC-030 D3, D4: scores only while answer metrics are on and the outcome carries findings.
+  const findings = answerMetricsShown() ? outcome.findings : undefined;
+  const byQuote = new Map(findings?.quotes.map((q) => [q.sentenceId, q]));
   return (
     <div
       className="flex flex-col gap-2"
@@ -177,6 +182,7 @@ function Outcome({
       data-dropped-claims={hook ? String(dropped) : undefined}
       data-held-back-words={hook && outcome.missingWords?.length ? outcome.missingWords.join(" ") : undefined}
     >
+      {findings ? <FindingsSummary summary={answerSummary(findings, articles.length)} /> : null}
       <p className="text-xs font-medium">{ANSWER_LABEL}</p>
       <p>{ANSWER_LEAD}</p>
       {/* SPEC-023 D8: each quote word for word, in quotation marks, with its paper's title and its link. */}
@@ -202,10 +208,12 @@ function Outcome({
                   [{s.id}]
                 </a>
               ))}
+              {findings ? <ScoreChips metrics={byQuote.get(c.citations[0]?.id ?? "")?.metrics ?? []} /> : null}
             </li>
           );
         })}
       </ul>
+      {findings ? <ScoreTable groups={findings.groups} /> : null}
       {dropped > 0 ? <p className="text-xs">{droppedLine(dropped)}</p> : null}
     </div>
   );

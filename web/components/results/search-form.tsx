@@ -6,16 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PrivacyNotice } from "@/components/privacy-notice";
 import { Textarea } from "@/components/ui/textarea";
+import { EXAMPLE_QUESTIONS } from "@/lib/config";
 
-/** The question box. Search starts only on submit. */
+/** The question box. Search starts on submit, or when an example button is clicked (SPEC-030 D7). */
 export function SearchForm({
   question,
   onQuestionChange,
   onSearch,
+  onExample,
+  busy,
 }: {
   question: string;
   onQuestionChange: (value: string) => void;
   onSearch: () => void;
+  onExample: (question: string) => void;
+  busy: boolean;
 }) {
   return (
     <form
@@ -39,9 +44,25 @@ export function SearchForm({
       />
       <PrivacyNotice id="question-note" />
       <div className="flex">
-        <Button type="submit">
-          Search PubMed
-        </Button>
+        <Button type="submit">Search PubMed</Button>
+      </div>
+      <div role="group" aria-labelledby="example-label" className="flex flex-col items-start gap-1.5">
+        <span id="example-label" className="text-sm font-medium">
+          Try an example:
+        </span>
+        {EXAMPLE_QUESTIONS.map((q) => (
+          <Button
+            key={q}
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => onExample(q)}
+            className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left"
+          >
+            {q}
+          </Button>
+        ))}
       </div>
     </form>
   );

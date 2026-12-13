@@ -76,6 +76,9 @@ test("AC13: nothing is requested from a model origin before the click; then the 
   const answer = page.getByTestId("answer");
   await expect(answer).toBeVisible();
   await expect(answer).toContainText("Sentences picked by a small AI model and quoted word for word from the abstracts. No person has reviewed the choice.");
+  // SPEC-030 D3 (AC5): the code-written summary, with its label, above the answer label.
+  await expect(answer).toContainText("Summary written by code from the scores in the quoted sentences, not by the AI model.");
+  await expect(answer).toContainText("The model quoted 1 sentence from 1 of the 2 papers listed.");
   await expect(page.getByTestId("article-card")).toHaveCount(2);
   expect(outside.filter((u) => MODEL_ORIGINS.some((o) => u.includes(o)))).toEqual([]);
 

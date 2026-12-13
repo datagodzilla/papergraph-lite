@@ -5,10 +5,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { prebuiltAppConfig } from "@mlc-ai/web-llm";
 
+import { checkInput } from "@/lib/guards/input";
+import { checkScope } from "@/lib/guards/scope";
+
 import {
   ALLOWED_ORIGINS,
   ANSWER_MODEL_DOWNLOAD_MB,
   ANSWER_MODEL_ID,
+  EXAMPLE_QUESTIONS,
   EVAL_RANK_TIMEOUT_S,
   MEDCPT_DTYPE,
   MEDCPT_MODEL_REPO,
@@ -17,6 +21,7 @@ import {
   SHOW_ANSWER,
   SHOW_MEDCPT,
   SHOW_METRICS,
+  answerMetricsShown,
   answerShown,
   medcptPinned,
   medcptShown,
@@ -61,6 +66,19 @@ describe("answerShown() (SPEC-019 D2)", () => {
   it("is true when the test-only flag is 1", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
     expect(answerShown()).toBe(true);
+  });
+});
+
+describe("answerMetricsShown() (SPEC-030 D2)", () => {
+  it("is false when the answer is not shown", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
+    expect(answerShown()).toBe(false);
+    expect(answerMetricsShown()).toBe(false);
+  });
+
+  it("is true when the answer is shown through the test-only flag", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    expect(answerMetricsShown()).toBe(true);
   });
 });
 
@@ -138,5 +156,22 @@ describe("MedCPT model pins (SPEC-025 D1, D3)", () => {
 
   it("the model host is already on the allowlist (D3: https://huggingface.co)", () => {
     expect(ALLOWED_ORIGINS).toContain("https://huggingface.co");
+  });
+});
+
+describe("EXAMPLE_QUESTIONS (SPEC-030 D7)", () => {
+  it("are the three questions, in order", () => {
+    expect([...EXAMPLE_QUESTIONS]).toEqual([
+      "How well does the LACE index predict hospital readmission compared with machine learning models?",
+      "Does vitamin D supplementation reduce fracture risk in older adults?",
+      "How do SGLT2 inhibitors compare with DPP-4 inhibitors for heart failure hospitalization in type 2 diabetes?",
+    ]);
+  });
+
+  it("each passes the input guard and the scope guard, so a click never ends in a refusal", () => {
+    for (const q of EXAMPLE_QUESTIONS) {
+      expect(checkInput(q).ok).toBe(true);
+      expect(checkScope(q).inScope).toBe(true);
+    }
   });
 });

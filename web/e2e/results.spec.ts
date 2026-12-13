@@ -171,13 +171,18 @@ test("no results, an error with retry, and the loading state", async ({ page }) 
 });
 
 test("keyboard: the form, filters and cards can be reached and used without a mouse", async ({ page }) => {
-  await fakeServices(page);
+  const { esearchUrls } = await fakeServices(page);
   await page.goto("/papergraph-lite/");
   await page.getByLabel("Your question").focus();
   await page.keyboard.type("asthma readmission");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("article-card")).toHaveCount(3);
+  // Tab from the question reached "Search PubMed", not an example (SPEC-030 review I1): the typed text was searched
+  // and is still in the box.
+  expect(esearchUrls.length).toBeGreaterThan(0);
+  expect(esearchUrls.every((u) => /asthma/i.test(decodeURIComponent(u.search)))).toBe(true);
+  await expect(page.getByLabel("Your question")).toHaveValue("asthma readmission");
   // Filter with the keyboard only: years are 2021, 2023 and 2019, so "From year" 2020 leaves 2 papers.
   const from = page.getByLabel("From year");
   await from.focus();

@@ -78,6 +78,7 @@ export function toPayloads(records: QuestionRecord[]): EvalPayload[] {
     if (r.status === "answered") {
       outcome = {
         status: "answered",
+        findings: { quotes: [], groups: [] },
         timings: [],
         droppedClaims: r.droppedClaims ?? 0,
         claims: (r.claims ?? []).map((c) => ({

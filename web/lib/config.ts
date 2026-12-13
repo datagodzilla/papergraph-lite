@@ -16,6 +16,14 @@ export const ANSWER_MODEL_ID = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
 export const ANSWER_MODEL_DOWNLOAD_MB = 1800;
 
 export const RETMAX = 100;
+/** SPEC-030 D5: results shown per page. */
+export const PAGE_SIZE = 10;
+/** SPEC-030 D7: the three example questions under the search box, in this order. A click fills the box and searches. */
+export const EXAMPLE_QUESTIONS: readonly string[] = [
+  "How well does the LACE index predict hospital readmission compared with machine learning models?",
+  "Does vitamin D supplementation reduce fracture risk in older adults?",
+  "How do SGLT2 inhibitors compare with DPP-4 inhibitors for heart failure hospitalization in type 2 diabetes?",
+];
 export const MAX_QUERY_TRIES = 3;
 export const MAX_QUERY_TERMS = 6;
 export const ANSWER_PAPERS = 8;
@@ -69,6 +77,14 @@ export const SHOW_ANSWER: boolean = false;
  */
 export function answerShown(): boolean {
   return SHOW_ANSWER || process.env.NEXT_PUBLIC_TEST_SHOW_ANSWER === "1";
+}
+
+/** SPEC-030 D1: scores in the answer panel (chips, summary, table). On, but shown only while the answer is shown. Rollback: set false. */
+export const SHOW_ANSWER_METRICS: boolean = true;
+
+/** Whether the answer panel shows scores (SPEC-030 D1). Follows `answerShown()`, so the public site shows none while SHOW_ANSWER is false. */
+export function answerMetricsShown(): boolean {
+  return answerShown() && SHOW_ANSWER_METRICS;
 }
 
 /** SPEC-025 D9: the "Rank with MedCPT" switch is off on the public site. Changes only by a decision row that names a

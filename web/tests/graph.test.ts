@@ -355,6 +355,15 @@ describe("runAnswer: outcomes", () => {
     expect(out.timings.map((t) => t.name)).toEqual(["select_evidence", "generate", "verify", "output_guard"]);
   });
 
+  it("an answered outcome carries the scores read from each quoted sentence (SPEC-030 D1)", async () => {
+    const articles = [view("90000001", 1, ["Asthma readmission HR was 0.79 (95% CI 0.72-0.87)."])];
+    const out = await runAnswer({ question: Q, articles }, { model: createFakeModel([GOOD]) });
+    expect(out.status).toBe("answered");
+    if (out.status === "answered") {
+      expect(out.findings.groups).toEqual([{ kind: "hr", unit: null, quotes: 1, low: 0.79, high: 0.79 }]);
+    }
+  });
+
   it("no evidence is not_enough_evidence with zero generate calls and no model load", async () => {
     const { model, seen } = spy(createFakeModel([GOOD]));
     const out = await runAnswer({ question: Q, articles: [] }, { model });

@@ -95,7 +95,7 @@ describe("the summary names the order in use (M1)", () => {
   it("reads PubMed order when the switch is hidden", async () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_MEDCPT", "");
     await show({});
-    expect(summary()).toBe("PubMed order · 1,234 papers found · showing 3 of 3");
+    expect(summary()).toBe("PubMed order · 1,234 papers found · showing 1–3 of 3");
   });
 
   it("reads PubMed order before ranking, MedCPT order (top 50) after it, and PubMed order again when switched off", async () => {
@@ -103,7 +103,7 @@ describe("the summary names the order in use (M1)", () => {
     await show({ loadScorer: async () => reverse });
     expect(summary()).toContain("PubMed order · 1,234 papers found");
     await flip();
-    expect(summary()).toBe("MedCPT order (top 50) · 1,234 papers found · showing 3 of 3");
+    expect(summary()).toBe("MedCPT order (top 50) · 1,234 papers found · showing 1–3 of 3");
     await flip();
     expect(summary()).toContain("PubMed order · ");
   });

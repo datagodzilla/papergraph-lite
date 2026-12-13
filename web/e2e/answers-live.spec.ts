@@ -4,6 +4,7 @@ import path from "node:path";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { cacheDir, harnessPort } from "./model-trial/paths";
 import { withDeadline } from "./model-trial/record";
+import { allResultPmids } from "./support/all-result-pages";
 import { LAUNCH_ABORT_MESSAGE, LAUNCH_DEADLINE_MS, answerStepsFrom, citationProblemsFrom, searchStepsFrom, droppedClaimsFrom, missingWordsFrom, answersFileName, stopReason, buildAnswersFile, claimsFromDom, classifyText, deadlineFor, failureCodeOf, modelLoadedBy, shouldAbortLaunch, FIRST_QUESTION_DEADLINE_MS, QUESTION_DEADLINE_MS, type QuestionRecord } from "./answers-live/record";
 import { ANSWER_MODEL_ID } from "../lib/config";
 import { STORAGE_KEY } from "../lib/diagnostics";
@@ -53,7 +54,8 @@ async function runQuestion(page: Page, q: Question): Promise<QuestionRecord> {
     const steps = searchStepsFrom(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY), searchedAt);
     return { questionId: q.id, question: q.question, pmids: [], status: "failed", code: "search_failed", ...(steps ? { steps } : {}) };
   }
-  const pmids = await page.getByTestId("article-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-pmid") ?? "").filter(Boolean));
+  // Every listed paper, on every page (SPEC-030 D5): the answer can quote a paper past page 1, and citesOwnResults needs them all.
+  const pmids = await allResultPmids(page);
   const button = page.getByRole("button", { name: ANSWER_BUTTON });
   try {
     await expect(button).toBeEnabled({ timeout: 10_000 });

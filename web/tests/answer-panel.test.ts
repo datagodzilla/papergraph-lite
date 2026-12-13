@@ -28,6 +28,13 @@ vi.mock("@/lib/answer/model", async (orig) => {
   };
 });
 
+// SPEC-030 D1: lets a test turn answer metrics off while the answer itself stays shown.
+const metricsSwitch = vi.hoisted(() => ({ off: false }));
+vi.mock("@/lib/config", async (orig) => {
+  const real = await orig<typeof import("@/lib/config")>();
+  return { ...real, answerMetricsShown: () => !metricsSwitch.off && real.answerMetricsShown() };
+});
+
 const h = vi.hoisted(() => ({
   runAnswer: null as null | ((input: unknown, deps: { onProgress?: (f: number) => void }, signal?: AbortSignal) => Promise<unknown>),
   calls: [] as { question: string; signal?: AbortSignal }[],
@@ -566,5 +573,124 @@ describe("AnswerPanel: citation problems for the answer eval (SPEC-022)", () => 
     await render();
     await click();
     expect(host.querySelector("[data-citation-problems]")).toBeNull();
+  });
+});
+
+// SPEC-030 D3, D4 (AC5, AC6): the summary, the score chips and the score table, behind answerMetricsShown().
+describe("AnswerPanel: summary, chips and table (SPEC-030 D3 D4)", () => {
+  const T1 = { id: "90000001:1", pmid: "90000001", section: null, text: "The hazard ratio was 0.79 (0.72 to 0.87)." };
+  const T2 = { id: "90000002:1", pmid: "90000002", section: null, text: "A narrative overview of asthma." };
+  const SUMMARY_LABEL = "Summary written by code from the scores in the quoted sentences, not by the AI model.";
+  const NOTE =
+    "Counts and ranges only, from the quoted sentences. Scores of different kinds or papers are never combined, and no direction or effect is stated.";
+  const hr = { kind: "hr", value: 0.79, interval: [0.72, 0.87], unit: null, sentenceId: T1.id, pmid: T1.pmid };
+  const outcome = () => ({
+    status: "answered",
+    timings,
+    claims: [
+      { text: T1.text, citations: [T1] },
+      { text: T2.text, citations: [T2] },
+    ],
+    findings: {
+      quotes: [
+        { sentenceId: T1.id, pmid: T1.pmid, metrics: [hr] },
+        { sentenceId: T2.id, pmid: T2.pmid, metrics: [] },
+      ],
+      groups: [{ kind: "hr", unit: null, quotes: 1, low: 0.79, high: 0.79 }],
+    },
+  });
+  const two = () => [article(), { ...article(), record: { ...article().record, pmid: "90000002" } } as ArticleView];
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    metricsSwitch.off = false;
+  });
+
+  it("with the answer shown but answerMetricsShown() false, shows quotes only (AC6, D1 switch)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    metricsSwitch.off = true;
+    h.runAnswer = async () => outcome();
+    await render({ articles: two() });
+    await click();
+    const text = host.textContent ?? "";
+    expect(text).toContain(LABEL);
+    expect(host.querySelectorAll('[data-testid="answer"] li')).toHaveLength(2);
+    expect(text).not.toContain(SUMMARY_LABEL);
+    expect(text).not.toContain("Hazard ratio");
+    expect(text).not.toContain("No score in this sentence");
+    expect(host.querySelector("table")).toBeNull();
+  });
+
+  it("orders summary label, summary, label, lead, quotes with chips, table (AC5)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    h.runAnswer = async () => outcome();
+    await render({ articles: two() });
+    await click();
+    const text = host.querySelector('[data-testid="answer"]')!.textContent ?? "";
+    const at = [
+      SUMMARY_LABEL,
+      "The model quoted 2 sentences from 2 of the 2 papers listed.",
+      LABEL,
+      LEAD,
+      "Hazard ratio 0.79 (0.72 to 0.87)",
+      "No score in this sentence",
+      "Quotes reporting it",
+      NOTE,
+    ].map((t) => text.indexOf(t));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at]).toEqual([...at].sort((a, b) => a - b));
+    const items = [...host.querySelectorAll('[data-testid="answer"] li')].map((li) => li.textContent ?? "");
+    expect(items[0]).toContain("Hazard ratio 0.79 (0.72 to 0.87)");
+    expect(items[1]).toContain("No score in this sentence");
+    const heads = [...host.querySelectorAll("table th")].map((th) => th.textContent);
+    expect(heads).toEqual(["Score", "Quotes reporting it", "Range"]);
+    const cells = [...host.querySelectorAll("table tbody td")].map((td) => td.textContent);
+    expect(cells).toEqual(["Hazard ratio", "1", "0.79"]);
+  });
+
+  it("writes a follow-up range with the unit once and the unit in the Score column", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    const o = outcome();
+    o.findings.groups = [{ kind: "follow_up", unit: "years", quotes: 2, low: 2, high: 5 } as never];
+    h.runAnswer = async () => o;
+    await render({ articles: two() });
+    await click();
+    const cells = [...host.querySelectorAll("table tbody td")].map((td) => td.textContent);
+    expect(cells).toEqual(["Follow-up (years)", "2", "2 to 5 years"]);
+  });
+
+  it("shows quotes only when answer metrics are off (AC6)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
+    h.runAnswer = async () => outcome();
+    await render({ articles: two() });
+    await click();
+    const text = host.textContent ?? "";
+    expect(text).toContain(LABEL);
+    expect(host.querySelectorAll('[data-testid="answer"] li')).toHaveLength(2);
+    expect(text).not.toContain(SUMMARY_LABEL);
+    expect(text).not.toContain("Hazard ratio");
+    expect(text).not.toContain("No score in this sentence");
+    expect(host.querySelector("table")).toBeNull();
+  });
+
+  it("an answered outcome without findings renders quotes only", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    h.runAnswer = async () => ({ status: "answered", timings, claims: [{ text: S1.text, citations: [S1] }] });
+    await render();
+    await click();
+    expect(host.querySelectorAll('[data-testid="answer"] li')).toHaveLength(1);
+    expect(host.textContent).not.toContain(SUMMARY_LABEL);
+    expect(host.querySelector("table")).toBeNull();
+  });
+
+  it("cards still show no scores while metrics are off (AC6)", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+    vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_METRICS", "");
+    const a = article();
+    const s = { id: "90:9", pmid: "90", section: null, text: "AUC was 0.71." };
+    const html = renderToStaticMarkup(
+      createElement(ArticleCard, { article: { ...a, sentences: [s], top: [s] }, terms: [], citationsPending: false, quoted: [s] }),
+    );
+    expect(html).not.toContain("AUC 0.71");
   });
 });

@@ -13,6 +13,7 @@ const timings = [] as AnswerOutcome["timings"];
 
 const answered: AnswerOutcome = {
   status: "answered",
+  findings: { quotes: [], groups: [] },
   timings,
   droppedClaims: 0,
   claims: [
@@ -52,6 +53,7 @@ describe("buildEvalPayload (AC14)", () => {
   it("citesOwnResults is false when a cited id is malformed or its PMID is not in the results", () => {
     const withIds = (ids: string[]): AnswerOutcome => ({
       status: "answered",
+      findings: { quotes: [], groups: [] },
       timings,
       droppedClaims: 0,
       claims: [{ text: "A claim.", citations: ids.map((id) => ({ id, pmid: id.split(":")[0] ?? "", section: null, text: "" })) }],

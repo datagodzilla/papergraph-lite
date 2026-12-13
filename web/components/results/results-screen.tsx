@@ -4,21 +4,23 @@ import * as React from "react";
 
 import { ArticleCard } from "@/components/results/article-card";
 import { Filters, NO_FILTERS, applyFilters, type Filters as FilterState } from "@/components/results/filters";
+import { Pager, pageSlice } from "@/components/results/pager";
 import { RankedResults, SUMMARY_ORDER } from "@/components/results/rank-switch";
 import { ResultsTable } from "@/components/results/results-table";
 import { QueryEditor, SearchForm } from "@/components/results/search-form";
 import { AnswerPanel } from "@/components/answer/answer-panel";
 import { DiagnosticsPanel } from "@/components/diagnostics-panel";
+import { ScrollButtons } from "@/components/scroll-buttons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { record as recordRun } from "@/lib/diagnostics";
 import { highlightTerms } from "@/lib/evidence/highlight";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
-import { runSearch, type SearchOutcome } from "@/lib/graph";
+import { runSearch, type ArticleView, type SearchOutcome } from "@/lib/graph";
 import { addCitations, citationCounts } from "@/lib/icite";
 import { stepsFor } from "@/lib/run-steps";
-import { answerShown } from "@/lib/config";
-import type { PairScorer } from "@/lib/rank/medcpt";
+import { PAGE_SIZE, answerShown } from "@/lib/config";
+import type { PairScorer, RankOrder } from "@/lib/rank/medcpt";
 import { allowedFetch } from "@/lib/net";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
 
@@ -118,6 +120,11 @@ export function ResultsScreen() {
         question={question}
         onQuestionChange={setQuestion}
         onSearch={() => start({ question })}
+        busy={busy}
+        onExample={(q) => {
+          setQuestion(q);
+          start({ question: q });
+        }}
       />
 
       <div aria-live="polite" className="flex w-full min-w-0 flex-col gap-4">
@@ -163,8 +170,23 @@ export function ResultsScreen() {
       </div>
 
       <DiagnosticsPanel version={runsSaved} />
+      <ScrollButtons />
     </div>
   );
+}
+
+/**
+ * SPEC-030 S2: renders nothing. It sits in the list's output, so it sees every change of search, order or filters,
+ * including a switch change that re-renders only the list. A new key forgets the stored page, so coming back to an
+ * earlier key starts at page 1. A page a quote link stored under the new key is kept; citation counts keep the key.
+ */
+function PageReset({ pageKey, stored, reset }: { pageKey: string; stored: string; reset: () => void }) {
+  React.useEffect(() => {
+    if (stored !== pageKey) reset();
+    // Only a change of key matters; `stored` and `reset` are read as of that render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageKey]);
+  return null;
 }
 
 /** The results of one search: summary, filters, switch and list. Exported so tests render it with a fake scorer. */
@@ -194,8 +216,14 @@ export function OkResults({
   /** Tests pass a fake scorer; the page loads MedCPT. */
   loadScorer?: () => Promise<PairScorer>;
 }) {
-  const shown = applyFilters(outcome.articles, filters);
-  // A citation whose card a filter hides: clear the filters, then scroll to the sentence once it is rendered.
+  // SPEC-030 D5: the page is kept with the key it was set under (search, order, filters). Another key reads as page 1.
+  const searchKey = `${question}\u0000${outcome.articles.map((a) => a.record.pmid).join(",")}`;
+  const keyOf = (order: RankOrder, f: FilterState) => `${searchKey}\u0001${order}\u0001${JSON.stringify(f)}`;
+  const [pageState, setPageState] = React.useState<{ key: string; page: number }>({ key: "", page: 1 });
+  // The list in the order in use, set while the list renders, so a quote link can find its paper.
+  const current = React.useRef<{ ordered: ArticleView[]; order: RankOrder }>({ ordered: outcome.articles, order: "pubmed" });
+  // A citation whose card a filter hides or another page holds: clear the filters, open the paper's page, then scroll
+  // to the sentence once it is rendered.
   const reveal = React.useRef<string | null>(null);
   React.useEffect(() => {
     const el = reveal.current ? document.getElementById(`s-${reveal.current}`) : null;
@@ -203,8 +231,23 @@ export function OkResults({
     el.scrollIntoView({ block: "center" });
     reveal.current = null;
   });
+  // Review I2: paging from the bottom pager sets this, and the effect below then brings the top pager into view.
+  const topPager = React.useRef<HTMLElement | null>(null);
+  const toTopPager = React.useRef(false);
+  React.useEffect(() => {
+    if (!toTopPager.current) return;
+    toTopPager.current = false;
+    const el = topPager.current;
+    if (!el) return;
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    el.focus({ preventScroll: true }); // the button that was clicked may now be disabled
+  });
   const onCitation = (sentenceId: string) => {
     reveal.current = sentenceId;
+    const pmid = sentenceId.split(":")[0];
+    const at = current.current.ordered.findIndex((a) => a.record.pmid === pmid);
+    if (at >= 0) setPageState({ key: keyOf(current.current.order, NO_FILTERS), page: Math.floor(at / PAGE_SIZE) + 1 });
     onFilters(NO_FILTERS);
   };
   return (
@@ -223,18 +266,37 @@ export function OkResults({
         <>
           <AnswerSlot question={question} articles={outcome.articles} onQuotes={onQuotes} onCitation={onCitation} />
           <RankedResults
-            key={`${question}\u0000${outcome.articles.map((a) => a.record.pmid).join(",")}`}
+            key={searchKey}
             question={question}
             articles={outcome.articles}
             {...(loadScorer ? { loadScorer } : {})}
             render={(ordered, order) => {
               // Ranking covers every paper; the filters then pick from the ranked list, so changing a filter keeps the order.
               const visible = applyFilters(ordered, filters);
+              const key = keyOf(order, filters);
+              current.current = { ordered, order };
+              const pg = pageSlice(visible, pageState.key === key ? pageState.page : 1, PAGE_SIZE);
+              const pager = (label: string, fromBottom: boolean) => (
+                <Pager
+                  page={pg.page}
+                  pages={pg.pages}
+                  from={pg.from}
+                  to={pg.to}
+                  total={visible.length}
+                  onPage={(page) => {
+                    if (fromBottom) toTopPager.current = true;
+                    setPageState({ key, page });
+                  }}
+                  label={label}
+                  {...(fromBottom ? {} : { navRef: topPager })}
+                />
+              );
               return (
                 <>
+                  <PageReset pageKey={key} stored={pageState.key} reset={() => setPageState({ key, page: 1 })} />
                   <p className="text-sm" data-testid="summary">
-                    {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found · showing {shown.length} of{" "}
-                    {outcome.articles.length}
+                    {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found · showing {pg.from}–{pg.to} of{" "}
+                    {visible.length}
                   </p>
                   <Filters articles={outcome.articles} value={filters} onChange={onFilters} />
                   {visible.length === 0 ? (
@@ -243,9 +305,10 @@ export function OkResults({
                     </p>
                   ) : (
                     <>
-                      <ResultsTable articles={visible} terms={terms} citationsPending={citationsPending} />
+                      {pager("Result pages, top", false)}
+                      <ResultsTable articles={pg.items} terms={terms} citationsPending={citationsPending} />
                       <div className="flex w-full flex-col gap-3">
-                        {visible.map((a) => (
+                        {pg.items.map((a) => (
                           <ArticleCard
                             key={a.record.pmid}
                             article={a}
@@ -255,6 +318,7 @@ export function OkResults({
                           />
                         ))}
                       </div>
+                      {pager("Result pages, bottom", true)}
                     </>
                   )}
                 </>

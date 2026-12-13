@@ -1,11 +1,13 @@
 // SPEC-011 AC3 and AC4 (component level): the card and the table with the metrics switch off and on.
 // Rendered to static markup on one synthetic article; no browser, no network.
-import { createElement } from "react";
+import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ArticleCard } from "@/components/results/article-card";
 import { ResultsTable } from "@/components/results/results-table";
+import { SearchForm } from "@/components/results/search-form";
+import { EXAMPLE_QUESTIONS } from "@/lib/config";
 import type { ArticleView } from "@/lib/graph";
 
 const S1 = { id: "90:1", pmid: "90", section: null, text: "Asthma readmission was studied in 1200 patients." };
@@ -112,5 +114,54 @@ describe("title note", () => {
       expect(html).not.toContain("Original-language title");
       expect(html).not.toContain("No English title");
     }
+  });
+});
+
+// SPEC-030 D7 (S5, S6): three example buttons under the search box.
+type Props = { type?: string; disabled?: boolean; onClick?: () => void; children?: ReactNode };
+
+/** Calls SearchForm as a function and collects every button element it returns (no DOM needed). */
+function buttonsOf(node: ReactNode, out: ReactElement<Props>[] = []): ReactElement<Props>[] {
+  if (Array.isArray(node)) node.forEach((n) => buttonsOf(n, out));
+  else if (isValidElement<Props>(node)) {
+    if (node.props.type === "button" || node.props.type === "submit") out.push(node);
+    buttonsOf(node.props.children, out);
+  }
+  return out;
+}
+
+function form(busy: boolean, onExample: (q: string) => void) {
+  const props = { question: "", onQuestionChange: () => {}, onSearch: () => {}, onExample, busy };
+  return { markup: renderToStaticMarkup(createElement(SearchForm, props)), tree: SearchForm(props) };
+}
+
+describe("SearchForm examples (SPEC-030 D7)", () => {
+  it("renders the label and one button per example, after the privacy notice and the submit button, so Tab from the question reaches Search PubMed first (I1)", () => {
+    const { markup } = form(false, () => {});
+    expect(markup).toContain("Try an example:");
+    for (const q of EXAMPLE_QUESTIONS) expect(markup).toContain(q);
+    const order = ["question-note", "Search PubMed", "Try an example:", EXAMPLE_QUESTIONS[0]].map((t) => markup.lastIndexOf(t));
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(markup).toMatch(/role="group"/);
+  });
+
+  it("the example buttons are type=button, so they never submit the form", () => {
+    const examples = buttonsOf(form(false, () => {}).tree).filter((b) => b.props.type === "button");
+    expect(examples).toHaveLength(3);
+  });
+
+  it("a click calls onExample with that example's text", () => {
+    const calls: string[] = [];
+    const examples = buttonsOf(form(false, (q) => calls.push(q)).tree).filter((b) => b.props.type === "button");
+    examples.forEach((b) => b.props.onClick?.());
+    expect(calls).toEqual([...EXAMPLE_QUESTIONS]);
+  });
+
+  it("while busy, all three example buttons are disabled; otherwise none is", () => {
+    const idle = buttonsOf(form(false, () => {}).tree).filter((b) => b.props.type === "button");
+    const busy = buttonsOf(form(true, () => {}).tree).filter((b) => b.props.type === "button");
+    expect(idle.every((b) => !b.props.disabled)).toBe(true);
+    expect(busy).toHaveLength(3);
+    expect(busy.every((b) => b.props.disabled === true)).toBe(true);
   });
 });

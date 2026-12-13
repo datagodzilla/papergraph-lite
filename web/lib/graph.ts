@@ -1,6 +1,7 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph/web";
 
 import { checkPicks } from "@/lib/answer/checks";
+import { answerFindings, type AnswerFindings } from "@/lib/answer/findings";
 import { modelErrorCode, type AnswerModel, type ModelErrorCode } from "@/lib/answer/model";
 import { buildMessages, parseDraft, stripMarkers } from "@/lib/answer/prompt";
 import { selectEvidence } from "@/lib/answer/select";
@@ -255,6 +256,8 @@ export type AnswerOutcome = (
       status: "answered";
       /** SPEC-023 D2: one claim per quoted sentence; its text is the evidence sentence, its one citation that sentence. */
       claims: VerifiedClaim[];
+      /** SPEC-030 D1: the scores read from each quoted sentence on its own, and their groups. */
+      findings: AnswerFindings;
       timings: NodeTiming[];
       /** SPEC-023: how many picks the citation, relevance and output checks dropped from the shown answer (0 when none). */
       droppedClaims: number;
@@ -434,5 +437,6 @@ export async function runAnswer(
     return { status: "held_back", check: out.failed.check, timings: [...timings], retried: [...retried], ...cites };
   }
   if (out.evidence.length === 0 || out.draft?.status !== "answered") return { status: "not_enough_evidence", timings: [...timings], retried: [...retried] };
-  return { status: "answered", claims: out.verified ?? [], droppedClaims: out.dropped, timings: [...timings], retried: [...retried] };
+  const claims = out.verified ?? [];
+  return { status: "answered", claims, findings: answerFindings(claims), droppedClaims: out.dropped, timings: [...timings], retried: [...retried] };
 }

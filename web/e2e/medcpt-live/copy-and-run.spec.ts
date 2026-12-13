@@ -22,6 +22,7 @@ import {
   type RunRecord,
 } from "./record";
 import { withDeadline } from "../model-trial/record";
+import { allResultPmids } from "../support/all-result-pages";
 
 // M3 Task 4 (SPEC-025 D3, D4, D7; SPEC-001 AC15). Runs only through playwright.medcpt-live.config.ts, which serves the
 // MedCPT eval build with its content security policy. MedCPT runs on WebGPU (SPEC-027), so Chrome opens headed in a
@@ -99,7 +100,8 @@ async function search(page: Page, q: Question): Promise<{ query: string | null; 
     return null;
   }
   const query = await page.getByLabel("Query sent to PubMed (you can edit it)").inputValue().catch(() => null);
-  const pmids = await page.getByTestId("article-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-pmid") ?? "").filter(Boolean));
+  // Every paper PubMed returned, on every page (SPEC-030 D5), so pubmedTop keeps its 50.
+  const pmids = await allResultPmids(page);
   return { query, pmids };
 }
 
@@ -112,7 +114,8 @@ async function rank(page: Page, q: Question, found: { query: string | null; pmid
   const order = orderFromLabel(await label.innerText());
   if (!order) throw new Error("unknown order label");
   const ms = await label.getAttribute("data-rank-ms");
-  const shown = await page.getByTestId("article-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-pmid") ?? "").filter(Boolean));
+  // Ranking returns to page 1; read every page again so `shown` is the whole ranked list (SPEC-030 D5).
+  const shown = await allResultPmids(page);
   return runRecord({
     questionId: q.id,
     query: found.query,
