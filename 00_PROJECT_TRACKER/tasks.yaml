@@ -765,10 +765,8 @@ tasks:
   actual_finish: '2026-12-12'
   evidence:
   - kind: git
-    ref: 2d8e41e
-  - kind: git
-    ref: dca13f5
-  next_action: None. Task review clean after 1 fix round; SPEC-027 amendment A1 (asyncify runtime files, 13ba1ea);
+    ref: 77cfa21
+  next_action: None. Task review clean after 1 fix round; SPEC-027 amendment A1 (asyncify runtime files, 49fdc11);
     Max's public and eval builds pass the check. Minors deferred to the SPEC-027 final review.
 - id: T-049
   phase: M3
@@ -1064,3 +1062,7 @@ history:
 - date: '2026-12-12'
   task: T-049
   change: status todo → in_progress
+- date: '2026-12-12'
+  task: T-048
+  change: evidence 2d8e41e, dca13f5 → 77cfa21
+  reason: Max rewrote unpushed history 2026-12-12; Task 7 recommitted as 77cfa21, records as 49fdc11
