@@ -101,6 +101,22 @@ describe("admin view: search rows", () => {
     const f = get(row("search", { verdict: "fail", numbers: { ...n, hitAt5: 5, unratedCount: 0, complete: true } }));
     expect(f.verdict).toEqual({ label: "Fail", tone: "fail" });
   });
+  it("names failed searches, so a run with failed PubMed searches doesn't look clean (M4-F2)", () => {
+    const c = get(row("search", { verdict: "fail", numbers: { ...n, hitAt5: 8, returned: 8, failed: 2, unratedCount: 0, complete: true } }));
+    expect(c.headline).toBe("8 of 10 · needs 8 · 2 searches stopped or failed");
+    const i = get(row("search", { verdict: "incomplete", numbers: { ...n, returned: 9, failed: 1 } }));
+    expect(i.headline).toBe("4 of 10 so far · 33 papers unrated · 1 search stopped or failed");
+  });
+
+  it("names searches that returned no papers, so a Fail from them carries its reason (M4-F2, review finding 1)", () => {
+    // scoring.ts: returned counts ok searches with at least one PMID; returned < questions fails the run on its own.
+    const one = get(row("search", { verdict: "fail", numbers: { ...n, hitAt5: 9, returned: 9, failed: 0, unratedCount: 0, complete: true } }));
+    expect(one.headline).toBe("9 of 10 · needs 8 · 1 search returned no papers");
+    const both = get(row("search", { verdict: "fail", numbers: { ...n, hitAt5: 7, returned: 6, failed: 2, unratedCount: 0, complete: true } }));
+    expect(both.headline).toBe("7 of 10 · needs 8 · 2 searches stopped or failed · 2 searches returned no papers");
+    const clean = get(row("search", { verdict: "pass", numbers: { ...n, hitAt5: 10, returned: 10, failed: 0, unratedCount: 0, complete: true } }));
+    expect(clean.headline).toBe("10 of 10 · needs 8");
+  });
   it("a re-score says which run it re-scored", () => {
     const r = get(row("search", { verdict: "pass", rescoreOf: "score-search-X.json", numbers: { ...n, complete: true, unratedCount: 0 } }));
     expect(r.note).toBe("Re-score of score-search-X.json");

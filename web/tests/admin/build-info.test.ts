@@ -28,6 +28,14 @@ describe("buildInfo", () => {
     expect(info.builtAt).toBe("2026-12-13T10:00:00.000Z");
   });
 
+  it("gives no run link when a CI run variable is missing, never \"undefined/…\" (M4-T4a)", () => {
+    for (const key of ["GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"] as const) {
+      const env: Record<string, string | undefined> = { ...ci, GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" };
+      delete env[key];
+      expect(buildInfo(env, noGit, now).runUrl, key).toBeNull();
+    }
+  });
+
   it("is a deploy build only for a push to main, with the run link", () => {
     const info = buildInfo({ ...ci, GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" }, noGit, now);
     expect(info.kind).toBe("deploy");

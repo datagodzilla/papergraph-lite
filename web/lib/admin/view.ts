@@ -63,11 +63,18 @@ function content(r: AdminRow): { headline: string; detail: string | null; note: 
       const k = num(r, "hitAt5");
       const total = num(r, "questions");
       const note = r.rescoreOf ? `Re-score of ${r.rescoreOf}` : null;
+      // M4-F2: a run whose searches stopped, failed or found nothing must not look like a clean one. scoring.ts counts
+      // `returned` as ok searches with at least one PMID, and returned < questions fails the run on its own.
+      const failed = num(r, "failed");
+      const empty = Math.max(0, total - num(r, "returned") - failed);
+      const searches = (n: number) => `${n} ${n === 1 ? "search" : "searches"}`;
+      const failedText =
+        (failed > 0 ? ` · ${searches(failed)} stopped or failed` : "") + (empty > 0 ? ` · ${searches(empty)} returned no papers` : "");
       if (r.numbers.complete !== true) {
         const unrated = num(r, "unratedCount");
-        return { headline: `${k} of ${total} so far · ${unrated} ${unrated === 1 ? "paper" : "papers"} unrated`, detail: null, note };
+        return { headline: `${k} of ${total} so far · ${unrated} ${unrated === 1 ? "paper" : "papers"} unrated${failedText}`, detail: null, note };
       }
-      return { headline: `${k} of ${total} · needs ${num(r, "hitsNeeded")}`, detail: null, note };
+      return { headline: `${k} of ${total} · needs ${num(r, "hitsNeeded")}${failedText}`, detail: null, note };
     }
     case "rank":
       return {

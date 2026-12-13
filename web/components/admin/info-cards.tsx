@@ -50,6 +50,7 @@ export function ChecksCard({ checks }: { checks: AdminView["checks"] }) {
           <p>
             <a href={checks.link.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
               {checks.link.label}
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
         ) : null}

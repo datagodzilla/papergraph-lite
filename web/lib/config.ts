@@ -99,8 +99,10 @@ export const SHOW_MEDCPT: boolean = false;
  */
 export const MEDCPT_LOAD_TIMEOUT_S: number | null = 300;
 
-/** Whether this is the MedCPT eval build: the one place that reads the test-only flag NEXT_PUBLIC_TEST_MEDCPT=1, which
- * only scripts/build-medcpt-eval.mjs sets. Never set it for a deployed build. */
+/** Whether this is the MedCPT eval build, from the test-only flag NEXT_PUBLIC_TEST_MEDCPT=1, which only
+ * scripts/build-medcpt-eval.mjs sets. Never set it for a deployed build. rankTimeoutS() below and loadMedcptForBuild()
+ * in components/results/rank-switch.tsx read the flag directly too; the latter must, so the bundler drops the model
+ * import from every other build. */
 export function medcptEvalBuild(): boolean {
   return process.env.NEXT_PUBLIC_TEST_MEDCPT === "1";
 }
@@ -136,8 +138,9 @@ export function rankTimeoutS(): number {
 
 /** SPEC-025 D1, SPEC-027 D1: our ONNX copy of ncbi/MedCPT-Cross-Encoder (revision 71caf65d4927987813984f54c284405a13fcca49), on
  * huggingface.co, uploaded by Max on 2026-12-12 (plan Task 4). Loaded by commit, never by branch, so the file can't
- * change under the site. The revision below is the commit that holds onnx/model_fp16.onnx (SPEC-027 D1); its LFS sha256
- * matches the local conversion report. It replaces cfc791bc52e286d79a52d4656788fb792e29222b (the 8-bit file, sha256 of
+ * change under the site. The revision below is the commit that holds onnx/model_fp16.onnx (SPEC-027 D1); its LFS sha256,
+ * d107469c00899bc43d97bab23ce255b6ded6df267fd36740821fcb843245dc35, matches the local conversion report (checked
+ * 2026-12-13). It replaces cfc791bc52e286d79a52d4656788fb792e29222b (the 8-bit file, sha256 of
  * onnx/model_quantized.onnx a95eafb2b21fdb1e69257b4d210646620771b37ca7ea6250d8a2651f769f0188). */
 export const MEDCPT_MODEL_REPO: string = "datagodzilla/MedCPT-Cross-Encoder-ONNX";
 export const MEDCPT_REVISION: string = "df98c9787f19058d557407b362beff54e608c0b0";

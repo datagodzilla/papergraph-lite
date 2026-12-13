@@ -241,7 +241,10 @@ export function OkResults({
     if (!el) return;
     const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-    el.focus({ preventScroll: true }); // the button that was clicked may now be disabled
+    // The button that was clicked may now be disabled. data-moved draws the pager's ring until focus leaves (S30-F1).
+    el.setAttribute("data-moved", "");
+    el.addEventListener("blur", () => el.removeAttribute("data-moved"), { once: true });
+    el.focus({ preventScroll: true });
   });
   const onCitation = (sentenceId: string) => {
     reveal.current = sentenceId;
@@ -295,8 +298,8 @@ export function OkResults({
                 <>
                   <PageReset pageKey={key} stored={pageState.key} reset={() => setPageState({ key, page: 1 })} />
                   <p className="text-sm" data-testid="summary">
-                    {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found · showing {pg.from}–{pg.to} of{" "}
-                    {visible.length}
+                    {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found ·{" "}
+                    {visible.length === 0 ? "none shown" : `showing ${pg.from}–${pg.to} of ${visible.length}`}
                   </p>
                   <Filters articles={outcome.articles} value={filters} onChange={onFilters} />
                   {visible.length === 0 ? (

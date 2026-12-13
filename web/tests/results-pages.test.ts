@@ -209,6 +209,36 @@ describe("pages of 10 (AC8)", () => {
   });
 });
 
+describe("deferred minors (T-053)", () => {
+  it("the pager shows a ring while focus stays where the screen moved it, not only on keyboard focus (S30-F1, WCAG 2.4.7)", async () => {
+    // Focus moved by script after a mouse click doesn't match :focus-visible. The ring keys on data-moved, which the
+    // screen sets when it moves focus and clears on blur, so a mouse click on the pager's text draws no ring (review 2a).
+    await show();
+    const top = navs()[0]!;
+    expect(top.hasAttribute("data-moved")).toBe(false);
+    expect(top.className).toMatch(/(^|\s)data-moved:ring-3(\s|$)/);
+    expect(top.className).toMatch(/(^|\s)data-moved:ring-ring\/50(\s|$)/);
+    expect(top.className).not.toMatch(/(^|\s)focus:ring/);
+    await click(button(navs()[1]!, "Next ›"));
+    expect(document.activeElement).toBe(navs()[0]);
+    expect(navs()[0]!.hasAttribute("data-moved")).toBe(true);
+    await act(async () => button(navs()[0]!, "Next ›").focus());
+    expect(navs()[0]!.hasAttribute("data-moved")).toBe(false);
+  });
+
+  it("only the top pager can take focus, so clicking the bottom pager's text focuses nothing (review 2a)", async () => {
+    await show();
+    expect(navs()[0]!.getAttribute("tabindex")).toBe("-1");
+    expect(navs()[1]!.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("the summary says none are shown when filters leave no paper, not 0–0 of 0 (S30-T4b)", async () => {
+    await show({ articles: papers(64), filters: { ...NO_FILTERS, yearFrom: "2100" } });
+    expect(summary()).toBe("PubMed order · 1,234 papers found · none shown");
+    expect(host.textContent).toContain("No paper matches these filters.");
+  });
+});
+
 describe("the answer and the pages", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1"));
 

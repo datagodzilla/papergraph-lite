@@ -51,6 +51,7 @@ export function ScoreTable({ groups }: { groups: FindingGroup[] }) {
   return (
     <div className="flex flex-col gap-1">
       <table className="w-full text-left text-xs">
+        <caption className="sr-only">Scores in the quoted sentences</caption>
         <thead>
           <tr>
             <th scope="col" className="pr-2 font-medium">Score</th>

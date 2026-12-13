@@ -31,12 +31,20 @@ export function Pager({
   total: number;
   onPage: (page: number) => void;
   label: string;
-  /** The `<nav>` itself, so the screen can scroll it into view and focus it (it takes focus with `tabIndex={-1}`). */
+  /** The `<nav>` itself, so the screen can scroll it into view and focus it. Only this pager takes focus
+   * (`tabIndex={-1}`), so a click on another pager's text focuses nothing. Its ring keys on `data-moved`, which the
+   * screen sets when it moves focus here and clears on blur: focus moved by script after a mouse click doesn't match
+   * :focus-visible, and :focus would also ring on a plain click of the pager's text. */
   navRef?: React.Ref<HTMLElement>;
 }) {
   if (pages <= 1) return null;
   return (
-    <nav ref={navRef} tabIndex={-1} aria-label={label} className="flex flex-wrap items-center gap-3 text-sm outline-none">
+    <nav
+      ref={navRef}
+      {...(navRef ? { tabIndex: -1 } : {})}
+      aria-label={label}
+      className="flex flex-wrap items-center gap-3 rounded-lg text-sm outline-none data-moved:ring-3 data-moved:ring-ring/50"
+    >
       <span>
         Showing {from}–{to} of {total}
       </span>

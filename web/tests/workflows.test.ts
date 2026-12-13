@@ -509,6 +509,9 @@ describe("search-eval.yml (SPEC-029 D1, D3, D8)", () => {
     expect(triggersOf(se).sort()).toEqual(["schedule", "workflow_dispatch"]);
     expect((se.on as { schedule?: unknown }).schedule).toEqual([{ cron: "0 6 * * 1" }]);
   });
+  it("the search job stops after 15 minutes, not GitHub's 6-hour default (M4-T2e)", () => {
+    expect((jobsOf(se).search as Job & { "timeout-minutes"?: unknown })["timeout-minutes"]).toBe(15);
+  });
   it("has one job, search, with no permissions, if, secrets or env", () => {
     expect(Object.keys(jobsOf(se))).toEqual(["search"]);
     const j = jobsOf(se).search as Job & { env?: unknown };

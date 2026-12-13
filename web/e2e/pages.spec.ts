@@ -78,10 +78,12 @@ test("AC8: 25 results show 10 at a time, and a filter change returns to page 1",
   await bottom.getByRole("button", { name: "Next", exact: true }).click();
   await expect(top).toContainText("Showing 21–25 of 25");
   await expect(top).toBeFocused();
+  await expect(top).not.toHaveCSS("box-shadow", "none"); // S30-F1: the ring is drawn, so Tailwind emitted data-moved:ring-3
   await expect(top).toBeInViewport();
   await expect(bottom.getByRole("button", { name: "Next", exact: true })).toBeDisabled(); // last page: focus is not stuck on it
   await top.getByRole("button", { name: "Previous", exact: true }).click();
   await expect(top).toContainText("Showing 11–20 of 25");
+  await expect(top).toHaveCSS("box-shadow", "none"); // review 2a: focus left the nav, so the ring is gone
 
   await page.getByLabel("From year").fill("2023");
   await expect(top).toHaveCount(0); // 5 papers: one page, no pager

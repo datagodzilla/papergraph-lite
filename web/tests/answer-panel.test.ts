@@ -644,6 +644,8 @@ describe("AnswerPanel: summary, chips and table (SPEC-030 D3 D4)", () => {
     expect(items[1]).toContain("No score in this sentence");
     const heads = [...host.querySelectorAll("table th")].map((th) => th.textContent);
     expect(heads).toEqual(["Score", "Quotes reporting it", "Range"]);
+    // S30-T3a: the table is named for screen readers, as the results table is.
+    expect(host.querySelector("table caption")?.textContent).toBe("Scores in the quoted sentences");
     const cells = [...host.querySelectorAll("table tbody td")].map((td) => td.textContent);
     expect(cells).toEqual(["Hazard ratio", "1", "0.79"]);
   });

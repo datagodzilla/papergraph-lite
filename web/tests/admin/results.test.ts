@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { realGitExec, repoPathOf } from "@/lib/admin/git";
+import { findAddedCommits, realGitExec, repoPathOf } from "@/lib/admin/git";
 import { loadResults } from "@/lib/admin/results";
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -286,5 +286,16 @@ describe("committed eval/results", () => {
     if (onDisk("score-metrics-")) expect(out.metrics.rows.length).toBeGreaterThan(0);
     if (onDisk("answers-summary-")) expect(out.answers.rows.length).toBeGreaterThan(0);
     expect(out.search.rows.some((r) => r.verdict === "incomplete")).toBe(true);
+  });
+
+  it("the batched git lookup finds the adding commit of every committed results file, so no per-file fallback runs (M4-RR1)", () => {
+    const dir = path.resolve(fixtures, "../../../../eval/results");
+    const tracked = realGitExec(["ls-files", "--", dir])
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => l.endsWith(".json"));
+    expect(tracked.length).toBeGreaterThan(0);
+    const added = findAddedCommits(dir, realGitExec);
+    for (const f of tracked) expect(added.get(f), f).toMatch(/^[0-9a-f]{7,40}$/);
   });
 });

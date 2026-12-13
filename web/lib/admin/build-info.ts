@@ -19,7 +19,9 @@ export function buildInfo(env: Record<string, string | undefined>, exec: GitExec
       ? "deploy"
       : "ci-not-deploy";
   const commit = env.GITHUB_SHA ? env.GITHUB_SHA.slice(0, 7) : exec(["rev-parse", "--short", "HEAD"]).trim();
-  const runUrl = inCi ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` : null;
+  const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: run } = env;
+  // M4-T4a: a missing variable gives no link rather than "undefined/…".
+  const runUrl = inCi && server && repo && run ? `${server}/${repo}/actions/runs/${run}` : null;
   return {
     commit,
     builtAt: now.toISOString(),

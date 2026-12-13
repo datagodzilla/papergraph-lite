@@ -344,3 +344,7 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 | Deploy | `116f602` pushed; CI deploy passed; the public site shows pages and examples, and no answer or scores (`SHOW_ANSWER` false) |
 
 Still open after sign-off: 21 deferred Minor findings, listed as `S30-*` in [DEFERRED_MINORS_12132026](DEFERRED_MINORS_12132026.md) for T-053; SPEC-030's "What I learned" section, which Max writes; the answer-flow diagram ("findings, by code" after `output_guard`) and the user manual (pages, scroll buttons, examples) as follow-ups. Turning the answer on for the public site stays its own decision (SPEC-019 D1). Thresholds unchanged.
+
+## AMEND-SPEC-027-A2-20261213: the MedCPT load budget is 300 s
+
+**Accepted by Max, 2026-12-13 17:52 EST** ("I'll accept A2; you draft the row", T-053 triage; "yes, add the A2 row and close m7"): [SPEC-027](../docs/specs/SPEC-027-medcpt-on-webgpu.md) amendment A2 sets `MEDCPT_LOAD_TIMEOUT_S` to **300** (was `null`), by D3's rule `ceil(4 x 70.328 / 30) x 30` on the slower of the two measured cold loads (`loadMs` 70328 in `eval/results/rank-run-2026-12-13T00-42-31Z.json`; the earlier run's 63796 would give 270 s). `web/lib/config.ts` already holds 300. `SHOW_MEDCPT` stays `false` (D6); thresholds and the host list are unchanged. Closes deferred minor m7.

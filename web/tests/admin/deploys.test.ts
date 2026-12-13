@@ -32,13 +32,17 @@ describe("loadDeploys", () => {
   });
 
   it("names the file by base name only in errors", () => {
+    // The error is caught outside expect, so a loadDeploys that stops throwing fails here (M4-T4c).
     const file = tempFile([{ ...row, date: "nope" }]);
+    let message: string | null = null;
     try {
       loadDeploys(file);
-      expect.unreachable();
     } catch (e) {
-      expect((e as Error).message).not.toContain(path.dirname(file));
+      message = (e as Error).message;
     }
+    expect(message).not.toBeNull();
+    expect(message).toContain("deploys.json");
+    expect(message).not.toContain(path.dirname(file));
   });
 
   it("every committed deploy commit exists in git", () => {
