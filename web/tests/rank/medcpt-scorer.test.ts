@@ -39,12 +39,13 @@ function fakeTransformers() {
 }
 
 describe("the MedCPT scorer inside the worker (SPEC-025 D1, D5, A2)", () => {
+  // SPEC-027 D1: the commit below is the fp16 one (was cfc791bc..., the 8-bit file).
   it("loads the pinned repository at the pinned commit in MEDCPT_DTYPE on WebGPU (AC1)", async () => {
     const { tf, calls } = fakeTransformers();
     await createMedcptScorer(tf, SITE, fetch);
     expect(calls.map((c) => [c.kind, c.repo, c.opts.revision])).toEqual([
-      ["tokenizer", "datagodzilla/MedCPT-Cross-Encoder-ONNX", "cfc791bc52e286d79a52d4656788fb792e29222b"],
-      ["model", "datagodzilla/MedCPT-Cross-Encoder-ONNX", "cfc791bc52e286d79a52d4656788fb792e29222b"],
+      ["tokenizer", "datagodzilla/MedCPT-Cross-Encoder-ONNX", "df98c9787f19058d557407b362beff54e608c0b0"],
+      ["model", "datagodzilla/MedCPT-Cross-Encoder-ONNX", "df98c9787f19058d557407b362beff54e608c0b0"],
     ]);
     expect(calls[1].opts).toMatchObject({ revision: MEDCPT_REVISION, dtype: MEDCPT_DTYPE, device: "webgpu" });
   });

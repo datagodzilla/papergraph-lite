@@ -2,7 +2,7 @@
 // The loads here are fakes: nothing starts a worker or downloads a model.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { medcptLoadTimeoutMsFor, medcptShownFor } from "@/lib/config";
+import { MEDCPT_DTYPE, MEDCPT_REVISION, medcptLoadTimeoutMsFor, medcptShownFor } from "@/lib/config";
 import type { PairScorer } from "@/lib/rank/medcpt";
 import { MedcptLoadTimeoutError, loadBudgetFromColdLoad, makeSharedLoader, type ScorerLoad } from "@/lib/rank/shared-loader";
 
@@ -148,5 +148,14 @@ describe("the load budget gates the switch (SPEC-027 D3)", () => {
     expect(cfg.medcptEvalBuild()).toBe(true);
     expect(cfg.medcptLoadTimeoutMs()).toBeNull();
     expect(cfg.MEDCPT_LOAD_TIMEOUT_S).toBeNull();
+  });
+});
+
+describe("the pinned MedCPT file (SPEC-027 D1)", () => {
+  it("the fp16 file is pinned (SPEC-027 D1)", () => {
+    expect(MEDCPT_DTYPE).toBe("fp16");
+    expect(MEDCPT_REVISION).toMatch(/^[0-9a-f]{40}$/); // a commit, never a branch name
+    expect(MEDCPT_REVISION).not.toBe("cfc791bc52e286d79a52d4656788fb792e29222b"); // the old 8-bit commit
+    expect(MEDCPT_REVISION).toBe("df98c9787f19058d557407b362beff54e608c0b0"); // the commit holding onnx/model_fp16.onnx
   });
 });

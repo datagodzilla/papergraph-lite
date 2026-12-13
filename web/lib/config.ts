@@ -117,13 +117,16 @@ export function rankTimeoutS(): number {
   return process.env.NEXT_PUBLIC_TEST_MEDCPT === "1" ? EVAL_RANK_TIMEOUT_S : RANK_TIMEOUT_S;
 }
 
-/** SPEC-025 D1: our ONNX copy of ncbi/MedCPT-Cross-Encoder (revision 71caf65d4927987813984f54c284405a13fcca49), on
+/** SPEC-025 D1, SPEC-027 D1: our ONNX copy of ncbi/MedCPT-Cross-Encoder (revision 71caf65d4927987813984f54c284405a13fcca49), on
  * huggingface.co, uploaded by Max on 2026-12-12 (plan Task 4). Loaded by commit, never by branch, so the file can't
- * change under the site. sha256 of onnx/model_quantized.onnx: a95eafb2b21fdb1e69257b4d210646620771b37ca7ea6250d8a2651f769f0188. */
+ * change under the site. The revision below is the commit that holds onnx/model_fp16.onnx (SPEC-027 D1); its LFS sha256
+ * matches the local conversion report. It replaces cfc791bc52e286d79a52d4656788fb792e29222b (the 8-bit file, sha256 of
+ * onnx/model_quantized.onnx a95eafb2b21fdb1e69257b4d210646620771b37ca7ea6250d8a2651f769f0188). */
 export const MEDCPT_MODEL_REPO: string = "datagodzilla/MedCPT-Cross-Encoder-ONNX";
-export const MEDCPT_REVISION: string = "cfc791bc52e286d79a52d4656788fb792e29222b";
-/** SPEC-025 D1: 8-bit first; full precision ("fp32") only if the copy check fails on it. */
-export const MEDCPT_DTYPE = "q8";
+export const MEDCPT_REVISION: string = "df98c9787f19058d557407b362beff54e608c0b0";
+/** SPEC-027 D1: the half-precision file (transformers.js loads onnx/model_fp16.onnx), which runs on WebGPU. The 8-bit
+ * file of SPEC-025 D1 is not used on WebGPU. */
+export const MEDCPT_DTYPE = "fp16";
 /** SPEC-027 D2: the scorer runs on WebGPU; there is no WASM fallback. */
 export const MEDCPT_DEVICE = "webgpu" as const;
 /** SPEC-025 D5: NCBI's model reads at most 512 tokens per pair. */

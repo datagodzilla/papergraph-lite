@@ -128,11 +128,11 @@ describe("ranking budget (SPEC-025 D4, A3)", () => {
 
 // SPEC-025 D1: Max uploaded the converted file on 2026-12-12 (plan Task 4); the site loads it by repository commit.
 describe("MedCPT model pins (SPEC-025 D1, D3)", () => {
-  it("pin the uploaded repository at its upload commit, 8-bit first, and medcptPinned() says so", () => {
+  it("pin the uploaded repository at its fp16 commit (SPEC-027 D1), and medcptPinned() says so", () => {
     expect(MEDCPT_MODEL_REPO).toBe("datagodzilla/MedCPT-Cross-Encoder-ONNX");
     expect(MEDCPT_REVISION).toMatch(/^[0-9a-f]{40}$/); // a commit, never a branch name such as "main"
-    expect(MEDCPT_REVISION).toBe("cfc791bc52e286d79a52d4656788fb792e29222b");
-    expect(MEDCPT_DTYPE).toBe("q8");
+    expect(MEDCPT_REVISION).toBe("df98c9787f19058d557407b362beff54e608c0b0"); // SPEC-027 D1: was cfc791bc... (8-bit)
+    expect(MEDCPT_DTYPE).toBe("fp16"); // SPEC-027 D1: was "q8"
     expect(medcptPinned()).toBe(true);
   });
 

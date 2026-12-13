@@ -256,7 +256,7 @@ describe("the MedCPT eval hooks (M3 Task 4 live spec)", () => {
 
 describe("where the MedCPT model library is loaded (SPEC-025 D1, D2, A2)", () => {
   // The loader's behaviour moved with A2: tests/rank/medcpt-model.test.ts (the page's worker client, including the
-  // unpinned refusal) and tests/rank/medcpt-scorer.test.ts (pinned repository, commit and 8-bit file, batches).
+  // unpinned refusal) and tests/rank/medcpt-scorer.test.ts (pinned repository, commit and fp16 file (SPEC-027 D1), batches).
   it("transformers.js is imported only in the worker, lib/rank/medcpt.worker.ts, and only with a dynamic import()", () => {
     const files: string[] = [];
     const walk = (dir: string) => {
