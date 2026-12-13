@@ -82,3 +82,22 @@ D4 (M8) and the Context named `ort-wasm-simd-threaded.jsep.*` as the WebGPU runt
 | The public build's rule | No MedCPT worker, no `ort-wasm*` file, no `/ort/` | Unchanged | — |
 
 **Not changed by A1:** the strictness of the check, the D3 load budget, D6's thresholds. The load-budget amendment the plan calls "A1" (Task 10) becomes **A2**.
+
+## Amendment A2, 2026-12-12 23:28 EST: the MedCPT load budget from the measured cold load (D3)
+
+D3 set the load budget as 4 times one measured cold load, rounded up to the next 30 s (`loadBudgetFromColdLoad`), with `MEDCPT_LOAD_TIMEOUT_S` left `null` until that load was measured. Max measured it.
+
+| Item | Value |
+| -- | -- |
+| Run file | `eval/results/rank-run-2026-12-13T00-42-31Z.json` |
+| `loadMs` (cold) | 70328 (`cold: true`) |
+| GPU adapter | `{"vendor":"apple","architecture":"metal-3"}` |
+| Model | `datagodzilla/MedCPT-Cross-Encoder-ONNX`, revision `df98c9787f19058d557407b362beff54e608c0b0`, dtype fp16, 219345728 bytes |
+| Rule | `ceil(4 x 70.328 / 30) x 30` |
+| `MEDCPT_LOAD_TIMEOUT_S` | **300** (was `null`) |
+
+Two cold runs exist. The earlier one, `eval/results/rank-run-2026-12-13T00-20-54Z.json`, has `loadMs` 63796, which would give 270 s. The budget comes from the newer run because it is the slower of the two, so it gives the more forgiving budget.
+
+Both runs passed the copy check, answered 10 of 10 questions, and had no blocked requests. Every origin they contacted was already on `ALLOWED_ORIGINS` (eutils.ncbi.nlm.nih.gov, huggingface.co, icite.od.nih.gov, us.aws.cdn.hf.co), so no new host is needed.
+
+**Not changed by A2:** `SHOW_MEDCPT` stays `false` (D6), so the switch is still hidden outside the eval build; the thresholds; the host list.

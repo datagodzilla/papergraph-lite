@@ -76,11 +76,12 @@ export function answerShown(): boolean {
 export const SHOW_MEDCPT: boolean = false;
 
 /**
- * SPEC-027 D3: the MedCPT load budget in seconds, from turning the switch on until the model is ready. `null` until one
- * cold load is measured on Max's machine; then 4 times that, rounded up to the next 30 s (loadBudgetFromColdLoad), set
- * by an amendment to SPEC-027. While it is null the switch stays hidden outside the eval build.
+ * SPEC-027 D3: the MedCPT load budget in seconds, from turning the switch on until the model is ready: 4 times one
+ * measured cold load, rounded up to the next 30 s (loadBudgetFromColdLoad). Measured loadMs 70328 in
+ * eval/results/rank-run-2026-12-13T00-42-31Z.json, so 300; set by SPEC-027 amendment A2. If it were null the switch
+ * would stay hidden outside the eval build.
  */
-export const MEDCPT_LOAD_TIMEOUT_S: number | null = null;
+export const MEDCPT_LOAD_TIMEOUT_S: number | null = 300;
 
 /** Whether this is the MedCPT eval build: the one place that reads the test-only flag NEXT_PUBLIC_TEST_MEDCPT=1, which
  * only scripts/build-medcpt-eval.mjs sets. Never set it for a deployed build. */

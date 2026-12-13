@@ -2,7 +2,7 @@
 // The loads here are fakes: nothing starts a worker or downloads a model.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MEDCPT_DTYPE, MEDCPT_REVISION, medcptLoadTimeoutMsFor, medcptShownFor } from "@/lib/config";
+import { MEDCPT_DTYPE, MEDCPT_LOAD_TIMEOUT_S, MEDCPT_REVISION, medcptLoadTimeoutMsFor, medcptShownFor } from "@/lib/config";
 import type { PairScorer } from "@/lib/rank/medcpt";
 import { MedcptLoadTimeoutError, loadBudgetFromColdLoad, makeSharedLoader, type ScorerLoad } from "@/lib/rank/shared-loader";
 
@@ -147,7 +147,15 @@ describe("the load budget gates the switch (SPEC-027 D3)", () => {
     const cfg = await import("@/lib/config");
     expect(cfg.medcptEvalBuild()).toBe(true);
     expect(cfg.medcptLoadTimeoutMs()).toBeNull();
-    expect(cfg.MEDCPT_LOAD_TIMEOUT_S).toBeNull();
+    expect(cfg.MEDCPT_LOAD_TIMEOUT_S).toBe(300); // set by SPEC-027 amendment A2; the eval build ignores it
+  });
+});
+
+describe("the measured load budget (SPEC-027 D3, amendment A2)", () => {
+  it("MEDCPT_LOAD_TIMEOUT_S equals loadBudgetFromColdLoad of the measured cold load", () => {
+    // loadMs 70328 is from the cold run eval/results/rank-run-2026-12-13T00-42-31Z.json (SPEC-027 amendment A2).
+    expect(MEDCPT_LOAD_TIMEOUT_S).toBe(loadBudgetFromColdLoad(70_328));
+    expect(MEDCPT_LOAD_TIMEOUT_S).toBe(300);
   });
 });
 
