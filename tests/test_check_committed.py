@@ -90,11 +90,14 @@ def test_passes_on_a_commit_ci_passed() -> None:
     assert "check-committed: OK" in result.stdout
 
 
-ADMIN_GIT = "322dc14"  # M4 Task 5: tests/admin/deploys.test.ts and results.test.ts call real git (SPEC-029 D11)
+# tests/admin/deploys.test.ts and results.test.ts call real git (SPEC-029 D11). c357e21, not 322dc14 (Task 5):
+# 322dc14 looks up each file's adding commit with its own `git log`, which ran past vitest's 5 s limit in
+# the full suite; c357e21 batches the lookup into one call (ISSUE-026).
+ADMIN_GIT = "c357e21"
 
 
 @needs_web
-@pytest.mark.skipif(not _has_commit(ADMIN_GIT), reason="needs commit 322dc14 in the git history")
+@pytest.mark.skipif(not _has_commit(ADMIN_GIT), reason="needs commit c357e21 in the git history")
 def test_tests_that_read_git_history_pass_in_the_clean_copy_regression() -> None:
     # ISSUE-025 (2026-12-13): `git archive` leaves .git behind, so realGitExec in web/lib/admin/git.ts
     # failed with "not a git repository" in the copy, while CI (fetch-depth: 0) has the history.
