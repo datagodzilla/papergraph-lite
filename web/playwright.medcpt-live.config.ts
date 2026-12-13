@@ -3,7 +3,8 @@ import { defineConfig } from "@playwright/test";
 
 // Config for e2e/medcpt-live/copy-and-run.spec.ts only (M3 Task 4, SPEC-025 D3, D7). It serves the MedCPT eval build
 // (out-medcpt-eval/, base path /papergraph-lite, the switch shown by NEXT_PUBLIC_TEST_MEDCPT=1) with its content
-// security policy, and the spec opens Chrome with a fresh profile, so hosts are measured with a cold cache.
+// security policy. MedCPT runs on WebGPU, so the spec opens headed Chrome in MedCPT's own persistent profile (not shared; MEDCPT_PROFILE_DIR); set MEDCPT_COLD=1 to
+// delete that profile first, so hosts are measured with a cold cache.
 // From web/:   npm run build:medcpt-eval && npx playwright test -c playwright.medcpt-live.config.ts
 // Never from CI or a script: it downloads the MedCPT model and calls live PubMed.
 const PORT = Number(process.env.MEDCPT_PORT ?? 47833);

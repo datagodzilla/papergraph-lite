@@ -1,17 +1,21 @@
 // M3 Task 4 (SPEC-025 D3, D5, D7): pure helpers for the MedCPT copy check and live ranking run. Synthetic data only;
 // nothing here opens a browser or the network.
 import { readFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { ORDER_LABEL } from "@/components/results/rank-switch";
-import { EVAL_RANK_TIMEOUT_S } from "@/lib/config";
+import { ALLOWED_ORIGINS, EVAL_RANK_TIMEOUT_S } from "@/lib/config";
 import type { RankOrder } from "@/lib/rank/medcpt";
 import {
   buildRankRun,
   copyCheckQuery,
   orderFromLabel,
   orderByScore,
+  assertSafeProfileDir,
+  medcptProfileDir,
+  originsOffList,
   outsideOrigins,
   parseReference,
   rankRunFileName,
@@ -124,6 +128,9 @@ describe("the rank-run file", () => {
       blocked: [],
       modelBytes: 1234,
       rankTimeoutS: 180,
+      gpuAdapter: null,
+      loadMs: null,
+      cold: false,
       runs: [runRecord({ questionId: "Q01", query: "q", searchedAt: "t", pubmedTop: ["1"], shown: ["1"], order: "medcpt", rankMs: 3 })],
     });
     expect(file.copyCheck.pass).toBe(true);
@@ -139,7 +146,7 @@ describe("the rank-run file", () => {
   it("fails the copy check when any query differs", () => {
     const ref = parseReference(reference(), pairs);
     const checks = pairs.queries.map((q, i) => copyCheckQuery(q, ref, q.passages.map((p) => (i === 2 ? "abcde".indexOf(p.id.slice(-1)) : 10 - "abcde".indexOf(p.id.slice(-1))))));
-    const file = buildRankRun({ startedAt: "2026-12-12T05:06:07.890Z", model: { repo: "r", revision: "c", dtype: "q8" }, copyCheck: checks, origins: [], blocked: [], modelBytes: null, rankTimeoutS: 180, runs: [] });
+    const file = buildRankRun({ startedAt: "2026-12-12T05:06:07.890Z", model: { repo: "r", revision: "c", dtype: "q8" }, copyCheck: checks, origins: [], blocked: [], modelBytes: null, rankTimeoutS: 180, gpuAdapter: null, loadMs: null, cold: false, runs: [] });
     expect(file.copyCheck.pass).toBe(false);
   });
 });
@@ -164,5 +171,41 @@ describe("the live check's budget (SPEC-025 A3)", () => {
     expect(src).toMatch(/rankWaitMs\(EVAL_RANK_TIMEOUT_S\)/);
     expect(src).toMatch(/rankTimeoutS: EVAL_RANK_TIMEOUT_S/);
     expect(src).not.toMatch(/RANK_WAIT_MS = 3 \* 60_000/);
+  });
+});
+
+describe("the run records the GPU adapter, the cold load and the origins (SPEC-027 D5, M5)", () => {
+  const base = { startedAt: "2026-12-12T05:06:07.890Z", model: { repo: "r", revision: "c", dtype: "q8" }, copyCheck: [], origins: [], blocked: [], modelBytes: null, rankTimeoutS: 180, runs: [] };
+  it("buildRankRun carries gpuAdapter, loadMs and cold", () => {
+    const file = buildRankRun({ ...base, gpuAdapter: { vendor: "apple", architecture: "metal-3" }, loadMs: 4321, cold: true });
+    expect(file.gpuAdapter).toEqual({ vendor: "apple", architecture: "metal-3" });
+    expect(file.loadMs).toBe(4321);
+    expect(file.cold).toBe(true);
+    const none = buildRankRun({ ...base, gpuAdapter: null, loadMs: null, cold: false });
+    expect(none.gpuAdapter).toBeNull();
+    expect(none.loadMs).toBeNull();
+    expect(none.cold).toBe(false);
+  });
+  it("originsOffList returns only origins outside ALLOWED_ORIGINS, and [] for allowed ones (M5)", () => {
+    expect(originsOffList([...ALLOWED_ORIGINS])).toEqual([]);
+    expect(originsOffList([ALLOWED_ORIGINS[0], "https://evil.example"])).toEqual(["https://evil.example"]);
+  });
+});
+
+describe("MedCPT's own Chrome profile folder (SPEC-027 D5)", () => {
+  it("defaults to papergraph-medcpt-profile under the temp dir, and MEDCPT_PROFILE_DIR overrides it", () => {
+    const d = medcptProfileDir(undefined, os.tmpdir());
+    expect(path.basename(d)).toBe("papergraph-medcpt-profile");
+    expect(medcptProfileDir("/x/papergraph-medcpt-profile-2", os.tmpdir())).toBe("/x/papergraph-medcpt-profile-2");
+  });
+  it("the delete guard refuses /, home, the temp dir and the model trial's cache, and accepts the default", () => {
+    for (const bad of ["/", os.homedir(), os.tmpdir(), path.join(os.tmpdir(), "papergraph-model-trial-cache")]) expect(() => assertSafeProfileDir(bad)).toThrow();
+    expect(() => assertSafeProfileDir(medcptProfileDir(undefined, os.tmpdir()))).not.toThrow();
+  });
+  it("the spec times the first scoring call as loadMs, not the switch's data-load-ms", () => {
+    const src = readFileSync(path.resolve(__dirname, "..", "..", "e2e", "medcpt-live", "copy-and-run.spec.ts"), "utf8");
+    expect(src).toMatch(/warm-up question/);
+    expect(src).not.toMatch(/getAttribute\("data-load-ms"\)/);
+    expect(src).toMatch(/assertSafeProfileDir\(PROFILE_DIR\)/);
   });
 });

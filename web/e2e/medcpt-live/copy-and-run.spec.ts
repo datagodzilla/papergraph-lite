@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { chromium, expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { EVAL_RANK_TIMEOUT_S, MEDCPT_DTYPE, MEDCPT_MODEL_REPO, MEDCPT_REVISION, RERANK_TOP, medcptPinned } from "../../lib/config";
@@ -6,6 +7,9 @@ import {
   buildRankRun,
   copyCheckQuery,
   orderFromLabel,
+  assertSafeProfileDir,
+  medcptProfileDir,
+  originsOffList,
   outsideOrigins,
   parseReference,
   rankRunFileName,
@@ -20,8 +24,10 @@ import {
 import { withDeadline } from "../model-trial/record";
 
 // M3 Task 4 (SPEC-025 D3, D4, D7; SPEC-001 AC15). Runs only through playwright.medcpt-live.config.ts, which serves the
-// MedCPT eval build with its content security policy. A fresh Chrome profile means a cold cache, so every host the
-// model download touches is seen (D3).
+// MedCPT eval build with its content security policy. MedCPT runs on WebGPU (SPEC-027), so Chrome opens headed in a
+// persistent profile (PROFILE_DIR, MedCPT's own folder, not shared with the model trial; MEDCPT_PROFILE_DIR overrides
+// it). Set MEDCPT_COLD=1 to delete that profile first: the
+// cache is then cold and every host the model download touches is seen (SPEC-025 D3).
 //   1. Copy check: the page's own MedCPT model scores eval/medcpt_pairs.json; each query's order must equal the order
 //      of NCBI's PyTorch reference scores (eval/medcpt_reference_scores.json, from tools/medcpt/reference_scores.py).
 //   2. Live run: each question in eval/questions.json is searched, the switch is turned on, and PubMed's top 50 and
@@ -32,6 +38,9 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 const RESULTS_DIR = path.join(REPO_ROOT, "eval", "results");
 const SITE = process.env.MEDCPT_SITE ?? "";
 const SITE_ORIGIN = SITE ? new URL(SITE).origin : "";
+/** The persistent Chrome profile, and so the model cache. MEDCPT_COLD=1 deletes it before launch (SPEC-027 D5). */
+const PROFILE_DIR = medcptProfileDir(process.env.MEDCPT_PROFILE_DIR, os.tmpdir());
+const COLD = process.env.MEDCPT_COLD === "1";
 const SEARCH_WAIT_MS = 60_000;
 /** The first scoring call downloads the model with a cold cache; later ones reuse the browser's copy. */
 const FIRST_LOAD_MS = 20 * 60_000;
@@ -132,14 +141,17 @@ test.describe("MedCPT copy check and live ranking run @live", () => {
     const startedAt = new Date().toISOString();
     const file = path.join(RESULTS_DIR, rankRunFileName(startedAt));
     const model = { repo: MEDCPT_MODEL_REPO, revision: MEDCPT_REVISION, dtype: MEDCPT_DTYPE };
-    const browser = await chromium.launch({ channel: "chrome", headless: process.env.MEDCPT_HEADED !== "1" });
-    const context = await browser.newContext(); // fresh profile: cold cache (D3)
+    assertSafeProfileDir(PROFILE_DIR);
+    if (COLD) await rm(PROFILE_DIR, { recursive: true, force: true }); // cold cache: the first load downloads the model
+    const context = await chromium.launchPersistentContext(PROFILE_DIR, { channel: "chrome", headless: false });
     const w = watch(context);
     const checks: CopyCheckResult[] = [];
     const runs: RunRecord[] = [];
+    let gpuAdapter: { vendor: string; architecture: string } | null = null;
+    let loadMs: number | null = null;
     const save = async () => {
       await mkdir(RESULTS_DIR, { recursive: true });
-      const out = buildRankRun({ startedAt, model, copyCheck: checks, origins: outsideOrigins(w.urls, SITE_ORIGIN), blocked: w.blocked, modelBytes: w.modelBytes, rankTimeoutS: EVAL_RANK_TIMEOUT_S, runs });
+      const out = buildRankRun({ startedAt, model, copyCheck: checks, origins: outsideOrigins(w.urls, SITE_ORIGIN), blocked: w.blocked, modelBytes: w.modelBytes, rankTimeoutS: EVAL_RANK_TIMEOUT_S, gpuAdapter, loadMs, cold: COLD, runs });
       await writeFile(file, JSON.stringify(out, null, 2) + "\n");
       return out;
     };
@@ -152,8 +164,30 @@ test.describe("MedCPT copy check and live ranking run @live", () => {
       const found = await search(page, first);
       expect(found, `${first.id}: no results, so the switch never appeared`).not.toBeNull();
       await expect(page.getByLabel("Rank with MedCPT"), "the served site is not the MedCPT eval build").toBeVisible();
+      // SPEC-027 D5: the adapter Chrome reports to the page (not necessarily the one the worker used). Null (no navigator.gpu, or no adapter) is recorded, not thrown.
+      gpuAdapter = await page
+        .evaluate(async () => {
+          const gpu = (navigator as unknown as { gpu?: { requestAdapter: () => Promise<{ info?: { vendor?: string; architecture?: string } } | null> } }).gpu;
+          const info = (await gpu?.requestAdapter())?.info;
+          return info ? { vendor: String(info.vendor ?? ""), architecture: String(info.architecture ?? "") } : null;
+        })
+        .catch(() => null);
+      console.log(`[medcpt] GPU adapter: ${gpuAdapter ? `${gpuAdapter.vendor} ${gpuAdapter.architecture}` : "none"}; cold profile: ${COLD}`);
 
-      // 1. Copy check, with the page's own model (the first call downloads it).
+      // 1. Copy check, with the page's own model. The hook shares the switch's loader, so the first hook call pays the
+      // whole download, init and warm-up: the switch's data-load-ms would read about 0 after it. So loadMs is this call's
+      // own time (load, warm-up and one pair; SPEC-027 D3 counts warm-up as loading). It is the cold load only when `cold`.
+      loadMs = await withDeadline(
+        page.evaluate(async () => {
+          const hook = (window as unknown as Record<string, { score: (q: string, t: string[]) => Promise<number[]> } | undefined>).__papergraphMedcptEval;
+          if (!hook) throw new Error("no MedCPT eval hook on the page");
+          const t0 = performance.now();
+          await hook.score("warm-up question", ["warm-up paper"]);
+          return Math.round(performance.now() - t0);
+        }),
+        FIRST_LOAD_MS,
+        "TimeoutError",
+      );
       for (const q of pairs.queries) {
         const scoring = page.evaluate(
           async ([query, texts]: [string, string[]]) => {
@@ -193,11 +227,11 @@ test.describe("MedCPT copy check and live ranking run @live", () => {
       }
     } finally {
       await context.close().catch(() => {});
-      await browser.close().catch(() => {});
     }
 
     const out = await save();
     console.log(`[medcpt] wrote ${path.relative(REPO_ROOT, file)}; origins: ${out.origins.join(", ")}; model bytes: ${out.modelBytes ?? "unknown"}`);
+    expect(originsOffList(out.origins), "every origin must be allowlisted (SPEC-027 D4 M5)").toEqual([]);
     expect(out.blocked, "requests the content security policy refused (SPEC-025 D3: amend, then allowlist)").toEqual([]);
     expect(out.copyCheck.pass, "copy check (SPEC-025 D7): open an issue-log entry; never relax the check").toBe(true);
     expect(runs).toHaveLength(questions.length);

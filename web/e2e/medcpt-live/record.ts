@@ -1,4 +1,5 @@
-import { RERANK_TOP } from "../../lib/config";
+import path from "node:path";
+import { ALLOWED_ORIGINS, RERANK_TOP } from "../../lib/config";
 import type { RankOrder } from "../../lib/rank/medcpt";
 
 // Pure helpers for e2e/medcpt-live/copy-and-run.spec.ts (M3 Task 4, SPEC-025 D3, D5, D7). Nothing here touches a
@@ -97,6 +98,23 @@ export function outsideOrigins(urls: string[], siteOrigin: string): string[] {
   return [...out].sort();
 }
 
+const PROFILE_PREFIX = "papergraph-medcpt-profile";
+
+/** MedCPT's own Chrome profile folder: MEDCPT_PROFILE_DIR, else a fixed folder under the temp dir. Not shared with the model trial. */
+export function medcptProfileDir(env: string | undefined, tmp: string): string {
+  return env ? env : path.join(tmp, PROFILE_PREFIX);
+}
+
+/** Refuses any folder whose name does not start with papergraph-medcpt-profile, so MEDCPT_COLD=1 can never delete `/`, home, the temp dir or another spec's cache. */
+export function assertSafeProfileDir(dir: string): void {
+  if (!path.basename(path.resolve(dir)).startsWith(PROFILE_PREFIX)) throw new Error(`refusing to use or delete ${dir}: the MedCPT profile folder's name must start with ${PROFILE_PREFIX}`);
+}
+
+/** SPEC-027 D4 M5: the origins the page used that are not in ALLOWED_ORIGINS (the list the content security policy reads). */
+export function originsOffList(origins: string[]): string[] {
+  return origins.filter((o) => !ALLOWED_ORIGINS.includes(o));
+}
+
 export interface RunRecord {
   questionId: string;
   /** ok: MedCPT reordered the top papers. fallback: the page showed PubMed's order with the fallback label.
@@ -158,6 +176,12 @@ export function buildRankRun(input: {
   modelBytes: number | null;
   /** SPEC-025 A3: the ranking budget of the build that was served (EVAL_RANK_TIMEOUT_S for the eval build). */
   rankTimeoutS: number;
+  /** SPEC-027 D5: the adapter Chrome reports to the page (navigator.gpu.requestAdapter().info), not necessarily the one the worker used; null when none could be read. */
+  gpuAdapter: { vendor: string; architecture: string } | null;
+  /** SPEC-027 D5: the first scoring call's time in ms (download, init, warm-up and one pair). Use it for the D3 budget only when `cold` is true. */
+  loadMs: number | null;
+  /** True when MEDCPT_COLD=1 cleared the Chrome profile before this run. */
+  cold: boolean;
   runs: RunRecord[];
 }) {
   return {
@@ -170,6 +194,9 @@ export function buildRankRun(input: {
     blocked: input.blocked,
     modelBytes: input.modelBytes,
     rankTimeoutS: input.rankTimeoutS,
+    gpuAdapter: input.gpuAdapter,
+    loadMs: input.loadMs,
+    cold: input.cold,
     runs: input.runs,
   };
 }
