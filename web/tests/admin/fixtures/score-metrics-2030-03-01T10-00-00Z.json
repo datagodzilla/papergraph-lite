@@ -1,0 +1,1 @@
+{"script":"score-metrics","date":"2030-03-01T10:00:00.000Z","threshold":{"abstracts":30,"precision":0.95,"recall":0.7},"found":[{"title":"Fake title","abstract":"Fake abstract text"}],"score":{"precision":0.9,"recall":0.6,"correct":9,"found":10,"complete":true,"pass":false,"reasons":["fake"]}}

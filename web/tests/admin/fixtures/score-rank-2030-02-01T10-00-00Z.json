@@ -1,0 +1,1 @@
+{"spec":"SPEC-025","script":"score-rank","date":"2030-02-01T10:00:00.000Z","thresholds":{"ndcgMargin":0.05,"speedMedianMs":15000,"ratedTop":10},"perQuestion":[{"question":"Fake question beta?","pmids":["900000003"]}],"meanPubmed":0.5,"meanMedcpt":0.75,"difference":0.25,"medianMs50":1234,"verdict":"PASS","reasons":[]}

@@ -1,0 +1,1 @@
+{"modelId":"fake-model-id","startedAt":"2030-04-01T10:00:00.000Z","counts":{"total":10,"answered":7,"byStatus":{"answered":7}},"questions":[{"question":"Fake question gamma?","answer":"Fake answer text"}]}

@@ -1,0 +1,1 @@
+{"script":"score-search","date":"2030-01-06T10:00:00.000Z","source":"score-search-2030-01-05T10-00-00Z.json","threshold":{"questions":10,"hits":8,"top":5},"runs":[],"score":{"total":10,"returned":10,"failed":1,"hitAt5":9,"unrated":[],"complete":true,"pass":true,"reasons":[]}}
