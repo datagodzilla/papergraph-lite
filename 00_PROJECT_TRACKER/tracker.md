@@ -11,8 +11,8 @@ Here is where the project stands on 2026-12-13:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 90.4% (66 of 73) |
-| Complete (tasks) | 90.2% (37 of 41) |
+| Complete (points) | 89.2% (66 of 74) |
+| Complete (tasks) | 88.1% (37 of 42) |
 | In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
@@ -133,11 +133,12 @@ gantt
 - [x] **T-051** SPEC-027 Task 10: Pin the fp16 file, measure the cold load, set the budget (D1, D3). Needs Max · Max (datagodzilla) · 1 pts · done 2026-12-13
 - [x] **T-052** SPEC-027 Task 11: Rate, score and gate (D5, D6, AC5, AC6). Needs Max · Max (datagodzilla) · 2 pts · done 2026-12-13
 
-### M4 Admin (0/5 points · gates M4 exit gate)
+### M4 Admin (0/6 points · gates M4 exit gate)
 
 - [ ] **T-040** Live search evals on a schedule (R24) · Claude · 2 pts · unscheduled
 - [ ] **T-041** Public /admin page (R21, AC17) · Claude · 2 pts · unscheduled
 - [ ] **M4.G** M4 gate: AC17 and AC18 pass, and the privacy notice matches the site's real requests · Max (datagodzilla) · 1 pts · unscheduled · gate M4 exit gate
+- [ ] **T-053** Triage the deferred minor findings (DEFERRED_MINORS_12132026.md): fix, schedule or close each open row · Max (datagodzilla) · 1 pts · unscheduled
 
 ### M5 Metrics (new approach) (0/2 points · gates M5 exit gate)
 

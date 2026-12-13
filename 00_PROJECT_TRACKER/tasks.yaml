@@ -1,5 +1,5 @@
-# Project tracker data: the source of truth for the tracker report and the dashboard.
-# Change it through tracker.py (set, add) or the project-tracker agent; the baseline belongs to the owner.
+# Project tracker for PaperGraph Lite (SPEC-001 §7 and §12). Status changes need evidence:
+# test output, eval result, git commit, or a decision the owner stated.
 config:
   title: PaperGraph Lite
   owner: Max (datagodzilla)
@@ -840,6 +840,15 @@ tasks:
     ref: RESULT-SPEC027-MEDCPT-20261213
   next_action: 'None. Gate PASS (RESULT-SPEC027-MEDCPT-20261213); SHOW_MEDCPT stays false. Final review: ready,
     0 critical/important, 8 minors (m1: shipping MedCPT needs its own decision spec).'
+- id: T-053
+  phase: M4
+  title: 'Triage the deferred minor findings (DEFERRED_MINORS_12132026.md): fix, schedule or close each open row'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-13'
+  next_action: 'List: 00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md. The M4 final review picks the ''M4 final review''
+    rows to fix before M4.G; the rest wait for MedCPT''s ship spec or a later loop.'
 issues: []
 history:
 - date: '2026-12-04'
@@ -1116,3 +1125,10 @@ history:
 - date: '2026-12-13'
   task: T-052
   change: evidence +1
+- date: '2026-12-13'
+  task: T-053
+  change: added
+  reason: 'Max decision 2026-12-13 (fix-it round): deferred minors tracked in one list'
+- date: '2026-12-13'
+  task: T-053
+  change: updated
