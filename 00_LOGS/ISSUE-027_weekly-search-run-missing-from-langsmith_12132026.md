@@ -1,0 +1,123 @@
+---
+id: ISSUE-027
+title: The first weekly search run doesn't appear in LangSmith
+created: 2026-12-13 17:39 EST
+status: workaround
+milestone: M4
+area: eval
+workflow_step: ci
+task: T-040
+spec: SPEC-029
+command: GitHub Actions workflow search-eval.yml, run 49144866757 (started by hand), step "Upload the score to LangSmith (skips without the key)"
+resolved:
+commit:
+pinned_by:
+concepts:
+  - CI secrets
+  - fail-soft steps
+  - LangSmith datasets
+---
+
+# ISSUE-027: The First Weekly Search Run Doesn't Appear in LangSmith
+
+The first weekly live search run finished and produced its score file, but nothing from it shows up in LangSmith.
+
+<!-- toc -->
+## Contents
+
+- [Symptom](#symptom)
+- [Predict First](#predict-first)
+- [Explanation](#explanation)
+- [Approach](#approach)
+- [Root Cause](#root-cause)
+- [Reasoning](#reasoning)
+- [Resolution](#resolution)
+- [Verification](#verification)
+- [Takeaways](#takeaways)
+
+<!-- /toc -->
+
+## Symptom
+
+The weekly search workflow (`.github/workflows/search-eval.yml`) was started by hand on 2026-12-13 as run 49144866757. Its score step wrote `score-search-2026-12-13T18-08-51Z.json` (10 of 10 questions returned, 6 top-5 papers unrated), kept as a run artifact and later committed as `eval/results/score-search-2026-12-13T18-08-51Z.json`. The next step, "Upload the score to LangSmith (skips without the key)", should have added 10 examples to the LangSmith dataset `papergraph-lite-search` (`web/scripts/search-upload.ts`).
+
+After the 17:19 progress sync, Max checked LangSmith: nothing dated 2026-12-13 appears, and the newest entries are from 2026-12-11, which is when `papergraph-lite-questions` (the answer evals, `web/scripts/eval-upload.ts`) was last written. Max then added the `LANGSMITH_API_KEY` repository secret on GitHub. The upload step's own log line hasn't been read yet: the sandbox can't open Actions logs.
+
+## Predict First
+
+Answer these before you scroll:
+
+1. The run was reported as passing. Can a step that uploads nothing still show green, and how would you tell from the log?
+2. The 12/11 entries come from a different script. Which dataset should hold the weekly rows, and what does it mean if that dataset doesn't exist at all?
+3. Name two causes besides a missing secret that would leave LangSmith empty after a "successful" upload.
+
+## Explanation
+
+<!-- What the error or behaviour means in plain English. No fix yet. -->
+
+The workflow treats a missing key as a normal outcome: `search-upload.ts` prints a skip line and exits 0, so the step and the run stay green (SPEC-029 skips without the key on purpose). A green run therefore says the score was made, not that it reached LangSmith. The 12/11 entries Max saw belong to another dataset, `papergraph-lite-questions`, written by the answer-eval uploader from the terminal; the weekly rows go to `papergraph-lite-search`, which the uploader creates on its first real upload.
+
+## Approach
+
+<!-- The investigation steps in the order taken. Dead ends stay in; they are part of
+     the lesson. -->
+
+The checks, in the order they were run:
+
+| Step | Hypothesis | Check run | What it showed | Verdict |
+| -- | -- | -- | -- | -- |
+| 1 | Max is looking at the wrong dataset | Read `web/scripts/search-upload.ts` and `eval-upload.ts` | Weekly rows go to `papergraph-lite-search`; the 12/11 rows are `papergraph-lite-questions` | Open: Max to look for `papergraph-lite-search` by name |
+| 2 | The upload skipped because `LANGSMITH_API_KEY` wasn't set | Public Actions API, jobs of run 49144866757 | Step 6, the upload, ran green and started and finished in the same second (18:08:52Z); a real upload loads tsx and calls LangSmith, which should take longer, though step 5 shows timing alone can't prove it. The log line itself needs a signed-in GitHub session | Likely, not proven. Max added the secret afterwards |
+| 3 | With the secret set, the upload works in CI | Max started the workflow again by hand after adding the secret; public Actions API read at 22:55Z and again after 22:56Z | Max reported "Uploaded 10 examples", with LangSmith metadata `hitAt5` 10 and `complete` false. The API lists CI run 68 on `73d2f07` (22:55:43Z), so it is current, but it still shows only one `search-eval.yml` run, 49144866757, attempt 1. `73d2f07` is a commit (the T-053 fix wave), not a run ID | Settled by step 4 |
+| 4 | The 10 examples came from a new Actions run | Max read the `file` field of an example in LangSmith | `score-search-2026-12-13T18-08-51Z.json`: the 13:08 run's score, so the upload ran from Max's terminal with the local key, not in CI | Ruled out. Run 49144866757 is now in `papergraph-lite-search`; the GitHub secret is still untested by a workflow run |
+| 5 | A workflow run uploads with the secret | Max started run 49176218032 (run 2, on `73d2f07`) at 23:02:49Z; public Actions API, jobs and artifacts | Green; score step 23:03:20Z to 23:03:38Z; the upload step again started and finished in the same second (23:03:38Z), like run 1's skip; artifact `score-search`, 3,236 bytes. The timing can't tell a skip from a fast upload, so step 2's timing argument is weaker than it looked | Ruled in: Max read run 2's upload step log: "Uploaded 10 examples" |
+
+## Root Cause
+
+<!-- One short paragraph: the actual cause, stated so it could be checked. -->
+
+The repository had no `LANGSMITH_API_KEY` Actions secret when run 49144866757 ran, so `web/scripts/search-upload.ts` took its no-key branch and exited 0, and the step stayed green. Run 1's own log line wasn't read, so this rests on run 2: with the secret added and nothing else about the upload changed, run 2's step printed "Uploaded 10 examples". The skip-and-stay-green behaviour is by design (SPEC-029), which is why nothing flagged it.
+
+## Reasoning
+
+<!-- The fix options considered, the trade-offs for this project, and why the chosen
+     one won. -->
+
+The options considered:
+
+| Option | Trade-off for this project | Chosen |
+| -- | -- | -- |
+| Add the secret and re-run the workflow by hand | Proves the CI path end to end; a new live search, so it can bring new top-5 papers to rate | Yes, as the proof (run 49176218032) |
+| Upload the 13:08 score from the terminal | Puts run 1 in LangSmith without a new search; proves the uploader, not the secret | Yes, to fill the gap for run 1 |
+| Make a missing key visible: a workflow warning, or fail on scheduled runs | Stops a silent skip from recurring and gives a testable pin; changes SPEC-029's skip-without-key rule, so it needs a decision spec first | Not yet: Max's call |
+
+## Resolution
+
+<!-- What changed: files, settings, commands. Plus any decision or spec it led to.
+     For a workaround, say what remains to fix. -->
+
+No code changed. Max added the `LANGSMITH_API_KEY` repository Actions secret on GitHub, uploaded run 1's score (`score-search-2026-12-13T18-08-51Z.json`) from the terminal, and started run 49176218032 by hand, which uploaded its own 10 examples. `papergraph-lite-search` should now hold 20 examples, from runs 1 and 2.
+
+**What remains (why this is `workaround`, not `resolved`):** the step still skips silently and stays green if the secret is ever removed or renamed, and no test can check a GitHub secret. A warning when the key is missing would make that visible and testable; it changes SPEC-029, so it needs a decision spec.
+
+## Verification
+
+<!-- The command and output that prove the fix, and the regression test that pins it
+     (the same path as pinned_by). -->
+
+GitHub Actions run 49176218032 (search-eval.yml, `workflow_dispatch`, commit `73d2f07`, 2026-12-13 23:02:49Z, success), step "Upload the score to LangSmith (skips without the key)", as read by Max:
+
+```text
+Uploaded 10 examples
+```
+
+No regression test pins it yet. `web/tests/evals/search-upload.test.ts` ("skips with no key and never builds a client") pins the skip itself, not the secret.
+
+## Takeaways
+
+<!-- The concepts involved, how to recognise this faster next time, and links to the
+     notes that explain them (PROJECT_DOCUMENTATION, or docs/learn/). -->
+
+- **Concepts:** CI secrets, fail-soft steps, LangSmith datasets
+- **Recognise it faster:** a green run proves the step ran, not what it did. Read the step's own log line, or check the destination (a dataset row whose `file` names this run). Step timings to the second can't tell a skip from a fast upload.
+- **Notes to review:** SPEC-029 (weekly search eval) and `.github/workflows/search-eval.yml`
