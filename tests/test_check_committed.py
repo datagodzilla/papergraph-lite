@@ -88,3 +88,18 @@ def test_passes_on_a_commit_ci_passed() -> None:
     result = _run(GREEN)
     assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
     assert "check-committed: OK" in result.stdout
+
+
+ADMIN_GIT = "322dc14"  # M4 Task 5: tests/admin/deploys.test.ts and results.test.ts call real git (SPEC-029 D11)
+
+
+@needs_web
+@pytest.mark.skipif(not _has_commit(ADMIN_GIT), reason="needs commit 322dc14 in the git history")
+def test_tests_that_read_git_history_pass_in_the_clean_copy_regression() -> None:
+    # ISSUE-025 (2026-12-13): `git archive` leaves .git behind, so realGitExec in web/lib/admin/git.ts
+    # failed with "not a git repository" in the copy, while CI (fetch-depth: 0) has the history.
+    result = _run(ADMIN_GIT)
+    output = result.stdout + result.stderr
+    assert "not a git repository" not in output, output[-2000:]
+    assert result.returncode == 0, output[-2000:]
+    assert "check-committed: OK" in result.stdout

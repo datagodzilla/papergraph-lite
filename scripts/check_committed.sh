@@ -9,17 +9,19 @@
 #          make check-committed                       (same, for HEAD)
 # Output:  "check-committed: OK (<sha>)" and exit 0, or the failing check's output and a non-zero exit.
 #          Exit 2 means a usage problem (unknown REF, no web/node_modules).
-# Limits:  read-only on the repository (git archive only). It doesn't run the production build or the
-#          browser tests: Turbopack refuses a node_modules linked from outside the copy. CI runs both.
+# Limits:  read-only on the repository: the copy is a shared clone (`git clone --shared` reads the objects
+#          in place and writes nothing back). It doesn't run the production build or the browser tests:
+#          Turbopack refuses a node_modules linked from outside the copy. CI runs both.
 set -euo pipefail
 
 REF="${1:-HEAD}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-if ! SHA="$(git -C "$ROOT" rev-parse --verify --quiet --short "${REF}^{commit}")"; then
+if ! FULL_SHA="$(git -C "$ROOT" rev-parse --verify --quiet "${REF}^{commit}")"; then
   echo "check-committed: unknown ref '${REF}'" >&2
   exit 2
 fi
+SHA="$(git -C "$ROOT" rev-parse --short "$FULL_SHA")"
 if [ ! -d "$ROOT/web/node_modules" ]; then
   echo "check-committed: web/node_modules is missing; run 'npm ci' in web/ first" >&2
   exit 2
@@ -28,8 +30,11 @@ fi
 COPY="$(mktemp -d "${TMPDIR:-/tmp}/check-committed.XXXXXX")"
 trap 'rm -rf "$COPY"' EXIT
 
-# Export the committed tree only: untracked and uncommitted files are left behind, as on CI.
-git -C "$ROOT" archive "$REF" | tar -x -C "$COPY"
+# Check out the committed tree only: untracked and uncommitted files are left behind, as on CI. The copy keeps
+# the git history, as CI's checkout does (fetch-depth: 0), because some tests ask git which commit added a
+# file (SPEC-029 D11). `git archive` dropped .git, and those tests failed here only (ISSUE-025).
+git clone --quiet --shared --no-checkout "$ROOT" "$COPY"
+git -C "$COPY" checkout --quiet --detach "$FULL_SHA"
 ln -s "$ROOT/web/node_modules" "$COPY/web/node_modules"
 echo "check-committed: checking ${REF} (${SHA}) in a clean copy"
 
