@@ -22,7 +22,7 @@ shipping decision.** The tracker is at 90.4% (66 of 73 points, 4 of 6 gates); M4
 reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12132026.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12132026_0749.md`.
 
 | Read | For |
 |---|---|

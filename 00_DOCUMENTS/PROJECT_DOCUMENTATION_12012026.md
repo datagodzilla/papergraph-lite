@@ -15,9 +15,9 @@ public site behind `SHOW_ANSWER` (SPEC-019) until its own decision. In M3, MedCP
 local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its
 own shipping decision. The tracker is at 90.4% (66 of 73 points, 4 of 6 gates); M4 is next and has no plan yet. See
-[`PROJECT_STATUS_12132026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12132026.md).
+[`PROJECT_STATUS_12132026_0749.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12132026_0749.md).
 
-![Vertical milestone line, 90.4% complete overall, pointer at M3 Better ranking and concepts. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12132026.png)
+![Vertical milestone line, 90.4% complete overall, pointer at M3 Better ranking and concepts. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12132026_0749.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
