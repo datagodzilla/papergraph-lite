@@ -8,7 +8,7 @@ This page records what the architecture is and where it stands:
 | Status | Living document. Records the architecture as built; decides nothing |
 | Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
 | Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
-| As of | 2026-12-13 (synced to `b468b73`) |
+| As of | 2026-12-13 (synced to `3cd1611`) |
 
 **TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
 
@@ -152,7 +152,7 @@ These parts measure whether each feature is good enough to switch on:
 | **Scoring scripts** | `score:search`, `score:metrics`, `eval:answers`, `rank:sheet`, `score:rank`, `pick:test-pmids`, and `eval:search:weekly` and `eval:search:upload` (M4, `5d4fbfb`) | Turn live runs into the committed summaries in `eval/results/` | The developer's Mac (Node, `tsx` 4.23.15) |
 | **LangSmith** | `langsmith` 0.14.1, [web/scripts/eval-upload.ts](../../web/scripts/eval-upload.ts) | Uploads answer-eval results (questions, PMIDs, sentence IDs, scores, no abstract text) to the dataset `papergraph-lite-questions`. A second dataset, `papergraph-lite-search`, takes the weekly search score ([web/scripts/search-upload.ts](../../web/scripts/search-upload.ts), SPEC-029). Does nothing without `LANGSMITH_API_KEY` | Node only, never the browser; **no tracing in the site** |
 | **Eval data** | `eval/questions.json`, `relevance.json`, `rank_relevance.json`, `answer_review*.json`, `medcpt_pairs.json` | Golden questions, the developer's blind ratings, and the reviews that decided M1 to M3 | Repository |
-| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; first run 49144866757, started by hand on 2026-12-13, passed 10 of 10 after a re-score (`58e633f`). Whether `LANGSMITH_API_KEY` is set isn't recorded here |
+| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; first run 49144866757, started by hand on 2026-12-13, passed 10 of 10 after a re-score (`58e633f`); its upload skipped because the secret wasn't set. The secret is set, and run 49176218032 uploaded 10 examples (ISSUE-027). The job has a 15-minute timeout (`73d2f07`). The step still skips silently without the key |
 | **Privacy host test** | `web/e2e/privacy-requests.spec.ts` | Checks the privacy notice names every host the page contacts (SPEC-029 D17, `c71b60e`) | CI |
 | **`/admin` page** | `web/app/admin/page.tsx`, `web/lib/admin/` | A static page built from committed files in `eval/results/` and `eval/deploys.json`, public fields only (SPEC-029, `322dc14`) | GitHub Pages, built at deploy |
 
