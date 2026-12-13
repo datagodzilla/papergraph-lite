@@ -893,10 +893,23 @@ tasks:
   title: 'Triage the deferred minor findings (DEFERRED_MINORS_12132026.md): fix, schedule or close each open row'
   owner: Max (datagodzilla)
   points: 1
-  status: todo
+  status: done
   added: '2026-12-13'
-  next_action: 'List: 00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md. The M4 final review picks the ''M4 final review''
-    rows to fix before M4.G; the rest wait for MedCPT''s ship spec or a later loop.'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
+  evidence:
+  - kind: git
+    ref: 73d2f07
+  - kind: git
+    ref: de64c79
+  - kind: file
+    ref: 00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md
+  - kind: decision
+    ref: AMEND-SPEC-027-A2-20261213
+  next_action: 'None. Done 2026-12-13 18:33 EST. Max: ''T-053 is done, record it''. 73d2f07 fixed 10 rows (de64c79
+    marks them). DEFERRED_MINORS_12132026.md: 72 rows, all with an outcome: 44 open each with a scheduled action
+    (33 Later polish loop, 7 MedCPT ship spec, 4 Next OMOP file work), 11 fixed, 17 closed. CI run 49175475942 (run
+    68) on 73d2f07 success; runs 69 and 70 success. AMEND-SPEC-027-A2-20261213 accepted in the same pass.'
 - id: T-054
   phase: M4
   title: 'SPEC-030: answer scores, a summary written by code, pages of 10, scroll buttons and example questions
@@ -1225,3 +1238,6 @@ history:
 - date: '2026-12-13'
   task: T-054
   change: evidence +7; status todo → done
+- date: '2026-12-13'
+  task: T-053
+  change: evidence +4; status todo → done
