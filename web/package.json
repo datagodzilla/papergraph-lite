@@ -20,6 +20,8 @@
     "score:metrics": "tsx scripts/score-metrics.ts",
     "pick:test-pmids": "tsx scripts/pick-test-pmids.ts",
     "eval:answers": "tsx scripts/eval-answers.ts",
+    "eval:search:weekly": "tsx scripts/search-weekly.ts",
+    "eval:search:upload": "tsx scripts/search-upload.ts",
     "rank:sheet": "tsx scripts/rank-sheet.ts",
     "rank:merge": "tsx scripts/rank-merge.ts",
     "score:rank": "tsx scripts/score-rank.ts"

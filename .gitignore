@@ -62,3 +62,6 @@ playwright-report/
 
 # Archify work folders: candidates and receipts (receipts hold local paths); finished diagrams are copied to docs/architecture/figures/
 /.archify/
+
+# weekly live search run: written by CI, uploaded to LangSmith, never committed
+/eval/weekly/

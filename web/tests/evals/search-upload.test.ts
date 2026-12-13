@@ -1,0 +1,109 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { SEARCH_DATASET_NAME, toSearchPayloads, uploadSearchRun, type ScoreSearchFile } from "../../scripts/search-upload";
+import type { LangSmithLike } from "../../scripts/eval-upload";
+
+const FILE_NAME = "score-search-2030-01-05T06-00-00Z.json";
+
+function syntheticFile(): ScoreSearchFile {
+  return {
+    date: "2030-01-05T06:00:00.000Z",
+    runs: [
+      { questionId: "Q01", status: "ok", query: "alpha beta gamma", pmids: ["101", "102", "103", "104", "105", "106", "107"] },
+      { questionId: "Q02", status: "ok", query: "delta epsilon", pmids: ["201", "202"] },
+      { questionId: "Q03", status: "error", query: "", pmids: [] },
+    ],
+    score: {
+      hitAt5: 0.667,
+      complete: false,
+      unrated: [
+        { questionId: "Q01", pmid: "111" },
+        { questionId: "Q02", pmid: "222" },
+      ],
+    },
+  };
+}
+
+function fakeClient(hasDataset: boolean) {
+  const calls: { op: string; args: unknown[] }[] = [];
+  const client: LangSmithLike = {
+    hasDataset: async (a) => (calls.push({ op: "hasDataset", args: [a] }), hasDataset),
+    createDataset: async (...a) => (calls.push({ op: "createDataset", args: a }), {}),
+    createExamples: async (a) => (calls.push({ op: "createExamples", args: [a] }), {}),
+  };
+  return { client, calls };
+}
+
+function filesFor(names: string[], content: unknown = syntheticFile()) {
+  return {
+    list: async () => names,
+    read: async () => JSON.stringify(content),
+  };
+}
+
+describe("toSearchPayloads", () => {
+  it("builds one payload per question with top-5 PMIDs and that question's unrated PMIDs", () => {
+    const payloads = toSearchPayloads(syntheticFile(), FILE_NAME);
+    expect(payloads).toHaveLength(3);
+    expect(payloads[0]).toEqual({
+      inputs: { questionId: "Q01", query: "alpha beta gamma", runDate: "2030-01-05T06:00:00.000Z" },
+      outputs: { status: "ok", pmids: ["101", "102", "103", "104", "105"], unrated: ["111"] },
+      metadata: { hitAt5: 0.667, complete: false, file: FILE_NAME },
+    });
+    expect(payloads[1].outputs.unrated).toEqual(["222"]);
+    expect(payloads[2].outputs).toEqual({ status: "error", pmids: [], unrated: [] });
+  });
+
+  it("holds no title, abstract or text field", () => {
+    expect(JSON.stringify(toSearchPayloads(syntheticFile(), FILE_NAME))).not.toMatch(/title|abstract|text/i);
+  });
+});
+
+describe("uploadSearchRun", () => {
+  it("skips with no key and never builds a client", async () => {
+    const makeClient = vi.fn();
+    const result = await uploadSearchRun("../eval/weekly", {}, { makeClient, files: filesFor([FILE_NAME]) });
+    expect(result).toBe("skipped_no_key");
+    expect(makeClient).not.toHaveBeenCalled();
+  });
+
+  it("creates the papergraph-lite-search dataset when missing, then one createExamples call", async () => {
+    const { client, calls } = fakeClient(false);
+    const result = await uploadSearchRun("../eval/weekly", { LANGSMITH_API_KEY: "fake-key" }, { makeClient: () => client, files: filesFor([FILE_NAME]) });
+    expect(result).toBe("uploaded");
+    expect(SEARCH_DATASET_NAME).toBe("papergraph-lite-search");
+    const create = calls.find((c) => c.op === "createDataset");
+    expect(create?.args[0]).toBe("papergraph-lite-search");
+    const examples = calls.filter((c) => c.op === "createExamples");
+    expect(examples).toHaveLength(1);
+    const arg = examples[0].args[0] as { datasetName: string; inputs: unknown[]; outputs: unknown[]; metadata: unknown[] };
+    expect(arg.datasetName).toBe("papergraph-lite-search");
+    expect(arg.inputs).toHaveLength(3);
+    expect(arg.outputs).toHaveLength(3);
+    expect(arg.metadata).toHaveLength(3);
+  });
+
+  it("does not recreate an existing dataset", async () => {
+    const { client, calls } = fakeClient(true);
+    await uploadSearchRun("../eval/weekly", { LANGSMITH_API_KEY: "fake-key" }, { makeClient: () => client, files: filesFor([FILE_NAME]) });
+    expect(calls.some((c) => c.op === "createDataset")).toBe(false);
+  });
+
+  it("ignores other files and refuses a folder with zero result files", async () => {
+    const { client } = fakeClient(true);
+    await expect(
+      uploadSearchRun("../eval/weekly", { LANGSMITH_API_KEY: "fake-key" }, { makeClient: () => client, files: filesFor([".gitkeep", "notes.txt"]) }),
+    ).rejects.toThrow(/eval\/weekly/);
+  });
+
+  it("refuses a folder with two result files", async () => {
+    const { client } = fakeClient(true);
+    await expect(
+      uploadSearchRun(
+        "../eval/weekly",
+        { LANGSMITH_API_KEY: "fake-key" },
+        { makeClient: () => client, files: filesFor([FILE_NAME, "score-search-2030-01-12T06-00-00Z.json"]) },
+      ),
+    ).rejects.toThrow(/eval\/weekly/);
+  });
+});
