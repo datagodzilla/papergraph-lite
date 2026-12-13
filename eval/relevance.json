@@ -403,5 +403,35 @@
     "questionId": "Q10",
     "pmid": "41817564",
     "rating": 1
+  },
+  {
+    "questionId": "Q05",
+    "pmid": "34894326",
+    "rating": 2
+  },
+  {
+    "questionId": "Q05",
+    "pmid": "29756388",
+    "rating": 1
+  },
+  {
+    "questionId": "Q07",
+    "pmid": "30277905",
+    "rating": 0
+  },
+  {
+    "questionId": "Q07",
+    "pmid": "30461433",
+    "rating": 1
+  },
+  {
+    "questionId": "Q09",
+    "pmid": "24197771",
+    "rating": 1
+  },
+  {
+    "questionId": "Q09",
+    "pmid": "28555630",
+    "rating": 1
   }
 ]
