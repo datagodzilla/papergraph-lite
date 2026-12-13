@@ -8,7 +8,7 @@ This page records what the architecture is and where it stands:
 | Status | Living document. Records the architecture as built; decides nothing |
 | Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
 | Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
-| As of | 2026-12-13 (synced to `09eff64`) |
+| As of | 2026-12-13 (synced to `b468b73`) |
 
 **TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
 
@@ -194,6 +194,7 @@ The figure shows the same visit across the five places it touches:
 For every element at once, including the parts Figure 2 leaves out, open the interactive map:
 
 - [Figure 3. Every architecture element](figures/fig-3-architecture-all-elements.html): all 20 components from sections 1 to 9, grouped by the developer machine, GitHub, the visitor's browser and the allowlisted origins. WebLLM, MedCPT and iCite carry an "off" tag, and their lines are dashed. Cards list the feature switches, the 10 graph steps, the pinned versions, the budgets, the tests and evals, and the agent hooks (SPEC-028). It's a standalone HTML page, so it opens in a browser, not in a Markdown preview.
+- [Figure 4. The answer flow](figures/fig-4-answer-flow.html): the answer half of the graph, from choosing sentences to the panel. The model picks sentence IDs; code checks each pick, then reads the scores in the quotes and writes the summary after `output_guard` (SPEC-030), outside the graph. It shows the three endings without an answer and the one retry
 
 ## Pending Changes
 

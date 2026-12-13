@@ -1,7 +1,7 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, "M4 gate signed off, start Task 1"). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, "AC14 reviewed, 0 wrong values, sign off SPEC-030"). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).** Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). `make check-committed` passes again (ISSUE-025 resolved by `fc84cb8`). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (`58e633f`). Everything is pushed: GitHub `main` is at `09eff64`. This log is synced to HEAD `09eff64` (2026-12-13 16:45 EST).
+**Bottom line:** **M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, "M4 gate signed off, start Task 1"). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, "AC14 reviewed, 0 wrong values, sign off SPEC-030"). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).** Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). `make check-committed` passes again (ISSUE-025 resolved by `fc84cb8`). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (`58e633f`). ISSUE-026 is resolved (`e12d049`, recorded in `b468b73`), and the SPEC-030 documentation follow-ups are done: Figure 4, the answer flow, and user manual 0.5 (`aadde64`). GitHub `main` is at `aadde64`; `b468b73` is local, not yet pushed. This log is synced to HEAD `b468b73` (2026-12-13 17:24 EST).
 
 Here is where the build stands:
 
@@ -10,7 +10,7 @@ Here is where the build stands:
 - **SPEC-030:** answer scores, a summary written by code, pages of 10, scroll buttons and example questions. Accepted by Max (ACCEPT-SPEC-030-20261213), built in `c6ac5ba` (T-054, 3 points) and signed off (SIGNOFF-SPEC-030-20261213) after the AC14 review found 0 wrong values.
 - **Checks at `cbb7543`** (run 2026-12-13 16:22 EST in the sandbox): vitest 1,497 of 1,497 in 67 files; `tsc --noEmit` and eslint clean; pytest 156 passed, 1 skipped, 1 deselected. `make check-committed` now passes (ISSUE-025 resolved by `fc84cb8`); Max reported it passed before committing `c6ac5ba`.
 - **Deferred minors:** `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`, 67 rows, 58 open (21 of the open rows are `S30-*` from SPEC-030), with T-053 to triage them.
-- **Push state:** GitHub `main` is at `09eff64` (checked through the GitHub API at 16:46 EST). Max reported the CI deploy on `116f602` passed and the public site shows pages of 10 and the example questions. No CI run IDs are recorded for the later pushes, because the sandbox can't query GitHub Actions.
+- **Push state:** GitHub `main` is at `aadde64` (checked through the GitHub API at 17:17 EST); `b468b73` is not pushed yet. Max reported the CI deploy on `116f602` passed and the public site shows pages of 10 and the example questions. No CI run IDs are recorded for the later pushes, because the sandbox can't query GitHub Actions.
 - **SPEC-027:** MedCPT on WebGPU passed its gate on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213), and Max signed it off. The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms). `SHOW_MEDCPT` stays `false`, because shipping MedCPT needs its own decision spec.
 - **MedCPT, first test (T-030):** nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).
 - **OMOP file (T-031, T-032):** built only into the gitignored `data/local/` and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.
@@ -1014,7 +1014,7 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 
 - T-053: triage the 58 open deferred minor findings in `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md` (21 are `S30-*`).
 - Whether run 49144866757 uploaded to LangSmith, and the first scheduled Monday run (cron `0 6 * * 1`).
-- SPEC-030 follow-ups: the answer-flow diagram ("findings, by code" after `output_guard`), the user manual (pages, scroll buttons, examples; S30-T4d, the MedCPT reorder jumps to page 1), and SPEC-030's "What I learned", which Max writes.
+- SPEC-030 follow-ups: SPEC-030's "What I learned", which Max writes. The answer-flow diagram and the user manual are done (`aadde64`); S30-T4d, the MedCPT reorder jumps to page 1, stays on the deferred list.
 - The deploy history in `eval/deploys.json` lists releases only (14 lines), although every push to main deploys (SPEC-029 D15, by design). Which later deploys to list stays Max's call.
 - The `commit:` field is still empty in ISSUE-022 and ISSUE-025.
 - SPEC-017's status is still proposed; SPEC-028's three questions have no task.
@@ -1273,19 +1273,23 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-13 about 15:07 | none | Max | SPEC-030 signed off after the AC14 review, 0 wrong values (SIGNOFF-SPEC-030-20261213) | M4 (T-054) |
 | 2026-12-13 16:20 | `cbb7543` | Record, committed by Max | SIGNOFF-SPEC-030 row, 25 `S30-*` deferred minors (21 open), tracker: T-040, T-041, M4.G done, T-054 added (96.1%, 74 of 77 points) | M4 |
 
-The next sync resumes from the commit in this marker.
-
 | 2026-12-13 13:08 | none | GitHub Actions | Weekly search eval run 49144866757, started by hand: 10 of 10 returned, 6 top-5 papers unrated (`eval/results/score-search-2026-12-13T18-08-51Z.json`) | M4 (T-040) |
 | 2026-12-13 16:38 | `58e633f` | Record, committed by Max | Weekly run 49144866757 rated and re-scored, 10 of 10 (SPEC-029 D5); Max's ratings added to `eval/relevance.json` | M4 (T-040) |
 | 2026-12-13 16:45 | `09eff64` | Record, committed by Max | Progress sync at `cbb7543` (status 16:23, docs, README, build log, architecture guide, matrix, hub); pushed with `cbb7543` and `58e633f` | Repository / M4 |
+| 2026-12-13 17:06 | `8754319` | Record, committed by Max | Follow-up sync at `09eff64` (status 16:48, docs, build log, architecture guide, matrix, hub); the first push missed, the second landed | Repository / M4 |
+| 2026-12-13 17:13 | `e12d049` | Claude Code (another session), committed by Max | ISSUE-026 resolved: the ISSUE-025 regression test in `tests/test_check_committed.py` now replays `c357e21`, whose admin lookup is batched, so it no longer passes vitest's 5-second limit | M4 (T-041) |
+| 2026-12-13 17:14 | `aadde64` | Claude Code, committed by Max | SPEC-030 docs: Figure 4 `docs/architecture/figures/fig-4-answer-flow.html` (new, /archify; automated checks pass, browser check blocked by the sandbox), `MULTI_AGENT_WORKFLOW.md` (findings and summary by code, Figure 4 link, failure-mode row names `checkPicks`), user manual 0.5 (pages of 10, scroll buttons, example questions); both pushed on the second try | M4 (T-054) |
+| 2026-12-13 17:24 | `b468b73` | Record (another session), committed by Max | ISSUE-026's `commit:` field set to `e12d049`, index row updated | M4 (T-041) |
 
-<!-- etl-log:last-commit 09eff64 -->
+The next sync resumes from the commit in this marker.
+
+<!-- etl-log:last-commit b468b73 -->
 
 ## Next Steps
 
 These come next, in order:
 
 1. Max: triage the deferred minors (T-053), starting with the 21 `S30-*` rows.
-2. Claude: the answer-flow diagram and the user manual update for SPEC-030; Max writes "What I learned".
+2. Max: write SPEC-030's "What I learned", and run Figure 4's browser check.
 3. Max: confirm whether run 49144866757 uploaded to LangSmith, and watch the first scheduled Monday run.
 4. Max: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.
