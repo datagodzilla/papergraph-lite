@@ -11,7 +11,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { type LangSmithLike, type UploadDeps } from "./eval-upload";
-import { WEEKLY_DIR } from "./search-weekly";
+import { WEEKLY_DIR } from "./weekly-dir";
 
 export const SEARCH_DATASET_NAME = "papergraph-lite-search";
 

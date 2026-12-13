@@ -10,7 +10,9 @@
 import { runSearchScoring } from "@/lib/scoring-run";
 import { nodeDeps } from "@/lib/scoring-node";
 
-export const WEEKLY_DIR = "../eval/weekly";
+import { WEEKLY_DIR } from "./weekly-dir";
+
+export { WEEKLY_DIR };
 
 /** Maps the score exit code to the job's: pass and incomplete are 0, a threshold miss and invalid input are 1. */
 export function mapWeeklyExit(code: 0 | 1 | 2 | 3): 0 | 1 {

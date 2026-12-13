@@ -95,8 +95,10 @@ describe("the brief's checks on ci.yml", () => {
     expect(ci.jobs?.deploy?.permissions).toEqual({ pages: "write", "id-token": "write" });
   });
   it("has no pull_request_target and no secrets. text", () => {
-    const allText = all.map((w) => w.text).join("\n");
-    expect(allText).not.toMatch(/pull_request_target|secrets\./);
+    // SPEC-029 D8: scoped to ci.yml; search-eval.yml is the one workflow allowed a secret, checked in its own describe.
+    const ciText = all.find((w) => w.file === "ci.yml")?.text ?? "";
+    expect(ciText.length).toBeGreaterThan(0);
+    expect(ciText).not.toMatch(/pull_request_target|secrets\./);
   });
   it("pins every action to a full commit hash", () => {
     const allUses = all.flatMap((w) => usesOf(w.wf));
@@ -140,7 +142,9 @@ describe("every workflow", () => {
 
   it("never reads secrets in an expression, including secrets[...], toJSON(secrets) and bare if values", () => {
     expect(all.length).toBeGreaterThan(0);
-    for (const { file, wf } of all) expect(secretExpressions(wf), file).toEqual([]);
+    // SPEC-029 D8: search-eval.yml reads exactly one secret; its own describe pins where.
+    for (const { file, wf } of all)
+      expect(secretExpressions(wf), file).toEqual(file === "search-eval.yml" ? [" secrets.LANGSMITH_API_KEY "] : []);
   });
 
   it("never passes secrets to a job, including secrets: inherit", () => {
@@ -408,5 +412,183 @@ describe("the MedCPT switch stays off deployed builds (SPEC-025 D9)", () => {
     expect(script("build-medcpt-eval.mjs")).toContain('renameSync("out", "out-medcpt-eval")');
     const pkg = JSON.parse(readFileSync(path.resolve(here, "..", "package.json"), "utf8")) as { scripts: Record<string, string> };
     expect(Object.values(pkg.scripts).filter((cmd) => cmd.includes(MEDCPT_FLAG))).toEqual([]);
+  });
+});
+
+// SPEC-029 D11: the /admin page reads commit history, so the web job checks out full history.
+describe("ci.yml checkout depth (SPEC-029 D11)", () => {
+  const checkout = (name: string): Step | undefined => stepsOf(name).find((s) => s.uses?.startsWith("actions/checkout@"));
+  it("the web job checks out full history for /admin commits", () => {
+    expect(checkout("web")?.with?.["fetch-depth"]).toBe(0);
+  });
+  it("the python job's checkout doesn't", () => {
+    expect(checkout("python")?.with?.["fetch-depth"]).toBeUndefined();
+  });
+});
+
+// SPEC-029 D1, D3, D5, D8: the weekly live search eval is the one place a secret is read, in one step.
+const SECRET = "${{ secrets.LANGSMITH_API_KEY }}";
+const searchEval = all.find((w) => w.file === "search-eval.yml");
+const se: Workflow = searchEval?.wf ?? {};
+const seSteps = (): Step[] => jobsOf(se).search?.steps ?? [];
+/** Expressions in a step's env values and run text that mention secrets. */
+const stepSecretExprs = (s: Step): string[] =>
+  stringsIn([s.env, s.run]).flatMap((t) => [...t.matchAll(/\$\{\{([\s\S]*?)\}\}/g)].map((m) => m[1])).filter((e) => /\bsecrets\b/i.test(e));
+/** The strict guard the can-fail cases reuse: secrets only in the upload step's env, exactly one, no other leak path. */
+function secretLeaks(wf: Workflow & { env?: unknown }): string[] {
+  const out: string[] = [];
+  if (wf.env !== undefined) out.push("workflow env");
+  for (const [name, j] of Object.entries(jobsOf(wf) as Record<string, Job & { env?: unknown }>)) {
+    if (j.env !== undefined) out.push(`job ${name} env`);
+    if (j.secrets !== undefined) out.push(`job ${name} secrets`);
+    for (const s of j.steps ?? []) {
+      const n = stepSecretExprs(s).length;
+      const isUpload = (s.run ?? "").trim() === "npm run eval:search:upload";
+      if (isUpload ? n !== 1 : n !== 0) out.push(`job ${name} step ${s.run ?? s.uses}`);
+    }
+  }
+  if (Object.keys(wf.on ?? {}).some((k) => !["schedule", "workflow_dispatch"].includes(k))) out.push("extra trigger");
+  return out;
+}
+
+/** The files of the given workflows that use actions/upload-artifact. */
+const artifactUsers = (list: Loaded[]): string[] =>
+  list.filter((w) => usesOf(w.wf).some((u) => u.startsWith("actions/upload-artifact@"))).map((w) => w.file);
+
+describe("search-eval.yml (SPEC-029 D1, D3, D8)", () => {
+  it("exists", () => {
+    expect(searchEval).toBeDefined();
+  });
+  it("mentions secrets. exactly once, as secrets.LANGSMITH_API_KEY", () => {
+    const text = searchEval?.text ?? "";
+    expect(text.match(/secrets\./g)).toEqual(["secrets."]);
+    expect(text).toContain(SECRET);
+  });
+  it("triggers are exactly schedule and workflow_dispatch, cron 0 6 * * 1", () => {
+    expect(Object.keys(se.on ?? {}).sort()).toEqual(["schedule", "workflow_dispatch"]);
+    expect((se.on as { schedule?: unknown }).schedule).toEqual([{ cron: "0 6 * * 1" }]);
+  });
+  it("has one job, search, with no permissions, if, secrets or env", () => {
+    expect(Object.keys(jobsOf(se))).toEqual(["search"]);
+    const j = jobsOf(se).search as Job & { env?: unknown };
+    expect(j.permissions).toBeUndefined();
+    expect(j.if).toBeUndefined();
+    expect(j.secrets).toBeUndefined();
+    expect(j.env).toBeUndefined();
+    expect((se as Workflow & { env?: unknown }).env).toBeUndefined();
+  });
+  it("only the upload step reads the secret, in its step env", () => {
+    expect(seSteps().length).toBeGreaterThan(0);
+    for (const s of seSteps()) {
+      const isUpload = (s.run ?? "").trim() === "npm run eval:search:upload";
+      expect(stepSecretExprs(s).length, JSON.stringify(s)).toBe(isUpload ? 1 : 0);
+      if (isUpload) {
+        expect(s.env).toEqual({ LANGSMITH_API_KEY: SECRET });
+        expect(s.run).not.toMatch(/secrets/);
+      }
+    }
+    expect(secretLeaks(se)).toEqual([]);
+  });
+  it("runs exactly npm ci, npm run eval:search:weekly, npm run eval:search:upload", () => {
+    expect(seSteps().filter((s) => s.run).map((s) => s.run?.trim())).toEqual([
+      "npm ci",
+      "npm run eval:search:weekly",
+      "npm run eval:search:upload",
+    ]);
+  });
+  it("runs its steps in the order checkout, setup-node, ci, weekly, upload, upload-artifact", () => {
+    expect(seSteps().map((s) => s.uses?.split("@")[0] ?? s.run?.trim())).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      "npm ci",
+      "npm run eval:search:weekly",
+      "npm run eval:search:upload",
+      "actions/upload-artifact",
+    ]);
+  });
+  it("runs every shell step in web, and uses Node 22 with the npm cache", () => {
+    for (const s of seSteps().filter((x) => x.run)) expect((s as Step & { "working-directory"?: string })["working-directory"], s.run).toBe("web");
+    const setup = seSteps().find((s) => s.uses?.startsWith("actions/setup-node@"));
+    expect(String(setup?.with?.["node-version"])).toBe("22");
+    expect(setup?.with?.cache).toBe("npm");
+    expect(setup?.with?.["cache-dependency-path"]).toBe("web/package-lock.json");
+  });
+  it("uploads only eval/weekly/score-search-*.json, for 90 days, failing on no files", () => {
+    const ups = seSteps().filter((s) => s.uses?.startsWith("actions/upload-artifact@"));
+    expect(ups).toHaveLength(1);
+    expect(ups[0].with).toEqual({
+      name: "score-search",
+      path: "eval/weekly/score-search-*.json",
+      "retention-days": 90,
+      "if-no-files-found": "error",
+    });
+    expect(ups[0].if).toBeUndefined();
+    expect(ups[0]["continue-on-error"]).toBeUndefined();
+  });
+  it("no step has an if or continue-on-error", () => {
+    for (const s of seSteps()) {
+      expect(s.if, JSON.stringify(s)).toBeUndefined();
+      expect(s["continue-on-error"], JSON.stringify(s)).toBeUndefined();
+    }
+  });
+  it("checks out without persisted credentials", () => {
+    const co = seSteps().find((s) => s.uses?.startsWith("actions/checkout@"));
+    expect(co?.with?.["persist-credentials"]).toBe(false);
+  });
+  it("uses no deploy-pages and no upload-pages-artifact", () => {
+    expect(usesOf(se).filter((u) => /^actions\/(deploy-pages|upload-pages-artifact)@/.test(u))).toEqual([]);
+  });
+  it("is the only workflow that uses actions/upload-artifact", () => {
+    expect(artifactUsers(all)).toEqual(["search-eval.yml"]);
+  });
+  it("the only-workflow check can fail: a second workflow with upload-artifact is found", () => {
+    const extra = parse(`
+jobs:
+  x:
+    steps:
+      - uses: actions/upload-artifact@v4
+`) as Workflow;
+    const withExtra: Loaded[] = [...all, { file: "extra.yml", text: "", wf: extra }];
+    expect(artifactUsers(withExtra)).toEqual(["search-eval.yml", "extra.yml"]);
+  });
+
+  // The guards above pass on the real file, so these prove the strict guard can fail, on deliberately bad YAML.
+  const wfWith = (over: { top?: string; job?: string; ci?: string; upload?: string; on?: string }): Workflow =>
+    parse(`
+on:
+${over.on ?? "  schedule:\n    - cron: '0 6 * * 1'\n  workflow_dispatch:"}
+${over.top ?? ""}
+jobs:
+  search:
+${over.job ?? ""}
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm ci
+${over.ci ?? ""}
+      - run: npm run eval:search:upload
+        env:
+          LANGSMITH_API_KEY: \${{ secrets.LANGSMITH_API_KEY }}
+${over.upload ?? ""}
+`) as Workflow;
+  it("the guard passes a good workflow", () => {
+    expect(secretLeaks(wfWith({}))).toEqual([]);
+  });
+  it("the guard catches the secret at job-level env", () => {
+    expect(secretLeaks(wfWith({ job: "    env:\n      K: ${{ secrets.LANGSMITH_API_KEY }}" }))).toEqual(["job search env"]);
+  });
+  it("the guard catches a second secret in the upload step", () => {
+    expect(secretLeaks(wfWith({ upload: "          OTHER: ${{ secrets.OTHER }}" }))).toEqual([
+      "job search step npm run eval:search:upload",
+    ]);
+  });
+  it("the guard catches the secret in the npm ci step", () => {
+    const leaks = secretLeaks(wfWith({ ci: "        env:\n          K: ${{ secrets.LANGSMITH_API_KEY }}" }));
+    expect(leaks).toEqual(["job search step npm ci"]);
+  });
+  it("the guard catches an added push trigger", () => {
+    expect(secretLeaks(wfWith({ on: "  schedule:\n    - cron: '0 6 * * 1'\n  push:" }))).toEqual(["extra trigger"]);
+  });
+  it("the guard catches secrets: inherit", () => {
+    expect(secretLeaks(wfWith({ job: "    secrets: inherit" }))).toEqual(["job search secrets"]);
   });
 });

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
 import { SEARCH_DATASET_NAME, toSearchPayloads, uploadSearchRun, type ScoreSearchFile } from "../../scripts/search-upload";
@@ -105,5 +108,34 @@ describe("uploadSearchRun", () => {
         { makeClient: () => client, files: filesFor([FILE_NAME, "score-search-2030-01-12T06-00-00Z.json"]) },
       ),
     ).rejects.toThrow(/eval\/weekly/);
+  });
+});
+
+// SPEC-029 D3: the process that holds the key must not load the search code.
+describe("the upload script stays away from the search code (SPEC-029 D3)", () => {
+  const scriptsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "scripts");
+  const importSpecs = (src: string): string[] =>
+    [...src.matchAll(/^\s*(?:import|export)\b(?!\s+type\b)[^;]*?\bfrom\s+["']([^"']+)["']/gm)].map((m) => m[1]);
+  const read = (f: string): string => readFileSync(path.join(scriptsDir, f), "utf8");
+
+  it("search-upload.ts imports neither search-weekly nor @/lib/scoring-*", () => {
+    const specs = importSpecs(read("search-upload.ts"));
+    expect(specs.length).toBeGreaterThan(0);
+    for (const spec of specs) {
+      expect(spec).not.toMatch(/search-weekly/);
+      expect(spec).not.toMatch(/scoring-/);
+    }
+    expect(specs).toContain("./weekly-dir");
+  });
+  it("weekly-dir.ts has no imports at all and exports WEEKLY_DIR", () => {
+    const src = read("weekly-dir.ts");
+    expect(src).not.toMatch(/^\s*import\b|\brequire\(|\bimport\(/m);
+    expect(src).toContain('export const WEEKLY_DIR = "../eval/weekly"');
+  });
+  it("search-weekly.ts re-exports the same WEEKLY_DIR", () => {
+    expect(read("search-weekly.ts")).toMatch(/from "\.\/weekly-dir"/);
+  });
+  it("the import check can fail: it finds a search-weekly import", () => {
+    expect(importSpecs('import { X } from "./search-weekly";\nimport type { T } from "@/lib/scoring-run";')).toEqual(["./search-weekly"]);
   });
 });

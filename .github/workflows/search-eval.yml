@@ -1,0 +1,44 @@
+# Weekly live search eval (SPEC-029 D1, D3, D5, D8). Runs on a schedule or by hand, never on a push or pull request.
+# This is the ONLY workflow allowed to read a secret: LANGSMITH_API_KEY, in the upload step's env and nowhere else.
+# A missing secret only skips that upload; the score file is still kept as an artifact. A failed weekly score stops
+# the job before any artifact. Every action is pinned to a full commit hash, with its release tag after it.
+name: Search eval (weekly)
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: npm ci
+        working-directory: web
+      - name: Weekly live search score
+        run: npm run eval:search:weekly
+        working-directory: web
+      - name: Upload the score to LangSmith (skips without the key)
+        run: npm run eval:search:upload
+        working-directory: web
+        env:
+          LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+      - name: Keep the score file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: score-search
+          path: eval/weekly/score-search-*.json
+          retention-days: 90
+          if-no-files-found: error
