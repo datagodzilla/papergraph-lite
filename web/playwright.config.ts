@@ -38,7 +38,7 @@ export default defineConfig({
     {
       name: "metrics-on",
       use: { ...devices["Desktop Chrome"], baseURL: urlOn },
-      testIgnore: [/metrics-off\.spec\.ts/, LIVE_AND_ANSWER_SPECS],
+      testIgnore: [/metrics-off\.spec\.ts/, /privacy-requests\.spec\.ts/, LIVE_AND_ANSWER_SPECS],
     },
     {
       // The answer screen (T-022): the test-only build with the scripted answer model, out-fake-model/.
