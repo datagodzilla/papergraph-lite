@@ -1,7 +1,7 @@
 # PubIntelligence User Manual
 *Created: 2026-12-10 21:13 EST*
 
-Version 0.4 · Audience: people searching the medical literature, and the presenters who demo the tool
+Version 0.5 · Audience: people searching the medical literature, and the presenters who demo the tool
 
 This manual walks you through PubIntelligence one task at a time, using real searches and dated PubMed counts. Each customer chapter pairs with a one-page demo pamphlet, so a presenter can hand over the pamphlet and point here for the details.
 
@@ -55,11 +55,14 @@ Here's what you can use today and what's still coming:
 | Your question turned into a PubMed search by fixed rules, not AI | Live |
 | The exact search shown on screen, ready to edit and run again | Live |
 | Up to 100 papers, most relevant first | Live |
+| Results 10 to a page, with page controls above and below the list | Live since 13 December 2026 |
+| Back to top and Go to bottom buttons on the right edge of the page | Live since 13 December 2026 |
+| Three example questions under the Search PubMed button, run with one click | Live since 13 December 2026 |
 | Paper cards with the title, the abstract, its best-matching sentences highlighted and your question's words marked | Live |
 | A study-type label with its source, or "Not labelled" | Live |
 | A "Retracted" mark when PubMed's record says so | Live |
 | Citation counts from NIH iCite, or "Not available" | Live |
-| A comparison table of year, study type and citations, with filters for study type and year | Live |
+| A comparison table of year, study type and citations for the papers on the current page, with filters for study type and year | Live |
 | A stop for questions that look like patient information, and a privacy notice | Live |
 | A short answer: up to 4 abstract sentences picked by a small AI model in your browser and quoted word for word | Passed its test on 11 December 2026; not on the public site yet |
 | Side-by-side reported numbers (accuracy figures, sample sizes, follow-up) | Planned |
@@ -70,12 +73,12 @@ Every step in this manual uses only the Live rows. The other rows are listed so 
 
 ## Getting Started
 
-Screenshots were taken on 12 December 2026 from the current version of the site. PubMed adds papers every day, so your counts and papers may differ.
+Screenshots were taken on 12 December 2026. PubMed adds papers every day, so your counts and papers may differ. Since 13 December 2026 the site also shows results 10 to a page, so the line under the search now reads, for example, "PubMed order · 968 papers found · showing 1–10 of 100", and page controls sit above and below the list. The screenshots show the older line without page controls; the searches and counts in them are unchanged.
 
 Open the site and run your first search in a few minutes:
 
 1. Open the live demo at <https://datagodzilla.github.io/papergraph-lite/>. There's no account and nothing to install. PubIntelligence is built on PaperGraph Lite, an open-source project (Apache License 2.0), and the live demo's heading still reads "PaperGraph Lite", as in every screenshot in this manual.
-2. Type a research question in plain English, then run the search. Never type patient information.
+2. Type a research question in plain English, then run the search. Never type patient information. To see how the site works first, click one of the three questions under "Try an example:", below the Search PubMed button. A click fills the question box and runs the search.
 
    Here's the start page with a question typed in, ready to search:
 
@@ -86,7 +89,8 @@ Open the site and run your first search in a few minutes:
 3. Read the search line. It's the exact search the site sent to PubMed, built from your question by fixed rules.
 4. If the search line left out a word you need, edit it and run the search again.
 5. Read the paper cards. Start with the highlighted sentences, then check the study-type label, any "Retracted" mark and the citation count.
-6. Use the comparison table to see year, study type and citations side by side, and filter it by study type and year.
+6. Move through the results 10 at a time. The page controls above and below the list read, for example, "Showing 1–10 of 100" and "Page 1 of 10", with Previous and Next buttons. Using Next or Previous at the bottom of the list brings you back to the top of the new page. On a long page, the round ↑ and ↓ buttons on the right edge take you to the top or the bottom.
+7. Use the comparison table to see year, study type and citations side by side for the papers on the page, and filter by study type and year. Changing a filter takes you back to page 1.
 
 Step 3 is the one most people skip, and the next section shows why it matters.
 
@@ -105,7 +109,7 @@ The rules work like this:
 2. **The words between them are kept as phrases.** A hyphen joins its two sides, so "30-day" becomes `30 day`, "DPP-4" becomes `dpp 4` and "cost-effectiveness" becomes `cost effectiveness`. Text in brackets is left out, and a phrase of a single letter or digit is dropped.
 3. **The first try holds up to 6 phrases**, lower-cased and in the question's order. A phrase longer than 6 words keeps its first 6.
 4. **If PubMed finds no papers, the site drops the last phrase and asks again**, up to 3 tries. When one phrase is left, it drops that phrase's last word instead. The site uses the first search that finds any papers.
-5. The page then shows up to 100 of the papers found, most relevant first.
+5. The page then shows up to 100 of the papers found, most relevant first, 10 to a page.
 
 Two kinds of drop surprise people: "models" and "people" are question words, and "risk" and "adults" are framing words. So a question about risk prediction models, or about older adults, loses those words.
 
@@ -599,7 +603,11 @@ Here's every label and message you'll see, what it means and what to do about it
 | "Retracted" | PubMed's record says the paper was retracted | Don't cite it or build on it |
 | Citation count | How often the paper is cited, from NIH iCite | Use it as context, not as a measure of quality |
 | "Not available" | NIH iCite has no count for this paper | Treat it as unknown, not zero |
-| Comparison table | Year, study type and citations for each paper, with filters for study type and year | Filter to narrow a long list before you open cards |
+| Count line | For example, "PubMed order · 968 papers found · showing 1–10 of 100": the order used, how many papers PubMed found, and which of the papers shown you're looking at | Quote the found count only with its date |
+| Page controls | "Showing 1–10 of 100", Previous, "Page 1 of 10" and Next, above and below the list; they don't appear when everything fits on one page | Page through before you conclude a paper is missing |
+| ↑ and ↓ buttons on the right edge | Back to top and Go to bottom; each appears only when there's somewhere to go | Use them on a long page instead of scrolling |
+| Comparison table | Year, study type and citations for each paper on the current page, with filters for study type and year that apply to all the papers shown | Filter to narrow a long list before you open cards; a filter change returns you to page 1 |
+| "Try an example:" | Three ready-made questions under the Search PubMed button | Click one to see a search run before you type your own |
 | Patient-information stop | Your question looked like it held patient identifiers, or asked for advice about a patient, so nothing was sent | Remove the details and ask a general research question |
 | Privacy notice | Search terms go to NCBI (PubMed); paper IDs go to NCBI and NIH iCite; each service sees your IP address | Decide whether that's acceptable before you search |
 | PubMed unavailable | PubMed didn't respond, and the page says so and offers a retry | Retry; your question doesn't need changing |
