@@ -106,13 +106,13 @@ overflow-wrap:anywhere}
 .doc a:visited{color:var(--link);opacity:.85}
 </style></head><body><main>
 <h1>PaperGraph Lite: Project Summary</h1>
-<p class="meta">Generated 2026-12-13 17:24 · HEAD <code>b468b73</code> from <code>PROJECT_STATUS_12132026_1719.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
+<p class="meta">Generated 2026-12-13 18:22 · HEAD <code>3cd1611</code> from <code>PROJECT_STATUS_12132026_1818.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
 <nav class="tabs" role="tablist" aria-label="Records"><button role="tab" id="btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button><button role="tab" id="btn-traceability" aria-controls="tab-traceability" aria-selected="false">Traceability matrix</button><button role="tab" id="btn-architecture" aria-controls="tab-architecture" aria-selected="false">Architecture</button><button role="tab" id="btn-status" aria-controls="tab-status" aria-selected="false">Project status</button><button role="tab" id="btn-documentation" aria-controls="tab-documentation" aria-selected="false">Project documentation</button><button role="tab" id="btn-tracker" aria-controls="tab-tracker" aria-selected="false">Project tracker</button><button role="tab" id="btn-etl" aria-controls="tab-etl" aria-selected="false">ETL documentation</button><button role="tab" id="btn-workflow" aria-controls="tab-workflow" aria-selected="false">Build workflow</button><button role="tab" id="btn-lessons" aria-controls="tab-lessons" aria-selected="false">Lessons learnt</button></nav>
-<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>Five of six gates have passed and SPEC-030 is live; what's left is a triage task and the M5 metrics work.</strong></p></div><div class="kpis"><div class="kpi"><b>5 of 6</b>milestones completed</div><div class="kpi"><b>M5 Metrics (new approach)</b>current milestone</div><div class="kpi"><b>36 · 0 · 1</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>74 done · 0 in review · 3 to do, of 77 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, GATE-M0)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1), search 9 of 10; 10 of 10 on the SPEC-024 search (<code>c58586d</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-done"><h3>M2 Cited answer</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). The public answer is its own decision (SPEC-019 D1)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">11 done · 0 in review · 0 to do, of 11 points</div></div><div class="card c-done"><h3>M3 Better ranking and concepts</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:14"></span></div><div class="counts">14 completed · 0 in progress · 0 not completed · 100% of 14</div><div class="counts">24 done · 0 in review · 0 to do, of 24 points</div></div><div class="card c-done"><h3>M4 Admin</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). First weekly search run passed 10 of 10 after re-score (<code>58e633f</code>). T-053 (triage) still open</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:3"></span><span class="seg s-todo" style="flex:1"></span></div><div class="counts">3 completed · 0 in progress · 1 not completed · 75% of 4</div><div class="counts">8 done · 0 in review · 1 to do, of 9 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach) <span class="here">we are here</span></h3><span class="pill s-todo">Not completed</span><div class="state">Not run. The M1-metrics gate it replaces closed as not passed (0.897 / 0.603)</div><div class="bar" aria-hidden="true"></div><div class="counts">0 completed · 0 in progress · 0 not completed · 0% of 0</div><div class="counts">0 done · 0 in review · 2 to do, of 2 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence, and it can add a short cited answer made of sentences quoted from those articles.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and traces every value to a sentence in an abstract, with no server, no paid API and no keys on the site.</li><li><strong>Who uses the result:</strong> visitors to the public demo, presenters using the user manual and the marketing kit, and Max's portfolio.</li></ul><h2>What happens next</h2><ol><li>Max</li><li>Max</li><li>Max</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-architecture" aria-labelledby="btn-architecture" hidden><p class="meta">Source: <a href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md" target="_blank" rel="noopener"><code>docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md</code></a></p><p class="meta"><a href="../docs/architecture/figures/fig-3-architecture-all-elements.html" target="_blank" rel="noopener">Open Architecture diagram in a new tab</a></p><iframe title="Architecture diagram" data-src="../docs/architecture/figures/fig-3-architecture-all-elements.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12132026_1719.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12132026_1719.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
-<p><em>Created: 2026-12-13 17:19 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>The M4 gate is signed off (SIGNOFF-M4-20261213), and SPEC-030 is built, deployed and signed off (SIGNOFF-SPEC-030-20261213). The tracker reads 96.1% (74 of 77 points), with gates M0 to M4 passed.</strong> The weekly search workflow has now run once, started by hand (run 49144866757); after Max rated 6 new top-5 papers, the re-score found a relevant paper in the top 5 for 10 of 10 questions, which passes. The SPEC-030 documentation follow-ups are done: a new answer-flow figure (Figure 4) and user manual 0.5 (<code>aadde64</code>). ISSUE-026 is resolved (<code>e12d049</code>; its record, <code>b468b73</code>). Two tasks are left: T-053, Max's triage of 58 open deferred minor findings, and T-019, the metrics gate, blocked until a new approach spec in M5. Everything is pushed: GitHub's <code>main</code> is at <code>aadde64</code>.</p>
+<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>Five of six gates have passed and the deferred-minor triage is done in substance; what's left on the tracker is recording T-053 and the M5 metrics work.</strong></p></div><div class="kpis"><div class="kpi"><b>5 of 6</b>milestones completed</div><div class="kpi"><b>M5 Metrics (new approach)</b>current milestone</div><div class="kpi"><b>36 · 0 · 1</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>74 done · 0 in review · 3 to do, of 77 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, GATE-M0)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1), search 9 of 10; 10 of 10 on the SPEC-024 search (<code>c58586d</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-done"><h3>M2 Cited answer</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). The public answer is its own decision (SPEC-019 D1)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">11 done · 0 in review · 0 to do, of 11 points</div></div><div class="card c-done"><h3>M3 Better ranking and concepts</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off; A2 load budget accepted 2026-12-13</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:14"></span></div><div class="counts">14 completed · 0 in progress · 0 not completed · 100% of 14</div><div class="counts">24 done · 0 in review · 0 to do, of 24 points</div></div><div class="card c-done"><h3>M4 Admin</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). T-053 fix wave green in CI (<code>73d2f07</code>); T-053 not yet recorded done</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:3"></span><span class="seg s-todo" style="flex:1"></span></div><div class="counts">3 completed · 0 in progress · 1 not completed · 75% of 4</div><div class="counts">8 done · 0 in review · 1 to do, of 9 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach) <span class="here">we are here</span></h3><span class="pill s-todo">Not completed</span><div class="state">Not run. The M1-metrics gate it replaces closed as not passed (0.897 / 0.603)</div><div class="bar" aria-hidden="true"></div><div class="counts">0 completed · 0 in progress · 0 not completed · 0% of 0</div><div class="counts">0 done · 0 in review · 2 to do, of 2 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence, and it can add a short cited answer made of sentences quoted from those articles.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and traces every value to a sentence in an abstract, with no server, no paid API and no keys on the site.</li><li><strong>Who uses the result:</strong> visitors to the public demo, presenters using the user manual and the marketing kit, and Max's portfolio.</li></ul><h2>What happens next</h2><ol><li>Project-tracker agent, at Max's word</li><li>Max</li><li>Max</li><li>Max</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-architecture" aria-labelledby="btn-architecture" hidden><p class="meta">Source: <a href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md" target="_blank" rel="noopener"><code>docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md</code></a></p><p class="meta"><a href="../docs/architecture/figures/fig-3-architecture-all-elements.html" target="_blank" rel="noopener">Open Architecture diagram in a new tab</a></p><iframe title="Architecture diagram" data-src="../docs/architecture/figures/fig-3-architecture-all-elements.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12132026_1818.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12132026_1818.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
+<p><em>Created: 2026-12-13 18:18 EST</em></p>
+<p><strong>Bottom line:</strong> <strong>The T-053 fix wave is committed, pushed and green in CI (<code>73d2f07</code>, run 49175475942), so the deferred-minor triage is done in substance; the tracker still reads 96.1% (74 of 77 points) because T-053 waits for the tracker agent to record it.</strong> Max approved the triage of all 58 open rows: 10 fixed in the wave, plus S30-F2, which the pager fix also settles; 7 closed with reasons; the rest scheduled for the MedCPT ship spec, the next OMOP file work or a later polish loop. SPEC-027 amendment A2 (load budget 300 s) now has its decision row (AMEND-SPEC-027-A2-20261213), which closes m7. ISSUE-027 explains why the first weekly run didn't reach LangSmith: no <code>LANGSMITH_API_KEY</code> secret. Max added it, and a second weekly run (49176218032) uploaded 10 examples. Everything is pushed: GitHub's <code>main</code> is at <code>3cd1611</code>.</p>
 <p><img src="00_IMAGES/milestones_12132026_1623.png" alt="Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%." /></p>
-<p><em>Figure 1. The pointer marks M4, the furthest milestone with progress. M4's gate is signed off. The one point still open there is T-053, the deferred-minor triage. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> as refreshed at 17:18 EST on 2026-12-13; they haven't changed since 16:23, so this is the 16:23 figure.</em></p>
+<p><em>Figure 1. The pointer marks M4, the furthest milestone with progress. M4's gate is signed off; its one open point is T-053, whose evidence now holds but which the tracker hasn't recorded (see Tracker Problems to Fix). Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> as refreshed at 18:15 EST on 2026-12-13; they haven't changed since 16:23, so this is the 16:23 figure.</em></p>
 <p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-13.</p>
 <table>
 <thead>
@@ -120,7 +120,7 @@ overflow-wrap:anywhere}
 <th>Module</th>
 <th>Goal</th>
 <th>Exit gate</th>
-<th>State (2026-12-13 17:19)</th>
+<th>State (2026-12-13 18:18)</th>
 </tr>
 </thead>
 <tbody>
@@ -146,13 +146,13 @@ overflow-wrap:anywhere}
 <td><strong>M3 Better ranking and concepts</strong></td>
 <td>MedCPT experiment and OMOP file (T-030 to T-032), then the WebGPU retry (T-042 to T-052, SPEC-027)</td>
 <td>MedCPT switch decided from the results; OMOP file published only after the licence decision; AC15 and AC16. Retry: nDCG@10 at least 0.05 above PubMed's order and a median of at most 15 s for 50 papers (SPEC-027 D6)</td>
-<td>Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off</td>
+<td>Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off; A2 load budget accepted 2026-12-13</td>
 </tr>
 <tr>
 <td><strong>M4 Admin</strong></td>
 <td><code>/admin</code> page from committed results, weekly live search evals and deploy history (T-040, T-041, T-053; SPEC-029), plus SPEC-030 (T-054)</td>
 <td>AC17 and AC18 pass, and the privacy notice matches the site's real requests</td>
-<td><strong>Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). First weekly search run passed 10 of 10 after re-score (<code>58e633f</code>). T-053 (triage) still open</strong></td>
+<td><strong>Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). T-053 fix wave green in CI (<code>73d2f07</code>); T-053 not yet recorded done</strong></td>
 </tr>
 <tr>
 <td>M5 Metrics (new approach)</td>
@@ -163,7 +163,7 @@ overflow-wrap:anywhere}
 </tbody>
 </table>
 <p>A gate is a milestone's &quot;done when&quot; from SPEC-001 §7, as changed by SPEC-011, SPEC-013 and SPEC-029. In <code>tasks.yaml</code> a gate task carries it (<code>M0.G</code> to <code>M4.G</code>, and T-019 for metrics); the project has no <code>reports/gates/</code> folder. A gate passes only when Max signs it off in <code>00_PROJECT_TRACKER/decisions.md</code>, and a failed gate stays open. The State column is a snapshot; <code>decisions.md</code> is the source of truth.</p>
-<p><strong>Current module:</strong> M4 is signed off. Max's words: &quot;M4 gate signed off, start Task 1&quot;. The record re-ran AC18 and the privacy-notice tests (2 files, 77 tests passed at <code>c6ac5ba</code>); AC17's browser test ran on Max's machine. SPEC-030 was built after the gate, as SPEC-030 D8 required, and Max signed it off at about 15:07 EST: &quot;AC14 reviewed, 0 wrong values, sign off SPEC-030&quot;. No gate run is pending; M5 waits for a new approach spec.</p>
+<p><strong>Current module:</strong> M4 is signed off; no gate run is pending. T-053 isn't part of M4's gate, but it is M4's last open point. Its evidence: Max's triage choices (&quot;Apply as proposed&quot;, 2026-12-13), every one of the 58 then-open rows now carries an action or a closing reason, and the 11 fix-wave rows read &quot;fixed <code>73d2f07</code>&quot; (<code>de64c79</code>). The wave passed a whole-branch review (one Important finding and one regression fixed test-first; 5 Minor findings added to the list), and CI run 49175475942 passed, including the Playwright suite. M5 waits for a new approach spec.</p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="status-contents">Contents</h2>
 <ul>
@@ -178,22 +178,22 @@ overflow-wrap:anywhere}
 </ul>
 <p>&lt;!-- /toc --&gt;</p>
 <h2 id="status-status">Status</h2>
-<p><strong>Five of six gates have passed and SPEC-030 is live; what's left is a triage task and the M5 metrics work.</strong></p>
+<p><strong>Five of six gates have passed and the deferred-minor triage is done in substance; what's left on the tracker is recording T-053 and the M5 metrics work.</strong></p>
 <ul>
 <li><strong>Tracker:</strong> AMBER, because T-019 is blocked and baseline v1 is still <code>proposed</code>.
 <ul>
 <li>96.1% of points (74 of 77) and 41 of 43 tasks done; 0 in progress, 1 blocked (T-019).</li>
 <li>5 of 6 gates passed (M0, M1, M2, M3, M4).</li>
-<li>Left: T-053 in M4 (1 point) and T-019 in M5 (2 points).</li>
+<li>Left: T-053 in M4 (1 point, evidence now holds) and T-019 in M5 (2 points).</li>
 </ul>
 </li>
-<li><strong>Evidence:</strong> 0 DRIFT, 0 READY, 41 checks pass, 1 pending (T-019).</li>
+<li><strong>Evidence:</strong> the refresh reports 0 DRIFT, 0 READY, 41 checks pass, 1 pending (T-019). T-053 has no evidence check in <code>tasks.yaml</code>, so the refresh can't see that it is ready; this status counts it as 1 READY.</li>
 <li><strong>Forecast:</strong> the tool prints 2026-12-13, but it isn't meaningful: baseline v1 has no finish date.</li>
-<li><strong>This status describes:</strong> <code>aadde64</code>, the answer-flow figure and user manual commit, plus <code>b468b73</code> (17:24 EST), which records ISSUE-026's fix hash. GitHub's <code>main</code> was at <code>aadde64</code> when checked through the GitHub API at 17:17 EST; <code>b468b73</code> is local only.</li>
-<li><strong>CI and deploy:</strong> Max reported that the run on <code>116f602</code> passed and deployed, and that the public site shows pages of 10 and the example questions. The sandbox can't query GitHub Actions (<code>gh</code> fails a certificate check), so no run ID is recorded here.</li>
-<li><strong>Checks run at <code>aadde64</code></strong> (17:20 EST):
+<li><strong>This status describes:</strong> <code>3cd1611</code> (18:13 EST), ISSUE-027's record. GitHub's <code>main</code> was at <code>3cd1611</code> when checked through the GitHub API at 18:19 EST, and the local branch has nothing ahead of <code>origin/main</code>.</li>
+<li><strong>CI and deploy:</strong> run 49175475942 on <code>73d2f07</code> passed python, web (build and Playwright) and deploy; run 49176320471 on <code>de64c79</code> passed all three. The search eval run 49176218032 (started by hand on <code>73d2f07</code>) passed.</li>
+<li><strong>Checks run at <code>3cd1611</code></strong> (18:16 EST):
 <ul>
-<li>vitest: 1,497 of 1,497 passed in 67 files;</li>
+<li>vitest: 1,507 of 1,507 passed in 68 files;</li>
 <li><code>tsc --noEmit</code> and eslint: clean;</li>
 <li>pytest: 156 passed, 1 skipped, 1 deselected.</li>
 </ul>
@@ -220,8 +220,8 @@ overflow-wrap:anywhere}
 <li><strong>How it gets built:</strong>
 <ul>
 <li>Spec first, then failing tests, then code.</li>
-<li>Each task gets a fresh reviewer, and each milestone gets a whole-branch review before its gate.</li>
-<li>One fixed LangGraph.js graph runs in the browser. Code builds the query, filters the evidence and, since SPEC-030, writes the summary from fixed templates. WebLLM only picks which of the offered sentences to quote.</li>
+<li>Each task gets a fresh reviewer, and each milestone or fix wave gets a whole-branch review.</li>
+<li>One fixed LangGraph.js graph runs in the browser. Code builds the query, filters the evidence and writes the summary from fixed templates. WebLLM only picks which of the offered sentences to quote.</li>
 </ul>
 </li>
 <li><strong>Who decides:</strong>
@@ -244,7 +244,7 @@ overflow-wrap:anywhere}
 <tbody>
 <tr>
 <td>Public site</td>
-<td>The SPEC-024 search with SPEC-030's pages of 10, scroll buttons and example questions. Metrics, answer and MedCPT are hidden. Deployed with <code>116f602</code> (Max reported the deploy passed)</td>
+<td>The SPEC-024 search with SPEC-030's pages of 10, scroll buttons and example questions. Metrics, answer and MedCPT are hidden. Deployed by CI run 49176320471 on <code>de64c79</code></td>
 </tr>
 <tr>
 <td>Search (SPEC-024)</td>
@@ -252,39 +252,39 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td>Cited answer (SPEC-023, SPEC-024, SPEC-030)</td>
-<td>Passed its gate (10 and 9 of 10 answered, 0 of 35 quotes unsupported). SPEC-030 adds the scores shown in the quotes, a score table and a summary written by code. Max's AC14 review found 0 wrong values on the 10 eval questions. Off on the public site</td>
+<td>Passed its gate (10 and 9 of 10 answered, 0 of 35 quotes unsupported). SPEC-030 adds the scores shown in the quotes, a score table (now with a screen-reader caption) and a summary written by code. Off on the public site</td>
 </tr>
 <tr>
 <td>Results pages and page aids (SPEC-030 D5 to D7)</td>
-<td>Pages of 10 with a pager at the top and bottom, floating scroll buttons, and three example questions below the submit button. Tested at widths of 320, 768 and 1280 and with the keyboard</td>
+<td>Pages of 10 with a pager at the top and bottom, floating scroll buttons and three example questions. Since <code>73d2f07</code> the top pager shows a focus ring after a bottom-pager click (WCAG 2.4.7), only the top pager takes focus, and an empty filter result reads &quot;none shown&quot;</td>
 </tr>
 <tr>
 <td>MedCPT ranking on WebGPU (SPEC-027)</td>
-<td>Passed in the eval build: nDCG@10 0.896 against 0.806, median 10.7 s for 50 papers. Not on the public site</td>
+<td>Passed in the eval build: nDCG@10 0.896 against 0.806, median 10.7 s for 50 papers. Load budget 300 s (A2, accepted). Not on the public site</td>
 </tr>
 <tr>
 <td>Weekly search eval (SPEC-029)</td>
-<td>Run script, LangSmith upload and <code>search-eval.yml</code> (Mondays 06:00 UTC, or started by hand). First run 49144866757, started by hand on 2026-12-13: 10 of 10 returned, 6 top-5 papers unrated, so incomplete. Max rated them and the re-score (<code>eval/results/score-search-2026-12-13T21-37-51Z-rescore.json</code>) passed: 10 of 10 hits at 5, target 8 of 10 (<code>58e633f</code>). Whether the run's LangSmith upload ran isn't recorded in these files</td>
+<td><code>search-eval.yml</code>, Mondays 06:00 UTC or started by hand, now with a 15-minute job timeout. Run 1 (49144866757) re-scored to 10 of 10 (<code>58e633f</code>) but skipped its LangSmith upload (no secret, ISSUE-027). Run 2 (49176218032, by hand, 23:02 UTC) passed and uploaded 10 examples; its score artifact isn't committed yet</td>
 </tr>
 <tr>
 <td><code>/admin</code> page (SPEC-029)</td>
-<td>A static page from committed results: search, answers, rank and metrics sections, the checks text, deploy history (14 lines in <code>eval/deploys.json</code>) and a public-page notice</td>
+<td>A static page from committed results: search, answers, rank and metrics sections, the checks text, deploy history and a public-page notice. Since <code>73d2f07</code> a search row also names searches that stopped, failed or returned no papers, and the CI run link has screen-reader text</td>
 </tr>
 <tr>
 <td>Pre-push check</td>
-<td><code>check_committed.sh</code> makes its clean copy as a shared clone, so the tests that read git history run (<code>fc84cb8</code>, ISSUE-025 resolved). The ISSUE-025 regression test now replays <code>c357e21</code>, whose admin lookup is batched, so it no longer times out (<code>e12d049</code>, ISSUE-026 resolved)</td>
+<td><code>check_committed.sh</code> makes its clean copy as a shared clone (ISSUE-025); its regression test replays <code>c357e21</code> (ISSUE-026)</td>
 </tr>
 <tr>
 <td>Deferred minors</td>
-<td><code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>: 67 rows, 58 open (21 of them from SPEC-030). T-053 triages them</td>
+<td><code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>: 72 rows; 44 open (all with an action), 11 fixed in <code>73d2f07</code>, 17 closed</td>
 </tr>
 <tr>
 <td>Issue log</td>
-<td>26 entries: 13 resolved, 13 at <code>workaround</code>, none open</td>
+<td>27 entries: 13 resolved, 14 at <code>workaround</code> (ISSUE-027 is the newest), none open</td>
 </tr>
 <tr>
-<td>Architecture and user docs (SPEC-030)</td>
-<td>Figure 4, <code>docs/architecture/figures/fig-4-answer-flow.html</code>, shows <code>runAnswer</code> with the findings and summary written by code after <code>output_guard</code>; <code>MULTI_AGENT_WORKFLOW.md</code> links it. User manual 0.5 covers pages of 10, the scroll buttons, the example questions and the new count line (<code>aadde64</code>)</td>
+<td>Architecture and user docs</td>
+<td>Figure 4 (answer flow) and user manual 0.5 (<code>aadde64</code>)</td>
 </tr>
 <tr>
 <td>Metrics v2</td>
@@ -294,71 +294,59 @@ overflow-wrap:anywhere}
 </table>
 <h2 id="status-how-far-weve-come">How Far We've Come</h2>
 <ul>
-<li><strong>Decided by Max since the 10:47 status:</strong>
+<li><strong>Decided by Max since the 17:19 status:</strong>
 <ul>
-<li>ACCEPT-SPEC-030-20261213;</li>
-<li>GATE-M4 and SIGNOFF-M4-20261213 (12:58 EST);</li>
-<li>SIGNOFF-SPEC-030-20261213 (about 15:07 EST).</li>
+<li>the T-053 triage, &quot;Apply as proposed&quot;, with the fix wave in native mode and one review at the end;</li>
+<li>AMEND-SPEC-027-A2-20261213 (17:52 EST): <code>MEDCPT_LOAD_TIMEOUT_S</code> = 300, closing m7.</li>
 </ul>
 </li>
-<li><strong>Committed since <code>322dc14</code>:</strong> 9 commits.
+<li><strong>Committed since <code>b468b73</code>:</strong> 4 commits, all pushed.
 <ul>
-<li><code>98229c6</code>: the 10:47 progress sync.</li>
-<li><code>fc84cb8</code>: the ISSUE-025 fix.</li>
-<li><code>c71b60e</code>: the privacy-notice host test (SPEC-029 D17).</li>
-<li><code>c357e21</code> and <code>a0eb63f</code>: the M4 final-review fixes and their deferred minors.</li>
-<li><code>ee51f03</code>: SPEC-030 and its build plan.</li>
-<li><code>c6ac5ba</code>: the SPEC-030 code, 30 files.</li>
-<li><code>116f602</code> and <code>cbb7543</code>: the M4 and SPEC-030 sign-off records.</li>
+<li><code>ecd1e48</code>: the 17:19 progress sync.</li>
+<li><code>73d2f07</code>: the T-053 fix wave, 19 files (10 deferred minors, S30-F2, and the A2 row). Max's first two attempts didn't commit (the multi-line paste didn't run); the third did.</li>
+<li><code>de64c79</code>: the 11 fix-wave rows marked fixed.</li>
+<li><code>3cd1611</code>: ISSUE-027, from another session.</li>
 </ul>
 </li>
-<li><strong>SPEC-030 reviews:</strong>
-<ul>
-<li>Each of the six tasks passed its spec and quality review. Tasks 3, 4 and 5 needed fix rounds.</li>
-<li>The whole-branch review found 1 Critical, 2 Important and 5 Minor findings, all fixed in one wave and confirmed by a re-review. The Critical one: the live harnesses read only page 1.</li>
-</ul>
-</li>
-<li><strong>Tracker:</strong> T-040, T-041 and M4.G are now done, with evidence. T-054 (SPEC-030, 3 points) was added as done.</li>
-<li><strong>Since the 16:23 status:</strong> <code>58e633f</code>, the first weekly search run, rated and re-scored, 10 of 10 (SPEC-029 D5), from another session; <code>09eff64</code>, the 16:23 progress sync. Max pushed both, and <code>cbb7543</code> before them; the sync commit's first push didn't reach GitHub, the second did.</li>
-<li><strong>Since the 16:48 status:</strong> <code>8754319</code>, the 16:48 sync; <code>e12d049</code>, the ISSUE-026 fix (another session); <code>aadde64</code>, Figure 4, <code>MULTI_AGENT_WORKFLOW.md</code> and user manual 0.5. Max pushed all three; the first push of <code>aadde64</code> didn't reach GitHub, the second did. Then <code>b468b73</code>, ISSUE-026's <code>commit:</code> field (another session), not yet pushed.</li>
-<li><strong>Last status's open items:</strong>
-<ul>
-<li>ISSUE-026 is resolved.</li>
-<li>The answer-flow diagram and the user manual update are done. S30-T4d (a MedCPT reorder jumps to page 1) stays on the deferred list; the manual leaves it out because MedCPT isn't on the public site.</li>
-</ul>
-</li>
+<li><strong>T-053 fix wave review:</strong> a fresh reviewer on the whole diff found 1 Important finding (the admin row gave no reason for a Fail caused by a search returning no papers) and 1 regression in the first pager fix (a ring on mouse clicks). Both were fixed test-first (4 tests failed before, pass after). The 5 Minor findings went to the list as T053-R2b, R4, R5, R6 and R7; R5 is closed with a note.</li>
+<li><strong>Weekly eval in LangSmith:</strong> ISSUE-027 found that run 1 skipped its upload because the repository had no <code>LANGSMITH_API_KEY</code> secret. Max added the secret, uploaded run 1's score from the terminal, and run 2's step printed &quot;Uploaded 10 examples&quot;. It stays at <code>workaround</code>: a missing secret still skips silently.</li>
+<li><strong>Last status's open items:</strong> T-053 is done in substance. The Figure 4 browser check, SPEC-030's &quot;What I learned&quot; section and the small items in Tracker Problems to Fix are still open.</li>
 </ul>
 <h2 id="status-what-isnt-built-yet">What Isn't Built Yet</h2>
 <ul>
-<li><strong>T-053:</strong> Max triages the 58 open deferred minors (fix, schedule or close each row).</li>
-<li><strong>SPEC-030 follow-ups:</strong> SPEC-030's &quot;What I learned&quot; section, which Max writes. New user-manual screenshots showing the pager (the current ones are from 12 December).</li>
-<li><strong>Weekly eval on GitHub:</strong> the workflow runs; the first scheduled Monday run hasn't happened yet. Whether <code>LANGSMITH_API_KEY</code> is set and the upload ran isn't checked here.</li>
-<li><strong>Shipping MedCPT:</strong> needs its own decision spec first (deferred minor m1).</li>
+<li><strong>Recording T-053:</strong> the tracker agent records it done, with <code>73d2f07</code>, <code>de64c79</code> and CI run 49175475942 as evidence.</li>
+<li><strong>Weekly run 2's score:</strong> Max downloads the <code>score-search</code> artifact (kept until 2027-03-13), rates any new top-5 papers, re-scores and commits it (SPEC-029 D5).</li>
+<li><strong>A visible warning when the LangSmith key is missing:</strong> ISSUE-027's remaining fix. It changes SPEC-029's skip-without-key rule, so it needs a decision spec first.</li>
+<li><strong>SPEC-030 follow-ups:</strong> the &quot;What I learned&quot; section, which Max writes, and new user-manual screenshots showing the pager.</li>
+<li><strong>Shipping MedCPT:</strong> needs its own decision spec first (m1 to m5, S27-T1 and S30-T4d wait for it).</li>
 <li><strong>Public answer:</strong> its own step, at Max's choice (SPEC-019 D1).</li>
 <li><strong>M5 (T-019):</strong> waits for a new approach spec, on a fresh set, with thresholds unchanged.</li>
 </ul>
 <h2 id="status-tracker-problems-to-fix">Tracker Problems to Fix</h2>
 <ol>
+<li><strong>READY, T-053:</strong> marked <code>todo</code>, but its evidence holds: every open row has an action or a closing reason, and the 11 fix-wave rows read fixed in <code>73d2f07</code>, green in CI run 49175475942. The project-tracker agent should record it, which would take the tracker to 97.4% (75 of 77 points). <code>tasks.yaml</code> has no evidence check for it, which is why the refresh reports 0 READY.</li>
 <li><strong>STALE NOTE, SPEC-017:</strong> its Status row still says D1, D2 and D4 are held, but RELEASE-SPEC-017-D1-20261210 released D1. It needs Max's closing decision.</li>
-<li><strong>The <code>commit:</code> field is empty in ISSUE-022 and ISSUE-025:</strong> they were fixed in <code>8055237</code> and <code>fc84cb8</code>; the fields wait for Max's hash. ISSUE-026's was filled in <code>b468b73</code>.</li>
+<li><strong>The <code>commit:</code> field is empty in ISSUE-022 and ISSUE-025:</strong> they were fixed in <code>8055237</code> and <code>fc84cb8</code>; the fields wait for Max's hash.</li>
 <li><strong>SPEC-028's three open questions have no task.</strong></li>
-<li><strong>T-054's size and phase were the tracker agent's call:</strong> one 3-point task under M4. Max can ask to split it.</li>
+<li><strong>ISSUE-027's open question has no task:</strong> whether to warn, or fail scheduled runs, when the LangSmith key is missing (needs a decision spec).</li>
 <li><strong>The forecast isn't meaningful:</strong> baseline v1 is <code>proposed</code> and has no finish date.</li>
 </ol>
 <h2 id="status-known-limits">Known Limits</h2>
 <ul>
-<li><strong>The SPEC-030 answer view has been seen only in eval builds,</strong> because <code>SHOW_ANSWER</code> is false on the public site. AC14 rests on Max's review of 10 questions.</li>
-<li><strong>The weekly workflow has run once, by hand:</strong> its score needed a human re-score for 6 newly seen papers, so a weekly run can come back incomplete until those are rated.</li>
+<li><strong>The SPEC-030 answer view has been seen only in eval builds,</strong> because <code>SHOW_ANSWER</code> is false on the public site.</li>
+<li><strong>A weekly run can come back incomplete</strong> until Max rates the newly seen top-5 papers; run 2's artifact hasn't been looked at yet.</li>
+<li><strong>The LangSmith upload can still skip silently</strong> if the secret is removed or renamed (ISSUE-027), and no test can check a GitHub secret.</li>
 <li><strong>MedCPT's speed was measured on one machine,</strong> and only for <code>shader-f16</code> WebGPU adapters.</li>
 <li><strong>Ranking quality rests on one rater:</strong> Max rated 138 pairs for 10 questions, blind.</li>
-<li><strong>Real builds and browser tests run only in Max's terminal or CI:</strong> the sandbox can't bind a port (ISSUE-001).</li>
-<li><strong>Figure 4 passed Archify's automated checks but not its browser check,</strong> which the sandbox blocks, and no one has looked at it yet.</li>
+<li><strong>Real builds and browser tests run only in Max's terminal or CI:</strong> the sandbox can't bind a port (ISSUE-001). The T-053 focus ring was confirmed by CI's Playwright run, not by eye.</li>
+<li><strong>Figure 4 passed Archify's automated checks but not its browser check,</strong> and no one has looked at it yet.</li>
 </ul>
 <h2 id="status-next-steps">Next Steps</h2>
 <ol>
-<li><strong>Max:</strong> triage the deferred minors (T-053), starting with the 21 <code>S30-*</code> rows.</li>
-<li><strong>Max:</strong> write SPEC-030's &quot;What I learned&quot; section, and run Figure 4's browser check (<code>node ~/.claude/skills/archify/bin/archify.mjs browser-check docs/architecture/figures/fig-4-answer-flow.html</code>).</li>
-<li><strong>Max:</strong> confirm whether run 49144866757 uploaded to LangSmith, and watch the first scheduled Monday run.</li>
+<li><strong>Project-tracker agent, at Max's word:</strong> record T-053 done with its evidence.</li>
+<li><strong>Max:</strong> download weekly run 2's <code>score-search</code> artifact, rate any new top-5 papers, re-score and commit it.</li>
+<li><strong>Max:</strong> decide whether a missing LangSmith key should warn or fail (ISSUE-027); if yes, Claude drafts the decision spec.</li>
+<li><strong>Max:</strong> write SPEC-030's &quot;What I learned&quot; section and run Figure 4's browser check (<code>node ~/.claude/skills/archify/bin/archify.mjs browser-check docs/architecture/figures/fig-4-answer-flow.html</code>).</li>
 <li><strong>Max:</strong> settle the small items: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.</li>
 </ol>
 </article></section><section role="tabpanel" id="tab-documentation" aria-labelledby="btn-documentation" hidden><p class="meta">Source: <a href="../00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md" target="_blank" rel="noopener"><code>00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md</code></a></p><article class="doc"><h1 id="doc-papergraph-lite-documentation">PaperGraph Lite documentation</h1>
@@ -378,8 +366,8 @@ local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried Med
 own shipping decision. The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4 Admin is signed off
 (SIGNOFF-M4-20261213): the <code>/admin</code> page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
-answer's scores and a summary written by code in eval builds. Left: T-053 (deferred-minor triage) and M5 metrics. See
-<a href="PROJECT_STATUS_12132026_1719.md"><code>PROJECT_STATUS_12132026_1719.md</code></a>.</p>
+answer's scores and a summary written by code in eval builds. T-053, the deferred-minor triage, is done in substance (fix wave green in CI, <code>73d2f07</code>; not yet recorded on the tracker). Left: M5 metrics. See
+<a href="PROJECT_STATUS_12132026_1818.md"><code>PROJECT_STATUS_12132026_1818.md</code></a>.</p>
 <p><img src="00_IMAGES/milestones_12132026_1623.png" alt="Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%." /></p>
 <h2 id="doc-concepts-one-feynman-paragraph-per-learning-goal-in-the-owners-words">Concepts (one Feynman paragraph per learning goal, in the owner's words)</h2>
 <h2 id="doc-architecture">Architecture</h2>
@@ -395,7 +383,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 13 are at <code>workaround</code>.</p>
 </article></section><section role="tabpanel" id="tab-tracker" aria-labelledby="btn-tracker" hidden><p class="meta"><a href="../00_PROJECT_TRACKER/dashboard.html" target="_blank" rel="noopener">Open Project tracker in a new tab</a></p><iframe title="Project tracker" data-src="../00_PROJECT_TRACKER/dashboard.html"></iframe></section><section role="tabpanel" id="tab-etl" aria-labelledby="btn-etl" hidden><div class="subnav"><a href="#etl-log">Installation log</a><a href="#etl-guide">Architecture guide</a></div><div id="etl-log"><p class="meta">Source: <a href="../00_ETL/ETL_INSTALLATION_LOG_12012026.md" target="_blank" rel="noopener"><code>00_ETL/ETL_INSTALLATION_LOG_12012026.md</code></a></p><article class="doc"><h1 id="log-papergraph-lite-build-and-installation-log">PaperGraph Lite: Build and Installation Log</h1>
 <p><em>Created: 2026-12-01 20:15 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, &quot;M4 gate signed off, start Task 1&quot;). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, &quot;AC14 reviewed, 0 wrong values, sign off SPEC-030&quot;). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).</strong> Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). <code>make check-committed</code> passes again (ISSUE-025 resolved by <code>fc84cb8</code>). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (<code>58e633f</code>). ISSUE-026 is resolved (<code>e12d049</code>, recorded in <code>b468b73</code>), and the SPEC-030 documentation follow-ups are done: Figure 4, the answer flow, and user manual 0.5 (<code>aadde64</code>). GitHub <code>main</code> is at <code>aadde64</code>; <code>b468b73</code> is local, not yet pushed. This log is synced to HEAD <code>b468b73</code> (2026-12-13 17:24 EST).</p>
+<p><strong>Bottom line:</strong> <strong>M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, &quot;M4 gate signed off, start Task 1&quot;). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, &quot;AC14 reviewed, 0 wrong values, sign off SPEC-030&quot;). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).</strong> Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). <code>make check-committed</code> passes again (ISSUE-025 resolved by <code>fc84cb8</code>). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (<code>58e633f</code>). ISSUE-026 is resolved (<code>e12d049</code>, recorded in <code>b468b73</code>), and the SPEC-030 documentation follow-ups are done: Figure 4, the answer flow, and user manual 0.5 (<code>aadde64</code>). Another session's T-053 fix wave (<code>73d2f07</code>) fixed 10 deferred minors and scheduled every open row (72 rows: 44 open and scheduled, 11 fixed, 17 closed); T-053 isn't recorded as done yet. The weekly search eval now reaches LangSmith from CI (run 49176218032; ISSUE-027, <code>workaround</code>). Everything is pushed: GitHub <code>main</code> is at <code>3cd1611</code>. This log is synced to HEAD <code>3cd1611</code> (2026-12-13 18:13 EST).</p>
 <p>Here is where the build stands:</p>
 <ul>
 <li><strong>Tracker:</strong> AMBER, because T-019 is blocked and baseline v1 is still proposed. 96.1% (74 of 77 points), 41 of 43 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. Left: T-053 (M4, 1 point, deferred-minor triage, Max) and T-019 (M5, 2 points, blocked).</li>
@@ -403,7 +391,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li><strong>SPEC-030:</strong> answer scores, a summary written by code, pages of 10, scroll buttons and example questions. Accepted by Max (ACCEPT-SPEC-030-20261213), built in <code>c6ac5ba</code> (T-054, 3 points) and signed off (SIGNOFF-SPEC-030-20261213) after the AC14 review found 0 wrong values.</li>
 <li><strong>Checks at <code>cbb7543</code></strong> (run 2026-12-13 16:22 EST in the sandbox): vitest 1,497 of 1,497 in 67 files; <code>tsc --noEmit</code> and eslint clean; pytest 156 passed, 1 skipped, 1 deselected. <code>make check-committed</code> now passes (ISSUE-025 resolved by <code>fc84cb8</code>); Max reported it passed before committing <code>c6ac5ba</code>.</li>
 <li><strong>Deferred minors:</strong> <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>, 67 rows, 58 open (21 of the open rows are <code>S30-*</code> from SPEC-030), with T-053 to triage them.</li>
-<li><strong>Push state:</strong> GitHub <code>main</code> is at <code>aadde64</code> (checked through the GitHub API at 17:17 EST); <code>b468b73</code> is not pushed yet. Max reported the CI deploy on <code>116f602</code> passed and the public site shows pages of 10 and the example questions. No CI run IDs are recorded for the later pushes, because the sandbox can't query GitHub Actions.</li>
+<li><strong>Push state:</strong> GitHub <code>main</code> is at <code>3cd1611</code> (checked through the GitHub connector at 18:14 EST). The public Actions API, read with <code>curl</code> (only <code>gh</code> fails its certificate check), shows CI runs 68, 69 and 70 on <code>73d2f07</code>, <code>de64c79</code> and <code>3cd1611</code>, all successful. Earlier pushes have no run IDs here.</li>
 <li><strong>SPEC-027:</strong> MedCPT on WebGPU passed its gate on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213), and Max signed it off. The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms). <code>SHOW_MEDCPT</code> stays <code>false</code>, because shipping MedCPT needs its own decision spec.</li>
 <li><strong>MedCPT, first test (T-030):</strong> nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).</li>
 <li><strong>OMOP file (T-031, T-032):</strong> built only into the gitignored <code>data/local/</code> and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.</li>
@@ -2079,7 +2067,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 </ul>
 <p><strong>Open items.</strong> These remain open at <code>cbb7543</code>:</p>
 <ul>
-<li>T-053: triage the 58 open deferred minor findings in <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code> (21 are <code>S30-*</code>).</li>
+<li>T-053: the triage is done in <code>73d2f07</code> and <code>de64c79</code> (every open row scheduled), but the task waits for Max's word and the tracker agent.</li>
 <li>Whether run 49144866757 uploaded to LangSmith, and the first scheduled Monday run (cron <code>0 6 * * 1</code>).</li>
 <li>SPEC-030 follow-ups: SPEC-030's &quot;What I learned&quot;, which Max writes. The answer-flow diagram and the user manual are done (<code>aadde64</code>); S30-T4d, the MedCPT reorder jumps to page 1, stays on the deferred list.</li>
 <li>The deploy history in <code>eval/deploys.json</code> lists releases only (14 lines), although every push to main deploys (SPEC-029 D15, by design). Which later deploys to list stays Max's call.</li>
@@ -3672,15 +3660,21 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 | 2026-12-13 17:06 | <code>8754319</code> | Record, committed by Max | Follow-up sync at <code>09eff64</code> (status 16:48, docs, build log, architecture guide, matrix, hub); the first push missed, the second landed | Repository / M4 |
 | 2026-12-13 17:13 | <code>e12d049</code> | Claude Code (another session), committed by Max | ISSUE-026 resolved: the ISSUE-025 regression test in <code>tests/test_check_committed.py</code> now replays <code>c357e21</code>, whose admin lookup is batched, so it no longer passes vitest's 5-second limit | M4 (T-041) |
 | 2026-12-13 17:14 | <code>aadde64</code> | Claude Code, committed by Max | SPEC-030 docs: Figure 4 <code>docs/architecture/figures/fig-4-answer-flow.html</code> (new, /archify; automated checks pass, browser check blocked by the sandbox), <code>MULTI_AGENT_WORKFLOW.md</code> (findings and summary by code, Figure 4 link, failure-mode row names <code>checkPicks</code>), user manual 0.5 (pages of 10, scroll buttons, example questions); both pushed on the second try | M4 (T-054) |
-| 2026-12-13 17:24 | <code>b468b73</code> | Record (another session), committed by Max | ISSUE-026's <code>commit:</code> field set to <code>e12d049</code>, index row updated | M4 (T-041) |</p>
+| 2026-12-13 17:24 | <code>b468b73</code> | Record (another session), committed by Max | ISSUE-026's <code>commit:</code> field set to <code>e12d049</code>, index row updated | M4 (T-041) |
+| 2026-12-13 17:25 | <code>ecd1e48</code> | Record, committed by Max | Progress sync at <code>b468b73</code> (status 17:19, docs, build log, architecture guide, matrix, hub); CI run 67 passed | Repository / M4 |
+| 2026-12-13 17:52 | none | Max | SPEC-027 amendment A2 accepted, <code>MEDCPT_LOAD_TIMEOUT_S</code> 300 (AMEND-SPEC-027-A2-20261213) | M3 (SPEC-027) |
+| 2026-12-13 17:55 | <code>73d2f07</code> | Claude Code (another session), committed by Max | T-053 fix wave: 10 deferred minors fixed (pager focus, &quot;none shown&quot; summary, admin headline, build-info run link, sr-only text and table caption, <code>timeout-minutes: 15</code> on the search job, two tests, config comments); deferred list triaged; 19 files; CI run 68 passed | M4 (T-053) |
+| 2026-12-13 18:01 | <code>de64c79</code> | Record (another session), committed by Max | Deferred-list rows marked fixed in <code>73d2f07</code>; CI run 69 passed | M4 (T-053) |
+| 2026-12-13 18:02 | none | GitHub Actions | Search eval run 49176218032 (run 2), started by hand on <code>73d2f07</code> after Max added the <code>LANGSMITH_API_KEY</code> secret: uploaded 10 examples to <code>papergraph-lite-search</code> (Max read the log); <code>hitAt5</code> 10, <code>complete</code> false. Run 1's score was uploaded from Max's terminal before it | M4 (T-040) |
+| 2026-12-13 18:13 | <code>3cd1611</code> | Claude Code, committed by Max | ISSUE-027 (weekly search run missing from LangSmith), <code>workaround</code>: no secret, so the upload skipped and stayed green; CI run 70 passed | M4 (T-040) |</p>
 <p>The next sync resumes from the commit in this marker.</p>
-<p>&lt;!-- etl-log:last-commit b468b73 --&gt;</p>
+<p>&lt;!-- etl-log:last-commit 3cd1611 --&gt;</p>
 <h2 id="log-next-steps">Next Steps</h2>
 <p>These come next, in order:</p>
 <ol>
-<li>Max: triage the deferred minors (T-053), starting with the 21 <code>S30-*</code> rows.</li>
-<li>Max: write SPEC-030's &quot;What I learned&quot;, and run Figure 4's browser check.</li>
-<li>Max: confirm whether run 49144866757 uploaded to LangSmith, and watch the first scheduled Monday run.</li>
+<li>Max: say whether T-053 is done, so the tracker agent can record it.</li>
+<li>Max: write SPEC-030's &quot;What I learned&quot;, and rate any new top-5 papers from search run 2.</li>
+<li>Max: check that Monday's scheduled run (2026-12-14 06:00 UTC) uploads, and decide the ISSUE-027 warning.</li>
 <li>Max: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.</li>
 </ol>
 </article></div><div id="etl-guide"><p class="missing">Not found: ETL architecture guide (00_ETL). The next progress sync will add it.</p></div></section><section role="tabpanel" id="tab-workflow" aria-labelledby="btn-workflow" hidden><p class="meta"><a href="workflow/PROJECT_WORKFLOW.html" target="_blank" rel="noopener">Open Build workflow in a new tab</a></p><iframe title="Build workflow" data-src="workflow/PROJECT_WORKFLOW.html"></iframe></section><section role="tabpanel" id="tab-lessons" aria-labelledby="btn-lessons" hidden><div class="subnav"><a href="#lessons-plain">Non-technical</a><a href="#lessons-semi">Semi-technical</a></div><div id="lessons-plain"><p class="meta">Source: <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md" target="_blank" rel="noopener"><code>00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md</code></a></p><article class="doc"><h1 id="lessons-plain-papergraph-lite-lessons-learnt-non-technical">PaperGraph Lite: Lessons Learnt (Non-Technical)</h1>

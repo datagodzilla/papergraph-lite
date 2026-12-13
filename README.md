@@ -18,11 +18,11 @@ its own decision. M3 tested MedCPT ranking: better order (nDCG@10 +0.080) but ab
 15 s limit, so the switch isn't shipped (`SHOW_MEDCPT` stays off). The MeSH-to-OMOP file is built only to the
 gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its own
-shipping decision.** The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4 Admin is signed off (SIGNOFF-M4-20261213): the `/admin` page, built from committed results, and the weekly search eval (SPEC-029). SPEC-030 is signed off too (SIGNOFF-SPEC-030-20261213): results in pages of 10, scroll buttons, three example questions, and, in eval builds only, the answer's scores and a summary written by code. Left: T-053 (triage of the deferred minor findings) and M5 metrics. SPEC-001 to SPEC-016 and SPEC-018 to SPEC-030 are accepted (SPEC-022 was
+shipping decision.** The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4 Admin is signed off (SIGNOFF-M4-20261213): the `/admin` page, built from committed results, and the weekly search eval (SPEC-029). SPEC-030 is signed off too (SIGNOFF-SPEC-030-20261213): results in pages of 10, scroll buttons, three example questions, and, in eval builds only, the answer's scores and a summary written by code. T-053, the deferred-minor triage, is done in substance: its fix wave is green in CI (`73d2f07`), and the tracker has yet to record it. Left: M5 metrics. SPEC-001 to SPEC-016 and SPEC-018 to SPEC-030 are accepted (SPEC-022 was
 reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1719.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1818.md`.
 
 | Read | For |
 |---|---|
@@ -64,7 +64,7 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `docs/superpowers/plans/SPEC027_BUILD_PLAN_12122026.md` | The SPEC-027 build plan (MedCPT on WebGPU) |
 | `docs/superpowers/plans/M4_BUILD_PLAN_12132026.md` | The M4 build plan (SPEC-029, admin page and weekly search eval) |
 | `docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md` | The SPEC-030 build plan |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12132026_1719.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12132026_1818.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |

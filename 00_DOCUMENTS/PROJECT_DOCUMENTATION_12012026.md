@@ -17,8 +17,8 @@ local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried Med
 own shipping decision. The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4 Admin is signed off
 (SIGNOFF-M4-20261213): the `/admin` page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
-answer's scores and a summary written by code in eval builds. Left: T-053 (deferred-minor triage) and M5 metrics. See
-[`PROJECT_STATUS_12132026_1719.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12132026_1719.md).
+answer's scores and a summary written by code in eval builds. T-053, the deferred-minor triage, is done in substance (fix wave green in CI, `73d2f07`; not yet recorded on the tracker). Left: M5 metrics. See
+[`PROJECT_STATUS_12132026_1818.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12132026_1818.md).
 
 ![Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12132026_1623.png)
 
