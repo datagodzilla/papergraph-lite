@@ -242,7 +242,7 @@ None of the items below is live:
 
 The short AI answer is not on this list because it has passed its test. It goes live only after a separate decision to turn it on.
 
-A second ranking method, MedCPT, is not on the list either: it was tested and won't be shipped. On 12 December 2026, with the developer's blind ratings of the papers for 10 test questions, it scored 0.90 against PubMed's 0.82 on a standard ranking measure (nDCG@10), above the agreed margin. But it took about 2 minutes to rank 50 papers in the browser, against a 15-second limit, so it stays off the public site.
+A second ranking method, MedCPT, is not on the list either: it passed its test on 13 December 2026 and is not on the public site. Its first version, tested on 12 December 2026 with the developer's blind ratings of the papers for 10 test questions, scored 0.90 against PubMed's 0.82 on a standard ranking measure (nDCG@10), above the agreed margin, but took about 2 minutes to rank 50 papers in the browser, against a 15-second limit, so it wasn't shipped. A faster version, which uses the computer's graphics chip, then met both pass marks, set before testing and unchanged: on the same 10 questions, with the new papers it surfaced also rated blind, it scored 0.90 against PubMed's 0.81, and it took a median of about 11 seconds for 50 papers. That speed was measured on one computer, the developer's, so other computers may be slower. MedCPT goes live only after a separate decision to turn it on.
 
 ## Sources and Links
 

@@ -109,10 +109,10 @@ Every feature carries one of five labels, in words, in the same sentence that me
 | **Live** | A visitor can use it on the public site today | "Live" or "on the public site" |
 | **Passed, not live** | Built and passed its pass mark, but switched off on the public site until a separate decision | "Passed its test on <date>, not on the public site", plus the test and date of any number quoted |
 | **In testing** | Built and being measured against a pass mark set before testing. Not on the public site | "In testing, not on the public site", plus the test and date of any number quoted |
-| **Tested, not shipped** | Built and tested against a pass mark set before testing, but it missed the mark, so it won't go on the public site. No retry is planned | "Tested on <date>, not shipped", plus the reason and the test and date of any number quoted |
+| **Tested, not shipped** | Built and tested against a pass mark set before testing, but it missed the mark, so it isn't on the public site. If a new version is built, it goes back to In testing | "Tested on <date>, not shipped", plus the reason and the test and date of any number quoted |
 | **Planned** | Not built. No date promised | "Planned" |
 
-Here is where each feature stands on 12 December 2026:
+Here is where each feature stands on 13 December 2026:
 
 | Feature | Status |
 | -- | -- |
@@ -121,7 +121,7 @@ Here is where each feature stands on 12 December 2026:
 | Privacy notice and the patient-information stop | Live |
 | A short answer made of quotes picked by a small AI model | Passed, not live (passed its test on 11 December 2026) |
 | Side-by-side reported numbers (accuracy figures, sample sizes, follow-up) | Planned |
-| Better ranking with a second method (MedCPT, an experiment) | Tested, not shipped (tested on 12 December 2026: ranked papers better, but too slow in the browser) |
+| Better ranking with a second method (MedCPT, an experiment) | Passed, not live (passed its test on 13 December 2026, with its speed measured on one computer; an earlier, slower version tested on 12 December 2026 wasn't shipped) |
 | A team progress page | Planned |
 
 Recheck this table against the latest test records before each asset goes out.

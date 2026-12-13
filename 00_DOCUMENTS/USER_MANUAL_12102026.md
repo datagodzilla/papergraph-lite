@@ -1,7 +1,7 @@
 # PubIntelligence User Manual
 *Created: 2026-12-10 21:13 EST*
 
-Version 0.3 · Audience: people searching the medical literature, and the presenters who demo the tool
+Version 0.4 · Audience: people searching the medical literature, and the presenters who demo the tool
 
 This manual walks you through PubIntelligence one task at a time, using real searches and dated PubMed counts. Each customer chapter pairs with a one-page demo pamphlet, so a presenter can hand over the pamphlet and point here for the details.
 
@@ -63,7 +63,7 @@ Here's what you can use today and what's still coming:
 | A stop for questions that look like patient information, and a privacy notice | Live |
 | A short answer: up to 4 abstract sentences picked by a small AI model in your browser and quoted word for word | Passed its test on 11 December 2026; not on the public site yet |
 | Side-by-side reported numbers (accuracy figures, sample sizes, follow-up) | Planned |
-| Better ranking with a second method, MedCPT | Tested on 12 December 2026, not shipped: it ranked papers better but was too slow in the browser |
+| Better ranking with a second method, MedCPT | Passed its test on 13 December 2026; not on the public site yet. It ranked papers better than PubMed's order and took about 11 seconds for 50 papers, measured on one computer. An earlier, slower version tested on 12 December 2026 wasn't shipped |
 | A team progress page | Planned |
 
 Every step in this manual uses only the Live rows. The other rows are listed so you know not to look for them.
@@ -616,7 +616,7 @@ Keep these limits in mind every time you use the site or demo it:
 - Before release, the developer rated the search results on 10 test questions, and 9 of 10 passed the agreed threshold. The search was signed off on 4 December 2026, and the site has been public since 6 December 2026. After the search rules changed, all 10 passed again on 11 December 2026.
 - No patient data. Never type patient information, and never test the patient-information stop with real details.
 - Research use only. The site isn't for clinical decisions or patient care.
-- Side-by-side reported numbers are planned, and the AI short answer has passed its test but is switched off. Neither is on the public site. MedCPT ranking was tested on 12 December 2026 and won't be shipped, because it was too slow in the browser.
+- Side-by-side reported numbers are planned, and the AI short answer has passed its test but is switched off. Neither is on the public site. MedCPT ranking passed its test on 13 December 2026, with its speed measured on one computer, and is not on the public site either. An earlier version tested on 12 December 2026 was too slow.
 - The site may contact only a fixed list of addresses, enforced in code and by the page's security policy, and it sends at most 3 requests a second to NCBI from each browser.
 - Data comes from PubMed and NIH iCite, which are named only as data sources; no endorsement by NLM, NIH or PubMed is implied. The code is open source under the Apache License 2.0, and that licence doesn't cover the data.
 

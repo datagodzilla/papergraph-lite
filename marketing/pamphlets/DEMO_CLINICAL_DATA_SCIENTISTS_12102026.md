@@ -60,7 +60,7 @@ Step-by-step guide with worked examples: [User Manual, Use Case 1: Clinical Data
 - **Short answer of quoted sentences (passed its test, not on the public site).** A small AI model in your browser picks up to 4 abstract sentences, and the page quotes them word for word with each paper's title. It passed its test: the final runs on 11 December 2026 answered 10 and 9 of 10 test questions, and the developer's review found 0 unsupported quotes out of 35. It stays off the public site until a separate decision to turn it on.
 - **Side-by-side reported numbers (planned).** Accuracy figures, sample sizes and follow-up in one table. The automatic number reader didn't pass its accuracy test on 8 December 2026, so numbers are off on the public site.
 
-**Tested, not shipped:** a second ranking method, MedCPT. On 12 December 2026 it ranked papers better overall than PubMed's own order on the developer's 10 test questions, but it took about 2 minutes to rank 50 papers in the browser, against a 15-second limit, so it won't go on the public site.
+**Passed its test on 13 December 2026, not on the public site:** a second ranking method, MedCPT. Using the computer's graphics chip, it ranked papers better overall than PubMed's own order on the developer's 10 test questions, and took about 11 seconds to rank 50 papers, inside a 15-second limit. That speed was measured on one computer, the developer's. An earlier version, tested on 12 December 2026, was too slow and wasn't shipped. MedCPT stays off the public site until a separate decision to turn it on.
 
 ## Next Step
 
