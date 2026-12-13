@@ -11,12 +11,12 @@ Here is where the project stands on 2026-12-13:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 89.2% (66 of 74) |
-| Complete (tasks) | 88.1% (37 of 42) |
+| Complete (points) | 96.1% (74 of 77) |
+| Complete (tasks) | 95.3% (41 of 43) |
 | In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
-| Gates passed | M0 exit gate, M1 exit gate, M2 exit gate, M3 exit gate (4 of 6 gate tasks) |
+| Gates passed | M0 exit gate, M1 exit gate, M2 exit gate, M3 exit gate, M4 exit gate (5 of 6 gate tasks) |
 | Baseline finish | None (baseline v1, **proposed**) |
 | Forecast finish | 2026-12-13 (+0 days) |
 
@@ -80,6 +80,11 @@ gantt
   SPEC-027 Task 9  A rating sheet of new p :done, T-050, 2026-12-12, 2026-12-13
   SPEC-027 Task 10  Pin the fp16 file, mea :done, T-051, 2026-12-13, 2026-12-14
   SPEC-027 Task 11  Rate, score and gate ( :done, T-052, 2026-12-13, 2026-12-14
+  section M4 Admin
+  Live search evals on a schedule (R24) :done, T-040, 2026-12-13, 2026-12-14
+  Public /admin page (R21, AC17) :done, T-041, 2026-12-13, 2026-12-14
+  M4 gate  AC17 and AC18 pass, and the pri :done, M4_G, 2026-12-13, 2026-12-14
+  SPEC-030  answer scores, a summary writt :done, T-054, 2026-12-13, 2026-12-14
 ```
 
 ## Checklist
@@ -133,12 +138,13 @@ gantt
 - [x] **T-051** SPEC-027 Task 10: Pin the fp16 file, measure the cold load, set the budget (D1, D3). Needs Max · Max (datagodzilla) · 1 pts · done 2026-12-13
 - [x] **T-052** SPEC-027 Task 11: Rate, score and gate (D5, D6, AC5, AC6). Needs Max · Max (datagodzilla) · 2 pts · done 2026-12-13
 
-### M4 Admin (0/6 points · gates M4 exit gate)
+### M4 Admin (8/9 points · gates M4 exit gate)
 
-- [ ] **T-040** Live search evals on a schedule (R24) · Claude · 2 pts · unscheduled
-- [ ] **T-041** Public /admin page (R21, AC17) · Claude · 2 pts · unscheduled
-- [ ] **M4.G** M4 gate: AC17 and AC18 pass, and the privacy notice matches the site's real requests · Max (datagodzilla) · 1 pts · unscheduled · gate M4 exit gate
+- [x] **T-040** Live search evals on a schedule (R24) · Claude · 2 pts · done 2026-12-13
+- [x] **T-041** Public /admin page (R21, AC17) · Claude · 2 pts · done 2026-12-13
+- [x] **M4.G** M4 gate: AC17 and AC18 pass, and the privacy notice matches the site's real requests · Max (datagodzilla) · 1 pts · done 2026-12-13 · gate M4 exit gate
 - [ ] **T-053** Triage the deferred minor findings (DEFERRED_MINORS_12132026.md): fix, schedule or close each open row · Max (datagodzilla) · 1 pts · unscheduled
+- [x] **T-054** SPEC-030: answer scores, a summary written by code, pages of 10, scroll buttons and example questions (D1 to D8, AC14) · Claude · 3 pts · done 2026-12-13
 
 ### M5 Metrics (new approach) (0/2 points · gates M5 exit gate)
 

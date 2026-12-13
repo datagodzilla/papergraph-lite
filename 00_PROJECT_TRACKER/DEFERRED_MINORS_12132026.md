@@ -47,5 +47,30 @@ One tracked list of the Minor findings that reviews deferred. Before this list, 
 | M4-F4 | M4 final review | "In CI" is computed twice (`=== "true"` in the page, `Boolean(...)` in build info) | `web/app/admin/page.tsx`, `web/lib/admin/build-info.ts` | T-053 | open |
 | M4-RR1 | M4 final re-review | Nothing asserts that the real batched git lookup returns rows; an empty batch silently falls back to per-file calls | `web/tests/admin/results.test.ts` | T-053 | open |
 | M4-RR2 | M4 final re-review | `uploadSearchRun` is now a wrapper around `uploadSearchRunCounted`, with no comment saying so | `web/scripts/search-upload.ts` | T-053 | open |
+| S30-T1a | SPEC-030 Task 1 review | `citations[0]` is read unguarded (SPEC-023 D2 guarantees one citation per claim) | `web/lib/answer/findings.ts` | T-053 (final review: can wait) | open |
+| S30-T1b | SPEC-030 Task 1 review | No direct test of `formatMetricValue` | `web/components/results/metric-text.ts` | — | closed: `web/tests/metric-text.test.ts` (SPEC-030 final review M1), `c6ac5ba` |
+| S30-T1c | SPEC-030 Task 1 review | Panel test mocks have no `findings` | `web/tests/answer-panel.test.ts` | — | closed: the panel reads findings as optional, and that case is tested (SPEC-030 final review) |
+| S30-T1d | SPEC-030 Task 1 review | No test with several values of one kind across several quotes | `web/tests/answer/findings.test.ts` | T-053 (final review: can wait) | open |
+| S30-T2a | SPEC-030 Task 2 review | A follow-up of exactly 1 reads "1 years" | `web/components/results/metric-text.ts` | — | closed: singular unit when the value is 1 (SPEC-030 final review M1), `c6ac5ba` |
+| S30-T2b | SPEC-030 Task 2 review | The AC4 word sweep covers equal-value groups only (range and no-score templates are exact-string tested) | `web/tests/answer/summary.test.ts` | T-053 (final review: can wait) | open |
+| S30-T3a | SPEC-030 Task 3 review | The score table has no `<caption>` or `aria-label` | `web/components/answer/answer-findings.tsx` | T-053 (final review: can wait) | open |
+| S30-T3b | SPEC-030 Task 3 review | Import order; `byQuote` is built when findings are undefined | `web/components/answer/answer-panel.tsx` | T-053 (final review: can wait) | open |
+| S30-T3c | SPEC-030 Task 3 review | Score chips use `key={i}`; `metricLabel(m)` would be steadier | `web/components/answer/answer-findings.tsx` | T-053 (final review: can wait) | open |
+| S30-T3d | SPEC-030 Task 3 review | The score-free cards test has no positive control (SPEC-011 metrics-on tests give one) | `web/tests/answer-panel.test.ts` | T-053 (final review: can wait) | open |
+| S30-T3e | SPEC-030 Task 3 review | `SHOW_ANSWER_METRICS = false` at the constant level is untested (the panel side is tested by mock) | `web/tests/config.test.ts` | T-053 (final review: can wait) | open |
+| S30-T4a | SPEC-030 Task 4 review | `current.current` is written during render | `web/components/results/results-screen.tsx` | Move into a child's layout effect, like `PageReset`, next time `OkResults` changes | open |
+| S30-T4b | SPEC-030 Task 4 review | Zero results after filters reads "showing 0–0 of 0" ("No paper matches these filters." follows) | `web/components/results/results-screen.tsx` | T-053 (final review: can wait) | open |
+| S30-T4c | SPEC-030 Task 4 review | The pager moves neither focus nor scroll on a page change | `web/components/results/results-screen.tsx` | — | closed: the bottom pager scrolls to and focuses the top pager (SPEC-030 final review I2), `c6ac5ba` |
+| S30-T4d | SPEC-030 Task 4 review | The page holds while MedCPT loads, then returns to page 1 when ranking finishes (consistent with S2) | `web/components/results/results-screen.tsx` | Note in the user manual | open |
+| S30-T5a | SPEC-030 Task 5 review | No reduced-motion browser test (jsdom only) | `web/e2e/pages.spec.ts` | T-053 (final review: can wait) | open |
+| S30-T5b | SPEC-030 Task 5 review | Scroll buttons use `ring-3`; check it matches the other buttons' focus ring | `web/components/scroll-buttons.tsx` | T-053 (final review: can wait) | open |
+| S30-T5c | SPEC-030 Task 5 review | The admin-absence test doesn't scroll first (the admin page never mounts the buttons) | `web/e2e/pages.spec.ts` | T-053 (final review: can wait) | open |
+| S30-T5d | SPEC-030 Task 5 review | The empty fixed wrapper could be `pointer-events-none` | `web/components/scroll-buttons.tsx` | T-053 (final review: can wait) | open |
+| S30-T6a | SPEC-030 Task 6 review | The `type="button"` test checks element props, not the rendered markup | `web/tests/results-components.test.ts` | T-053 (final review: can wait) | open |
+| S30-T6b | SPEC-030 Task 6 review | No unit test of the `ResultsScreen` example wiring (the e2e test passed) | `web/tests/results-components.test.ts` | T-053 (final review: can wait) | open |
+| S30-T6c | SPEC-030 Task 6 review | No browser test that the examples are disabled during a search (unit only) | `web/e2e/pages.spec.ts` | T-053 (final review: can wait) | open |
+| S30-F1 | SPEC-030 final re-review | The pager `<nav>` has `outline-none`, so the programmatic focus after a bottom-pager click has no visible indicator (WCAG 2.4.7) | `web/components/results/pager.tsx` | T-053 (drop `outline-none` or add a focus-visible ring) | open |
+| S30-F2 | SPEC-030 final re-review | `tabIndex={-1}` on both pagers; clicking the bottom pager's text focuses it (harmless) | `web/components/results/pager.tsx` | T-053 | open |
+| S30-F3 | SPEC-030 final re-review | `allResultPmids` assumes no filter is set (true for both live harnesses, documented) | `web/e2e/support/all-result-pages.ts` | Revisit if a filtered caller appears | open |
 
 **How rows get here:** at the end of each build, the controller copies the ledger's `minor (deferred)` lines into this table. The final whole-branch review picks which "M4 final review" rows to fix before the M4 gate.

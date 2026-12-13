@@ -553,29 +553,77 @@ tasks:
   title: Live search evals on a schedule (R24)
   owner: Claude
   points: 2
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
   depends_on:
   - T-023
+  evidence:
+  - kind: git
+    ref: d3f1336
+  - kind: git
+    ref: 5d4fbfb
+  - kind: git
+    ref: c357e21
+  - kind: file
+    ref: web/tests/workflows.test.ts
+  - kind: decision
+    ref: SIGNOFF-M4-20261213
+  next_action: Done 2026-12-13. Weekly search workflow built (SPEC-029); AC18 workflow tests passed at c6ac5ba (2
+    files, 77 tests with the privacy-notice test); gate signed off by Max. LANGSMITH_API_KEY stays unset until Max
+    checks LangSmith plan limits (SPEC-029 open question 4).
 - id: T-041
   phase: M4
   title: Public /admin page (R21, AC17)
   owner: Claude
   points: 2
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
   depends_on:
   - T-040
+  evidence:
+  - kind: git
+    ref: 647744e
+  - kind: git
+    ref: 56985d5
+  - kind: git
+    ref: 322dc14
+  - kind: file
+    ref: web/e2e/admin.spec.ts
+  - kind: decision
+    ref: SIGNOFF-M4-20261213
+  next_action: Done 2026-12-13. /admin built from committed results (322dc14). AC17 is the browser test web/e2e/admin.spec.ts,
+    run on Max's machine (recorded in SIGNOFF-M4-20261213; file existence only is checked here).
 - id: M4.G
   phase: M4
   title: 'M4 gate: AC17 and AC18 pass, and the privacy notice matches the site''s real requests'
   owner: Max (datagodzilla)
   points: 1
-  status: todo
+  status: done
   added: '2026-12-01'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
   depends_on:
   - T-041
   gate: M4 exit gate
+  evidence:
+  - kind: decision
+    ref: SIGNOFF-M4-20261213
+  - kind: decision
+    ref: GATE-M4 signed off
+  - kind: git
+    ref: 116f602
+  - kind: git
+    ref: c71b60e
+  - kind: file
+    ref: web/tests/privacy-notice.test.ts
+  - kind: file
+    ref: web/tests/workflows.test.ts
+  next_action: 'Signed off by Max 2026-12-13 12:58 EST (''M4 gate signed off, start Task 1''). Next: M5 (T-019 stays
+    blocked); T-053 triage still open.'
 - id: T-017
   phase: M1
   title: 'SPEC-010: metric rules fixed on the dev set, and Max''s blind labels for the 30 frozen test abstracts'
@@ -849,6 +897,34 @@ tasks:
   added: '2026-12-13'
   next_action: 'List: 00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md. The M4 final review picks the ''M4 final review''
     rows to fix before M4.G; the rest wait for MedCPT''s ship spec or a later loop.'
+- id: T-054
+  phase: M4
+  title: 'SPEC-030: answer scores, a summary written by code, pages of 10, scroll buttons and example questions
+    (D1 to D8, AC14)'
+  owner: Claude
+  points: 3
+  status: done
+  added: '2026-12-13'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
+  evidence:
+  - kind: git
+    ref: ee51f03
+  - kind: git
+    ref: c6ac5ba
+  - kind: git
+    ref: 116f602
+  - kind: file
+    ref: docs/specs/SPEC-030-answer-scores-code-summary-pages-and-page-aids.md
+  - kind: file
+    ref: docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md
+  - kind: decision
+    ref: ACCEPT-SPEC-030-20261213
+  - kind: decision
+    ref: SIGNOFF-SPEC-030-20261213
+  next_action: 'Done 2026-12-13. Max: ''AC14 reviewed, 0 wrong values, sign off SPEC-030'' (about 15:07 EST). vitest
+    67 files, 1,497 tests passed; tsc 0 at c6ac5ba. SHOW_ANSWER stays false. 21 deferred minors (S30-*) go to T-053;
+    Max writes the What-I-learned section.'
 issues: []
 history:
 - date: '2026-12-04'
@@ -1132,3 +1208,20 @@ history:
 - date: '2026-12-13'
   task: T-053
   change: updated
+- date: '2026-12-13'
+  task: T-040
+  change: evidence +5; status todo → done
+- date: '2026-12-13'
+  task: T-041
+  change: evidence +5; status todo → done
+- date: '2026-12-13'
+  task: M4.G
+  change: evidence +6; status todo → done
+- date: '2026-12-13'
+  task: T-054
+  change: added
+  reason: SPEC-030 accepted 2026-12-13 (ACCEPT-SPEC-030-20261213) and built after M4's gate (SPEC-030 D8); plan
+    SPEC030_BUILD_PLAN_12132026.md, 6 tasks
+- date: '2026-12-13'
+  task: T-054
+  change: evidence +7; status todo → done

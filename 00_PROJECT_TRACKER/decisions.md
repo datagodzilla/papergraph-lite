@@ -330,3 +330,17 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 | AC18 (`web/tests/workflows.test.ts`) and the privacy notice (`web/tests/privacy-notice.test.ts`) | 2 files, 77 tests passed at `c6ac5ba` (re-run 2026-12-13 14:24 EST) |
 | AC17 (`web/e2e/admin.spec.ts`) | Browser test, run on Max's machine; the sandbox can't run it |
 | M4 build (SPEC-029) | `/admin` from committed results `322dc14`; privacy-notice host test `c71b60e`; final-review fixes `c357e21`, closed in `a0eb63f` |
+
+## SIGNOFF-SPEC-030-20261213: answer scores, a summary written by code, pages of 10, scroll buttons and example questions
+
+**Signed off by Max, 2026-12-13 about 15:07 EST:** "AC14 reviewed, 0 wrong values, sign off SPEC-030". [SPEC-030](../docs/specs/SPEC-030-answer-scores-code-summary-pages-and-page-aids.md), built from [SPEC030_BUILD_PLAN_12132026](../docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md).
+
+| Check | Result |
+| -- | -- |
+| AC14, Max's review of the scores for the 10 eval questions | 0 wrong values (Max, answers-eval build) |
+| Unit tests and types at `c6ac5ba` | vitest 67 files, 1,497 tests passed; tsc 0 |
+| Browser tests | `build:e2e` and `e2e` passed on Max's machine before `c6ac5ba` was committed; `check_committed.sh` passed |
+| Reviews | Each of Tasks 1–6 passed its spec and quality review (Tasks 3, 4 and 5 after fix rounds); the whole-branch review passed after one fix wave (live harnesses count across pages, examples below the submit button, the bottom pager returns to the top, "1 year") |
+| Deploy | `116f602` pushed; CI deploy passed; the public site shows pages and examples, and no answer or scores (`SHOW_ANSWER` false) |
+
+Still open after sign-off: 21 deferred Minor findings, listed as `S30-*` in [DEFERRED_MINORS_12132026](DEFERRED_MINORS_12132026.md) for T-053; SPEC-030's "What I learned" section, which Max writes; the answer-flow diagram ("findings, by code" after `output_guard`) and the user manual (pages, scroll buttons, examples) as follow-ups. Turning the answer on for the public site stays its own decision (SPEC-019 D1). Thresholds unchanged.
