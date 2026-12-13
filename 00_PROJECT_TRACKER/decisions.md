@@ -126,6 +126,17 @@ Still open after sign-off (the sign-off doesn't answer these):
 - MedCPT on WebGPU, Max's next step: a new decision spec before any code; thresholds unchanged.
 - 14 deferred Minor findings from the M3 final review.
 
+### GATE-M4 signed off
+
+**2026-12-13 12:58 EST, by Max:** "M4 gate signed off, start Task 1" (SPEC-030 session; recorded at 14:24 EST from Max's "yes add the M4 sign-off row"). The full record is in SIGNOFF-M4-20261213 below:
+- Gate M4.G: AC17 and AC18 pass, and the privacy notice matches the site's real requests (SPEC-001 §7).
+- M4 build (SPEC-029): `/admin` from committed results (`322dc14`), privacy-notice host test (`c71b60e`), M4 final-review fixes (`c357e21`, closed in `a0eb63f`).
+
+Still open after sign-off (the sign-off doesn't answer these):
+- `tasks.yaml` still shows T-040, T-041 and M4.G as `todo`; the project tracker records them with evidence.
+- T-053: triage the deferred minor findings.
+- `LANGSMITH_API_KEY` for the weekly search eval stays unset until Max checks LangSmith's plan limits (SPEC-029 open question 4).
+
 ## ACCEPT-SPEC-019-20261209: the answer stays off the public site until the M2 gate passes
 
 **Accepted by Max, 2026-12-09 about 23:00 EST:** "Accept, build it." [SPEC-019](../docs/specs/SPEC-019-answer-off-until-the-m2-gate.md), from [ISSUE-020](../00_LOGS/ISSUE-020_cited-answer-went-live-before-the-m2-gate_12092026.md): CI run 48467822263 deployed the cited answer while the M2 gate was open. Max's earlier choice, relayed from the M0/M1 session: "Roll back, then add a switch". Max re-runs the search-only deploy and sets `PAGES_ENABLED` to `false`; deploys come back once SPEC-019 is built and committed. `SHOW_ANSWER = false` in `web/lib/config.ts`; it turns on only by a decision row naming both passing M2 gate runs and Max's review with 0 unsupported claims.
@@ -309,3 +320,13 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## ACCEPT-SPEC-030-20261213: the answer shows the scores in its quotes and a summary written by code; results come in pages of 10, with scroll buttons and example questions
 
 **Accepted by Max, 2026-12-13** ("approve SPEC-030, write the build plan"; recorded at 12:33 EST from Max's "add the ACCEPT row draft first"). [SPEC-030](../docs/specs/SPEC-030-answer-scores-code-summary-pages-and-page-aids.md): a scratch experiment found a model-written summary unsafe (3B: 13 of 35 sentences supported, 16 unsupported; 8B: 17 of 34 supported, 11 unsupported; graded by Claude, not re-graded by Max), so the answer panel instead gets a summary built by code from fixed templates (counts and ranges only, no direction or effect words, never a combined value), a score chip under each quote and a score table. Scores are read from each quoted sentence on its own, behind a new `SHOW_ANSWER_METRICS` switch (true), and appear only where the answer does; `SHOW_METRICS` stays false for cards and the table (one answer-only exception to SPEC-011 D3), and T-019 stays open. Results show 10 per page (`PAGE_SIZE`), with a pager above and below; the answer still reads every result, and `RETMAX` is unchanged. The search page gains floating "Back to top" and "Go to bottom" buttons and three example questions. `SHOW_ANSWER` stays false, so the public site shows pages, scroll buttons and examples but no answer. Sign-off needs Max's review of the scores for the 10 eval questions with 0 wrong values (AC14). Built after M4's gate sign-off (D8). Thresholds unchanged. Plan: [SPEC030_BUILD_PLAN_12132026](../docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md).
+
+## SIGNOFF-M4-20261213: the M4 gate passes
+
+**Signed off by Max, 2026-12-13 12:58 EST** ("M4 gate signed off, start Task 1"; recorded at 14:24 EST from Max's "yes add the M4 sign-off row"). Gate M4.G: AC17 and AC18 pass, and the privacy notice matches the site's real requests. Max's words are the sign-off; the checks below were re-run when this row was written, as a record, not as the gate run.
+
+| Check | Result |
+| -- | -- |
+| AC18 (`web/tests/workflows.test.ts`) and the privacy notice (`web/tests/privacy-notice.test.ts`) | 2 files, 77 tests passed at `c6ac5ba` (re-run 2026-12-13 14:24 EST) |
+| AC17 (`web/e2e/admin.spec.ts`) | Browser test, run on Max's machine; the sandbox can't run it |
+| M4 build (SPEC-029) | `/admin` from committed results `322dc14`; privacy-notice host test `c71b60e`; final-review fixes `c357e21`, closed in `a0eb63f` |
