@@ -633,5 +633,60 @@
     "questionId": "Q10",
     "pmid": "41817564",
     "rating": 1
+  },
+  {
+    "questionId": "Q01",
+    "pmid": "30992067",
+    "rating": 0
+  },
+  {
+    "questionId": "Q01",
+    "pmid": "31023377",
+    "rating": 0
+  },
+  {
+    "questionId": "Q05",
+    "pmid": "40694751",
+    "rating": 0
+  },
+  {
+    "questionId": "Q05",
+    "pmid": "39151204",
+    "rating": 2
+  },
+  {
+    "questionId": "Q07",
+    "pmid": "28854073",
+    "rating": 2
+  },
+  {
+    "questionId": "Q07",
+    "pmid": "33538928",
+    "rating": 1
+  },
+  {
+    "questionId": "Q07",
+    "pmid": "30277905",
+    "rating": 0
+  },
+  {
+    "questionId": "Q09",
+    "pmid": "27304597",
+    "rating": 1
+  },
+  {
+    "questionId": "Q09",
+    "pmid": "39373173",
+    "rating": 1
+  },
+  {
+    "questionId": "Q09",
+    "pmid": "29435309",
+    "rating": 1
+  },
+  {
+    "questionId": "Q09",
+    "pmid": "28667446",
+    "rating": 2
   }
 ]

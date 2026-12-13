@@ -1,0 +1,113 @@
+{
+  "spec": "SPEC-025",
+  "script": "score-rank",
+  "date": "2026-12-13T12:21:49.644Z",
+  "from": "rank-run-2026-12-13T00-42-31Z.json",
+  "runDate": "2026-12-13T00:42:31.191Z",
+  "rankTimeoutS": 180,
+  "inputs": {
+    "runSha256": "676ce204779a9c93729dc4273f06c7a8e04b4d094eedd7103922f40fd66384e0",
+    "ratingsSha256": "0fe6628ede2d12f34316c7f64cc4696bd1f1f87be1e3a0b2be5f82d4794e9951"
+  },
+  "thresholds": {
+    "ndcgMargin": 0.05,
+    "speedMedianMs": 15000,
+    "ratedTop": 10
+  },
+  "copyCheck": true,
+  "perQuestion": [
+    {
+      "questionId": "Q01",
+      "papers": 18,
+      "fellBack": false,
+      "ndcgPubmed": 0.639875027390424,
+      "ndcgMedcpt": 0.9128563823106997
+    },
+    {
+      "questionId": "Q02",
+      "papers": 1,
+      "fellBack": false,
+      "ndcgPubmed": 1,
+      "ndcgMedcpt": 1
+    },
+    {
+      "questionId": "Q03",
+      "papers": 50,
+      "fellBack": false,
+      "ndcgPubmed": 0.8292227521385893,
+      "ndcgMedcpt": 0.8601710538313443
+    },
+    {
+      "questionId": "Q04",
+      "papers": 20,
+      "fellBack": false,
+      "ndcgPubmed": 0.9476193740535468,
+      "ndcgMedcpt": 0.8437878208421776
+    },
+    {
+      "questionId": "Q05",
+      "papers": 50,
+      "fellBack": false,
+      "ndcgPubmed": 0.6868879900653746,
+      "ndcgMedcpt": 0.9065776016787993
+    },
+    {
+      "questionId": "Q06",
+      "papers": 14,
+      "fellBack": false,
+      "ndcgPubmed": 0.7180234035399029,
+      "ndcgMedcpt": 1
+    },
+    {
+      "questionId": "Q07",
+      "papers": 47,
+      "fellBack": false,
+      "ndcgPubmed": 0.8165102955399632,
+      "ndcgMedcpt": 0.8161018972187558
+    },
+    {
+      "questionId": "Q08",
+      "papers": 50,
+      "fellBack": false,
+      "ndcgPubmed": 0.6753775619318101,
+      "ndcgMedcpt": 0.863443834987606
+    },
+    {
+      "questionId": "Q09",
+      "papers": 50,
+      "fellBack": false,
+      "ndcgPubmed": 0.7476112839213616,
+      "ndcgMedcpt": 0.7562292575062188
+    },
+    {
+      "questionId": "Q10",
+      "papers": 2,
+      "fellBack": false,
+      "ndcgPubmed": 1,
+      "ndcgMedcpt": 1
+    }
+  ],
+  "meanPubmed": 0.8061127688580972,
+  "meanMedcpt": 0.8959167848375602,
+  "difference": 0.08980401597946297,
+  "questionsScored": 10,
+  "medianMs50": 10665,
+  "medianMsAll": 8408,
+  "papersPerQuestion": [
+    18,
+    1,
+    50,
+    20,
+    50,
+    14,
+    47,
+    50,
+    50,
+    2
+  ],
+  "unrated": [],
+  "searchFailed": [],
+  "malformed": [],
+  "verdict": "PASS",
+  "reasons": []
+}

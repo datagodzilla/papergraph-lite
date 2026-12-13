@@ -73,6 +73,12 @@ The checks, in the order they were run:
 | 1 | The `tsx` CLI's IPC pipe is blocked by the sandbox | `node --import tsx scripts/rank-sheet.ts ...` (no CLI) | The script started and read its inputs | Ruled in |
 | 2 | PubMed itself is down, or the host isn't allowed | `curl` to `eutils.ncbi.nlm.nih.gov/entrez/eutils/einfo.fcgi` | HTTP 200 | Ruled out |
 | 3 | Node's `fetch` ignores the sandbox proxy | `HTTPS_PROXY` is set in the environment; a scratchpad preload sets undici's `EnvHttpProxyAgent` as the global dispatcher, then the same command | Sheet written: 127 papers across 10 questions | Ruled in |
+| 4 (2026-12-13) | The SPEC-027 sheet hits the same sandbox limits | `node --import tsx scripts/rank-sheet.ts --from ../eval/results/rank-run-2026-12-13T00-42-31Z.json ...` without the preload, then with `NODE_USE_ENV_PROXY=1` | "PubMed is unreachable; nothing was written" both times | Ruled in (the preload is still needed) |
+| 5 (2026-12-13) | Max's terminal is unaffected, as the Resolution says | Max ran `npm run rank:sheet` with the same arguments in his terminal | "Cannot continue: PubMed is unreachable; nothing was written" | Ruled out: the plain command failed outside the sandbox too; cause not found (the script hides the underlying fetch error) |
+| 6 (2026-12-13) | PubMed's efetch is down | `curl` to `efetch.fcgi` for 3 PMIDs from the run, and to `esearch.fcgi` | HTTP 200 for both, about 0.2 s each | Ruled out |
+| 7 (2026-12-13) | The preload still works | The scratchpad preload, then the same command | Sheet: 11 papers across 4 questions | Ruled in; used for the SPEC-027 sheet |
+
+Open since 2026-12-13: why the plain `npm run rank:sheet` also failed in Max's terminal. The script reports every fetch failure as "PubMed is unreachable" and doesn't show the underlying error, so that cause is still unknown.
 
 ## Root Cause
 
