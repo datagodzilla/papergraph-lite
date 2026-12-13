@@ -1,7 +1,7 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, "M4 gate signed off, start Task 1"). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, "AC14 reviewed, 0 wrong values, sign off SPEC-030"). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).** Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). `make check-committed` passes again (ISSUE-025 resolved by `fc84cb8`). GitHub `main` is at `116f602`, and `cbb7543` is committed locally and not pushed yet. This log is synced to HEAD `cbb7543` (2026-12-13 16:20 EST).
+**Bottom line:** **M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, "M4 gate signed off, start Task 1"). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, "AC14 reviewed, 0 wrong values, sign off SPEC-030"). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).** Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). `make check-committed` passes again (ISSUE-025 resolved by `fc84cb8`). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (`58e633f`). Everything is pushed: GitHub `main` is at `09eff64`. This log is synced to HEAD `09eff64` (2026-12-13 16:45 EST).
 
 Here is where the build stands:
 
@@ -10,7 +10,7 @@ Here is where the build stands:
 - **SPEC-030:** answer scores, a summary written by code, pages of 10, scroll buttons and example questions. Accepted by Max (ACCEPT-SPEC-030-20261213), built in `c6ac5ba` (T-054, 3 points) and signed off (SIGNOFF-SPEC-030-20261213) after the AC14 review found 0 wrong values.
 - **Checks at `cbb7543`** (run 2026-12-13 16:22 EST in the sandbox): vitest 1,497 of 1,497 in 67 files; `tsc --noEmit` and eslint clean; pytest 156 passed, 1 skipped, 1 deselected. `make check-committed` now passes (ISSUE-025 resolved by `fc84cb8`); Max reported it passed before committing `c6ac5ba`.
 - **Deferred minors:** `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`, 67 rows, 58 open (21 of the open rows are `S30-*` from SPEC-030), with T-053 to triage them.
-- **Push state:** GitHub `main` is at `116f602`. Max reported the CI deploy on `116f602` passed and the public site shows pages of 10 and the example questions. `cbb7543` is committed locally and not pushed yet. No CI run IDs are recorded for these, because the sandbox can't query GitHub Actions.
+- **Push state:** GitHub `main` is at `09eff64` (checked through the GitHub API at 16:46 EST). Max reported the CI deploy on `116f602` passed and the public site shows pages of 10 and the example questions. No CI run IDs are recorded for the later pushes, because the sandbox can't query GitHub Actions.
 - **SPEC-027:** MedCPT on WebGPU passed its gate on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213), and Max signed it off. The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms). `SHOW_MEDCPT` stays `false`, because shipping MedCPT needs its own decision spec.
 - **MedCPT, first test (T-030):** nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).
 - **OMOP file (T-031, T-032):** built only into the gitignored `data/local/` and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.
@@ -996,7 +996,7 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 - Max committed `c6ac5ba`, `116f602` and `cbb7543` from hash-checked commit scripts. The first attempts at the `116f602` and `cbb7543` commits didn't land; the re-runs did.
 - Max pushed `116f602`. The first push attempt didn't reach GitHub; the second did.
 - Max reviewed AC14 on the answers-eval build (0 wrong values).
-- The weekly workflow has still not been run by hand, and `LANGSMITH_API_KEY` stays unset until Max checks LangSmith's plan limits (SPEC-029 open question 4).
+- The weekly workflow was started by hand once (run 49144866757, 13:08 EST). Its score file listed 6 unrated top-5 papers; Max rated them and the re-score passed (`58e633f`). Whether `LANGSMITH_API_KEY` is set and that run uploaded isn't recorded here.
 
 **Data loaded.** None. The fixtures are synthetic, dated 2030.
 
@@ -1007,13 +1007,13 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 - CI run 49127819282 on `b907a46` passed python, web and deploy.
 - CI run 49129556076 on `322dc14` passed python, web (lint, type check, unit tests, three site builds, browser tests including the new `/admin` tests) and deploy, which finished 2026-12-13 15:47 UTC.
 - The weekly workflow "Search eval (weekly)" is registered and active on GitHub and did not run on push, by design (SPEC-029 D1).
+- First weekly run 49144866757 (started by hand, 2026-12-13 18:08 UTC): 10 of 10 questions returned, 0 failed; 6 top-5 papers unrated, so the score was incomplete. Re-score at 21:37 UTC after Max's ratings: 10 of 10 with a relevant paper in the top 5 (target at least 8 of 10), complete and passing (`eval/results/score-search-2026-12-13T21-37-51Z-rescore.json`, `58e633f`).
 - SPEC-030: signed off (SIGNOFF-SPEC-030-20261213); the deploy of `116f602` passed (Max's report).
 
 **Open items.** These remain open at `cbb7543`:
 
 - T-053: triage the 58 open deferred minor findings in `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md` (21 are `S30-*`).
-- Push `cbb7543`.
-- `LANGSMITH_API_KEY` and the first manual run of `search-eval.yml`, after Max checks LangSmith's plan limits.
+- Whether run 49144866757 uploaded to LangSmith, and the first scheduled Monday run (cron `0 6 * * 1`).
 - SPEC-030 follow-ups: the answer-flow diagram ("findings, by code" after `output_guard`), the user manual (pages, scroll buttons, examples; S30-T4d, the MedCPT reorder jumps to page 1), and SPEC-030's "What I learned", which Max writes.
 - The deploy history in `eval/deploys.json` lists releases only (14 lines), although every push to main deploys (SPEC-029 D15, by design). Which later deploys to list stays Max's call.
 - The `commit:` field is still empty in ISSUE-022 and ISSUE-025.
@@ -1275,14 +1275,17 @@ Here is every commit and sign-off so far, oldest first:
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit cbb7543 -->
+| 2026-12-13 13:08 | none | GitHub Actions | Weekly search eval run 49144866757, started by hand: 10 of 10 returned, 6 top-5 papers unrated (`eval/results/score-search-2026-12-13T18-08-51Z.json`) | M4 (T-040) |
+| 2026-12-13 16:38 | `58e633f` | Record, committed by Max | Weekly run 49144866757 rated and re-scored, 10 of 10 (SPEC-029 D5); Max's ratings added to `eval/relevance.json` | M4 (T-040) |
+| 2026-12-13 16:45 | `09eff64` | Record, committed by Max | Progress sync at `cbb7543` (status 16:23, docs, README, build log, architecture guide, matrix, hub); pushed with `cbb7543` and `58e633f` | Repository / M4 |
+
+<!-- etl-log:last-commit 09eff64 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max: push `cbb7543`; Claude then checks GitHub's `main`.
-2. Max: triage the deferred minors (T-053), starting with the 21 `S30-*` rows.
-3. Claude: the answer-flow diagram and the user manual update for SPEC-030; Max writes "What I learned".
-4. Max: check LangSmith's plan limits, set `LANGSMITH_API_KEY`, then run `search-eval.yml` by hand once.
-5. Max: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.
+1. Max: triage the deferred minors (T-053), starting with the 21 `S30-*` rows.
+2. Claude: the answer-flow diagram and the user manual update for SPEC-030; Max writes "What I learned".
+3. Max: confirm whether run 49144866757 uploaded to LangSmith, and watch the first scheduled Monday run.
+4. Max: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.

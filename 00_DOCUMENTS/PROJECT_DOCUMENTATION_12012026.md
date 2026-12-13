@@ -18,7 +18,7 @@ own shipping decision. The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). 
 (SIGNOFF-M4-20261213): the `/admin` page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
 answer's scores and a summary written by code in eval builds. Left: T-053 (deferred-minor triage) and M5 metrics. See
-[`PROJECT_STATUS_12132026_1623.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12132026_1623.md).
+[`PROJECT_STATUS_12132026_1648.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12132026_1648.md).
 
 ![Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12132026_1623.png)
 

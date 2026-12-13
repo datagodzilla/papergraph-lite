@@ -22,7 +22,7 @@ shipping decision.** The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4
 reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1623.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1648.md`.
 
 | Read | For |
 |---|---|
@@ -64,7 +64,7 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `docs/superpowers/plans/SPEC027_BUILD_PLAN_12122026.md` | The SPEC-027 build plan (MedCPT on WebGPU) |
 | `docs/superpowers/plans/M4_BUILD_PLAN_12132026.md` | The M4 build plan (SPEC-029, admin page and weekly search eval) |
 | `docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md` | The SPEC-030 build plan |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12132026_1623.md` | **Start here when you come back to the project:** the current status |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12132026_1648.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
