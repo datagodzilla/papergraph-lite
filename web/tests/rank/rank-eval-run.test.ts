@@ -3,7 +3,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { runRankSheet, runScoreRank, type RankEvalDeps } from "@/lib/rank/rank-eval-run";
+import { runRankMerge, runRankSheet, runScoreRank, type RankEvalDeps } from "@/lib/rank/rank-eval-run";
 import type { PubmedRecord } from "@/lib/types";
 
 const REPO = "/repo";
@@ -79,11 +79,12 @@ function deps(files: Record<string, string>, fetched: string[][] = []) {
 
 const RUN = "/repo/eval/results/rank-run-2026-12-12T16-50-16Z.json";
 const QUESTIONS = "/repo/eval/questions.json";
+const NO_RATINGS = "/repo/eval/no_ratings.json"; // an injected file holding []
 
 describe("rank:sheet", () => {
   it("writes the sheet and a ratings template to the scratchpad, with the question and abstract text in the sheet only", async () => {
-    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions) });
-    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: SCRATCH, repoRoot: REPO }, d);
+    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions), [NO_RATINGS]: "[]" });
+    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: SCRATCH, repoRoot: REPO, ratedPath: NO_RATINGS }, d);
     expect(out.exitCode).toBe(0);
     const sheet = written[path.join(SCRATCH, "rank-sheet.md")];
     const template = JSON.parse(written[path.join(SCRATCH, "rank_ratings_template.json")]);
@@ -97,11 +98,96 @@ describe("rank:sheet", () => {
   });
 
   it("refuses an output folder inside the repository and writes nothing", async () => {
-    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions) });
-    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: "/repo/eval", repoRoot: REPO }, d);
+    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions), [NO_RATINGS]: "[]" });
+    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: "/repo/eval", repoRoot: REPO, ratedPath: NO_RATINGS }, d);
     expect(out.exitCode).toBe(3);
     expect(out.lines.join("\n")).toMatch(/inside the repository/);
     expect(Object.keys(written)).toEqual([]);
+  });
+});
+
+describe("rank:sheet with ratings already on file (SPEC-027 D5)", () => {
+  const RATED = "/repo/eval/rank_relevance.json";
+  it("writes a template with only unrated pairs, and fetches only those", async () => {
+    const fetched: string[][] = [];
+    const ratings = [1000, 1001, 2001].map((p) => ({ questionId: p === 2001 ? "Q02" : "Q01", pmid: String(p), rating: 1 }));
+    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions), [RATED]: JSON.stringify(ratings) }, fetched);
+    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: SCRATCH, repoRoot: REPO, ratedPath: RATED }, d);
+    expect(out.exitCode).toBe(0);
+    const template = JSON.parse(written[path.join(SCRATCH, "rank_ratings_template.json")]);
+    expect(template).toHaveLength(29 - 3);
+    const keys = template.map((t: { questionId: string; pmid: string }) => `${t.questionId}|${t.pmid}`);
+    expect(keys).not.toContain("Q01|1000");
+    expect(keys).not.toContain("Q02|2001");
+    expect(fetched.flat()).not.toContain("1000");
+    expect(written[path.join(SCRATCH, "rank-sheet.md")]).not.toContain("Synthetic abstract 1000.");
+  });
+});
+
+describe("rank:sheet with a wrong rated file (SPEC-027 D5 fix)", () => {
+  const RATED = "/repo/eval/rank_relevance.json";
+  it("a missing rated file exits 3, names it relative to the repo, and writes nothing", async () => {
+    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions) });
+    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: SCRATCH, repoRoot: REPO, ratedPath: RATED }, d);
+    expect(out.exitCode).toBe(3);
+    expect(out.lines.join("\n")).toContain("eval/rank_relevance.json");
+    expect(out.lines.join("\n")).not.toContain("/repo/");
+    expect(Object.keys(written)).toEqual([]);
+  });
+
+  it("an invalid rated file exits 3 and writes nothing", async () => {
+    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions), [RATED]: JSON.stringify([{ questionId: "Q01", pmid: "x", rating: 1 }]) });
+    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: SCRATCH, repoRoot: REPO, ratedPath: RATED }, d);
+    expect(out.exitCode).toBe(3);
+    expect(Object.keys(written)).toEqual([]);
+  });
+
+  it("the sheet lists a pair whose existing rating is null", async () => {
+    const ratings = [
+      { questionId: "Q01", pmid: "1000", rating: null },
+      { questionId: "Q01", pmid: "1001", rating: 2 },
+    ];
+    const { d, written } = deps({ [RUN]: JSON.stringify(runFile()), [QUESTIONS]: JSON.stringify(questions), [RATED]: JSON.stringify(ratings) });
+    const out = await runRankSheet({ from: RUN, questionsPath: QUESTIONS, outDir: SCRATCH, repoRoot: REPO, ratedPath: RATED }, d);
+    expect(out.exitCode).toBe(0);
+    const keys = JSON.parse(written[path.join(SCRATCH, "rank_ratings_template.json")]).map((t: { questionId: string; pmid: string }) => `${t.questionId}|${t.pmid}`);
+    expect(keys).toContain("Q01|1000");
+    expect(keys).not.toContain("Q01|1001");
+  });
+});
+
+describe("rank:merge", () => {
+  const FROM = "/scratch/rank_ratings_template.json";
+  const INTO = "/repo/eval/rank_relevance.json";
+  const existing = [{ questionId: "Q90", pmid: "1", rating: 2 }];
+  const run0 = (files: Record<string, string>) => deps(files);
+
+  it("fills in a null entry already in the file", async () => {
+    const f = run0({ [FROM]: JSON.stringify([{ questionId: "Q90", pmid: "2", rating: 1 }]), [INTO]: JSON.stringify([{ questionId: "Q90", pmid: "2", rating: null }, ...existing]) });
+    const out = await runRankMerge({ from: FROM, into: INTO }, f.d);
+    expect(out.exitCode).toBe(0);
+    expect(JSON.parse(f.written[INTO])).toEqual([{ questionId: "Q90", pmid: "2", rating: 1 }, ...existing]);
+  });
+
+  it("writes the merged file and refuses an unrated entry", async () => {
+    const added = [
+      { questionId: "Q90", pmid: "2", rating: 0 },
+      { questionId: "Q90", pmid: "3", rating: 1 },
+    ];
+    const ok = run0({ [FROM]: JSON.stringify(added), [INTO]: JSON.stringify(existing, null, 2) + "\n" });
+    const out = await runRankMerge({ from: FROM, into: INTO }, ok.d);
+    expect(out.exitCode).toBe(0);
+    expect(ok.written[INTO]).toBe(JSON.stringify([...existing, ...added], null, 2) + "\n");
+
+    const bad = run0({ [FROM]: JSON.stringify([...added, { questionId: "Q90", pmid: "4", rating: null }]), [INTO]: JSON.stringify(existing) });
+    const refused = await runRankMerge({ from: FROM, into: INTO }, bad.d);
+    expect(refused.exitCode).toBe(3);
+    expect(refused.lines.join("\n")).toMatch(/Q90 4/);
+    expect(Object.keys(bad.written)).toEqual([]);
+
+    const dup = run0({ [FROM]: JSON.stringify([{ questionId: "Q90", pmid: "1", rating: 2 }]), [INTO]: JSON.stringify(existing) });
+    expect((await runRankMerge({ from: FROM, into: INTO }, dup.d)).exitCode).toBe(3);
+    expect(Object.keys(dup.written)).toEqual([]);
   });
 });
 

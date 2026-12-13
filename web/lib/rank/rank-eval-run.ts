@@ -10,6 +10,7 @@ import {
   RATED_TOP,
   SPEED_MEDIAN_MS,
   buildSheet,
+  mergeRatings,
   parseRankRatings,
   parseRankRun,
   scoreRank,
@@ -29,6 +30,33 @@ export const SHEET_FILE = "rank-sheet.md";
 export const TEMPLATE_FILE = "rank_ratings_template.json";
 
 const invalid = (message: string): CliOutcome => ({ exitCode: 3, lines: [`Cannot continue: ${message}`], outPath: null });
+/** A path for a message: relative to the repository when it is inside, else the file name; never an absolute path. */
+function displayPath(p: string, repoRoot: string): string {
+  if (!path.isAbsolute(p)) return p;
+  const rel = path.relative(repoRoot, p);
+  return rel && !rel.startsWith("..") && !path.isAbsolute(rel) ? rel : path.basename(p);
+}
+/** The rated file must exist and parse: a wrong path must not silently list every pair for re-rating. */
+async function readRated(fs: FsLike, p: string, shown: string) {
+  let text: string | null;
+  try {
+    text = await fs.readTextIfExists(p);
+  } catch {
+    throw new ScoreInputError(`rated file ${shown} cannot be read; pass a file holding [] to list every pair`);
+  }
+  if (text === null) throw new ScoreInputError(`rated file ${shown} not found; pass a file holding [] to list every pair`);
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new ScoreInputError(`rated file ${shown} is not valid JSON`);
+  }
+  try {
+    return parseRankRatings(value);
+  } catch (e) {
+    throw new ScoreInputError(`rated file ${shown}: ${e instanceof Error ? e.message : "invalid"}`);
+  }
+}
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 const stamp = (d: Date) => d.toISOString().replace(/\.\d+Z$/, "Z").replace(/:/g, "-");
 
@@ -55,10 +83,10 @@ function recordText(r: PubmedRecord | undefined, pmid: string): string[] {
 /**
  * rank:sheet. Reads a rank-run file, lists each question's papers in the D8 blind order, fetches their titles and
  * abstracts, and writes the sheet (Markdown) and a ratings template (ids, rating null) to `outDir`, which must be
- * outside the repository.
+ * outside the repository. Pairs already rated (0, 1 or 2) in `ratedPath` are left out; a missing or invalid file is exit 3. For a sheet of every pair, pass a file holding `[]`.
  */
 export async function runRankSheet(
-  opts: { from: string; questionsPath: string; outDir: string; repoRoot: string },
+  opts: { from: string; questionsPath: string; outDir: string; repoRoot: string; ratedPath: string },
   deps: RankEvalDeps,
 ): Promise<CliOutcome> {
   const problem = sheetOutDirProblem(opts.outDir, opts.repoRoot);
@@ -67,7 +95,9 @@ export async function runRankSheet(
     const run = parseRankRun((await readJson(deps.fs, opts.from, "rank-run file")).value);
     const questions = parseQuestions((await readJson(deps.fs, opts.questionsPath, "questions file")).value);
     const text = new Map(questions.map((q) => [q.id, q.question]));
-    const rows = buildSheet(run);
+    // SPEC-027 D5: pairs already rated (a real rating, not a null row) are left off the sheet.
+    const rated = await readRated(deps.fs, opts.ratedPath, displayPath(opts.ratedPath, opts.repoRoot));
+    const rows = buildSheet(run, rated.filter((r) => r.rating !== null));
     const lines = [
       "# Blind rating sheet (SPEC-025 D8)",
       "",
@@ -94,6 +124,25 @@ export async function runRankSheet(
   } catch (e) {
     if (e instanceof ScoreInputError) return invalid(e.message);
     if (e instanceof Error && e.name === "PubmedUnavailableError") return invalid("PubMed is unreachable; nothing was written");
+    throw e;
+  }
+}
+
+/**
+ * rank:merge (SPEC-027 D5). Adds the filled-in template's ratings (`from`) to the committed ratings file (`into`).
+ * Every entry must be rated and new. Any problem exits 3 and writes nothing; messages name a question id and PMID only.
+ */
+export async function runRankMerge(opts: { from: string; into: string }, deps: RankEvalDeps): Promise<CliOutcome> {
+  try {
+    const existing = parseRankRatings((await readJson(deps.fs, opts.into, "ratings file")).value);
+    const added = parseRankRatings((await readJson(deps.fs, opts.from, "filled-in template")).value);
+    const unrated = added.find((r) => r.rating === null);
+    if (unrated) throw new ScoreInputError(`${unrated.questionId} ${unrated.pmid}: not rated yet; rate every row first`);
+    const merged = mergeRatings(existing, added);
+    await deps.fs.writeText(opts.into, JSON.stringify(merged, null, 2) + "\n");
+    return { exitCode: 0, lines: [`Added ${added.length} ratings; ${opts.into} now holds ${merged.length}.`], outPath: opts.into };
+  } catch (e) {
+    if (e instanceof ScoreInputError) return invalid(e.message);
     throw e;
   }
 }

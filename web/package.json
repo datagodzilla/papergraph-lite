@@ -21,6 +21,7 @@
     "pick:test-pmids": "tsx scripts/pick-test-pmids.ts",
     "eval:answers": "tsx scripts/eval-answers.ts",
     "rank:sheet": "tsx scripts/rank-sheet.ts",
+    "rank:merge": "tsx scripts/rank-merge.ts",
     "score:rank": "tsx scripts/score-rank.ts"
   },
   "dependencies": {

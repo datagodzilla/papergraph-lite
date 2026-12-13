@@ -7,7 +7,10 @@
  * order, fetches their titles and abstracts from PubMed, and writes rank-sheet.md and rank_ratings_template.json to
  * --out-dir. The sheet shows abstract text, so --out-dir must be outside the repository (exit 3 otherwise).
  *
- * Options: --from <rank-run file> --out-dir <folder> --questions <file>
+ * Pairs already rated in --rated (default ../eval/rank_relevance.json) are left off, so only new pairs need rating
+ * (SPEC-027 D5). A missing or invalid --rated file is exit 3; for a sheet of every pair, pass a file holding []. Merge the filled-in template with rank:merge.
+ *
+ * Options: --from <rank-run file> --out-dir <folder> --questions <file> --rated <file>
  * Exit codes: 0 written, 3 invalid input or PubMed unreachable.
  */
 import path from "node:path";
@@ -22,6 +25,7 @@ async function main(): Promise<void> {
       from: { type: "string" },
       "out-dir": { type: "string" },
       questions: { type: "string", default: "../eval/questions.json" },
+      rated: { type: "string", default: "../eval/rank_relevance.json" },
     },
     strict: true,
   });
@@ -31,7 +35,7 @@ async function main(): Promise<void> {
     return;
   }
   const repoRoot = path.resolve(process.cwd(), "..");
-  finish(await runRankSheet({ from: values.from, questionsPath: values.questions, outDir: values["out-dir"], repoRoot }, nodeDeps()));
+  finish(await runRankSheet({ from: values.from, questionsPath: values.questions, outDir: values["out-dir"], repoRoot, ratedPath: values.rated }, nodeDeps()));
 }
 
 main().catch((e: unknown) => {

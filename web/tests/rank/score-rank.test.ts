@@ -7,6 +7,7 @@ import {
   NDCG_MARGIN,
   SPEED_MEDIAN_MS,
   buildSheet,
+  mergeRatings,
   parseRankRun,
   parseRankRatings,
   rankVerdict,
@@ -175,5 +176,53 @@ describe("the blind sheet (SPEC-025 D8)", () => {
     expect(sheetOutDirProblem(path.join(repo, "eval"), repo)).toMatch(/inside the repository/);
     expect(sheetOutDirProblem(repo, repo)).toMatch(/inside the repository/);
     expect(sheetOutDirProblem("/private/tmp/claude-x/scratchpad", repo)).toBeNull();
+  });
+});
+
+describe("rated pairs and merging (SPEC-027 D5)", () => {
+  it("buildSheet leaves out pairs already rated, keeps every other pair, and is deterministic", () => {
+    const r = run();
+    const full = buildSheet(r);
+    expect(buildSheet(r, [])).toEqual(full); // no rated pairs: today's sheet, unchanged
+    const rated = full.filter((_, i) => i % 3 === 0).map((x) => ({ questionId: x.questionId, pmid: x.pmid }));
+    const rest = buildSheet(r, rated);
+    const key = (x: { questionId: string; pmid: string }) => `${x.questionId}|${x.pmid}`;
+    const ratedKeys = new Set(rated.map(key));
+    expect(rest).toEqual(full.filter((x) => !ratedKeys.has(key(x)))); // same relative order, nothing else lost
+    expect(buildSheet(r, rated)).toEqual(rest);
+  });
+
+  it("mergeRatings appends new ratings", () => {
+    const existing = [{ questionId: "Q90", pmid: "1", rating: 2 as const }];
+    const added = [{ questionId: "Q90", pmid: "2", rating: 0 as const }];
+    expect(mergeRatings(existing, added)).toEqual([...existing, ...added]);
+    expect(existing).toHaveLength(1); // inputs are not changed
+  });
+
+  it("mergeRatings replaces a null entry in existing", () => {
+    const existing = [
+      { questionId: "Q90", pmid: "1", rating: null },
+      { questionId: "Q90", pmid: "2", rating: 2 as const },
+    ];
+    const merged = mergeRatings(existing, [{ questionId: "Q90", pmid: "1", rating: 1 }]);
+    expect(merged).toEqual([
+      { questionId: "Q90", pmid: "1", rating: 1 },
+      { questionId: "Q90", pmid: "2", rating: 2 },
+    ]);
+    expect(() => mergeRatings(existing, [{ questionId: "Q90", pmid: "2", rating: 0 }])).toThrow(ScoreInputError);
+    expect(() => mergeRatings(existing, [{ questionId: "Q90", pmid: "1", rating: null }])).toThrow(ScoreInputError);
+  });
+
+  it("mergeRatings refuses a pair that is already rated", () => {
+    const existing = [{ questionId: "Q90", pmid: "1", rating: 2 as const }];
+    expect(() => mergeRatings(existing, [{ questionId: "Q90", pmid: "1", rating: 2 }])).toThrow(ScoreInputError);
+  });
+
+  it("mergeRatings refuses a pair repeated in the new ratings", () => {
+    const added = [
+      { questionId: "Q90", pmid: "2", rating: 0 as const },
+      { questionId: "Q90", pmid: "2", rating: 1 as const },
+    ];
+    expect(() => mergeRatings([], added)).toThrow(ScoreInputError);
   });
 });

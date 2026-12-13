@@ -227,7 +227,11 @@ function seeded(text: string): () => number {
  * D8: for each question, the union of both orders' top 10, sorted (so neither order's sequence survives) and then
  * shuffled with SHEET_SEED. Rows carry only the question and the PMID: no rank, order or score.
  */
-export function buildSheet(run: RankRun): { questionId: string; pmid: string }[] {
+export function buildSheet(
+  run: RankRun,
+  alreadyRated: ReadonlyArray<{ questionId: string; pmid: string }> = [],
+): { questionId: string; pmid: string }[] {
+  const rated = new Set(alreadyRated.map((x) => `${x.questionId}|${x.pmid}`));
   return run.runs.flatMap((r) => {
     if (r.status === "search_failed") return [];
     const pool = [...new Set([...r.pubmedTop.slice(0, RATED_TOP), ...medcptTop(r)])].sort();
@@ -236,8 +240,34 @@ export function buildSheet(run: RankRun): { questionId: string; pmid: string }[]
       const j = Math.floor(rand() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    return pool.map((pmid) => ({ questionId: r.questionId, pmid }));
+    // Shuffle the full union first, then drop the rated pairs, so a pair's place doesn't depend on what was rated (SPEC-027 D5).
+    return pool.filter((pmid) => !rated.has(`${r.questionId}|${pmid}`)).map((pmid) => ({ questionId: r.questionId, pmid }));
   });
+}
+
+/**
+ * SPEC-027 D5: `existing` followed by `added`. A pair already rated 0, 1 or 2, or repeated in `added`, is invalid input.
+ * A pair whose existing rating is null (not rated yet) is filled in place by its new rating.
+ */
+export function mergeRatings(existing: RankRating[], added: RankRating[]): RankRating[] {
+  const rated = new Set(existing.filter((r) => r.rating !== null).map((r) => `${r.questionId}|${r.pmid}`));
+  const nullAt = new Map<string, number>();
+  existing.forEach((r, i) => {
+    if (r.rating === null) nullAt.set(`${r.questionId}|${r.pmid}`, i);
+  });
+  const out = [...existing];
+  const seen = new Set<string>();
+  for (const r of added) {
+    const key = `${r.questionId}|${r.pmid}`;
+    if (rated.has(key) || seen.has(key) || r.rating === null) {
+      throw new ScoreInputError(`${r.questionId} ${r.pmid}: already rated, listed twice, or not rated yet`);
+    }
+    seen.add(key);
+    const at = nullAt.get(key);
+    if (at === undefined) out.push(r);
+    else out[at] = r;
+  }
+  return out;
 }
 
 /** The sheet shows abstract text, so it is never written inside the (public) repository. Null when the folder is fine. */
