@@ -57,14 +57,36 @@ async function realClient(apiKey: string): Promise<LangSmithLike> {
   return new Client({ apiKey }) as unknown as LangSmithLike;
 }
 
+export interface UploadOutcome {
+  status: "uploaded" | "skipped_no_key";
+  /** Examples sent to LangSmith; 0 when skipped. */
+  count: number;
+}
+
+/** The line the script prints (plan Task 1 and the gate Step 4). */
+export function uploadMessage(o: UploadOutcome): string {
+  return o.status === "uploaded"
+    ? `Uploaded ${o.count} examples to LangSmith dataset ${SEARCH_DATASET_NAME}.`
+    : "LangSmith upload skipped: LANGSMITH_API_KEY is not set.";
+}
+
 /** Upload the single score-search file in `dir`. Throws a plain Error unless the folder holds exactly one. */
 export async function uploadSearchRun(
   dir: string,
   env: Record<string, string | undefined>,
   deps: UploadDeps & { files?: FolderFiles } = {},
 ): Promise<"uploaded" | "skipped_no_key"> {
+  return (await uploadSearchRunCounted(dir, env, deps)).status;
+}
+
+/** Same as uploadSearchRun, but also reports how many examples were uploaded. */
+export async function uploadSearchRunCounted(
+  dir: string,
+  env: Record<string, string | undefined>,
+  deps: UploadDeps & { files?: FolderFiles } = {},
+): Promise<UploadOutcome> {
   const apiKey = env.LANGSMITH_API_KEY?.trim();
-  if (!apiKey) return "skipped_no_key";
+  if (!apiKey) return { status: "skipped_no_key", count: 0 };
   const files = deps.files ?? nodeFolder;
   const found = (await files.list(dir)).filter((n) => /^score-search-.*\.json$/.test(n));
   if (found.length !== 1) {
@@ -81,16 +103,11 @@ export async function uploadSearchRun(
     outputs: payloads.map((p) => ({ ...p.outputs })),
     metadata: payloads.map((p) => ({ ...p.metadata })),
   });
-  return "uploaded";
+  return { status: "uploaded", count: payloads.length };
 }
 
 async function main(): Promise<void> {
-  const result = await uploadSearchRun(WEEKLY_DIR, process.env);
-  console.log(
-    result === "uploaded"
-      ? `Uploaded the weekly search examples to LangSmith dataset ${SEARCH_DATASET_NAME}.`
-      : "LangSmith upload skipped: LANGSMITH_API_KEY is not set.",
-  );
+  console.log(uploadMessage(await uploadSearchRunCounted(WEEKLY_DIR, process.env)));
 }
 
 if (/search-upload\.[cm]?[jt]s$/.test(process.argv[1] ?? "")) {

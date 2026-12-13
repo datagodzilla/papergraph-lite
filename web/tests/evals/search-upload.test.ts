@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
-import { SEARCH_DATASET_NAME, toSearchPayloads, uploadSearchRun, type ScoreSearchFile } from "../../scripts/search-upload";
+import { SEARCH_DATASET_NAME, toSearchPayloads, uploadMessage, uploadSearchRun, uploadSearchRunCounted, type ScoreSearchFile } from "../../scripts/search-upload";
 import type { LangSmithLike } from "../../scripts/eval-upload";
 
 const FILE_NAME = "score-search-2030-01-05T06-00-00Z.json";
@@ -84,6 +84,15 @@ describe("uploadSearchRun", () => {
     expect(arg.inputs).toHaveLength(3);
     expect(arg.outputs).toHaveLength(3);
     expect(arg.metadata).toHaveLength(3);
+  });
+
+  it("reports the planned line with the real example count", async () => {
+    const { client } = fakeClient(true);
+    const deps = { makeClient: () => client, files: filesFor([FILE_NAME]) };
+    const outcome = await uploadSearchRunCounted("../eval/weekly", { LANGSMITH_API_KEY: "fake-key" }, deps);
+    expect(uploadMessage(outcome)).toBe("Uploaded 3 examples to LangSmith dataset papergraph-lite-search.");
+    expect(outcome).toEqual({ status: "uploaded", count: 3 });
+    expect(uploadMessage({ status: "skipped_no_key", count: 0 })).toBe("LangSmith upload skipped: LANGSMITH_API_KEY is not set.");
   });
 
   it("does not recreate an existing dataset", async () => {

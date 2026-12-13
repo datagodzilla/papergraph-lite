@@ -39,6 +39,8 @@
 - `eval/deploys.json` starts with two rows from DECISION-RELEASE-1-20261206: `940939a` at `2026-12-07T01:56:40Z` and `6429b73` at `2026-12-07T02:00:37Z`.
 - Pinned actions: `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` and `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0`, both from `ci.yml`. For `actions/upload-artifact`, look up the latest release's full commit hash with `gh api` (with `allowed_domains: ["api.github.com"]`). If the lookup is blocked, stop and ask Max for the hash. Never invent one.
 
+**Final-review amendment (2026-12-13, Max: "Keep it"):** Task 2 step 6 gave the artifact step no `if:`, so a weekly run that misses its threshold kept no file, against SPEC-029 D5 ("the run keeps its result as an artifact"). The artifact step now has `if: ${{ !cancelled() }}` (that step only; the keyed upload step keeps no `if`), and the workflow test allows exactly that one `if` on that one step.
+
 **Plan clarification of SPEC-029 D8:** the weekly run writes to `eval/weekly/`, a new gitignored folder, not to `eval/results/`. That way the upload step and the artifact pick up the run's one file and none of the committed ones. Wherever D8 says `eval/results/score-search-*.json`, the artifact path is `eval/weekly/score-search-*.json`. Max moves a downloaded file into `eval/results/` before committing it.
 
 ## Review Focus

@@ -26,7 +26,7 @@ interface Job {
   steps?: Step[];
 }
 interface Workflow {
-  on?: Record<string, unknown>;
+  on?: unknown;
   permissions?: unknown;
   jobs?: Record<string, Job>;
 }
@@ -59,6 +59,15 @@ const usesOf = (wf: Workflow): string[] =>
   [...Object.values(jobsOf(wf)).map((j) => j.uses), ...allSteps(wf).map((s) => s.uses)].filter(
     (u): u is string => !!u,
   );
+
+/** The trigger names of a workflow, whether `on:` is a mapping, a list or a single string. */
+function triggersOf(wf: Workflow): string[] {
+  const on = wf.on;
+  if (typeof on === "string") return [on];
+  if (Array.isArray(on)) return on.map(String);
+  if (on && typeof on === "object") return Object.keys(on);
+  return [];
+}
 
 function stringsIn(v: unknown, out: string[] = []): string[] {
   if (typeof v === "string") out.push(v);
@@ -99,6 +108,9 @@ describe("the brief's checks on ci.yml", () => {
     const ciText = all.find((w) => w.file === "ci.yml")?.text ?? "";
     expect(ciText.length).toBeGreaterThan(0);
     expect(ciText).not.toMatch(/pull_request_target|secrets\./);
+    // D8 scoped only the secrets. text; no workflow may mention pull_request_target at all.
+    expect(all.length).toBeGreaterThan(0);
+    for (const { file, text } of all) expect(text, file).not.toContain("pull_request_target");
   });
   it("pins every action to a full commit hash", () => {
     const allUses = all.flatMap((w) => usesOf(w.wf));
@@ -137,7 +149,14 @@ describe("every workflow", () => {
 
   it("never runs on pull_request_target", () => {
     expect(all.length).toBeGreaterThan(0);
-    for (const { file, wf } of all) expect(Object.keys(wf.on ?? {}), file).not.toContain("pull_request_target");
+    for (const { file, wf } of all) expect(triggersOf(wf), file).not.toContain("pull_request_target");
+  });
+  it("the trigger check reads the mapping, list and string forms of on:", () => {
+    const form = (yaml: string): string[] => triggersOf(parse(yaml) as Workflow);
+    expect(form("on:\n  push:\n  pull_request_target:\n")).toContain("pull_request_target");
+    expect(form("on: [push, pull_request_target]\n")).toContain("pull_request_target");
+    expect(form("on: pull_request_target\n")).toContain("pull_request_target");
+    expect(form("on: [push, pull_request]\n")).not.toContain("pull_request_target");
   });
 
   it("never reads secrets in an expression, including secrets[...], toJSON(secrets) and bare if values", () => {
@@ -447,7 +466,29 @@ function secretLeaks(wf: Workflow & { env?: unknown }): string[] {
       if (isUpload ? n !== 1 : n !== 0) out.push(`job ${name} step ${s.run ?? s.uses}`);
     }
   }
-  if (Object.keys(wf.on ?? {}).some((k) => !["schedule", "workflow_dispatch"].includes(k))) out.push("extra trigger");
+  if (triggersOf(wf).some((k) => !["schedule", "workflow_dispatch"].includes(k))) out.push("extra trigger");
+  return out;
+}
+
+const KEEP_IF = "${{ !cancelled() }}";
+/**
+ * Where search-eval.yml breaks the rule: any continue-on-error, any job or workflow if, and any step if other than
+ * exactly `${{ !cancelled() }}` on the actions/upload-artifact step.
+ */
+function ifViolations(wf: Workflow & { if?: unknown; "continue-on-error"?: unknown }): string[] {
+  const out: string[] = [];
+  if (wf.if !== undefined) out.push("workflow if");
+  if (wf["continue-on-error"] !== undefined) out.push("workflow continue-on-error");
+  for (const [name, j] of Object.entries(jobsOf(wf))) {
+    if (j.if !== undefined) out.push(`job ${name} if`);
+    if (j["continue-on-error"] !== undefined) out.push(`job ${name} continue-on-error`);
+    for (const s of j.steps ?? []) {
+      const label = `job ${name} step ${s.run ?? s.uses}`;
+      if (s["continue-on-error"] !== undefined) out.push(`${label} continue-on-error`);
+      const isKeep = (s.uses ?? "").startsWith("actions/upload-artifact@");
+      if (s.if !== undefined && !(isKeep && s.if === KEEP_IF)) out.push(`${label} if`);
+    }
+  }
   return out;
 }
 
@@ -465,7 +506,7 @@ describe("search-eval.yml (SPEC-029 D1, D3, D8)", () => {
     expect(text).toContain(SECRET);
   });
   it("triggers are exactly schedule and workflow_dispatch, cron 0 6 * * 1", () => {
-    expect(Object.keys(se.on ?? {}).sort()).toEqual(["schedule", "workflow_dispatch"]);
+    expect(triggersOf(se).sort()).toEqual(["schedule", "workflow_dispatch"]);
     expect((se.on as { schedule?: unknown }).schedule).toEqual([{ cron: "0 6 * * 1" }]);
   });
   it("has one job, search, with no permissions, if, secrets or env", () => {
@@ -522,14 +563,16 @@ describe("search-eval.yml (SPEC-029 D1, D3, D8)", () => {
       "retention-days": 90,
       "if-no-files-found": "error",
     });
-    expect(ups[0].if).toBeUndefined();
+    expect(ups[0].if).toBe(KEEP_IF);
     expect(ups[0]["continue-on-error"]).toBeUndefined();
   });
-  it("no step has an if or continue-on-error", () => {
-    for (const s of seSteps()) {
-      expect(s.if, JSON.stringify(s)).toBeUndefined();
-      expect(s["continue-on-error"], JSON.stringify(s)).toBeUndefined();
-    }
+  it("the only if is !cancelled() on the artifact step, and nothing has continue-on-error", () => {
+    // Max's decision: a failed weekly run still keeps its score file; the keyed upload step keeps no if.
+    expect(ifViolations(se)).toEqual([]);
+    const withIf = seSteps().filter((s) => s.if !== undefined);
+    expect(withIf).toHaveLength(1);
+    expect(withIf[0].uses).toMatch(/^actions\/upload-artifact@/);
+    expect(withIf[0].if).toBe(KEEP_IF);
   });
   it("checks out without persisted credentials", () => {
     const co = seSteps().find((s) => s.uses?.startsWith("actions/checkout@"));
@@ -590,5 +633,45 @@ ${over.upload ?? ""}
   });
   it("the guard catches secrets: inherit", () => {
     expect(secretLeaks(wfWith({ job: "    secrets: inherit" }))).toEqual(["job search secrets"]);
+  });
+  it("the if guard passes the planned shape and catches an if on the keyed upload step", () => {
+    const good = parse(`
+jobs:
+  search:
+    steps:
+      - run: npm run eval:search:upload
+      - uses: actions/upload-artifact@v4
+        if: \${{ !cancelled() }}
+`) as Workflow;
+    expect(ifViolations(good)).toEqual([]);
+    const keyed = parse(`
+jobs:
+  search:
+    steps:
+      - run: npm run eval:search:upload
+        if: \${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: \${{ !cancelled() }}
+`) as Workflow;
+    expect(ifViolations(keyed)).toEqual(["job search step npm run eval:search:upload if"]);
+  });
+  it("the if guard catches a different expression on the artifact step, and continue-on-error", () => {
+    const other = parse(`
+jobs:
+  search:
+    steps:
+      - uses: actions/upload-artifact@v4
+        if: \${{ always() }}
+`) as Workflow;
+    expect(ifViolations(other)).toEqual(["job search step actions/upload-artifact@v4 if"]);
+    const coe = parse(`
+jobs:
+  search:
+    if: true
+    steps:
+      - run: npm ci
+        continue-on-error: true
+`) as Workflow;
+    expect(ifViolations(coe)).toEqual(["job search if", "job search step npm ci continue-on-error"]);
   });
 });

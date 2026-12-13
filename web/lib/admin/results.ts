@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { findAddedCommit } from "./git";
+import { findAddedCommit, findAddedCommits, repoPathOf } from "./git";
 import type { AdminRow, GitExec, Kind, KindSection, Verdict } from "./types";
 
 const MAX_ROWS = 10;
@@ -138,6 +138,12 @@ export function loadResults(opts: { dir: string; exec: GitExec; ci: boolean }): 
     throw new Error("Cannot read eval/results: folder not found");
   }
 
+  // One git call for the whole folder (final review I1). A batch that names no file at all (git printed nothing, or
+  // a stub that answers one hash per call) falls back to one lookup per file, as before.
+  const added = names.some((n) => kindOf(n) !== null) ? findAddedCommits(opts.dir, opts.exec) : new Map<string, string>();
+  const lookup = (abs: string): string | null =>
+    added.size > 0 ? (added.get(repoPathOf(abs)) ?? null) : findAddedCommit(abs, opts.exec);
+
   for (const name of names) {
     const kind = kindOf(name);
     if (kind === null) continue;
@@ -151,7 +157,7 @@ export function loadResults(opts: { dir: string; exec: GitExec; ci: boolean }): 
     }
     const parsed = PARSERS[kind](name, obj(name, raw, "(file)"));
 
-    const commit = findAddedCommit(abs, opts.exec);
+    const commit = lookup(abs);
     if (commit === null && opts.ci) bad(name, "no adding commit found (is the checkout shallow?)");
 
     rows[kind].push({ kind, file: name, commit, ...parsed });

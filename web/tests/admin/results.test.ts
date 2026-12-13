@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { realGitExec } from "@/lib/admin/git";
+import { realGitExec, repoPathOf } from "@/lib/admin/git";
 import { loadResults } from "@/lib/admin/results";
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -174,7 +174,7 @@ describe("loadResults", () => {
     expect(local.search.rows.every((r) => r.commit === null)).toBe(true);
   });
 
-  it("passes each file's absolute path to git", () => {
+  it("asks for the folder once, then falls back to the file's absolute path when the batch names no file", () => {
     const dir = folder(["answers-summary-2030-04-01T10-00-00Z.json"]);
     const seen: string[] = [];
     loadResults({
@@ -185,7 +185,47 @@ describe("loadResults", () => {
       },
       ci: false,
     });
-    expect(seen).toEqual([path.join(dir, "answers-summary-2030-04-01T10-00-00Z.json")]);
+    // Final review I1: the batch call comes first (last arg: the folder); a stub that names no file triggers the
+    // per-file fallback, which still passes the absolute path.
+    expect(seen).toEqual([dir, path.join(dir, "answers-summary-2030-04-01T10-00-00Z.json")]);
+  });
+});
+
+describe("loadResults looks up adding commits in one git call (final review I1)", () => {
+  /** A fake git that answers the one folder-wide log call, in the real layout, for the files it is told about. */
+  function batchGit(dir: string, hashes: Record<string, string>) {
+    const calls: string[][] = [];
+    const exec = (args: string[]): string => {
+      calls.push(args);
+      return Object.entries(hashes)
+        .map(([name, hash]) => `${hash}\n\n${repoPathOf(path.join(dir, name))}\n`)
+        .join("");
+    };
+    return { exec, calls };
+  }
+
+  it("calls git once for the folder, not once per file, and maps each file to its hash", () => {
+    const dir = folder(goodNames);
+    const hashes = Object.fromEntries(goodNames.map((n, i) => [n, `a00000${i}`]));
+    const { exec: fake, calls } = batchGit(dir, hashes);
+    const out = loadResults({ dir, exec: fake, ci: true });
+    expect(calls).toHaveLength(1);
+    expect(calls[0][calls[0].length - 1]).toBe(dir);
+    const rows = Object.values(out).flatMap((s) => s.rows);
+    expect(rows).toHaveLength(goodNames.length);
+    for (const r of rows) expect(r.commit, r.file).toBe(hashes[r.file]);
+  });
+
+  it("a file absent from the batch output has no commit locally, and throws by base name in CI", () => {
+    const dir = folder(goodNames);
+    const present = Object.fromEntries(goodNames.slice(1).map((n) => [n, "b111111"]));
+    const { exec: fake, calls } = batchGit(dir, present);
+    const local = loadResults({ dir, exec: fake, ci: false });
+    const rows = Object.values(local).flatMap((s) => s.rows);
+    expect(rows.find((r) => r.file === goodNames[0])?.commit).toBeNull();
+    expect(rows.filter((r) => r.file !== goodNames[0]).every((r) => r.commit === "b111111")).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(() => loadResults({ dir, exec: fake, ci: true })).toThrow(`${goodNames[0]}: no adding commit`);
   });
 });
 
