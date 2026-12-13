@@ -8,7 +8,7 @@ This page records what the architecture is and where it stands:
 | Status | Living document. Records the architecture as built; decides nothing |
 | Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
 | Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
-| As of | 2026-12-13 (synced to `3cd1611`) |
+| As of | 2026-12-13 (synced to `e1effa9`) |
 
 **TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
 

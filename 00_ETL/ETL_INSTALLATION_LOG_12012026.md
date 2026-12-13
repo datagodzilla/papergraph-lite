@@ -1,16 +1,16 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, "M4 gate signed off, start Task 1"). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, "AC14 reviewed, 0 wrong values, sign off SPEC-030"). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).** Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). `make check-committed` passes again (ISSUE-025 resolved by `fc84cb8`). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (`58e633f`). ISSUE-026 is resolved (`e12d049`, recorded in `b468b73`), and the SPEC-030 documentation follow-ups are done: Figure 4, the answer flow, and user manual 0.5 (`aadde64`). Another session's T-053 fix wave (`73d2f07`) fixed 10 deferred minors and scheduled every open row (72 rows: 44 open and scheduled, 11 fixed, 17 closed); T-053 isn't recorded as done yet. The weekly search eval now reaches LangSmith from CI (run 49176218032; ISSUE-027, `workaround`). Everything is pushed: GitHub `main` is at `3cd1611`. This log is synced to HEAD `3cd1611` (2026-12-13 18:13 EST).
+**Bottom line:** **M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, "M4 gate signed off, start Task 1"). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, "AC14 reviewed, 0 wrong values, sign off SPEC-030"). Overall progress is 97.4% (75 of 77 points, 5 of 6 gates passed), and M4 is complete: Max confirmed T-053, the deferred-minor triage (recorded in `e1effa9`).** Left is T-019 (M5, blocked). `make check-committed` passes again (ISSUE-025 resolved by `fc84cb8`). The first weekly search run (49144866757, started by hand) passed 10 of 10 after Max rated 6 new top-5 papers (`58e633f`). ISSUE-026 is resolved (`e12d049`, recorded in `b468b73`), and the SPEC-030 documentation follow-ups are done: Figure 4, the answer flow, and user manual 0.5 (`aadde64`). Another session's T-053 fix wave (`73d2f07`) fixed 10 deferred minors and scheduled every open row (72 rows: 44 open and scheduled, 11 fixed, 17 closed); Max confirmed T-053 done at 18:33 EST, and the tracker agent recorded it (`e1effa9`). The weekly search eval now reaches LangSmith from CI (run 49176218032; ISSUE-027, `workaround`). Everything is pushed: GitHub `main` is at `e1effa9`. This log is synced to HEAD `e1effa9` (2026-12-13 18:37 EST).
 
 Here is where the build stands:
 
-- **Tracker:** AMBER, because T-019 is blocked and baseline v1 is still proposed. 96.1% (74 of 77 points), 41 of 43 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. Left: T-053 (M4, 1 point, deferred-minor triage, Max) and T-019 (M5, 2 points, blocked).
+- **Tracker:** AMBER, because T-019 is blocked and baseline v1 is still proposed. 97.4% (75 of 77 points), 42 of 43 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. Left: T-019 (M5, 2 points, blocked).
 - **M4 Admin:** signed off by Max (SIGNOFF-M4-20261213, 12:58 EST). SPEC-029 (the admin page from committed results) is accepted (ACCEPT-SPEC-029-20261213). Plan Tasks 1 to 5 are committed (the weekly search run and LangSmith upload, the weekly workflow, the results loader, the build and deploy history, and the `/admin` page, `322dc14`), Task 6 (`c71b60e`) and the final whole-branch review (fixes `c357e21`) are done, and Max ran the gate (Task 7). In the tracker, T-040, T-041 and M4.G are done, T-054 (SPEC-030) was added as done, and T-053 is open.
 - **SPEC-030:** answer scores, a summary written by code, pages of 10, scroll buttons and example questions. Accepted by Max (ACCEPT-SPEC-030-20261213), built in `c6ac5ba` (T-054, 3 points) and signed off (SIGNOFF-SPEC-030-20261213) after the AC14 review found 0 wrong values.
 - **Checks at `cbb7543`** (run 2026-12-13 16:22 EST in the sandbox): vitest 1,497 of 1,497 in 67 files; `tsc --noEmit` and eslint clean; pytest 156 passed, 1 skipped, 1 deselected. `make check-committed` now passes (ISSUE-025 resolved by `fc84cb8`); Max reported it passed before committing `c6ac5ba`.
-- **Deferred minors:** `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`, 67 rows, 58 open (21 of the open rows are `S30-*` from SPEC-030), with T-053 to triage them.
-- **Push state:** GitHub `main` is at `3cd1611` (checked through the GitHub connector at 18:14 EST). The public Actions API, read with `curl` (only `gh` fails its certificate check), shows CI runs 68, 69 and 70 on `73d2f07`, `de64c79` and `3cd1611`, all successful. Earlier pushes have no run IDs here.
+- **Deferred minors:** `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`, 72 rows, triaged by T-053 (done): 44 open, each scheduled (33 for a later polish loop, 7 for the MedCPT ship spec, 4 for the next OMOP file work), 11 fixed and 17 closed.
+- **Push state:** GitHub `main` is at `e1effa9` (checked through the GitHub connector at 18:38 EST). The public Actions API, read with `curl` (only `gh` fails its certificate check), shows CI runs 68, 69 and 70 on `73d2f07`, `de64c79` and `3cd1611`, all successful. Earlier pushes have no run IDs here.
 - **SPEC-027:** MedCPT on WebGPU passed its gate on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213), and Max signed it off. The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms). `SHOW_MEDCPT` stays `false`, because shipping MedCPT needs its own decision spec.
 - **MedCPT, first test (T-030):** nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).
 - **OMOP file (T-031, T-032):** built only into the gitignored `data/local/` and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.
@@ -19,9 +19,9 @@ The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%.](00_IMAGES/milestones_12132026_1623.png)
+![Vertical milestone line, 97.4% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 0%.](00_IMAGES/milestones_12132026_1841.png)
 
-*The pointer is on M4 Admin, at 89% (8 of 9 points). M4's gate is signed off, and the one open point is T-053. Overall progress is 96.1% (74 of 77 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 8 of 9, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 16:20 EST on 2026-12-13.*
+*The pointer is on M4 Admin, now at 100% (9 of 9 points): its gate is signed off and T-053 is recorded. Overall progress is 97.4% (75 of 77 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 18:40 EST on 2026-12-13.*
 
 <!-- toc -->
 ## Contents
@@ -961,7 +961,7 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 
 **Goal and gate criteria.** The `/admin` page, live search evals and deploy history; the gate requires AC17 and AC18, and the privacy notice checked against the site's real requests.
 
-**Tasks.** 4 of 5 items including the gate are done, 8 of 9 points, 89%. T-040, T-041 and M4.G are done (recorded in `cbb7543` with evidence), T-054 (SPEC-030, 3 points) was added as done in `cbb7543`, and T-053 (1 point) is open:
+**Tasks.** All 5 items including the gate are done, 9 of 9 points, 100%. T-040, T-041 and M4.G are done (recorded in `cbb7543` with evidence), T-054 (SPEC-030, 3 points) was added as done in `cbb7543`, and T-053 (1 point) was recorded done on Max's word in `e1effa9`:
 
 - SPEC-029, the admin page from committed results, is accepted (decisions.md row ACCEPT-SPEC-029-20261213), with the M4 build plan `docs/superpowers/plans/M4_BUILD_PLAN_12132026.md` and its 7 tasks (`f9c6bd1`).
 - Task 5, the `/admin` page and its footer link, is committed (`322dc14`).
@@ -1010,10 +1010,10 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 - First weekly run 49144866757 (started by hand, 2026-12-13 18:08 UTC): 10 of 10 questions returned, 0 failed; 6 top-5 papers unrated, so the score was incomplete. Re-score at 21:37 UTC after Max's ratings: 10 of 10 with a relevant paper in the top 5 (target at least 8 of 10), complete and passing (`eval/results/score-search-2026-12-13T21-37-51Z-rescore.json`, `58e633f`).
 - SPEC-030: signed off (SIGNOFF-SPEC-030-20261213); the deploy of `116f602` passed (Max's report).
 
-**Open items.** These remain open at `cbb7543`:
+**Open items.** These remain open at `e1effa9` (T-053 is done, and ISSUE-027 settled the LangSmith question):
 
-- T-053: the triage is done in `73d2f07` and `de64c79` (every open row scheduled), but the task waits for Max's word and the tracker agent.
-- Whether run 49144866757 uploaded to LangSmith, and the first scheduled Monday run (cron `0 6 * * 1`).
+- The first scheduled Monday run (cron `0 6 * * 1`, 2026-12-14 06:00 UTC), and the ISSUE-027 missing-key warning (a decision spec or a deferred row).
+- Weekly run 2's score artifact: rate any new top-5 papers, re-score and commit it (SPEC-029 D5).
 - SPEC-030 follow-ups: SPEC-030's "What I learned", which Max writes. The answer-flow diagram and the user manual are done (`aadde64`); S30-T4d, the MedCPT reorder jumps to page 1, stays on the deferred list.
 - The deploy history in `eval/deploys.json` lists releases only (14 lines), although every push to main deploys (SPEC-029 D15, by design). Which later deploys to list stays Max's call.
 - The `commit:` field is still empty in ISSUE-022 and ISSUE-025.
@@ -1286,16 +1286,21 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-13 18:01 | `de64c79` | Record (another session), committed by Max | Deferred-list rows marked fixed in `73d2f07`; CI run 69 passed | M4 (T-053) |
 | 2026-12-13 18:02 | none | GitHub Actions | Search eval run 49176218032 (run 2), started by hand on `73d2f07` after Max added the `LANGSMITH_API_KEY` secret: uploaded 10 examples to `papergraph-lite-search` (Max read the log); `hitAt5` 10, `complete` false. Run 1's score was uploaded from Max's terminal before it | M4 (T-040) |
 | 2026-12-13 18:13 | `3cd1611` | Claude Code, committed by Max | ISSUE-027 (weekly search run missing from LangSmith), `workaround`: no secret, so the upload skipped and stayed green; CI run 70 passed | M4 (T-040) |
+| 2026-12-13 18:23 | `8a40632` | Claude Code, committed by Max | Build log and architecture guide synced to `3cd1611` | Repository / M4 |
+| 2026-12-13 18:29 | `5939dba` | Record (another session's 18:18 sync), committed by Max | Status 18:18, README and docs links, matrix, hub and dashboard | Repository / M4 |
+| 2026-12-13 18:33 | none | Max | T-053 confirmed done: "T-053 is done, record it" | M4 (T-053) |
+| 2026-12-13 18:35 | `512e402` | Record (another session), committed by Max | Tracker dashboard re-drawn after T-053 was recorded | M4 (T-053) |
+| 2026-12-13 18:37 | `e1effa9` | Project-tracker agent, committed by Max | T-053 done with 4 evidence checks (`73d2f07`, `de64c79`, the deferred list, AMEND-SPEC-027-A2); tracker 97.4% (75 of 77 points), 42 of 43 tasks | M4 (T-053) |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit 3cd1611 -->
+<!-- etl-log:last-commit e1effa9 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max: say whether T-053 is done, so the tracker agent can record it.
-2. Max: write SPEC-030's "What I learned", and rate any new top-5 papers from search run 2.
+1. Max: rate any new top-5 papers from search run 2, re-score and commit its score.
+2. Max: write SPEC-030's "What I learned".
 3. Max: check that Monday's scheduled run (2026-12-14 06:00 UTC) uploads, and decide the ISSUE-027 warning.
 4. Max: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.
