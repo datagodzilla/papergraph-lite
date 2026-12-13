@@ -295,3 +295,9 @@ ISSUE-019 is resolved. **Not decided here:** the public site keeps `SHOW_ANSWER 
 ## AMEND-SPEC-027-A1-20261212: the WebGPU runtime files are the asyncify build
 
 **Accepted by Max, 2026-12-12 18:33 EST** ("Amend D4 to asyncify"): [SPEC-027](../docs/specs/SPEC-027-medcpt-on-webgpu.md) amendment A1 corrects D4 (M8). The switch build may hold only `ort-wasm-simd-threaded.asyncify.*`, the files transformers.js's `onnxruntime-web/webgpu` bundle loads, not the jsep files the spec named (ISSUE-024). The check stays just as strict; the public-build rule is unchanged. Max runs the real builds in his terminal, because Turbopack can't bind a port in the sandbox (the ISSUE-001 cause). The plan's load-budget amendment becomes A2.
+
+## RESULT-SPEC027-MEDCPT-20261213: MedCPT fp16 on WebGPU passes the ranking gate; the switch stays off
+
+**Result, recorded by Max 2026-12-13 07:39 EST** ("add your draft as my RESULT row"): run `rank-run-2026-12-13T00-42-31Z`, scored in [`eval/results/score-rank-2026-12-13T12-21-49Z.json`](../eval/results/score-rank-2026-12-13T12-21-49Z.json) (commit `d1101fe`), gives **PASS** under [SPEC-027](../docs/specs/SPEC-027-medcpt-on-webgpu.md) D6. nDCG@10: MedCPT 0.896, PubMed 0.806, difference **+0.090** (needs at least +0.05). Median ranking time **10.7 s** for 50 papers (needs at most 15 s). Max's `npm run build` passed.
+
+**Outcome:** `SHOW_MEDCPT` stays `false`. Turning it on needs its own decision spec, because the model import, the build check and the runtime copy follow the eval-build flag, not `SHOW_MEDCPT` (SPEC-027 final review, finding m1).

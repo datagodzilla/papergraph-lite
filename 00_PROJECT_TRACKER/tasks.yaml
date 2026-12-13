@@ -773,38 +773,73 @@ tasks:
   title: 'SPEC-027 Task 8: The live spec records the adapter, the cold load time and the origins (D5, M5)'
   owner: Claude
   points: 1
-  status: in_progress
+  status: done
   added: '2026-12-12'
   actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: 87fe001
+  - kind: git
+    ref: 3fa9874
+  next_action: None. Task review clean; minors deferred to the SPEC-027 final review.
 - id: T-050
   phase: M3
   title: 'SPEC-027 Task 9: A rating sheet of new pairs only, and merging new ratings (D5)'
   owner: Claude
   points: 2
-  status: todo
+  status: done
   added: '2026-12-12'
+  actual_start: '2026-12-12'
+  actual_finish: '2026-12-12'
+  evidence:
+  - kind: git
+    ref: 50d7469
+  next_action: None. Task review clean after a fix round; minors deferred to the final review.
 - id: T-051
   phase: M3
   title: 'SPEC-027 Task 10: Pin the fp16 file, measure the cold load, set the budget (D1, D3). Needs Max'
   owner: Max (datagodzilla)
   points: 1
-  status: todo
+  status: done
   added: '2026-12-12'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
   depends_on:
   - T-042
   - T-047
   - T-048
   - T-049
   - T-050
+  evidence:
+  - kind: git
+    ref: b7fd7e3
+  - kind: git
+    ref: 7e69288
+  - kind: file
+    ref: eval/results/rank-run-2026-12-13T00-42-31Z.json
+  next_action: None. Pinned fp16 revision df98c97 (b7fd7e3); MEDCPT_LOAD_TIMEOUT_S = 300 from a cold load of 70,328
+    ms (7e69288, SPEC-027 amendment A2).
 - id: T-052
   phase: M3
   title: 'SPEC-027 Task 11: Rate, score and gate (D5, D6, AC5, AC6). Needs Max'
   owner: Max (datagodzilla)
   points: 2
-  status: todo
+  status: done
   added: '2026-12-12'
+  actual_start: '2026-12-13'
+  actual_finish: '2026-12-13'
   depends_on:
   - T-051
+  evidence:
+  - kind: git
+    ref: d1101fe
+  - kind: file
+    ref: eval/results/score-rank-2026-12-13T12-21-49Z.json
+  - kind: decision
+    ref: RESULT-SPEC027-MEDCPT-20261213
+  next_action: 'None. Gate PASS (RESULT-SPEC027-MEDCPT-20261213); SHOW_MEDCPT stays false. Final review: ready,
+    0 critical/important, 8 minors (m1: shipping MedCPT needs its own decision spec).'
 issues: []
 history:
 - date: '2026-12-04'
@@ -1066,3 +1101,18 @@ history:
   task: T-048
   change: evidence 2d8e41e, dca13f5 → 77cfa21
   reason: Max rewrote unpushed history 2026-12-12; Task 7 recommitted as 77cfa21, records as 49fdc11
+- date: '2026-12-13'
+  task: T-049
+  change: evidence +2; status in_progress → done
+- date: '2026-12-13'
+  task: T-050
+  change: evidence +1; status todo → done
+- date: '2026-12-13'
+  task: T-051
+  change: evidence +3; status todo → done
+- date: '2026-12-13'
+  task: T-052
+  change: evidence +2; status todo → done
+- date: '2026-12-13'
+  task: T-052
+  change: evidence +1
