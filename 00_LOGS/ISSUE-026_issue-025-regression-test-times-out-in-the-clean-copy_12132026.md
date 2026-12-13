@@ -10,7 +10,7 @@ task: T-041
 spec: SPEC-029
 command: .venv/bin/python -m pytest -q tests/test_check_committed.py::test_tests_that_read_git_history_pass_in_the_clean_copy_regression
 resolved: 2026-12-13
-commit:
+commit: e12d049
 pinned_by: tests/test_check_committed.py::test_tests_that_read_git_history_pass_in_the_clean_copy_regression
 concepts:
   - timing-dependent tests
