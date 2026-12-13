@@ -106,13 +106,13 @@ overflow-wrap:anywhere}
 .doc a:visited{color:var(--link);opacity:.85}
 </style></head><body><main>
 <h1>PaperGraph Lite: Project Summary</h1>
-<p class="meta">Generated 2026-12-13 10:51 · HEAD <code>322dc14</code> from <code>PROJECT_STATUS_12132026_1047.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
+<p class="meta">Generated 2026-12-13 16:30 · HEAD <code>cbb7543</code> from <code>PROJECT_STATUS_12132026_1623.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
 <nav class="tabs" role="tablist" aria-label="Records"><button role="tab" id="btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button><button role="tab" id="btn-traceability" aria-controls="tab-traceability" aria-selected="false">Traceability matrix</button><button role="tab" id="btn-architecture" aria-controls="tab-architecture" aria-selected="false">Architecture</button><button role="tab" id="btn-status" aria-controls="tab-status" aria-selected="false">Project status</button><button role="tab" id="btn-documentation" aria-controls="tab-documentation" aria-selected="false">Project documentation</button><button role="tab" id="btn-tracker" aria-controls="tab-tracker" aria-selected="false">Project tracker</button><button role="tab" id="btn-etl" aria-controls="tab-etl" aria-selected="false">ETL documentation</button><button role="tab" id="btn-workflow" aria-controls="tab-workflow" aria-selected="false">Build workflow</button><button role="tab" id="btn-lessons" aria-controls="tab-lessons" aria-selected="false">Lessons learnt</button></nav>
-<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>M4's page is built, passes CI and is deployed; two plan tasks and the gate remain, and the pre-push check needs the ISSUE-025 fix.</strong></p></div><div class="kpis"><div class="kpi"><b>4 of 6</b>milestones completed</div><div class="kpi"><b>M4 Admin</b>current milestone</div><div class="kpi"><b>33 · 0 · 3</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>66 done · 0 in review · 8 to do, of 74 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, GATE-M0)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1), search 9 of 10; 10 of 10 on the SPEC-024 search (<code>c58586d</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-done"><h3>M2 Cited answer</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). The public answer is its own decision (SPEC-019 D1)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">11 done · 0 in review · 0 to do, of 11 points</div></div><div class="card c-done"><h3>M3 Better ranking and concepts</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:14"></span></div><div class="counts">14 completed · 0 in progress · 0 not completed · 100% of 14</div><div class="counts">24 done · 0 in review · 0 to do, of 24 points</div></div><div class="card c-progress"><h3>M4 Admin <span class="here">we are here</span></h3><span class="pill s-progress">In progress</span><div class="state">In progress: plan Tasks 1 to 5 of 7 committed and pushed; Task 6 and the final review next; gate not run</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:3"></span></div><div class="counts">0 completed · 0 in progress · 3 not completed · 0% of 3</div><div class="counts">0 done · 0 in review · 6 to do, of 6 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach)</h3><span class="pill s-todo">Not completed</span><div class="state">Not run. The M1-metrics gate it replaces closed as not passed (0.897 / 0.603)</div><div class="bar" aria-hidden="true"></div><div class="counts">0 completed · 0 in progress · 0 not completed · 0% of 0</div><div class="counts">0 done · 0 in review · 2 to do, of 2 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence and can add a short cited answer made of sentences quoted from those articles.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and traces every value to a sentence in an abstract, with no server, no paid API and no keys on the site.</li><li><strong>Who uses the result:</strong> visitors to the public demo, presenters using the user manual and marketing kit, and Max's portfolio.</li></ul><h2>What happens next</h2><ol><li>Max with Claude</li><li>Claude</li><li>Claude, then Max</li><li>Max</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-architecture" aria-labelledby="btn-architecture" hidden><p class="meta">Source: <a href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md" target="_blank" rel="noopener"><code>docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md</code></a></p><p class="meta"><a href="../docs/architecture/figures/fig-3-architecture-all-elements.html" target="_blank" rel="noopener">Open Architecture diagram in a new tab</a></p><iframe title="Architecture diagram" data-src="../docs/architecture/figures/fig-3-architecture-all-elements.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12132026_1047.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12132026_1047.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
-<p><em>Created: 2026-12-13 10:47 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>M4 is five of seven plan tasks in: the <code>/admin</code> page is committed, passed CI and is deployed (<code>322dc14</code>), on top of the weekly search eval, its workflow and the data loaders. The tracker still reads 89.2%, because T-040, T-041 and M4.G are recorded only when the plan finishes.</strong> Two steps remain before Max's gate run: Task 6 (the privacy notice checked against the site's real requests) and the final whole-branch review. The pre-push check fails on HEAD for an environment reason, not a code fault: two admin tests ask real <code>git</code> about history, and the check's clean copy has no <code>.git</code>. That is ISSUE-025, open, with its regression test written and the fix not yet made.</p>
-<p><img src="00_IMAGES/milestones_12132026_1047.png" alt="Vertical milestone line, 89.2% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%." /></p>
-<p><em>Figure 1. The pointer is on M4, set by hand: M4's build plan has 5 of its 7 tasks committed, but the tracker records M4's tasks (T-040, T-041) only when the plan's parts finish, so M4 still shows 0 of 6 points. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> as refreshed at 10:45 EST on 2026-12-13.</em></p>
+<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>Five of six gates have passed and SPEC-030 is live; what's left is a triage task and the M5 metrics work.</strong></p></div><div class="kpis"><div class="kpi"><b>5 of 6</b>milestones completed</div><div class="kpi"><b>M5 Metrics (new approach)</b>current milestone</div><div class="kpi"><b>36 · 0 · 1</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>74 done · 0 in review · 3 to do, of 77 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, GATE-M0)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1), search 9 of 10; 10 of 10 on the SPEC-024 search (<code>c58586d</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-done"><h3>M2 Cited answer</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). The public answer is its own decision (SPEC-019 D1)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">11 done · 0 in review · 0 to do, of 11 points</div></div><div class="card c-done"><h3>M3 Better ranking and concepts</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:14"></span></div><div class="counts">14 completed · 0 in progress · 0 not completed · 100% of 14</div><div class="counts">24 done · 0 in review · 0 to do, of 24 points</div></div><div class="card c-done"><h3>M4 Admin</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). T-053 (triage) still open</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:3"></span><span class="seg s-todo" style="flex:1"></span></div><div class="counts">3 completed · 0 in progress · 1 not completed · 75% of 4</div><div class="counts">8 done · 0 in review · 1 to do, of 9 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach) <span class="here">we are here</span></h3><span class="pill s-todo">Not completed</span><div class="state">Not run. The M1-metrics gate it replaces closed as not passed (0.897 / 0.603)</div><div class="bar" aria-hidden="true"></div><div class="counts">0 completed · 0 in progress · 0 not completed · 0% of 0</div><div class="counts">0 done · 0 in review · 2 to do, of 2 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence, and it can add a short cited answer made of sentences quoted from those articles.</li><li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and traces every value to a sentence in an abstract, with no server, no paid API and no keys on the site.</li><li><strong>Who uses the result:</strong> visitors to the public demo, presenters using the user manual and the marketing kit, and Max's portfolio.</li></ul><h2>What happens next</h2><ol><li>Max</li><li>Max</li><li>Claude</li><li>Max</li><li>Max</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-architecture" aria-labelledby="btn-architecture" hidden><p class="meta">Source: <a href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md" target="_blank" rel="noopener"><code>docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md</code></a></p><p class="meta"><a href="../docs/architecture/figures/fig-3-architecture-all-elements.html" target="_blank" rel="noopener">Open Architecture diagram in a new tab</a></p><iframe title="Architecture diagram" data-src="../docs/architecture/figures/fig-3-architecture-all-elements.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12132026_1623.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12132026_1623.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
+<p><em>Created: 2026-12-13 16:23 EST</em></p>
+<p><strong>Bottom line:</strong> <strong>The M4 gate is signed off (SIGNOFF-M4-20261213), and SPEC-030 is built, deployed and signed off (SIGNOFF-SPEC-030-20261213). The tracker reads 96.1% (74 of 77 points), with gates M0 to M4 passed.</strong> Two tasks are left: T-053, Max's triage of 58 open deferred minor findings, and T-019, the metrics gate, blocked until a new approach spec in M5. The sign-off records are committed as <code>cbb7543</code> but not pushed yet.</p>
+<p><img src="00_IMAGES/milestones_12132026_1623.png" alt="Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%." /></p>
+<p><em>Figure 1. The pointer marks M4, the furthest milestone with progress. M4's gate is signed off. The one point still open there is T-053, the deferred-minor triage. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> as refreshed at 16:20 EST on 2026-12-13.</em></p>
 <p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-13.</p>
 <table>
 <thead>
@@ -120,7 +120,7 @@ overflow-wrap:anywhere}
 <th>Module</th>
 <th>Goal</th>
 <th>Exit gate</th>
-<th>State (2026-12-13 10:47)</th>
+<th>State (2026-12-13 16:23)</th>
 </tr>
 </thead>
 <tbody>
@@ -150,9 +150,9 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td><strong>M4 Admin</strong></td>
-<td><code>/admin</code> page from committed results, weekly live search evals and deploy history (T-040, T-041, T-053; SPEC-029)</td>
+<td><code>/admin</code> page from committed results, weekly live search evals and deploy history (T-040, T-041, T-053; SPEC-029), plus SPEC-030 (T-054)</td>
 <td>AC17 and AC18 pass, and the privacy notice matches the site's real requests</td>
-<td><strong>In progress: plan Tasks 1 to 5 of 7 committed and pushed; Task 6 and the final review next; gate not run</strong></td>
+<td><strong>Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). T-053 (triage) still open</strong></td>
 </tr>
 <tr>
 <td>M5 Metrics (new approach)</td>
@@ -163,7 +163,7 @@ overflow-wrap:anywhere}
 </tbody>
 </table>
 <p>A gate is a milestone's &quot;done when&quot; from SPEC-001 §7, as changed by SPEC-011, SPEC-013 and SPEC-029. In <code>tasks.yaml</code> a gate task carries it (<code>M0.G</code> to <code>M4.G</code>, and T-019 for metrics); the project has no <code>reports/gates/</code> folder. A gate passes only when Max signs it off in <code>00_PROJECT_TRACKER/decisions.md</code>, and a failed gate stays open. The State column is a snapshot; <code>decisions.md</code> is the source of truth.</p>
-<p><strong>Current module:</strong> M4. Task 5 (the <code>/admin</code> page and its footer link) passed its review (spec compliant, 0 Critical, 0 Important); two of its seven minors were fixed before the commit and five are logged for T-053. Next are Task 6 (the privacy notice checked against the site's real requests, AC9, D17), the final whole-branch review, and Task 7, Max's gate run. No gate run yet.</p>
+<p><strong>Current module:</strong> M4 is signed off. Max's words: &quot;M4 gate signed off, start Task 1&quot;. The record re-ran AC18 and the privacy-notice tests (2 files, 77 tests passed at <code>c6ac5ba</code>); AC17's browser test ran on Max's machine. SPEC-030 was built after the gate, as SPEC-030 D8 required, and Max signed it off at about 15:07 EST: &quot;AC14 reviewed, 0 wrong values, sign off SPEC-030&quot;. No gate run is pending; M5 waits for a new approach spec.</p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="status-contents">Contents</h2>
 <ul>
@@ -178,31 +178,59 @@ overflow-wrap:anywhere}
 </ul>
 <p>&lt;!-- /toc --&gt;</p>
 <h2 id="status-status">Status</h2>
-<p><strong>M4's page is built, passes CI and is deployed; two plan tasks and the gate remain, and the pre-push check needs the ISSUE-025 fix.</strong></p>
+<p><strong>Five of six gates have passed and SPEC-030 is live; what's left is a triage task and the M5 metrics work.</strong></p>
 <ul>
-<li><strong>Tracker:</strong> AMBER, because T-019 is blocked.
+<li><strong>Tracker:</strong> AMBER, because T-019 is blocked and baseline v1 is still <code>proposed</code>.
 <ul>
-<li>89.2% of points (66 of 74) and 37 of 42 tasks done; 0 in progress, 1 blocked (T-019).</li>
-<li>4 of 6 gates passed (M0, M1, M2, M3).</li>
-<li>Left: T-040, T-041, M4.G and T-053 in M4 (6 points), and T-019 in M5 (2 points).</li>
+<li>96.1% of points (74 of 77) and 41 of 43 tasks done; 0 in progress, 1 blocked (T-019).</li>
+<li>5 of 6 gates passed (M0, M1, M2, M3, M4).</li>
+<li>Left: T-053 in M4 (1 point) and T-019 in M5 (2 points).</li>
 </ul>
 </li>
-<li><strong>Evidence:</strong> 0 DRIFT and 0 READY.</li>
-<li><strong>Forecast:</strong> not meaningful; baseline v1 is only proposed and has no finish date.</li>
-<li><strong>This status describes:</strong> <code>322dc14</code> (M4 Task 5). GitHub's <code>main</code> is also at <code>322dc14</code> (checked through the GitHub API at 10:45 EST).</li>
-<li><strong>CI:</strong> run <code>49129556076</code> on <code>322dc14</code> passed python, web (lint, type check, unit tests, three site builds and the browser tests, including the new <code>/admin</code> tests) and deploy, finishing at 10:47 EST. The run before it, <code>49127819282</code> on <code>b907a46</code>, also passed.</li>
-<li><strong>Checks run for this status:</strong> vitest 1,422 of 1,422 passed in 62 files on the Task 5 code, with type check and lint clean. <code>check-committed</code> fails on <code>322dc14</code> with 2 of 1,422 vitest tests failing in the clean copy (ISSUE-025, recorded by the other session at 10:39).</li>
-<li><strong>Working tree:</strong> the other session's uncommitted 10:19 progress records, ISSUE-025 and its regression test <code>test_tests_that_read_git_history_pass_in_the_clean_copy_regression</code> in <code>tests/test_check_committed.py</code>. No uncommitted product code.</li>
+<li><strong>Evidence:</strong> 0 DRIFT, 0 READY, 41 checks pass, 1 pending (T-019).</li>
+<li><strong>Forecast:</strong> the tool prints 2026-12-13, but it isn't meaningful: baseline v1 has no finish date.</li>
+<li><strong>This status describes:</strong> <code>cbb7543</code>, the SPEC-030 sign-off records, committed locally. GitHub's <code>main</code> is at <code>116f602</code>; <code>cbb7543</code> is one commit ahead and not pushed.</li>
+<li><strong>CI and deploy:</strong> Max reported that the run on <code>116f602</code> passed and deployed, and that the public site shows pages of 10 and the example questions. The sandbox can't query GitHub Actions (<code>gh</code> fails a certificate check), so no run ID is recorded here.</li>
+<li><strong>Checks run for this status at <code>cbb7543</code>:</strong>
+<ul>
+<li>vitest: 1,497 of 1,497 passed in 67 files;</li>
+<li><code>tsc --noEmit</code> and eslint: clean;</li>
+<li>pytest: 156 passed, 1 skipped, 1 deselected.</li>
+</ul>
+</li>
+<li><strong>Working tree:</strong> clean apart from this status run's own files (the refreshed tracker dashboard, this status file and its figure).</li>
 </ul>
 <h2 id="status-what-the-project-is-for">What the Project Is For</h2>
 <ul>
-<li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence and can add a short cited answer made of sentences quoted from those articles.</li>
+<li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence, and it can add a short cited answer made of sentences quoted from those articles.</li>
 <li><strong>Why it matters:</strong> Dana, a clinical data scientist, reviews evidence before planning a study. The app shows which papers match her question and traces every value to a sentence in an abstract, with no server, no paid API and no keys on the site.</li>
-<li><strong>Inputs:</strong> live public PubMed (NCBI E-utilities) and NIH iCite, called from the visitor's browser and allowlisted in <code>web/lib/config.ts</code>. The answer and MedCPT models load only in test and eval builds. Tests and fixtures are synthetic (SPEC-002 D7); there is no patient data.</li>
-<li><strong>Outputs:</strong> a static Next.js site at https://datagodzilla.github.io/papergraph-lite/ with ranked article cards, study-type labels, a comparison table, local diagnostics and a privacy notice; <code>SHOW_METRICS</code>, <code>SHOW_ANSWER</code> and <code>SHOW_MEDCPT</code> are all <code>false</code>. M4 adds a static <code>/admin</code> page built from committed files in <code>eval/results/</code> and <code>eval/deploys.json</code>, public fields only (SPEC-029).</li>
-<li><strong>How it gets built:</strong> spec first, then failing tests, then code, with a fresh reviewer per task and a whole-branch review before each gate. One fixed LangGraph.js graph runs in the browser; code builds the query and filters the evidence, and WebLLM only picks which offered sentences to quote.</li>
-<li><strong>Who decides:</strong> Max accepts specs, signs off every gate, labels gold data, rates ranking pairs, reviews answers, decides releases, runs every git command and controls deploys. Agents never push, deploy, lower a threshold or weaken a test; hooks block agent pushes and merges (SPEC-028).</li>
-<li><strong>Who uses the result:</strong> visitors to the public demo, presenters using the user manual and marketing kit, and Max's portfolio.</li>
+<li><strong>Inputs:</strong>
+<ul>
+<li>Live public PubMed (NCBI E-utilities) and NIH iCite, called from the visitor's browser and allowlisted in <code>web/lib/config.ts</code>.</li>
+<li>The answer and MedCPT models load only in test and eval builds.</li>
+<li>Tests and fixtures are synthetic (SPEC-002 D7). There is no patient data.</li>
+</ul>
+</li>
+<li><strong>Outputs:</strong>
+<ul>
+<li>A static Next.js site at https://datagodzilla.github.io/papergraph-lite/ with ranked article cards in pages of 10, scroll buttons, three example questions, study-type labels, a comparison table, local diagnostics, a privacy notice and the <code>/admin</code> page.</li>
+<li><code>SHOW_METRICS</code>, <code>SHOW_ANSWER</code> and <code>SHOW_MEDCPT</code> are all <code>false</code>, so the answer, its scores and its summary don't appear on the public site.</li>
+</ul>
+</li>
+<li><strong>How it gets built:</strong>
+<ul>
+<li>Spec first, then failing tests, then code.</li>
+<li>Each task gets a fresh reviewer, and each milestone gets a whole-branch review before its gate.</li>
+<li>One fixed LangGraph.js graph runs in the browser. Code builds the query, filters the evidence and, since SPEC-030, writes the summary from fixed templates. WebLLM only picks which of the offered sentences to quote.</li>
+</ul>
+</li>
+<li><strong>Who decides:</strong>
+<ul>
+<li>Max accepts specs, signs off every gate, labels gold data, reviews answers, decides releases, runs every git command and controls deploys.</li>
+<li>Agents never push, deploy, lower a threshold or weaken a test. Hooks block agent pushes and merges (SPEC-028).</li>
+</ul>
+</li>
+<li><strong>Who uses the result:</strong> visitors to the public demo, presenters using the user manual and the marketing kit, and Max's portfolio.</li>
 <li><strong>Out of scope:</strong> clinical decisions, patient data, MIMIC or other credentialed data, storing or redistributing article text, publishing SNOMED-derived mappings without a licence, and answers without retrieved evidence.</li>
 </ul>
 <h2 id="status-what-works-today">What Works Today</h2>
@@ -216,35 +244,43 @@ overflow-wrap:anywhere}
 <tbody>
 <tr>
 <td>Public site</td>
-<td>The SPEC-024 search, with metrics, answer and MedCPT hidden. Every push to <code>main</code> deploys; the last deploy job passed on <code>322dc14</code> (run <code>49129556076</code>)</td>
+<td>The SPEC-024 search with SPEC-030's pages of 10, scroll buttons and example questions. Metrics, answer and MedCPT are hidden. Deployed with <code>116f602</code> (Max reported the deploy passed)</td>
 </tr>
 <tr>
 <td>Search (SPEC-024)</td>
-<td>Up to 3 queries from the question's topic phrases; the M1 search check scored 10 of 10 (<code>c58586d</code>)</td>
+<td>Up to 3 queries from the question's topic phrases. The M1 search check scored 10 of 10 (<code>c58586d</code>)</td>
 </tr>
 <tr>
-<td>Cited answer (SPEC-023, SPEC-024)</td>
-<td>Passed its gate (10 and 9 of 10 answered, 0 of 35 quotes unsupported). Off on the public site</td>
+<td>Cited answer (SPEC-023, SPEC-024, SPEC-030)</td>
+<td>Passed its gate (10 and 9 of 10 answered, 0 of 35 quotes unsupported). SPEC-030 adds the scores shown in the quotes, a score table and a summary written by code. Max's AC14 review found 0 wrong values on the 10 eval questions. Off on the public site</td>
+</tr>
+<tr>
+<td>Results pages and page aids (SPEC-030 D5 to D7)</td>
+<td>Pages of 10 with a pager at the top and bottom, floating scroll buttons, and three example questions below the submit button. Tested at widths of 320, 768 and 1280 and with the keyboard</td>
 </tr>
 <tr>
 <td>MedCPT ranking on WebGPU (SPEC-027)</td>
 <td>Passed in the eval build: nDCG@10 0.896 against 0.806, median 10.7 s for 50 papers. Not on the public site</td>
 </tr>
 <tr>
-<td>Weekly search eval (M4 Tasks 1 and 2, <code>5d4fbfb</code>, <code>d3f1336</code>)</td>
-<td>Search run script, LangSmith upload to <code>papergraph-lite-search</code>, and <code>search-eval.yml</code> (weekly and manual only). GitHub lists the workflow as active; it has not run yet, and a push does not start it</td>
+<td>Weekly search eval (SPEC-029)</td>
+<td>Run script, LangSmith upload and <code>search-eval.yml</code> (weekly and manual only). <code>LANGSMITH_API_KEY</code> stays unset until Max checks LangSmith's plan limits</td>
 </tr>
 <tr>
-<td><code>/admin</code> page (M4 Tasks 3 to 5, <code>647744e</code>, <code>56985d5</code>, <code>322dc14</code>)</td>
-<td>Static page with search, answers, rank and metrics sections (each with date, commit and verdict, &quot;Not run&quot; when empty, &quot;Off on the site&quot; tags), the checks text, deploy history and a public-page notice; footer link &quot;Eval scores and deploys&quot;. 19 view-model unit tests and 9 browser tests</td>
+<td><code>/admin</code> page (SPEC-029)</td>
+<td>A static page from committed results: search, answers, rank and metrics sections, the checks text, deploy history (14 lines in <code>eval/deploys.json</code>) and a public-page notice</td>
+</tr>
+<tr>
+<td>Pre-push check</td>
+<td><code>check_committed.sh</code> makes its clean copy as a shared clone, so the tests that read git history run (<code>fc84cb8</code>, ISSUE-025 resolved). Max reported it passed before <code>c6ac5ba</code></td>
 </tr>
 <tr>
 <td>Deferred minors</td>
-<td><code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>: 30 rows, 28 open; T-053 triages them. Task 5's 5 logged minors are not on it yet</td>
+<td><code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>: 67 rows, 58 open (21 of them from SPEC-030). T-053 triages them</td>
 </tr>
 <tr>
 <td>Issue log</td>
-<td>25 entries: 11 resolved, 13 at <code>workaround</code>, 1 open (ISSUE-025)</td>
+<td>25 entries: 12 resolved, 13 at <code>workaround</code>, none open</td>
 </tr>
 <tr>
 <td>Metrics v2</td>
@@ -254,56 +290,85 @@ overflow-wrap:anywhere}
 </table>
 <h2 id="status-how-far-weve-come">How Far We've Come</h2>
 <ul>
-<li><strong>Decided by Max:</strong> ACCEPT-SPEC-029-20261213 (unchanged since 10:19).</li>
-<li><strong>Committed since the last status (10:19, at <code>b907a46</code>):</strong> 1 commit, <code>322dc14</code>, M4 Task 5 (T-041, part 3): the <code>/admin</code> page, its two components, the view model, the footer link, 19 unit tests and the browser tests; <code>notice.spec.ts</code> now covers <code>/admin</code>.</li>
-<li><strong>Task 5 review:</strong> spec compliant and approved, 0 Critical, 0 Important, 7 Minor. Two were fixed before the commit: the off tag printed &quot;medcpt ranking&quot;, and the checks browser test could not fail. The fixes came with a new unit test, &quot;keeps product names as written in the off tag&quot;, which failed before the fix and passes after it. The checks test now insists on the exact local text.</li>
-<li><strong>Pushed:</strong> <code>b907a46</code> and <code>322dc14</code> are on GitHub. The first push attempt didn't land; the second did.</li>
-<li><strong>Last status's open items:</strong> the <code>check-committed</code> failure is now ISSUE-025 with a regression test. Still open: where SPEC-027's gate sits in the tracker, SPEC-017's status, ISSUE-022's commit field and SPEC-028's three questions.</li>
+<li><strong>Decided by Max since the last status (10:47):</strong>
+<ul>
+<li>ACCEPT-SPEC-030-20261213;</li>
+<li>GATE-M4 and SIGNOFF-M4-20261213 (12:58 EST);</li>
+<li>SIGNOFF-SPEC-030-20261213 (about 15:07 EST).</li>
+</ul>
+</li>
+<li><strong>Committed since <code>322dc14</code>:</strong> 9 commits.
+<ul>
+<li><code>98229c6</code>: the 10:47 progress sync.</li>
+<li><code>fc84cb8</code>: the ISSUE-025 fix.</li>
+<li><code>c71b60e</code>: the privacy-notice host test (SPEC-029 D17).</li>
+<li><code>c357e21</code> and <code>a0eb63f</code>: the M4 final-review fixes and their deferred minors.</li>
+<li><code>ee51f03</code>: SPEC-030 and its build plan.</li>
+<li><code>c6ac5ba</code>: the SPEC-030 code, 30 files.</li>
+<li><code>116f602</code> and <code>cbb7543</code>: the M4 and SPEC-030 sign-off records.</li>
+</ul>
+</li>
+<li><strong>SPEC-030 reviews:</strong>
+<ul>
+<li>Each of the six tasks passed its spec and quality review. Tasks 3, 4 and 5 needed fix rounds.</li>
+<li>The whole-branch review found 1 Critical, 2 Important and 5 Minor findings, all fixed in one wave and confirmed by a re-review. The Critical one: the live harnesses read only page 1.</li>
+</ul>
+</li>
+<li><strong>Tracker:</strong> T-040, T-041 and M4.G are now done, with evidence. T-054 (SPEC-030, 3 points) was added as done.</li>
+<li><strong>Last status's open items:</strong>
+<ul>
+<li>ISSUE-025 is resolved.</li>
+<li>M4 Task 6 and the final review are done.</li>
+<li>Task 5's minors are on the deferred list.</li>
+</ul>
+</li>
 </ul>
 <h2 id="status-what-isnt-built-yet">What Isn't Built Yet</h2>
 <ul>
-<li><strong>ISSUE-025 fix:</strong> make the pre-push check's clean copy carry git history (for example a local clone at HEAD instead of an archive), so the two history tests run as they do in CI. Its regression test is written and uncommitted.</li>
-<li><strong>M4 Task 6:</strong> the privacy notice checked against the site's real requests (AC9, D17).</li>
-<li><strong>Final whole-branch review,</strong> with T-053's triage of the deferred minors.</li>
-<li><strong>M4 Task 7:</strong> the M4 gate run (M4.G), Max's step: build, a manual <code>search-eval.yml</code> run, LangSmith plan limits, the deployed <code>/admin</code> page and the gate record.</li>
+<li><strong>T-053:</strong> Max triages the 58 open deferred minors (fix, schedule or close each row).</li>
+<li><strong>SPEC-030 follow-ups:</strong>
+<ul>
+<li>the answer-flow diagram, which needs &quot;findings, by code&quot; after <code>output_guard</code>;</li>
+<li>the user manual: pages, scroll buttons, example questions, and S30-T4d, where a MedCPT reorder jumps back to page 1;</li>
+<li>SPEC-030's &quot;What I learned&quot; section, which Max writes.</li>
+</ul>
+</li>
+<li><strong>Weekly eval on GitHub:</strong> needs Max to check LangSmith's plan limits and set <code>LANGSMITH_API_KEY</code>.</li>
 <li><strong>Shipping MedCPT:</strong> needs its own decision spec first (deferred minor m1).</li>
 <li><strong>Public answer:</strong> its own step, at Max's choice (SPEC-019 D1).</li>
-<li><strong>M5 (T-019):</strong> waits for a new approach spec, after M4.</li>
+<li><strong>M5 (T-019):</strong> waits for a new approach spec, on a fresh set, with thresholds unchanged.</li>
 </ul>
 <h2 id="status-tracker-problems-to-fix">Tracker Problems to Fix</h2>
 <ol>
-<li><strong><code>check-committed</code> fails on HEAD (<code>322dc14</code>), ISSUE-025:</strong> the pre-push check blocks a clean push until its copy carries git history. CI is not affected, because its checkout uses <code>fetch-depth: 0</code>.</li>
-<li><strong>M4 progress is invisible in the tracker:</strong> 5 of the plan's 7 tasks are committed, but T-040 and T-041 stay <code>todo</code> until their parts finish, so the figure shows M4 at 0%.</li>
-<li><strong>Task 5's 5 logged minors are not in <code>DEFERRED_MINORS_12132026.md</code> yet:</strong> they are in the build ledger only; T-053 can't triage what isn't on its list.</li>
-<li><strong>Deploy history covers releases only:</strong> every push to <code>main</code> deploys, but <code>eval/deploys.json</code> lists the two 2026-12-07 releases (by design, SPEC-029 D15). Which later deploys to list is Max's call at the gate.</li>
-<li><strong>SPEC-027 sits under a signed-off milestone:</strong> its 11 tasks are in M3, and its gate result is a decision row, not a gate task.</li>
+<li><strong><code>cbb7543</code> is not pushed:</strong> GitHub's <code>main</code> is at <code>116f602</code>, so the public repo doesn't show the SPEC-030 sign-off yet.</li>
 <li><strong>STALE NOTE, SPEC-017:</strong> its Status row still says D1, D2 and D4 are held, but RELEASE-SPEC-017-D1-20261210 released D1. It needs Max's closing decision.</li>
-<li><strong>ISSUE-022 <code>commit:</code> field is empty:</strong> closed in <code>8055237</code>; the field waits for Max's hash.</li>
+<li><strong>The <code>commit:</code> field is empty in ISSUE-022 and ISSUE-025:</strong> they were fixed in <code>8055237</code> and <code>fc84cb8</code>; the fields wait for Max's hash.</li>
 <li><strong>SPEC-028's three open questions have no task.</strong></li>
+<li><strong>T-054's size and phase were the tracker agent's call:</strong> one 3-point task under M4. Max can ask to split it.</li>
 <li><strong>The forecast isn't meaningful:</strong> baseline v1 is <code>proposed</code> and has no finish date.</li>
 </ol>
 <h2 id="status-known-limits">Known Limits</h2>
 <ul>
-<li><strong>The deployed <code>/admin</code> page has not been looked at:</strong> CI deployed it with <code>322dc14</code>, and its browser tests passed in CI, but no one has opened the live page yet. The dark-mode badge check against the mockup is Max's.</li>
+<li><strong>The SPEC-030 answer view has been seen only in eval builds,</strong> because <code>SHOW_ANSWER</code> is false on the public site. AC14 rests on Max's review of 10 questions.</li>
 <li><strong>The weekly workflow has not run on GitHub yet:</strong> its tests are unit tests of the workflow file.</li>
 <li><strong>MedCPT's speed was measured on one machine,</strong> and only for <code>shader-f16</code> WebGPU adapters.</li>
 <li><strong>Ranking quality rests on one rater:</strong> Max rated 138 pairs for 10 questions, blind.</li>
-<li><strong>Real builds run only in Max's terminal or CI:</strong> Turbopack can't bind a port in the sandbox (ISSUE-001).</li>
+<li><strong>Real builds and browser tests run only in Max's terminal or CI:</strong> the sandbox can't bind a port (ISSUE-001).</li>
 </ul>
 <h2 id="status-next-steps">Next Steps</h2>
 <ol>
-<li><strong>Max with Claude:</strong> fix ISSUE-025 so <code>check-committed</code> passes on HEAD, then close the issue with its regression test.</li>
-<li><strong>Claude:</strong> M4 Task 6, the privacy notice checked against the site's real requests.</li>
-<li><strong>Claude, then Max:</strong> the final whole-branch review, adding Task 5's minors to the deferred list for T-053's triage.</li>
-<li><strong>Max:</strong> M4 gate run (Task 7): a manual <code>search-eval.yml</code> run, LangSmith plan limits, the deployed <code>/admin</code> page, and which deploys <code>eval/deploys.json</code> should list.</li>
-<li><strong>Max:</strong> settle the small items: SPEC-017's status, the ISSUE-022 hash and SPEC-028's three questions.</li>
+<li><strong>Max:</strong> push <code>cbb7543</code>. Claude then checks GitHub's <code>main</code>.</li>
+<li><strong>Max:</strong> triage the deferred minors (T-053), starting with the 21 <code>S30-*</code> rows.</li>
+<li><strong>Claude:</strong> the answer-flow diagram and the user manual update for SPEC-030; Max writes the &quot;What I learned&quot; section.</li>
+<li><strong>Max:</strong> check LangSmith's plan limits, then set <code>LANGSMITH_API_KEY</code> and start the weekly search eval by hand once.</li>
+<li><strong>Max:</strong> settle the small items: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.</li>
 </ol>
 </article></section><section role="tabpanel" id="tab-documentation" aria-labelledby="btn-documentation" hidden><p class="meta">Source: <a href="../00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md" target="_blank" rel="noopener"><code>00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md</code></a></p><article class="doc"><h1 id="doc-papergraph-lite-documentation">PaperGraph Lite documentation</h1>
 <p><em>Created: 2026-12-01</em></p>
 <p>How it works and what was learned (SPEC-001 §12).</p>
 <p><strong>Bottom line:</strong> PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and
-metrics off. M0 Foundation, M1 Live search, M2 Cited answer and M3 Better ranking and concepts are signed off (Max,
-2026-12-01, 2026-12-04, 2026-12-11 and 2026-12-12), and Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved
+metrics off. M0 Foundation, M1 Live search, M2 Cited answer, M3 Better ranking and concepts and M4 Admin are signed off (Max,
+2026-12-01, 2026-12-04, 2026-12-11, 2026-12-12 and 2026-12-13), and Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved
 to M5 &quot;Metrics (new approach)&quot;, so metrics stay off. The answer model, Llama-3.2-3B (SPEC-014), no longer writes
 claims: it picks sentence IDs and the page quotes them (SPEC-023). Code filters what it can pick from: the query
 keeps the question's topic phrases and background sentences are left out (SPEC-024). The gate runs answered 10 and 9
@@ -312,10 +377,12 @@ public site behind <code>SHOW_ANSWER</code> (SPEC-019) until its own decision. I
 +0.080) but took about 119 s for 50 papers against a 15 s limit, so it isn't shipped; the MeSH-to-OMOP file stays
 local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its
-own shipping decision. The tracker is at 89.2% (66 of 74 points, 4 of 6 gates); M4 Admin is in progress (SPEC-029
-accepted, Tasks 1 to 5 of 7 committed; the <code>/admin</code> page is deployed at <code>322dc14</code>). See
-<a href="PROJECT_STATUS_12132026_1047.md"><code>PROJECT_STATUS_12132026_1047.md</code></a>.</p>
-<p><img src="00_IMAGES/milestones_12132026_1047.png" alt="Vertical milestone line, 89.2% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%." /></p>
+own shipping decision. The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4 Admin is signed off
+(SIGNOFF-M4-20261213): the <code>/admin</code> page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
+signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
+answer's scores and a summary written by code in eval builds. Left: T-053 (deferred-minor triage) and M5 metrics. See
+<a href="PROJECT_STATUS_12132026_1623.md"><code>PROJECT_STATUS_12132026_1623.md</code></a>.</p>
+<p><img src="00_IMAGES/milestones_12132026_1623.png" alt="Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%." /></p>
 <h2 id="doc-concepts-one-feynman-paragraph-per-learning-goal-in-the-owners-words">Concepts (one Feynman paragraph per learning goal, in the owner's words)</h2>
 <h2 id="doc-architecture">Architecture</h2>
 <p>See <code>docs/architecture/MULTI_AGENT_WORKFLOW.md</code>.</p>
@@ -330,22 +397,23 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 13 are at <code>workaround</code>.</p>
 </article></section><section role="tabpanel" id="tab-tracker" aria-labelledby="btn-tracker" hidden><p class="meta"><a href="../00_PROJECT_TRACKER/dashboard.html" target="_blank" rel="noopener">Open Project tracker in a new tab</a></p><iframe title="Project tracker" data-src="../00_PROJECT_TRACKER/dashboard.html"></iframe></section><section role="tabpanel" id="tab-etl" aria-labelledby="btn-etl" hidden><div class="subnav"><a href="#etl-log">Installation log</a><a href="#etl-guide">Architecture guide</a></div><div id="etl-log"><p class="meta">Source: <a href="../00_ETL/ETL_INSTALLATION_LOG_12012026.md" target="_blank" rel="noopener"><code>00_ETL/ETL_INSTALLATION_LOG_12012026.md</code></a></p><article class="doc"><h1 id="log-papergraph-lite-build-and-installation-log">PaperGraph Lite: Build and Installation Log</h1>
 <p><em>Created: 2026-12-01 20:15 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>M0 to M3 are done and M4 Admin is nearly built: Tasks 1 to 5 of the 7-task M4 plan are committed and pushed, and the <code>/admin</code> page (Task 5, <code>322dc14</code>) passed CI and was deployed. The tracker still reads 0 of 6 M4 points, so overall progress is 89.2% (66 of 74 points, 4 of 6 gates passed), because T-040, T-041 and M4.G are recorded only when the plan finishes.</strong> Next are Task 6 (the privacy notice checked against the site's real requests, AC9, SPEC-029 D17), the final whole-branch review, and Max's M4 gate run (Task 7). The pre-push check <code>make check-committed</code> fails on HEAD for an environment reason (ISSUE-025, open): two admin tests ask real git about history, and the check's clean copy has no <code>.git</code>, while CI passes because its checkout uses <code>fetch-depth: 0</code>. This log is synced to HEAD <code>322dc14</code> (2026-12-13 10:32 EST).</p>
+<p><strong>Bottom line:</strong> <strong>M0 to M4 are signed off. Max signed off the M4 gate on 2026-12-13 at 12:58 EST (SIGNOFF-M4-20261213, &quot;M4 gate signed off, start Task 1&quot;). SPEC-030 (answer scores, a summary written by code, pages of 10, scroll buttons and example questions) was built after the gate and signed off at about 15:07 EST (SIGNOFF-SPEC-030-20261213, &quot;AC14 reviewed, 0 wrong values, sign off SPEC-030&quot;). Overall progress is 96.1% (74 of 77 points, 5 of 6 gates passed).</strong> Left are T-053 (the deferred-minor triage, 1 point) and T-019 (M5, blocked). <code>make check-committed</code> passes again (ISSUE-025 resolved by <code>fc84cb8</code>). GitHub <code>main</code> is at <code>116f602</code>, and <code>cbb7543</code> is committed locally and not pushed yet. This log is synced to HEAD <code>cbb7543</code> (2026-12-13 16:20 EST).</p>
 <p>Here is where the build stands:</p>
 <ul>
-<li><strong>Tracker:</strong> AMBER, because T-019 is blocked. 89.2% (66 of 74 points), 37 of 42 tasks done and 4 of 6 gates passed (M0 to M3), with 0 DRIFT and 0 READY.</li>
-<li><strong>M4 Admin:</strong> SPEC-029 (the admin page from committed results) is accepted (ACCEPT-SPEC-029-20261213). Plan Tasks 1 to 5 are committed: the weekly search run and LangSmith upload, the weekly workflow, the results loader, the build and deploy history, and the <code>/admin</code> page (<code>322dc14</code>). In the tracker, T-040, T-041, T-053 and M4.G are all still todo.</li>
-<li><strong>Checks:</strong> <code>make check-committed</code> FAILS on HEAD for an environment reason (ISSUE-025, open): <code>tests/admin/deploys.test.ts</code> and <code>tests/admin/results.test.ts</code> fail with &quot;fatal: not a git repository&quot; (measured at <code>b907a46</code>: vitest 2 failed of 1,402, pytest 152 passed and 4 skipped). CI passes. Task 5's own run: vitest 1,422 of 1,422 in 62 files, type check and lint clean.</li>
-<li><strong>Deferred minors:</strong> now in one list, <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code> (30 rows, 28 open), with T-053 to triage them.</li>
-<li><strong>Push state:</strong> Max pushed <code>b907a46</code> and <code>322dc14</code>; CI passed on both, including the deploy.</li>
+<li><strong>Tracker:</strong> AMBER, because T-019 is blocked and baseline v1 is still proposed. 96.1% (74 of 77 points), 41 of 43 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. Left: T-053 (M4, 1 point, deferred-minor triage, Max) and T-019 (M5, 2 points, blocked).</li>
+<li><strong>M4 Admin:</strong> signed off by Max (SIGNOFF-M4-20261213, 12:58 EST). SPEC-029 (the admin page from committed results) is accepted (ACCEPT-SPEC-029-20261213). Plan Tasks 1 to 5 are committed (the weekly search run and LangSmith upload, the weekly workflow, the results loader, the build and deploy history, and the <code>/admin</code> page, <code>322dc14</code>), Task 6 (<code>c71b60e</code>) and the final whole-branch review (fixes <code>c357e21</code>) are done, and Max ran the gate (Task 7). In the tracker, T-040, T-041 and M4.G are done, T-054 (SPEC-030) was added as done, and T-053 is open.</li>
+<li><strong>SPEC-030:</strong> answer scores, a summary written by code, pages of 10, scroll buttons and example questions. Accepted by Max (ACCEPT-SPEC-030-20261213), built in <code>c6ac5ba</code> (T-054, 3 points) and signed off (SIGNOFF-SPEC-030-20261213) after the AC14 review found 0 wrong values.</li>
+<li><strong>Checks at <code>cbb7543</code></strong> (run 2026-12-13 16:22 EST in the sandbox): vitest 1,497 of 1,497 in 67 files; <code>tsc --noEmit</code> and eslint clean; pytest 156 passed, 1 skipped, 1 deselected. <code>make check-committed</code> now passes (ISSUE-025 resolved by <code>fc84cb8</code>); Max reported it passed before committing <code>c6ac5ba</code>.</li>
+<li><strong>Deferred minors:</strong> <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>, 67 rows, 58 open (21 of the open rows are <code>S30-*</code> from SPEC-030), with T-053 to triage them.</li>
+<li><strong>Push state:</strong> GitHub <code>main</code> is at <code>116f602</code>. Max reported the CI deploy on <code>116f602</code> passed and the public site shows pages of 10 and the example questions. <code>cbb7543</code> is committed locally and not pushed yet. No CI run IDs are recorded for these, because the sandbox can't query GitHub Actions.</li>
 <li><strong>SPEC-027:</strong> MedCPT on WebGPU passed its gate on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213), and Max signed it off. The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms). <code>SHOW_MEDCPT</code> stays <code>false</code>, because shipping MedCPT needs its own decision spec.</li>
 <li><strong>MedCPT, first test (T-030):</strong> nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).</li>
 <li><strong>OMOP file (T-031, T-032):</strong> built only into the gitignored <code>data/local/</code> and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.</li>
 </ul>
 <p>The first public release decision is now recorded (DECISION-RELEASE-1-20261206).</p>
 <p>The milestone line shows where the build stands:</p>
-<p><img src="../00_ETL/00_IMAGES/milestones_12132026_1047.png" alt="Vertical milestone line, 89.2% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%." /></p>
-<p><em>The pointer is on M4 Admin, set by hand, at 0% (0 of 6 points). Tasks 1 to 5 of the plan's 7 are committed, but M4 shows 0 of 6 points because its tracker tasks (T-040, T-041, T-053) and the gate M4.G are recorded when the plan's parts finish. Overall progress is 89.2% (66 of 74 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, and &quot;M5 Metrics&quot; is the phase &quot;Metrics (new approach)&quot;, shortened for the figure, at 0 of 2. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code>, as refreshed at 10:45 EST on 2026-12-13.</em></p>
+<p><img src="../00_ETL/00_IMAGES/milestones_12132026_1623.png" alt="Vertical milestone line, 96.1% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 89%; M5 Metrics 0%." /></p>
+<p><em>The pointer is on M4 Admin, at 89% (8 of 9 points). M4's gate is signed off, and the one open point is T-053. Overall progress is 96.1% (74 of 77 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 8 of 9, and &quot;M5 Metrics&quot; is the phase &quot;Metrics (new approach)&quot;, shortened for the figure, at 0 of 2. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code>, as refreshed at 16:20 EST on 2026-12-13.</em></p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="log-contents">Contents</h2>
 <ul>
@@ -555,7 +623,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <p>(Superseded by the next paragraph) <strong>Deployment is off again.</strong> On 2026-12-10 at about 04:02 UTC, after the ISSUE-020 rollback, Max set the repository variable <code>PAGES_ENABLED</code> to false. It stays off until CI is green on the fix for the browser test that failed in run 48473857266.</p>
 <p><strong>Deployment is on again.</strong> After CI run 48475236216 passed on <code>c17830e</code>, Max set <code>PAGES_ENABLED</code> back to true and re-ran that run, which deployed <code>c17830e</code> at 04:59:18 UTC on 2026-12-10.</p>
 <p>SPEC-011 adds <code>SHOW_METRICS = false</code> to <a href="../web/lib/config.ts">web/lib/config.ts</a>, so the published site shows no metrics. A test-only build flag, <code>NEXT_PUBLIC_TEST_SHOW_METRICS=1</code>, turns metrics on for the metrics-on test build and nowhere else.</p>
-<p>The Makefile gains <code>check-committed</code> (<code>scripts/check_committed.sh</code>, commit <code>8b74647</code>). It runs lint, typecheck and unit tests on <code>git archive HEAD</code>, so it checks exactly what's committed, but it doesn't run the production build or the browser tests. Commit <code>cf2e90e</code> made it run pytest too and list every uncommitted file.</p>
+<p>The Makefile gains <code>check-committed</code> (<code>scripts/check_committed.sh</code>, commit <code>8b74647</code>). It runs lint, typecheck and unit tests on <code>git archive HEAD</code>, so it checks exactly what's committed, but it doesn't run the production build or the browser tests. Commit <code>cf2e90e</code> made it run pytest too and list every uncommitted file. Since <code>fc84cb8</code>, its clean copy is a shared clone at HEAD instead of an archive, so tests that read git history run in it.</p>
 <p>Since <code>6208fdb</code>, <code>web/package.json</code> gains three scripts:</p>
 <table>
 <thead>
@@ -1963,11 +2031,11 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 </ul>
 <h2 id="log-m4-admin">M4 Admin</h2>
 <p><strong>Goal and gate criteria.</strong> The <code>/admin</code> page, live search evals and deploy history; the gate requires AC17 and AC18, and the privacy notice checked against the site's real requests.</p>
-<p><strong>Tasks.</strong> 0 of 4 items including the gate (T-040, T-041, T-053 and M4.G), 0 of 6 points, 0%. In the plan, Tasks 1 to 5 of 7 are committed, but the tracker marks no M4 item done yet:</p>
+<p><strong>Tasks.</strong> 4 of 5 items including the gate are done, 8 of 9 points, 89%. T-040, T-041 and M4.G are done (recorded in <code>cbb7543</code> with evidence), T-054 (SPEC-030, 3 points) was added as done in <code>cbb7543</code>, and T-053 (1 point) is open:</p>
 <ul>
 <li>SPEC-029, the admin page from committed results, is accepted (decisions.md row ACCEPT-SPEC-029-20261213), with the M4 build plan <code>docs/superpowers/plans/M4_BUILD_PLAN_12132026.md</code> and its 7 tasks (<code>f9c6bd1</code>).</li>
 <li>Task 5, the <code>/admin</code> page and its footer link, is committed (<code>322dc14</code>).</li>
-<li>Task 6, the privacy notice checked against the site's real requests, and Task 7, Max's M4 gate run, haven't started.</li>
+<li>Task 6 (privacy notice host test, <code>c71b60e</code>) and the final whole-branch review (fixes <code>c357e21</code>) are done; Max ran the gate (Task 7) and signed off.</li>
 <li>T-053, the triage of the deferred minor findings, was added in <code>b907a46</code>, which raised M4 from 5 to 6 points.</li>
 </ul>
 <p><strong>Tools installed or used.</strong> These are the M4 tools so far:</p>
@@ -1975,6 +2043,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li>tsx scripts for the weekly search run and the LangSmith upload (<code>eval:search:weekly</code>, <code>eval:search:upload</code>).</li>
 <li>A GitHub Actions weekly workflow, <code>.github/workflows/search-eval.yml</code>, the only workflow that reads the repository secret <code>LANGSMITH_API_KEY</code>, in its one upload step.</li>
 <li>The LangSmith upload of the search score.</li>
+<li>Playwright browser test <code>web/e2e/privacy-requests.spec.ts</code> that records every host the page contacts (SPEC-029 D17).</li>
 </ul>
 <p><strong>Build steps by Claude Code.</strong> Max committed each of these:</p>
 <ul>
@@ -1983,28 +2052,41 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li><strong>Task 3 (<code>647744e</code>, T-041):</strong> the eval results loader with public fields only, in <code>web/lib/admin/results.ts</code>, <code>git.ts</code> and <code>types.ts</code>, with synthetic fixtures and tests (SPEC-029 D9 to D13).</li>
 <li><strong>Task 4 (<code>56985d5</code>, T-041):</strong> build info, the CI run link and the deploy history, in <code>web/lib/admin/build-info.ts</code>, <code>deploys.ts</code> and <code>eval/deploys.json</code>, with tests (SPEC-029 D14, D15).</li>
 <li><strong>Task 5 (<code>322dc14</code>, 2026-12-13 10:32, T-041 part 3):</strong> the static <code>/admin</code> page (<code>web/app/admin/page.tsx</code>, a server component), the components <code>web/components/admin/section-card.tsx</code> and <code>info-cards.tsx</code>, the pure view model <code>web/lib/admin/view.ts</code> (all copy and verdict rules), the footer link &quot;Eval scores and deploys&quot; in <code>web/app/page.tsx</code>, 19 unit tests in <code>web/tests/admin/view.test.ts</code> plus 1 regression test (an off tag keeps &quot;MedCPT&quot; as written), browser tests in <code>web/e2e/admin.spec.ts</code>, and <code>/admin</code> added to <code>web/e2e/notice.spec.ts</code>. 8 files, 640 insertions. Task review: spec compliant, 0 Critical, 0 Important, 7 Minor; 2 fixed before the commit (the off-tag product name, and the checks browser test made able to fail) and 5 logged for T-053. Vitest 1,422 of 1,422 in 62 files; type check and lint clean.</li>
+<li><strong>ISSUE-025 fix (<code>fc84cb8</code>, 11:04):</strong> <code>scripts/check_committed.sh</code> makes its clean copy as a shared clone at HEAD instead of an archive, so the two admin tests that read git history run; regression test in <code>tests/test_check_committed.py</code>; ISSUE-025 entry and index row. 4 files, 170 insertions.</li>
+<li><strong>Task 6 (<code>c71b60e</code>, 11:15):</strong> <code>web/e2e/privacy-requests.spec.ts</code>, the privacy notice names every host the page contacts (SPEC-029 D17); <code>web/playwright.config.ts</code> adjusted. 2 files, 74 insertions.</li>
+<li><strong>M4 final-review fixes (<code>c357e21</code>, 11:32):</strong> one batched git lookup for the adding commit (2.7 s to 0.16 s), a failed weekly run keeps its file, wider workflow guards in <code>search-eval.yml</code> and <code>web/tests/workflows.test.ts</code>, the upload prints its count. 9 files, 247 insertions.</li>
+<li><strong>Deferred minors (<code>a0eb63f</code>, 11:51):</strong> M4's minors moved from the build ledger into <code>DEFERRED_MINORS_12132026.md</code>; final-review fixes closed.</li>
+<li><strong>SPEC-030 spec and plan (<code>ee51f03</code>, 12:53):</strong> SPEC-030 and <code>docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md</code>, accepted by Max (ACCEPT-SPEC-030-20261213). 3 files, 321 insertions.</li>
+<li><strong>SPEC-030 code (<code>c6ac5ba</code>, 14:24, T-054):</strong> 30 files, 1,621 insertions. <code>SHOW_ANSWER_METRICS</code> and <code>answerMetricsShown()</code>; findings read per quote; a summary written by code from fixed templates; score chips and a score table; <code>PAGE_SIZE = 10</code> with a pager top and bottom (the bottom pager returns focus to the top); floating scroll buttons; three example questions (<code>EXAMPLE_QUESTIONS</code>) below the submit button. The live harnesses count PMIDs across every results page. Six tasks, each passing spec and quality review (Tasks 3 to 5 after fix rounds); the whole-branch review found 1 Critical, 2 Important and 5 Minor, all fixed in one wave and confirmed by a re-review. vitest 1,497 in 67 files, tsc 0.</li>
 </ul>
-<p><strong>Steps run in Max's terminal.</strong> Max accepted SPEC-029 and committed all nine commits from <code>e7b7a2d</code> to <code>b907a46</code>. None of the M4 runs, the weekly workflow or a live upload, has been recorded as run yet.</p>
+<p><strong>Steps run in Max's terminal.</strong> Max accepted SPEC-029 and committed all nine commits from <code>e7b7a2d</code> to <code>b907a46</code>.</p>
 <ul>
 <li>Max committed <code>322dc14</code> and pushed <code>b907a46</code> and <code>322dc14</code>. The first push attempt of <code>b907a46</code> did not reach GitHub; the second did.</li>
+<li>Max ran <code>build:e2e</code>, <code>e2e</code> and <code>check_committed.sh</code> before committing <code>c6ac5ba</code>, and all passed.</li>
+<li>Max committed <code>c6ac5ba</code>, <code>116f602</code> and <code>cbb7543</code> from hash-checked commit scripts. The first attempts at the <code>116f602</code> and <code>cbb7543</code> commits didn't land; the re-runs did.</li>
+<li>Max pushed <code>116f602</code>. The first push attempt didn't reach GitHub; the second did.</li>
+<li>Max reviewed AC14 on the answers-eval build (0 wrong values).</li>
+<li>The weekly workflow has still not been run by hand, and <code>LANGSMITH_API_KEY</code> stays unset until Max checks LangSmith's plan limits (SPEC-029 open question 4).</li>
 </ul>
 <p><strong>Data loaded.</strong> None. The fixtures are synthetic, dated 2030.</p>
-<p><strong>Gate status and evidence.</strong> The M4 gate hasn't run (M4.G not run). Evidence so far:</p>
+<p><strong>Gate status and evidence.</strong> Signed off by Max, SIGNOFF-M4-20261213 (12:58 EST). Here is the record:</p>
 <ul>
+<li>AC18 and the privacy-notice tests re-run at <code>c6ac5ba</code>: 2 files, 77 tests passed (14:24 EST).</li>
+<li>AC17 (<code>web/e2e/admin.spec.ts</code>) run on Max's machine.</li>
 <li>CI run 49127819282 on <code>b907a46</code> passed python, web and deploy.</li>
 <li>CI run 49129556076 on <code>322dc14</code> passed python, web (lint, type check, unit tests, three site builds, browser tests including the new <code>/admin</code> tests) and deploy, which finished 2026-12-13 15:47 UTC.</li>
 <li>The weekly workflow &quot;Search eval (weekly)&quot; is registered and active on GitHub and did not run on push, by design (SPEC-029 D1).</li>
+<li>SPEC-030: signed off (SIGNOFF-SPEC-030-20261213); the deploy of <code>116f602</code> passed (Max's report).</li>
 </ul>
-<p><strong>Open items.</strong> These remain open at <code>322dc14</code>:</p>
+<p><strong>Open items.</strong> These remain open at <code>cbb7543</code>:</p>
 <ul>
-<li><code>make check-committed</code> FAILS: vitest 2 failed of 1,402, and pytest 152 passed and 4 skipped. The two failures are <code>tests/admin/deploys.test.ts</code> (&quot;every committed deploy commit exists in git&quot;) and <code>tests/admin/results.test.ts</code> (&quot;reads every committed eval/results file&quot;). Both stop with &quot;fatal: not a git repository&quot;, because <code>realGitExec</code> in <code>lib/admin/git.ts</code> runs inside the clean copy, which has no <code>.git</code>. They aren't fixed in this sync.</li>
-<li>ISSUE-025 is open: the regression test <code>test_tests_that_read_git_history_pass_in_the_clean_copy_regression</code> is written in <code>tests/test_check_committed.py</code> (uncommitted) and the fix is not made.</li>
-<li>Task 6 and the final whole-branch review.</li>
-<li>Task 5's 5 minors are still to be added to <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>.</li>
-<li>The deploy history in <code>eval/deploys.json</code> lists releases only, although every push to main deploys (SPEC-029 D15, by design); which deploys to list is Max's call at the gate.</li>
-<li>T-053: triage the 28 open deferred minor findings in <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code>.</li>
-<li>ISSUE-022's <code>commit:</code> field is still empty.</li>
-<li>SPEC-017's status is still proposed.</li>
+<li>T-053: triage the 58 open deferred minor findings in <code>00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md</code> (21 are <code>S30-*</code>).</li>
+<li>Push <code>cbb7543</code>.</li>
+<li><code>LANGSMITH_API_KEY</code> and the first manual run of <code>search-eval.yml</code>, after Max checks LangSmith's plan limits.</li>
+<li>SPEC-030 follow-ups: the answer-flow diagram (&quot;findings, by code&quot; after <code>output_guard</code>), the user manual (pages, scroll buttons, examples; S30-T4d, the MedCPT reorder jumps to page 1), and SPEC-030's &quot;What I learned&quot;, which Max writes.</li>
+<li>The deploy history in <code>eval/deploys.json</code> lists releases only (14 lines), although every push to main deploys (SPEC-029 D15, by design). Which later deploys to list stays Max's call.</li>
+<li>The <code>commit:</code> field is still empty in ISSUE-022 and ISSUE-025.</li>
+<li>SPEC-017's status is still proposed; SPEC-028's three questions have no task.</li>
 </ul>
 <h2 id="log-m5-metrics-new-approach">M5 Metrics (New Approach)</h2>
 <p><strong>Goal and gate criteria.</strong> The tracker phase &quot;Metrics (new approach)&quot;, with the gate &quot;M5 exit gate&quot;. SPEC-013 D3 moved T-019, the metrics gate, here from M1. The thresholds are unchanged (precision ≥ 0.95, recall ≥ 0.70), and metrics resume only through a new approach spec on a fresh set (D5).</p>
@@ -3507,18 +3589,95 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <td>CI run 49129556076 on <code>322dc14</code> (started 10:44 EST): success, including python, web (browser tests with the new <code>/admin</code> tests) and deploy</td>
 <td>M4</td>
 </tr>
+<tr>
+<td>2026-12-13 11:04</td>
+<td><code>98229c6</code></td>
+<td>Record, committed by Max</td>
+<td>Progress sync at <code>322dc14</code> (status 10:47, docs, ETL log, tracker, hub)</td>
+<td>Repository / M4</td>
+</tr>
+<tr>
+<td>2026-12-13 11:04</td>
+<td><code>fc84cb8</code></td>
+<td>Claude Code, committed by Max</td>
+<td>ISSUE-025 fix: <code>check_committed.sh</code> clean copy is a shared clone so tests that read git history run; regression test</td>
+<td>Repository / M4</td>
+</tr>
+<tr>
+<td>2026-12-13 11:15</td>
+<td><code>c71b60e</code></td>
+<td>Claude Code, committed by Max</td>
+<td>M4 Task 6: <code>web/e2e/privacy-requests.spec.ts</code>, the notice names every host the page contacts (SPEC-029 D17)</td>
+<td>M4 (M4.G)</td>
+</tr>
+<tr>
+<td>2026-12-13 11:32</td>
+<td><code>c357e21</code></td>
+<td>Claude Code, committed by Max</td>
+<td>M4 final-review fixes: batched adding-commit lookup, failed weekly run keeps its file, wider workflow guards, upload prints its count; 9 files</td>
+<td>M4 (T-040, T-041)</td>
+</tr>
+<tr>
+<td>2026-12-13 11:51</td>
+<td><code>a0eb63f</code></td>
+<td>Record, committed by Max</td>
+<td>M4 deferred minors moved from the build ledger; final-review fixes closed</td>
+<td>M4 (T-053)</td>
+</tr>
+<tr>
+<td>2026-12-13 12:53</td>
+<td><code>ee51f03</code></td>
+<td>Record, committed by Max</td>
+<td>SPEC-030 accepted (ACCEPT-SPEC-030-20261213) and its build plan</td>
+<td>M4 (T-054)</td>
+</tr>
+<tr>
+<td>2026-12-13 12:58</td>
+<td>none</td>
+<td>Max</td>
+<td>M4 gate signed off (SIGNOFF-M4-20261213)</td>
+<td>M4 (M4.G)</td>
+</tr>
+<tr>
+<td>2026-12-13 14:24</td>
+<td><code>c6ac5ba</code></td>
+<td>Claude Code, committed by Max</td>
+<td>SPEC-030 code: answer scores, summary written by code, pages of 10, scroll buttons, example questions; 30 files, 1,621 insertions; vitest 1,497 of 1,497</td>
+<td>M4 (T-054)</td>
+</tr>
+<tr>
+<td>2026-12-13 14:34</td>
+<td><code>116f602</code></td>
+<td>Record, committed by Max</td>
+<td>M4 sign-off records in <code>decisions.md</code> (GATE-M4, SIGNOFF-M4-20261213); pushed, CI deploy passed (Max's report)</td>
+<td>M4 (M4.G)</td>
+</tr>
+<tr>
+<td>2026-12-13 about 15:07</td>
+<td>none</td>
+<td>Max</td>
+<td>SPEC-030 signed off after the AC14 review, 0 wrong values (SIGNOFF-SPEC-030-20261213)</td>
+<td>M4 (T-054)</td>
+</tr>
+<tr>
+<td>2026-12-13 16:20</td>
+<td><code>cbb7543</code></td>
+<td>Record, committed by Max</td>
+<td>SIGNOFF-SPEC-030 row, 25 <code>S30-*</code> deferred minors (21 open), tracker: T-040, T-041, M4.G done, T-054 added (96.1%, 74 of 77 points)</td>
+<td>M4</td>
+</tr>
 </tbody>
 </table>
 <p>The next sync resumes from the commit in this marker.</p>
-<p>&lt;!-- etl-log:last-commit 322dc14 --&gt;</p>
+<p>&lt;!-- etl-log:last-commit cbb7543 --&gt;</p>
 <h2 id="log-next-steps">Next Steps</h2>
 <p>These come next, in order:</p>
 <ol>
-<li>Max with Claude: fix ISSUE-025 so <code>make check-committed</code> passes on HEAD.</li>
-<li>Claude: M4 Task 6, the privacy notice checked against the site's real requests (AC9, SPEC-029 D17).</li>
-<li>Claude, then Max: the final whole-branch review, with Task 5's minors added for T-053.</li>
-<li>Max: the M4 gate run (Task 7): a manual run of <code>search-eval.yml</code>, the LangSmith plan limits, the deployed <code>/admin</code> page, and which deploys <code>eval/deploys.json</code> lists.</li>
-<li>Max: SPEC-017's status, the ISSUE-022 hash, and SPEC-028's three questions.</li>
+<li>Max: push <code>cbb7543</code>; Claude then checks GitHub's <code>main</code>.</li>
+<li>Max: triage the deferred minors (T-053), starting with the 21 <code>S30-*</code> rows.</li>
+<li>Claude: the answer-flow diagram and the user manual update for SPEC-030; Max writes &quot;What I learned&quot;.</li>
+<li>Max: check LangSmith's plan limits, set <code>LANGSMITH_API_KEY</code>, then run <code>search-eval.yml</code> by hand once.</li>
+<li>Max: SPEC-017's status, the ISSUE-022 and ISSUE-025 hashes, and SPEC-028's three questions.</li>
 </ol>
 </article></div><div id="etl-guide"><p class="missing">Not found: ETL architecture guide (00_ETL). The next progress sync will add it.</p></div></section><section role="tabpanel" id="tab-workflow" aria-labelledby="btn-workflow" hidden><p class="meta"><a href="workflow/PROJECT_WORKFLOW.html" target="_blank" rel="noopener">Open Build workflow in a new tab</a></p><iframe title="Build workflow" data-src="workflow/PROJECT_WORKFLOW.html"></iframe></section><section role="tabpanel" id="tab-lessons" aria-labelledby="btn-lessons" hidden><div class="subnav"><a href="#lessons-plain">Non-technical</a><a href="#lessons-semi">Semi-technical</a></div><div id="lessons-plain"><p class="meta">Source: <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md" target="_blank" rel="noopener"><code>00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md</code></a></p><article class="doc"><h1 id="lessons-plain-papergraph-lite-lessons-learnt-non-technical">PaperGraph Lite: Lessons Learnt (Non-Technical)</h1>
 <p><em>Created: 2026-12-01 20:34 EST</em></p>

@@ -8,7 +8,7 @@ This page records what the architecture is and where it stands:
 | Status | Living document. Records the architecture as built; decides nothing |
 | Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
 | Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
-| As of | 2026-12-12 |
+| As of | 2026-12-13 (synced to `cbb7543`) |
 
 **TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
 
@@ -69,9 +69,11 @@ All application logic is code that runs in the browser, in these parts:
 | **Evidence** | [web/lib/evidence/](../../web/lib/evidence/) | Sentence splitting, highlighting, study type, criteria, metrics | Built |
 | **Guards** | [web/lib/guards/](../../web/lib/guards/) | Input (PHI, empty), scope, output (advice wording, identifiers) | Built |
 | **Answer checks** | [web/lib/answer/checks.ts](../../web/lib/answer/checks.ts) | Citation and relevance per picked sentence (SPEC-023) | Built |
+| **Answer findings and summary** | [web/lib/answer/findings.ts](../../web/lib/answer/findings.ts), [summary.ts](../../web/lib/answer/summary.ts) | `answerFindings(claims)` reads the values in each verified quote on its own; `answerSummary()` writes the summary from fixed templates, so the model still writes no text (SPEC-030 D2, D3) | Built (`c6ac5ba`); shown only where the answer is shown |
+| **Results paging** | [web/lib/config.ts](../../web/lib/config.ts) `PAGE_SIZE = 10`, `EXAMPLE_QUESTIONS` | Pages of 10 with a pager top and bottom, floating scroll buttons, three example questions (SPEC-030 D5 to D7) | Live (`c6ac5ba`) |
 | **Reranking** | [web/lib/rank/](../../web/lib/rank/) | `rerankTop`, the MedCPT worker and its fetch guard, nDCG scoring | Built behind a flag |
 
-The graph has 10 steps in two halves, and only the answer half touches a model. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
+The graph has 10 steps in two halves, and only the answer half touches a model. The answer findings and summary run after `output_guard` as plain code, not as graph nodes. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
 
 ## 3. Models
 
@@ -81,7 +83,7 @@ These are the models in the code, with where their weights come from:
 | --- | --- | --- | --- | --- |
 | **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM `@mlc-ai/web-llm` 0.2.89, on WebGPU | Picks the evidence sentence IDs that answer the question (SPEC-014, SPEC-023) | Hugging Face `mlc-ai/…`, about 1.8 GB | Built; M2 signed off; **off on the public site** (`SHOW_ANSWER = false`) |
 | **MedCPT Cross-Encoder** (NCBI) | transformers.js `@huggingface/transformers` 4.3.2 + ONNX Runtime Web, in a Web Worker | Scores (question, paper) pairs to reorder the top 50 (SPEC-025) | The developer's ONNX copy `datagodzilla/MedCPT-Cross-Encoder-ONNX`, pinned commit; 8-bit, about 110 MB | Built, CPU; **failed on speed** (119 s vs 15 s); switch off |
-| MedCPT fp16 on WebGPU | same, `device: "webgpu"` | Same job, faster | New fp16 file in the same repository, about 220 MB | **Accepted, not shipped** (SPEC-027, 2026-12-12) |
+| MedCPT fp16 on WebGPU | same, `device: "webgpu"` | Same job, faster | New fp16 file in the same repository, about 220 MB | **Gate passed, not shipped** (SPEC-027 accepted 2026-12-12; passed 2026-12-13, RESULT-SPEC027-MEDCPT-20261213) |
 | Scripted fake model | [web/components/answer/test-model.ts](../../web/components/answer/test-model.ts) | Stands in for Llama in tests and the fake-model build | none | Built (tests only) |
 | Trial candidates: Qwen2.5-1.5B, Phi-3.5-mini, Qwen2.5-3B | WebLLM | Compared in the four-model trial, then not chosen | Hugging Face | Trial only |
 
@@ -135,7 +137,7 @@ Four controls keep the browser inside the allowlist and keep unfinished features
 | **`ALLOWED_ORIGINS`** | [web/lib/config.ts](../../web/lib/config.ts) | The only 5 outside addresses the site may contact: NCBI, iCite, Hugging Face, its CDN, GitHub raw |
 | **Content security policy** | `<meta>` tag from `cspContent()` in [web/lib/net.ts](../../web/lib/net.ts) | The browser enforces the same list (`connect-src`); `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` |
 | **Worker fetch guard** | [web/lib/rank/worker-fetch.ts](../../web/lib/rank/worker-fetch.ts) | Repeats the allowlist inside the MedCPT worker, which the page's `<meta>` policy doesn't reach |
-| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build |
+| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`), and `SHOW_ANSWER_METRICS` (`true`, which only narrows the answer: SPEC-030 D1) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build |
 
 The allowlist is written twice on purpose: once in code, and once in the policy the browser itself enforces.
 
@@ -147,9 +149,12 @@ These parts measure whether each feature is good enough to switch on:
 | --- | --- | --- | --- |
 | **Vitest + jsdom** | `vitest` 5.1.2 | Unit tests on synthetic fixtures, no network | The developer's Mac and CI |
 | **Playwright** | `@playwright/test` | Browser tests (CI), and live evals: answers, model trial, MedCPT run | CI; live evals on the developer's Mac |
-| **Scoring scripts** | `score:search`, `score:metrics`, `eval:answers`, `rank:sheet`, `score:rank`, `pick:test-pmids` | Turn live runs into the committed summaries in `eval/results/` | The developer's Mac (Node, `tsx` 4.23.15) |
-| **LangSmith** | `langsmith` 0.14.1, [web/scripts/eval-upload.ts](../../web/scripts/eval-upload.ts) | Uploads answer-eval results (questions, PMIDs, sentence IDs, scores, no abstract text) to the dataset `papergraph-lite-questions`. Does nothing without `LANGSMITH_API_KEY` | Node only, never the browser; **no tracing in the site** |
+| **Scoring scripts** | `score:search`, `score:metrics`, `eval:answers`, `rank:sheet`, `score:rank`, `pick:test-pmids`, and `eval:search:weekly` and `eval:search:upload` (M4, `5d4fbfb`) | Turn live runs into the committed summaries in `eval/results/` | The developer's Mac (Node, `tsx` 4.23.15) |
+| **LangSmith** | `langsmith` 0.14.1, [web/scripts/eval-upload.ts](../../web/scripts/eval-upload.ts) | Uploads answer-eval results (questions, PMIDs, sentence IDs, scores, no abstract text) to the dataset `papergraph-lite-questions`. A second dataset, `papergraph-lite-search`, takes the weekly search score ([web/scripts/search-upload.ts](../../web/scripts/search-upload.ts), SPEC-029). Does nothing without `LANGSMITH_API_KEY` | Node only, never the browser; **no tracing in the site** |
 | **Eval data** | `eval/questions.json`, `relevance.json`, `rank_relevance.json`, `answer_review*.json`, `medcpt_pairs.json` | Golden questions, the developer's blind ratings, and the reviews that decided M1 to M3 | Repository |
+| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; not run yet, and the key stays unset until the developer checks LangSmith's plan limits |
+| **Privacy host test** | `web/e2e/privacy-requests.spec.ts` | Checks the privacy notice names every host the page contacts (SPEC-029 D17, `c71b60e`) | CI |
+| **`/admin` page** | `web/app/admin/page.tsx`, `web/lib/admin/` | A static page built from committed files in `eval/results/` and `eval/deploys.json`, public fields only (SPEC-029, `322dc14`) | GitHub Pages, built at deploy |
 
 LangSmith never runs in the visitor's browser, so the public site sends no traces anywhere.
 
@@ -161,7 +166,7 @@ These Python and data tools run on the developer's machine and never reach the s
 | --- | --- | --- |
 | `tools/medcpt/convert.py`, `reference_scores.py` | Export NCBI's MedCPT to ONNX; score the copy-check pairs with the original model | Built (SPEC-025 D6). An fp16 export is part of SPEC-027 D1 |
 | `scripts/build_mesh_omop.py` | MeSH codes → `Maps to` → standard OMOP `concept_id`, from the local OMOP vocabulary in Postgres (`psycopg` 3.3.10, `click` 8.5.1) | Built. The output file **stays local**, under `data/local/` (SPEC-026) |
-| `scripts/project_summary.py`, `traceability_matrix.py`, `check_committed.sh` | Project hub, milestone × spec × task matrix, a check run before each push | Built |
+| `scripts/project_summary.py`, `traceability_matrix.py`, `check_committed.sh` | Project hub, milestone × spec × task matrix, a check run before each push (clean copy is a shared clone, `fc84cb8`) | Built |
 
 The MeSH-to-OMOP output is a local file by decision (SPEC-026), so it never ships with the public site.
 
@@ -174,7 +179,7 @@ Follow Dana, the project's example user, through one visit:
 3. The graph calls **PubMed E-utilities** (and, later, **iCite**) through the **allowlist** to search and fetch papers.
 4. Code ranks the papers and extracts the evidence sentences.
 5. If she asks for an answer, **WebLLM** downloads **Llama 3.2 3B** from **Hugging Face** and runs it on **WebGPU**. On the public site this step is off today (`SHOW_ANSWER = false`).
-6. Code checks every sentence the model picks before the page shows it.
+6. Code checks every sentence the model picks before the page shows it, then reads the values in the quotes and writes the summary from fixed templates (SPEC-030).
 7. If the MedCPT switch ships, **transformers.js** runs **MedCPT** in a **Web Worker** to reorder the top papers.
 8. Behind all this, **Playwright**, the scoring scripts and **LangSmith** on the developer's machine measure whether each part is good enough to switch on.
 
@@ -192,17 +197,18 @@ For every element at once, including the parts Figure 2 leaves out, open the int
 
 ## Pending Changes
 
-One architecture change is in progress:
+There is no architecture change in progress now. Shipping MedCPT and turning the answer on are each a separate decision:
 
-- **SPEC-027: MedCPT fp16 on WebGPU, plus a load budget.** It is accepted (2026-12-12) but not shipped, so the MedCPT switch stays off. The load budget, `MEDCPT_LOAD_TIMEOUT_S`, is `null` until one cold load is measured; while it is null, the switch stays hidden outside the eval build.
+- **SPEC-027: MedCPT fp16 on WebGPU, plus a load budget.** It passed its gate on 2026-12-13 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), and the MedCPT switch stays off until its own shipping decision. The load budget, `MEDCPT_LOAD_TIMEOUT_S`, is `300`, set from the measured cold load (`7e69288`, SPEC-027 D3, amendment A2).
 
-The three feature switches are all `false`, and each one turns on only by a decision row that names a passing result:
+Three feature switches are `false`, and each one turns on only by a decision row that names a passing result. The fourth, `SHOW_ANSWER_METRICS`, is `true` but only narrows the answer:
 
 | Switch | Value | What turns it on |
 | --- | --- | --- |
 | `SHOW_ANSWER` | `false` | A decision row naming the passing M2 gate (signed off 2026-12-11) |
 | `SHOW_METRICS` | `false` | A decision row naming a passing M1-metrics result |
 | `SHOW_MEDCPT` | `false` | A decision row naming a passing score-rank result |
+| `SHOW_ANSWER_METRICS` | `true` | Shows the answer's scores and summary only where the answer itself is shown (`answerMetricsShown() = answerShown() && SHOW_ANSWER_METRICS`), so it changes nothing on the public site while `SHOW_ANSWER` is false (SPEC-030 D1, `c6ac5ba`) |
 
 The M2 gate has passed, but `SHOW_ANSWER` stays `false` until that decision row is written.
 

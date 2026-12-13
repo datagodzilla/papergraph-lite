@@ -7,8 +7,8 @@ PaperGraph Lite is a browser-only app that searches PubMed live for a research q
 ## Status
 
 **PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and metrics off.
-M0 Foundation, M1 Live search, M2 Cited answer and M3 Better ranking and concepts are signed off (Max, 2026-12-01,
-2026-12-04, 2026-12-11 and 2026-12-12), and
+M0 Foundation, M1 Live search, M2 Cited answer, M3 Better ranking and concepts and M4 Admin are signed off (Max,
+2026-12-01, 2026-12-04, 2026-12-11, 2026-12-12 and 2026-12-13), and
 Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved to M5 "Metrics
 (new approach)", so metrics stay off. M2 passed with an extractive answer (SPEC-023: the model picks sentences, the
 page quotes them) and code filters before the pick (SPEC-024: the query keeps the question's topic phrases, and
@@ -18,11 +18,11 @@ its own decision. M3 tested MedCPT ranking: better order (nDCG@10 +0.080) but ab
 15 s limit, so the switch isn't shipped (`SHOW_MEDCPT` stays off). The MeSH-to-OMOP file is built only to the
 gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its own
-shipping decision.** The tracker is at 89.2% (66 of 74 points, 4 of 6 gates); M4 Admin is in progress: SPEC-029 is accepted and Tasks 1 to 5 of its 7-task plan are committed and the `/admin` page is deployed (`322dc14`). SPEC-001 to SPEC-016 and SPEC-018 to SPEC-029 are accepted (SPEC-022 was
+shipping decision.** The tracker is at 96.1% (74 of 77 points, 5 of 6 gates). M4 Admin is signed off (SIGNOFF-M4-20261213): the `/admin` page, built from committed results, and the weekly search eval (SPEC-029). SPEC-030 is signed off too (SIGNOFF-SPEC-030-20261213): results in pages of 10, scroll buttons, three example questions, and, in eval builds only, the answer's scores and a summary written by code. Left: T-053 (triage of the deferred minor findings) and M5 metrics. SPEC-001 to SPEC-016 and SPEC-018 to SPEC-030 are accepted (SPEC-022 was
 reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1047.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1623.md`.
 
 | Read | For |
 |---|---|
@@ -55,12 +55,16 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `docs/specs/SPEC-026-omop-file-stays-local.md` | The MeSH-to-OMOP file stays local and is never published |
 | `docs/specs/SPEC-027-medcpt-on-webgpu.md` | MedCPT retried on WebGPU in half precision, with a load limit (amendment A1: asyncify runtime files) |
 | `docs/specs/SPEC-028-agent-hooks-block-pushes-and-merges.md` | Claude Code hooks block agent pushes and merges |
+| `docs/specs/SPEC-029-admin-page-from-committed-results.md` | The `/admin` page from committed results, and the weekly search eval |
+| `docs/specs/SPEC-030-answer-scores-code-summary-pages-and-page-aids.md` | Answer scores, a summary written by code, pages of 10, scroll buttons and example questions |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
 | `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
 | `docs/superpowers/plans/SPEC024_BUILD_PLAN_12102026.md` | The SPEC-024 build plan |
 | `docs/superpowers/plans/M3_BUILD_PLAN_12112026.md` | The M3 build plan (MedCPT experiment and OMOP builder) |
 | `docs/superpowers/plans/SPEC027_BUILD_PLAN_12122026.md` | The SPEC-027 build plan (MedCPT on WebGPU) |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12122026_1902.md` | **Start here when you come back to the project:** the current status |
+| `docs/superpowers/plans/M4_BUILD_PLAN_12132026.md` | The M4 build plan (SPEC-029, admin page and weekly search eval) |
+| `docs/superpowers/plans/SPEC030_BUILD_PLAN_12132026.md` | The SPEC-030 build plan |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12132026_1623.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
