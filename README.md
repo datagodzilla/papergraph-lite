@@ -18,11 +18,11 @@ its own decision. M3 tested MedCPT ranking: better order (nDCG@10 +0.080) but ab
 15 s limit, so the switch isn't shipped (`SHOW_MEDCPT` stays off). The MeSH-to-OMOP file is built only to the
 gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its own
-shipping decision.** The tracker is at 90.4% (66 of 73 points, 4 of 6 gates); M4 is next and has no plan yet. SPEC-001 to SPEC-016 and SPEC-018 to SPEC-028 are accepted (SPEC-022 was
+shipping decision.** The tracker is at 89.2% (66 of 74 points, 4 of 6 gates); M4 Admin is in progress: SPEC-029 is accepted and Tasks 1 to 5 of its 7-task plan are committed and the `/admin` page is deployed (`322dc14`). SPEC-001 to SPEC-016 and SPEC-018 to SPEC-029 are accepted (SPEC-022 was
 reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12132026_0749.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12132026_1047.md`.
 
 | Read | For |
 |---|---|

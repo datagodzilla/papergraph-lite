@@ -1,26 +1,26 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M0 to M3 are done and SPEC-027, MedCPT on WebGPU, passed its gate on 2026-12-13, so the tracker reads 90.4% (66 of 73 points).** The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms) (RESULT-SPEC027-MEDCPT-20261213), and Max signed off SPEC-027. `SHOW_MEDCPT` stays `false`, because shipping MedCPT needs its own decision spec. This log is synced to HEAD `b2dd1cf` (2026-12-13 07:40 EST); `origin/main` is at `1f344ca`, an ancestor of HEAD, so 19 commits are unpushed. M4 is next, with no plan yet.
+**Bottom line:** **M0 to M3 are done and M4 Admin is nearly built: Tasks 1 to 5 of the 7-task M4 plan are committed and pushed, and the `/admin` page (Task 5, `322dc14`) passed CI and was deployed. The tracker still reads 0 of 6 M4 points, so overall progress is 89.2% (66 of 74 points, 4 of 6 gates passed), because T-040, T-041 and M4.G are recorded only when the plan finishes.** Next are Task 6 (the privacy notice checked against the site's real requests, AC9, SPEC-029 D17), the final whole-branch review, and Max's M4 gate run (Task 7). The pre-push check `make check-committed` fails on HEAD for an environment reason (ISSUE-025, open): two admin tests ask real git about history, and the check's clean copy has no `.git`, while CI passes because its checkout uses `fetch-depth: 0`. This log is synced to HEAD `322dc14` (2026-12-13 10:32 EST).
 
 Here is where the build stands:
 
-- **Tracker:** AMBER, because T-019 is blocked. 90.4% (66 of 73 points), 37 of 41 tasks done and 4 of 6 gates passed (M0 to M3), with 0 DRIFT and 0 READY.
-- **SPEC-027:** T-042 to T-052 are all done. The retry passed on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213) with the thresholds unchanged, and `SHOW_MEDCPT` stays `false`.
-- **Checks:** `make check-committed: OK (b2dd1cf)`: vitest 1,336 of 1,336 in 55 files, tsc and eslint clean, pytest 152 passed and 4 skipped.
-- **Push state:** no pushed history was rewritten, because `origin/main` is an ancestor of HEAD.
+- **Tracker:** AMBER, because T-019 is blocked. 89.2% (66 of 74 points), 37 of 42 tasks done and 4 of 6 gates passed (M0 to M3), with 0 DRIFT and 0 READY.
+- **M4 Admin:** SPEC-029 (the admin page from committed results) is accepted (ACCEPT-SPEC-029-20261213). Plan Tasks 1 to 5 are committed: the weekly search run and LangSmith upload, the weekly workflow, the results loader, the build and deploy history, and the `/admin` page (`322dc14`). In the tracker, T-040, T-041, T-053 and M4.G are all still todo.
+- **Checks:** `make check-committed` FAILS on HEAD for an environment reason (ISSUE-025, open): `tests/admin/deploys.test.ts` and `tests/admin/results.test.ts` fail with "fatal: not a git repository" (measured at `b907a46`: vitest 2 failed of 1,402, pytest 152 passed and 4 skipped). CI passes. Task 5's own run: vitest 1,422 of 1,422 in 62 files, type check and lint clean.
+- **Deferred minors:** now in one list, `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md` (30 rows, 28 open), with T-053 to triage them.
+- **Push state:** Max pushed `b907a46` and `322dc14`; CI passed on both, including the deploy.
+- **SPEC-027:** MedCPT on WebGPU passed its gate on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213), and Max signed it off. The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms). `SHOW_MEDCPT` stays `false`, because shipping MedCPT needs its own decision spec.
 - **MedCPT, first test (T-030):** nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).
 - **OMOP file (T-031, T-032):** built only into the gitignored `data/local/` and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.
-- **Public site:** unchanged, with the SPEC-024 search deployed at 15:52 EST on 2026-12-12. The answer, MedCPT and metrics stay off. The unpushed commits would change the results summary text (`3f857bd`), and none turns MedCPT on.
-- **Also new:** the SPEC-028 hooks that block agent pushes and merges (accepted), and the architecture design spec.
 
 The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 90.4% complete overall, pointer at M3 Better ranking and concepts. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12132026.png)
+![Vertical milestone line, 89.2% complete overall, pointer at M4 Admin. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12132026_1047.png)
 
-*The pointer is on M3 Better ranking and concepts, at 100% (24 of 24 points). Overall progress is 90.4% (66 of 73 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M4 0 of 5 (not started, no plan), and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed on 2026-12-13.*
+*The pointer is on M4 Admin, set by hand, at 0% (0 of 6 points). Tasks 1 to 5 of the plan's 7 are committed, but M4 shows 0 of 6 points because its tracker tasks (T-040, T-041, T-053) and the gate M4.G are recorded when the plan's parts finish. Overall progress is 89.2% (66 of 74 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 10:45 EST on 2026-12-13.*
 
 <!-- toc -->
 ## Contents
@@ -182,6 +182,18 @@ From `3fa9874` to `b2dd1cf`, no package was added:
 - **`web/package.json`:** gains the `rank:merge` script, `tsx scripts/rank-merge.ts` (`50d7469`).
 - **[web/lib/config.ts](../web/lib/config.ts) pins:** `MEDCPT_REVISION` `df98c9787f19058d557407b362beff54e608c0b0` (`b7fd7e3`), `MEDCPT_DTYPE` `"fp16"` (`b7fd7e3`) and `MEDCPT_LOAD_TIMEOUT_S` 300 (`7e69288`). The "not pinned yet" and `null` notes above are now settled.
 - **Sandbox note:** Node `fetch` in the Claude Code sandbox needs a proxy preload (`node --import <preload> --import tsx scripts/...`), the ISSUE-023 workaround.
+
+From `b2dd1cf` to `b907a46`, M4 adds one workflow and two scripts, and no package version was pinned. `web/package.json` changed only by these two scripts:
+
+| Script | Runs | Used for |
+| -- | -- | -- |
+| `eval:search:weekly` | `tsx scripts/search-weekly.ts` | The weekly live search run (`5d4fbfb`, M4 Task 1) |
+| `eval:search:upload` | `tsx scripts/search-upload.ts` | Uploads the search score to LangSmith (`5d4fbfb`, M4 Task 1) |
+
+The rest of the range changes these files:
+
+- **`.github/workflows/search-eval.yml`** (new, 44 lines, `d3f1336`): the weekly live search eval (SPEC-029 D1, D3, D5, D8). It runs on a schedule (`cron: "0 6 * * 1"`) or by hand, never on a push or pull request. It is the only workflow that reads a secret: the repository secret `LANGSMITH_API_KEY`, set in the upload step's environment and nowhere else. Without the secret, only the upload is skipped.
+- **[ci.yml](../.github/workflows/ci.yml):** gains `fetch-depth: 0` (`d3f1336`).
 
 Real builds still run only in Max's terminal. Turbopack can't bind a port in the sandbox, the cause behind [ISSUE-001](../00_LOGS/ISSUE-001_default-build-stops-at-globals-css_12012026.md), so Max ran the public and eval builds for the T-048 check.
 
@@ -939,7 +951,7 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 - A non-crash scoring failure leaves the broken scorer cached until reload (m2).
 - There is no download size or progress for the load of up to 300 s (m4).
 - Amendment A2 has no ACCEPT row (m7).
-- The deferred Minor findings: the M3 ledger lists 13 deferred, plus M14, which was already resolved, so the "14" above counts M14 too. SPEC-027 D4 took in M1 to M8 and M12. The M3 and SPEC-027 ledgers were deleted after Max signed off SPEC-027 on 2026-12-13, so M9, M10, M11 and M13, with m1 to m7, are now recorded only in `00_PROJECT_STATUS/PROJECT_STATUS_12132026.md` and need a tracked home.
+- The deferred Minor findings: the M3 ledger lists 13 deferred, plus M14, which was already resolved, so the "14" above counts M14 too. SPEC-027 D4 took in M1 to M8 and M12. The M3 and SPEC-027 ledgers were deleted after Max signed off SPEC-027 on 2026-12-13, so M9, M10, M11 and M13, with m1 to m7, are now recorded only in `00_PROJECT_STATUS/PROJECT_STATUS_12132026.md` and need a tracked home. (Since `b907a46`, the deferred minor findings are in one list, `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`, with 30 rows and 28 open, and T-053 triages them; see [M4 Admin](#m4-admin).)
 - ISSUE-022's `commit:` field is empty until Max gives the hash.
 - SPEC-028's open questions: whether `git stash push` is over-blocked; whether to block `create_branch`, `create_pull_request` and `create_repository`; and whether the hook test runs in CI.
 - A written OK from OHDSI or SNOMED International would reopen the OMOP file with a new decision spec.
@@ -948,19 +960,49 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 
 **Goal and gate criteria.** The `/admin` page, live search evals and deploy history; the gate requires AC17 and AC18, and the privacy notice checked against the site's real requests.
 
-**Tasks.** 0 of 3 items including the gate, 0 of 5 points, 0%.
+**Tasks.** 0 of 4 items including the gate (T-040, T-041, T-053 and M4.G), 0 of 6 points, 0%. In the plan, Tasks 1 to 5 of 7 are committed, but the tracker marks no M4 item done yet:
 
-**Tools installed or used.** Not started.
+- SPEC-029, the admin page from committed results, is accepted (decisions.md row ACCEPT-SPEC-029-20261213), with the M4 build plan `docs/superpowers/plans/M4_BUILD_PLAN_12132026.md` and its 7 tasks (`f9c6bd1`).
+- Task 5, the `/admin` page and its footer link, is committed (`322dc14`).
+- Task 6, the privacy notice checked against the site's real requests, and Task 7, Max's M4 gate run, haven't started.
+- T-053, the triage of the deferred minor findings, was added in `b907a46`, which raised M4 from 5 to 6 points.
 
-**Build steps by Claude Code.** Not started.
+**Tools installed or used.** These are the M4 tools so far:
 
-**Steps run in Max's terminal.** Not started.
+- tsx scripts for the weekly search run and the LangSmith upload (`eval:search:weekly`, `eval:search:upload`).
+- A GitHub Actions weekly workflow, `.github/workflows/search-eval.yml`, the only workflow that reads the repository secret `LANGSMITH_API_KEY`, in its one upload step.
+- The LangSmith upload of the search score.
 
-**Data loaded.** Not started.
+**Build steps by Claude Code.** Max committed each of these:
 
-**Gate status and evidence.** Not started.
+- **Task 1 (`5d4fbfb`, T-040):** the weekly search run and the LangSmith search upload, in `web/scripts/search-weekly.ts` and `search-upload.ts` with tests, plus the package.json scripts `eval:search:weekly` and `eval:search:upload`.
+- **Task 2 (`d3f1336`, T-040):** the weekly live search workflow `.github/workflows/search-eval.yml` (new, 44 lines) with one keyed upload step (SPEC-029 D1, D3, D5, D8); `ci.yml` gains `fetch-depth: 0`.
+- **Task 3 (`647744e`, T-041):** the eval results loader with public fields only, in `web/lib/admin/results.ts`, `git.ts` and `types.ts`, with synthetic fixtures and tests (SPEC-029 D9 to D13).
+- **Task 4 (`56985d5`, T-041):** build info, the CI run link and the deploy history, in `web/lib/admin/build-info.ts`, `deploys.ts` and `eval/deploys.json`, with tests (SPEC-029 D14, D15).
+- **Task 5 (`322dc14`, 2026-12-13 10:32, T-041 part 3):** the static `/admin` page (`web/app/admin/page.tsx`, a server component), the components `web/components/admin/section-card.tsx` and `info-cards.tsx`, the pure view model `web/lib/admin/view.ts` (all copy and verdict rules), the footer link "Eval scores and deploys" in `web/app/page.tsx`, 19 unit tests in `web/tests/admin/view.test.ts` plus 1 regression test (an off tag keeps "MedCPT" as written), browser tests in `web/e2e/admin.spec.ts`, and `/admin` added to `web/e2e/notice.spec.ts`. 8 files, 640 insertions. Task review: spec compliant, 0 Critical, 0 Important, 7 Minor; 2 fixed before the commit (the off-tag product name, and the checks browser test made able to fail) and 5 logged for T-053. Vitest 1,422 of 1,422 in 62 files; type check and lint clean.
 
-**Open items.** Not started. No M4 build plan exists yet; drafting it, for the scheduled search evals (T-040) and the public `/admin` page (T-041), is a next step.
+**Steps run in Max's terminal.** Max accepted SPEC-029 and committed all nine commits from `e7b7a2d` to `b907a46`. None of the M4 runs, the weekly workflow or a live upload, has been recorded as run yet.
+
+- Max committed `322dc14` and pushed `b907a46` and `322dc14`. The first push attempt of `b907a46` did not reach GitHub; the second did.
+
+**Data loaded.** None. The fixtures are synthetic, dated 2030.
+
+**Gate status and evidence.** The M4 gate hasn't run (M4.G not run). Evidence so far:
+
+- CI run 49127819282 on `b907a46` passed python, web and deploy.
+- CI run 49129556076 on `322dc14` passed python, web (lint, type check, unit tests, three site builds, browser tests including the new `/admin` tests) and deploy, which finished 2026-12-13 15:47 UTC.
+- The weekly workflow "Search eval (weekly)" is registered and active on GitHub and did not run on push, by design (SPEC-029 D1).
+
+**Open items.** These remain open at `322dc14`:
+
+- `make check-committed` FAILS: vitest 2 failed of 1,402, and pytest 152 passed and 4 skipped. The two failures are `tests/admin/deploys.test.ts` ("every committed deploy commit exists in git") and `tests/admin/results.test.ts` ("reads every committed eval/results file"). Both stop with "fatal: not a git repository", because `realGitExec` in `lib/admin/git.ts` runs inside the clean copy, which has no `.git`. They aren't fixed in this sync.
+- ISSUE-025 is open: the regression test `test_tests_that_read_git_history_pass_in_the_clean_copy_regression` is written in `tests/test_check_committed.py` (uncommitted) and the fix is not made.
+- Task 6 and the final whole-branch review.
+- Task 5's 5 minors are still to be added to `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`.
+- The deploy history in `eval/deploys.json` lists releases only, although every push to main deploys (SPEC-029 D15, by design); which deploys to list is Max's call at the gate.
+- T-053: triage the 28 open deferred minor findings in `00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`.
+- ISSUE-022's `commit:` field is still empty.
+- SPEC-017's status is still proposed.
 
 ## M5 Metrics (New Approach)
 
@@ -1192,17 +1234,29 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-13 07:32 | `d1101fe` | Claude Code (SPEC-027 session), committed by Max | 11 new ratings merged (`eval/rank_relevance.json` 127 to 138); `score-rank-2026-12-13T12-21-49Z.json` PASS; ISSUE-023 update | M3 (T-052) |
 | 2026-12-13 07:39 | none | Max (row written by Claude Code at Max's instruction, "add your draft as my RESULT row") | RESULT-SPEC027-MEDCPT-20261213: gate PASS, `SHOW_MEDCPT` stays `false`; Max signed off SPEC-027 | M3 |
 | 2026-12-13 07:40 | `b2dd1cf` | Claude Code (SPEC-027 session), committed by Max | Tracker: RESULT row; T-049 to T-052 done (90.4%) | M3 (T-049 to T-052) |
+| 2026-12-13 07:45 | `e7b7a2d` | Record, committed by Max | MedCPT passed its test, not on the public site; 19:02 status record | Repository |
+| 2026-12-13 07:48 | `0bf495a` | Record, committed by Max | Progress sync after the SPEC-027 sign-off (90.4%) | Repository |
+| 2026-12-13 09:10 | `935a72e` | Record, committed by Max | 07:49 status record after the push of `0bf495a` (90.4%) | Repository |
+| 2026-12-13 09:32 | `f9c6bd1` | Record, committed by Max | SPEC-029 (admin page from committed results) accepted (decisions.md row ACCEPT-SPEC-029-20261213); M4 build plan `docs/superpowers/plans/M4_BUILD_PLAN_12132026.md` with 7 tasks | M4 |
+| 2026-12-13 09:32 | `5d4fbfb` | Claude Code, committed by Max | M4 Task 1: weekly search run and LangSmith search upload (`web/scripts/search-weekly.ts`, `search-upload.ts`, tests; scripts `eval:search:weekly` and `eval:search:upload`) | M4 (T-040) |
+| 2026-12-13 09:37 | `d3f1336` | Claude Code, committed by Max | M4 Task 2: weekly live search workflow `.github/workflows/search-eval.yml` (new, 44 lines) with one keyed upload step (SPEC-029 D1, D3, D5, D8); `ci.yml` gains `fetch-depth: 0` | M4 (T-040) |
+| 2026-12-13 10:01 | `647744e` | Claude Code, committed by Max | M4 Task 3: eval results loader with public fields only (`web/lib/admin/results.ts`, `git.ts`, `types.ts`, synthetic fixtures, tests; SPEC-029 D9 to D13) | M4 (T-041) |
+| 2026-12-13 10:01 | `56985d5` | Claude Code, committed by Max | M4 Task 4: build info, CI run link and deploy history (`web/lib/admin/build-info.ts`, `deploys.ts`, `eval/deploys.json`, tests; SPEC-029 D14, D15) | M4 (T-041) |
+| 2026-12-13 10:08 | `b907a46` | Record, committed by Max | Tracker: the deferred minor findings in one list (`00_PROJECT_TRACKER/DEFERRED_MINORS_12132026.md`, 30 rows, 28 open) and task T-053 to triage them (89.2%, 66 of 74 points) | Repository / M4 |
+| 2026-12-13 10:27 | none | GitHub Actions | CI run 49127819282 on `b907a46` (started 10:27 EST): success, including python, web and deploy | M4 |
+| 2026-12-13 10:32 | `322dc14` | Claude Code wrote, committed by Max | M4 Task 5 (T-041 part 3): static `/admin` page (`web/app/admin/page.tsx`), components, view model `web/lib/admin/view.ts`, footer link, 19 unit tests plus 1 regression test, browser tests; 8 files, 640 insertions; 0 Critical, 0 Important, 7 Minor (2 fixed, 5 for T-053); vitest 1,422 of 1,422 | M4 (T-041) |
+| 2026-12-13 10:44 | none | GitHub Actions | CI run 49129556076 on `322dc14` (started 10:44 EST): success, including python, web (browser tests with the new `/admin` tests) and deploy | M4 |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit b2dd1cf -->
+<!-- etl-log:last-commit 322dc14 -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max: commit and push everything in one push (19 commits are unpushed; `origin/main` is at `1f344ca`).
-2. Max: decide whether MedCPT ships. It needs a decision spec first (final-review m1).
-3. Max and Claude: write the M4 spec and plan. M4 is not started and has no plan.
-4. Max: give the deferred Minor findings M9, M10, M11, M13 and m1 to m7 a tracked home.
-5. Max: settle the small items: SPEC-017's status, the ISSUE-022 hash, SPEC-028's open questions and the A2 ACCEPT row.
+1. Max with Claude: fix ISSUE-025 so `make check-committed` passes on HEAD.
+2. Claude: M4 Task 6, the privacy notice checked against the site's real requests (AC9, SPEC-029 D17).
+3. Claude, then Max: the final whole-branch review, with Task 5's minors added for T-053.
+4. Max: the M4 gate run (Task 7): a manual run of `search-eval.yml`, the LangSmith plan limits, the deployed `/admin` page, and which deploys `eval/deploys.json` lists.
+5. Max: SPEC-017's status, the ISSUE-022 hash, and SPEC-028's three questions.
