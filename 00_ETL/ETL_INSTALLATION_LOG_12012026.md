@@ -1,24 +1,26 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M2 and M3 are signed off, so M0 to M3 are done and the tracker is at 87.5% (49 of 56 points).** Max signed off M2 on 2026-12-11 (SIGNOFF-M2-20261211), after the answer became quotes the model picks (SPEC-023) and the search kept the question's topic (SPEC-024), and signed off M3 on 2026-12-12 at about 16:03 EST (SIGNOFF-M3-20261212). M3 ended with two recorded "no" decisions: MedCPT ranked better than PubMed's order but was far too slow, so its switch isn't shipped, and the MeSH-to-OMOP file stays on Max's machine. This log is synced to HEAD `c6bc439` (2026-12-12 16:06 EST), which is pushed: `origin/main` is at `c6bc439`.
+**Bottom line:** **M0 to M3 are done and SPEC-027, MedCPT on WebGPU, passed its gate on 2026-12-13, so the tracker reads 90.4% (66 of 73 points).** The retry beat PubMed's order by +0.090 nDCG@10 (needs at least +0.05) with a median of 10,665 ms for 50 papers (needs at most 15,000 ms) (RESULT-SPEC027-MEDCPT-20261213), and Max signed off SPEC-027. `SHOW_MEDCPT` stays `false`, because shipping MedCPT needs its own decision spec. This log is synced to HEAD `b2dd1cf` (2026-12-13 07:40 EST); `origin/main` is at `1f344ca`, an ancestor of HEAD, so 19 commits are unpushed. M4 is next, with no plan yet.
 
 Here is where the build stands:
 
-- **Tracker:** AMBER, because T-019 is blocked. 87.5% (49 of 56 points), 26 of 30 tasks done and 4 of 6 gates passed (M0 to M3), with 0 DRIFT and 0 READY.
-- **Checks on `c6bc439`:** vitest 1,256 of 1,256, tsc and eslint clean, and pytest 147 passed and 1 skipped (`live_db` deselected).
-- **MedCPT (T-030):** nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch isn't shipped (RESULT-T030-MEDCPT-20261212).
+- **Tracker:** AMBER, because T-019 is blocked. 90.4% (66 of 73 points), 37 of 41 tasks done and 4 of 6 gates passed (M0 to M3), with 0 DRIFT and 0 READY.
+- **SPEC-027:** T-042 to T-052 are all done. The retry passed on 2026-12-13 (RESULT-SPEC027-MEDCPT-20261213) with the thresholds unchanged, and `SHOW_MEDCPT` stays `false`.
+- **Checks:** `make check-committed: OK (b2dd1cf)`: vitest 1,336 of 1,336 in 55 files, tsc and eslint clean, pytest 152 passed and 4 skipped.
+- **Push state:** no pushed history was rewritten, because `origin/main` is an ancestor of HEAD.
+- **MedCPT, first test (T-030):** nDCG@10 0.900 against PubMed's 0.820 (+0.080, so the 0.05 margin is met), but a median of 119,158.5 ms to rank 50 papers against a 15,000 ms limit, so the switch wasn't shipped (RESULT-T030-MEDCPT-20261212).
 - **OMOP file (T-031, T-032):** built only into the gitignored `data/local/` and never published (SPEC-026, DECISION-OMOP-FILE-20261212). Max's live build mapped 8,072 of 31,110 MeSH descriptor codes.
-- **Public site:** deployed with the SPEC-024 search at 15:52 EST on 2026-12-12. The answer, MedCPT and metrics stay off. Later pushes change only docs and tracker files, and their deploy runs weren't checked.
-- **Next, in Max's words:** "sign off M3 first, then MedCPT on WebGPU". That needs a decision spec, and known limit K1 fixed, before the switch can ship.
+- **Public site:** unchanged, with the SPEC-024 search deployed at 15:52 EST on 2026-12-12. The answer, MedCPT and metrics stay off. The unpushed commits would change the results summary text (`3f857bd`), and none turns MedCPT on.
+- **Also new:** the SPEC-028 hooks that block agent pushes and merges (accepted), and the architecture design spec.
 
 The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 87.5% complete overall, pointer at M3 Better ranking and concepts. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12122026.png)
+![Vertical milestone line, 90.4% complete overall, pointer at M3 Better ranking and concepts. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 0%; M5 Metrics 0%.](00_IMAGES/milestones_12132026.png)
 
-*The pointer is at M3 Better ranking and concepts, the furthest milestone with progress; its gate passed at about 16:03 EST on 2026-12-12. Overall progress is 87.5% (49 of 56 points). M0 is 100% (9 of 9 points), M1 100% (22 of 22), M2 100% (11 of 11) and M3 100% (7 of 7). M4 is 0 of 5, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 16:07 EST on 2026-12-12.*
+*The pointer is on M3 Better ranking and concepts, at 100% (24 of 24 points). Overall progress is 90.4% (66 of 73 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M4 0 of 5 (not started, no plan), and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 2. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed on 2026-12-13.*
 
 <!-- toc -->
 ## Contents
@@ -162,6 +164,26 @@ The rest of the range changes these files, and nothing else in the Makefile, `.g
 In the sandbox, `rank:sheet` can't start because tsx's IPC pipe is blocked, and then can't reach PubMed because Node's fetch ignores the proxy ([ISSUE-023](../00_LOGS/ISSUE-023_score-scripts-cant-run-or-reach-pubmed-in-the-claude-code-sandbox_12122026.md), workaround). The workaround is `node --import` with a proxy preload and tsx.
 
 The metric scoring in this round used the same sandbox workaround. The tsx CLI fails with EPERM, so the scripts ran with `node --import tsx` from `web/`, and the PubMed records were fetched with curl and scored offline with `--records-xml`.
+
+From `c6bc439` to `3fa9874`, no package version changed, so the versions table above still holds. SPEC-027 and SPEC-028 change these files:
+
+- **`tools/medcpt/requirements.txt`:** `onnxruntime==1.32.0`, already pinned, now also supplies `onnxruntime.transformers.float16`, the fp16 converter (SPEC-027 D1).
+- **`web/package.json`:** the `build` script now ends with `node scripts/check-medcpt-output.mjs out`, the build-output check (SPEC-027 D4 M8, amendment A1). The check itself is the new `web/scripts/check-medcpt-output.mjs`.
+- **[web/lib/config.ts](../web/lib/config.ts):** `MEDCPT_LOAD_TIMEOUT_S` is new and set to `null`, so it is `<pin>` until Max measures one cold load (T-051, amendment A2). `MEDCPT_DEVICE = "webgpu"` is new. `MEDCPT_DTYPE` is still `"q8"` and `MEDCPT_REVISION` still `cfc791bc52e286d79a52d4656788fb792e29222b` until T-051 pins the fp16 file.
+- **The fp16 file:** Hugging Face commit `df98c9787f19058d557407b362beff54e608c0b0` holds `onnx/model_fp16.onnx`, with an LFS sha256 that matches the local report, as recorded by Max. It isn't pinned in `web/lib/config.ts` yet.
+- **Playwright:** `web/playwright.medcpt-live.config.ts` is updated for the SPEC-027 D5 live-run record (`87fe001`).
+- **`.gitignore`:** ignores `/.archify/` (`23c127b`).
+- **Claude Code hooks:** `.claude/settings.json` gains the SPEC-028 hooks that block agent pushes and merges, tested by `scripts/test_agent_hooks.sh` (`308fab3`).
+
+No `.env` key, secret, Makefile target or CI step was added in this range.
+
+From `3fa9874` to `b2dd1cf`, no package was added:
+
+- **`web/package.json`:** gains the `rank:merge` script, `tsx scripts/rank-merge.ts` (`50d7469`).
+- **[web/lib/config.ts](../web/lib/config.ts) pins:** `MEDCPT_REVISION` `df98c9787f19058d557407b362beff54e608c0b0` (`b7fd7e3`), `MEDCPT_DTYPE` `"fp16"` (`b7fd7e3`) and `MEDCPT_LOAD_TIMEOUT_S` 300 (`7e69288`). The "not pinned yet" and `null` notes above are now settled.
+- **Sandbox note:** Node `fetch` in the Claude Code sandbox needs a proxy preload (`node --import <preload> --import tsx scripts/...`), the ISSUE-023 workaround.
+
+Real builds still run only in Max's terminal. Turbopack can't bind a port in the sandbox, the cause behind [ISSUE-001](../00_LOGS/ISSUE-001_default-build-stops-at-globals-css_12012026.md), so Max ran the public and eval builds for the T-048 check.
 
 The repository is licensed under Apache-2.0, with a `NOTICE` file (DECISION-LICENCE-20261201, commit `6fbe7f5`).
 
@@ -805,7 +827,7 @@ These remain:
 
 **Goal and gate criteria.** MedCPT experiment and the OMOP file; the gate requires AC15 and AC16, the MedCPT switch decided from results, and the OMOP file published only after the licence decision.
 
-**Tasks.** 4 of 4 items including the gate, 7 of 7 points, 100%. Max approved the 9-task [M3 build plan](../docs/superpowers/plans/M3_BUILD_PLAN_12112026.md) on 2026-12-11 (APPROVE-M3-PLAN-20261211), and Task 8 (OMOP IDs on cards) was skipped because the file stays local.
+**Tasks.** 15 of 15 items including the gate, 24 of 24 points, 100%. The gate's own 4 items (7 points) are all done; the other 11 items are SPEC-027's tasks, added after the gate and now all done (see below). Max approved the 9-task [M3 build plan](../docs/superpowers/plans/M3_BUILD_PLAN_12112026.md) on 2026-12-11 (APPROVE-M3-PLAN-20261211), and Task 8 (OMOP IDs on cards) was skipped because the file stays local.
 
 Here are the M3 tasks from the tracker:
 
@@ -816,7 +838,7 @@ Here are the M3 tasks from the tracker:
 | T-032 | MeSH-to-OMOP file builder; Max runs it on live data (R11, AC16) | Claude | 2 | done (`fe0f551`, `b98a2a2`) |
 | M3.G | M3 gate | Max | 1 | done 2026-12-12 |
 
-`33df61c` set T-030 to T-032 done (85.7%), and `c6bc439` set M3.G done (87.5%, 49 of 56 points).
+`33df61c` set T-030 to T-032 done (85.7%), and `c6bc439` set M3.G done (87.5%, 49 of 56 points). After the gate, `2cea08c` added T-042 to T-052 (78.1%), `49fdc11` set T-047 done (80.8%), the tracker refreshed at 19:01 EST on 2026-12-12 read 82.2% (60 of 73 points), and `b2dd1cf` set T-049 to T-052 done (90.4%, 66 of 73 points).
 
 **Tools installed or used.** These are the M3 tools (versions in [Environment and Tools](#environment-and-tools)):
 
@@ -851,7 +873,7 @@ Here are the M3 tasks from the tracker:
 
 Max also made these M3 decisions: ACCEPT-SPEC-025-20261211 (with "Re-rate everything" for D8), A1, A2 and A3 (2026-12-12), DECISION-OMOP-FILE-20261212 ("A: keep it local"), KNOWN-LIMIT-SPEC-025-K1-20261212 and the sign-off.
 
-**Data loaded.** None into a database. M3 reads the local `ohdsi_learning` vocabulary as `omop_agent_ro` on Max's machine only, and records aggregate counts: 31,110 descriptor codes, 8,072 with a valid "Maps to" and 7,978 distinct target IDs, from MeSH "2026 Release" and vocabulary "v5.0 29-AUG-26" (RESULT-T032-OMOP-COUNTS-20261212). The output file stays in the gitignored `data/local/` and is never committed or deployed. Max's blind ratings are in `eval/rank_relevance.json` (`ce9a3c4`). See [Project Data Requirements](#project-data-requirements).
+**Data loaded.** None into a database. M3 reads the local `ohdsi_learning` vocabulary as `omop_agent_ro` on Max's machine only, and records aggregate counts: 31,110 descriptor codes, 8,072 with a valid "Maps to" and 7,978 distinct target IDs, from MeSH "2026 Release" and vocabulary "v5.0 29-AUG-26" (RESULT-T032-OMOP-COUNTS-20261212). The output file stays in the gitignored `data/local/` and is never committed or deployed. Max's blind ratings are in `eval/rank_relevance.json` (`ce9a3c4`). The SPEC-027 round loaded no data: it merged 11 new ratings, so the file holds 138 (question id, PMID, rating) entries (`d1101fe`), with no abstracts in the repository. See [Project Data Requirements](#project-data-requirements).
 
 **Gate status and evidence.** **Signed off by Max on 2026-12-12 at about 16:03 EST:** "sign off M3 first, then MedCPT on WebGPU" (SIGNOFF-M3-20261212, with the `### GATE-M3 signed off` heading). The evidence:
 
@@ -863,13 +885,63 @@ Max also made these M3 decisions: ACCEPT-SPEC-025-20261211 (with "Re-rate everyt
 - **Final whole-branch review** (`057b4f6..fe0f551`): 0 Critical. I2 fixed in `178a232`. I1 recorded as known limit K1: a stalled model download never shows the fallback label, which blocks shipping the switch. 14 Minor findings deferred.
 - **Issue log:** 23 entries, 10 resolved, 13 at workaround and 0 open. New since `5acc0f6`: ISSUE-021 (resolved, `b871c3a`), ISSUE-022 (resolved in `8055237`; its `commit:` field stays empty until Max gives the hash) and ISSUE-023 (workaround: the score scripts can't reach PubMed in the sandbox).
 - **Public site:** deployed with the SPEC-024 search at 15:52 EST on 2026-12-12, after the `75457aa` push. The later pushes change only docs and tracker files, and their deploy runs weren't checked.
+- **SPEC-027 D6, PASS** on run `rank-run-2026-12-13T00-42-31Z` (RESULT-SPEC027-MEDCPT-20261213): nDCG@10 MedCPT 0.896 against PubMed 0.806, +0.090 (needs at least +0.05, 10 questions). Median 10,665 ms for 50 papers (needs at most 15,000 ms; 4 questions had 50 papers). Copy check: same order. 0 unrated pairs. Score file: `score-rank-2026-12-13T12-21-49Z.json`.
+- **Checks on HEAD:** `make check-committed: OK (b2dd1cf)`: vitest 1,336 of 1,336 in 55 files, tsc and eslint clean, pytest 152 passed and 4 skipped.
+- **Tracker:** AMBER (T-019 blocked), 90.4% (66 of 73 points), 37 of 41 tasks, 4 of 6 gates, 0 DRIFT and 0 READY.
 
-**Open items.** A draft OHDSI forum question on publishing the OMOP file (T-031 prep) is committed as `0f03166`. These remain after the M3 gate:
+**SPEC-027: MedCPT on WebGPU (after the gate).** Max accepted [SPEC-027](../docs/specs/SPEC-027-medcpt-on-webgpu.md) right after the M3 sign-off ("approve SPEC-027, write the plan", ACCEPT-SPEC-027-20261212). It retries MedCPT on WebGPU in half precision, with a load limit, and its 11 tasks sit under M3 in the tracker.
 
-- MedCPT on WebGPU, Max's next step, needs a decision spec before any code, and a new timed run. No tracker task covers it yet.
-- Known limit K1 must be fixed, with a load budget, a test and a retry, before `SHOW_MEDCPT` can be turned on.
-- The 14 deferred Minor findings live only in the gitignored `.superpowers/` ledger, so they need a tracked home.
+Here are the SPEC-027 tasks, built test-first in the M3 session:
+
+| ID | Task | Owner | Points | Status and evidence |
+| -- | -- | -- | --: | -- |
+| T-042 | fp16 export with a local copy check before upload (D1) | Claude | 2 | done (`1f344ca`; Max's local convert run passed all 4 copy-check queries at 16:42 EST) |
+| T-043 | Load budget, timeout retry and crash recovery (D3, M7) | Claude | 2 | done (`e5e425c`) |
+| T-044 | Show the switch only with a `shader-f16` WebGPU adapter (D2) | Claude | 1 | done (`8c676cb`) |
+| T-045 | Scorer on WebGPU with a warm-up call; closed runtime path | Claude | 2 | done (`a5d229a`) |
+| T-046 | Worker guard checks the Request and `importScripts` (M4) | Claude | 1 | done (`5d80c0d`) |
+| T-047 | Summary names the order; switch survives empty filters and new questions; eval-only hooks | Claude | 2 | done (`3f857bd`) |
+| T-048 | Build-output check, with amendment A1 | Claude | 1 | done (`77cfa21`; A1 in `49fdc11`; Max's public and eval builds pass the check) |
+| T-049 | Live run records the GPU adapter and cold load, and asserts allowlisted origins (D5, M5) | Claude | 1 | done (code in `87fe001`; `b2dd1cf`) |
+| T-050 | Rating sheet of new pairs only, and merging new ratings (D5) | Claude | 2 | done (`50d7469`) |
+| T-051 | Pin the fp16 file, measure the cold load, set the budget (D1, D3) | Max | 1 | done (`b7fd7e3`, `7e69288`) |
+| T-052 | Rate, score and gate (D5, D6) | Max | 2 | done (`d1101fe`; RESULT-SPEC027-MEDCPT-20261213) |
+
+All 11 tasks are done, worth 17 of SPEC-027's 17 points. The gate in T-052 keeps the thresholds unchanged: nDCG@10 at least 0.05 above PubMed's order, and a median of at most 15 s for 50 papers after loading (SPEC-027 D6). The decision row names the passing `score-rank` result (RESULT-SPEC027-MEDCPT-20261213), and `SHOW_MEDCPT` stays `false`.
+
+Claude Code's SPEC-027 commits after `3fa9874` are `50d7469` (T-050), `b7fd7e3` and `7e69288` (T-051) and `d1101fe` (T-052), listed in Build Steps by Date. The final whole-branch review on opus found the code ready to ship with `SHOW_MEDCPT` off: 0 Critical, 0 Important and 8 Minor.
+
+These SPEC-027 steps ran in Max's terminal since `c6bc439`:
+
+1. The local fp16 convert and copy check (16:42 EST), and the Hugging Face upload of `onnx/model_fp16.onnx` (commit `df98c9787f19058d557407b362beff54e608c0b0`).
+2. The public and eval builds for the T-048 check. Turbopack can't bind a port in the sandbox, the ISSUE-001 cause.
+3. Every git commit from `9261e82` to `b2dd1cf`.
+4. The push that put `origin/main` at `1f344ca`, at about 16:44 EST.
+5. Uploaded the fp16 file to the Hugging Face repo `datagodzilla/MedCPT-Cross-Encoder-ONNX`; its LFS sha256 matched the local copy-check report, and Max gave the revision pinned in `b7fd7e3`.
+6. Two cold live MedCPT runs in persistent headed Chrome (Apple, metal-3 adapter): `rank-run-2026-12-13T00-20-54Z` (cold load 63,796 ms, median rank about 9.3 s) and `rank-run-2026-12-13T00-42-31Z` (cold load 70,328 ms, median rank about 8.4 s over all ranked questions). Each run had 10 of 10 questions ok, a model of 219,345,728 bytes, a passing copy check and only 4 origins reached (`eutils.ncbi.nlm.nih.gov`, `huggingface.co`, `icite.od.nih.gov`, `us.aws.cdn.hf.co`), all on `ALLOWED_ORIGINS`.
+7. `npm run rank:sheet` failed in Max's terminal ("PubMed is unreachable; nothing was written") although curl reached PubMed, and the cause is still open (ISSUE-023). The sheet, 11 pairs on 4 questions, was made in the sandbox with the preload, outside the repository.
+8. Rated the 11 new pairs blind.
+9. `npm run build` passed, with the build-output check (M8).
+
+Max made these decisions after the gate:
+
+- ACCEPT-SPEC-027-20261212: "approve SPEC-027, write the plan".
+- ACCEPT-SPEC-028-20261212 (about 18:11 EST): "accept SPEC-028 and write the hook test script".
+- AMEND-SPEC-027-A1-20261212 (18:33 EST): "Amend D4 to asyncify". The switch build holds only `ort-wasm-simd-threaded.asyncify.*` files, and the public build carries no MedCPT worker, no `ort-wasm` file and no `/ort/`.
+
+Max also recorded RESULT-SPEC027-MEDCPT-20261213 on 2026-12-13 at 07:39 EST: the gate passed, `SHOW_MEDCPT` stays `false`, and Max signed off SPEC-027.
+
+The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects-runtime-files-webgpu-never-loads_12122026.md), opened at 18:27 and closed in `49fdc11`. **It now has 24 entries: 11 resolved, 13 at workaround and 0 open.**
+
+**Open items.** A draft OHDSI forum question on publishing the OMOP file (T-031 prep) is committed as `0f03166`. These remain:
+
+- Shipping MedCPT needs its own decision spec, because the model import, the build-output check and the runtime copy key off the eval-build flag, not `SHOW_MEDCPT` (final-review m1).
+- A non-crash scoring failure leaves the broken scorer cached until reload (m2).
+- There is no download size or progress for the load of up to 300 s (m4).
+- Amendment A2 has no ACCEPT row (m7).
+- The deferred Minor findings: the M3 ledger lists 13 deferred, plus M14, which was already resolved, so the "14" above counts M14 too. SPEC-027 D4 took in M1 to M8 and M12. The M3 and SPEC-027 ledgers were deleted after Max signed off SPEC-027 on 2026-12-13, so M9, M10, M11 and M13, with m1 to m7, are now recorded only in `00_PROJECT_STATUS/PROJECT_STATUS_12132026.md` and need a tracked home.
 - ISSUE-022's `commit:` field is empty until Max gives the hash.
+- SPEC-028's open questions: whether `git stash push` is over-blocked; whether to block `create_branch`, `create_pull_request` and `create_repository`; and whether the hook test runs in CI.
 - A written OK from OHDSI or SNOMED International would reopen the OMOP file with a new decision spec.
 
 ## M4 Admin
@@ -1093,17 +1165,44 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-12 16:06 | `c6bc439` | Record, committed by Max | M3 gate run results; `### GATE-M3 signed off`; tracker M3.G done (87.5%, 49 of 56 points) | M3.G |
 | 2026-12-10 to 2026-12-12 | `8e47955` to `c6bc439` | Max | Pushes every commit; `origin/main` is at `c6bc439`. Push times aren't recorded, and the deploy runs after the `75457aa` push weren't checked, because the GitHub API can't be reached from the sandbox | Repository |
 | 2026-12-12 16:09 | `9261e82` | Record, committed by Max | Re-renders the tracker dashboard only (`00_PROJECT_TRACKER/dashboard.html`), after this sync started; the marker stays at `c6bc439` | Repository |
+| 2026-12-12 16:34 | `9fd4411` | Claude Code (marketing session), committed by Max | Progress sync 2026-12-12 16:08: status, milestone images, README, documentation, ETL log (marker `c6bc439`), hub, matrix (HEAD `c6bc439`, M3 signed off, 87.5%) | Repository |
+| 2026-12-12 16:42 | none | Max | Runs the local fp16 convert: the copy check passes all 4 queries. The upload of `onnx/model_fp16.onnx` to Hugging Face followed (commit `df98c9787f19058d557407b362beff54e608c0b0`); its time isn't recorded | M3 (T-042) |
+| 2026-12-12 16:44 | `f3944d7` | Record, committed by Max | SPEC-027 MedCPT on WebGPU (accepted, ACCEPT-SPEC-027-20261212: "approve SPEC-027, write the plan") and its build plan | M3 (SPEC-027) |
+| 2026-12-12 16:44 | `1f344ca` | Claude Code (M3 session), committed by Max | fp16 export with a local copy check before upload (SPEC-027 D1) | M3 (T-042) |
+| 2026-12-12, about 16:44 | `9261e82` to `1f344ca` | Max | Pushes 4 commits; `origin/main` is at `1f344ca` | Repository |
+| 2026-12-12 16:54 | `e5e425c` | Claude Code (M3 session), committed by Max | MedCPT load budget, timeout retry and crash recovery (SPEC-027 D3, M7) | M3 (T-043) |
+| 2026-12-12 16:57 | `8c676cb` | Claude Code (M3 session), committed by Max | Show the MedCPT switch only with a `shader-f16` WebGPU adapter (SPEC-027 D2) | M3 (T-044) |
+| 2026-12-12 17:07 | `a5d229a` | Claude Code (M3 session), committed by Max | MedCPT on WebGPU with a warm-up call; fail closed without the runtime path (SPEC-027 D1 to D4) | M3 (T-045) |
+| 2026-12-12 18:11 | `5d80c0d` | Claude Code (M3 session), committed by Max | Worker guard checks the Request it sends and covers `importScripts` (SPEC-027 D4 M4) | M3 (T-046) |
+| 2026-12-12, about 18:11 | none | Max | Accepts SPEC-028 ("accept SPEC-028 and write the hook test script", ACCEPT-SPEC-028-20261212) | Repository |
+| 2026-12-12 18:14 | `308fab3` | Claude Code, committed by Max | Claude Code hooks block agent pushes and merges, with `scripts/test_agent_hooks.sh` (SPEC-028) | Repository |
+| 2026-12-12 18:20 | `3f857bd` | Claude Code (M3 session), committed by Max | Results summary names the order; the switch survives empty filters and new questions; eval-only hooks (SPEC-027 D4) | M3 (T-047) |
+| 2026-12-12 18:20 | `2cea08c` | Claude Code (M3 session), committed by Max | Tracker: adds SPEC-027 tasks T-042 to T-052 (T-042 to T-046 done, T-047 in progress; 78.1%) | M3 |
+| 2026-12-12 18:33 | none | Max | Accepts amendment A1 ("Amend D4 to asyncify", AMEND-SPEC-027-A1-20261212): the switch build holds only `ort-wasm-simd-threaded.asyncify.*` files, and the public build carries no MedCPT worker, no `ort-wasm` file and no `/ort/` | M3 (SPEC-027) |
+| 2026-12-12 18:51 | `77cfa21` | Claude Code (M3 session), committed by Max | Build-output check: the public site carries no MedCPT worker or ONNX runtime, and the switch build only the asyncify files (SPEC-027 D4 M8, A1) | M3 (T-048) |
+| 2026-12-12 18:51 | `49fdc11` | Claude Code (M3 session), committed by Max | SPEC-027 amendment A1; ISSUE-024 (opened 18:27) closed; tracker T-047 done (80.8%) | M3 (T-047, T-048) |
+| 2026-12-12 18:54 | `23c127b` | Claude Code (architecture session), committed by Max | Architecture design spec with figures 1 to 3; `.gitignore` ignores `/.archify/` | Repository |
+| 2026-12-12 18:54 | `a7c64d5` | Claude Code (architecture session), committed by Max | Architecture tab in the summary hub; SPEC-001 links the architecture spec | Repository |
+| 2026-12-12 18:55 | `276cf1b` | Claude Code (coach session), committed by Max | Coach session record 2026-12-12 (MedCPT on WebGPU, WebLLM, architecture inventory, guardrails and hooks) | Repository |
+| 2026-12-12 19:00 | `87fe001` | Claude Code (M3 session), committed by Max | MedCPT live run records the GPU adapter and cold load, and asserts allowlisted origins (SPEC-027 D5, M5); T-049 not marked done | M3 (T-049) |
+| 2026-12-12 19:00 | `3fa9874` | Claude Code (M3 session), committed by Max | Tracker: T-048 evidence points at `77cfa21` after the history rewrite. The M3 session rewrote unpushed commits only, and `origin/main` remains an ancestor of HEAD | M3 (T-048) |
+| 2026-12-12 19:13 | `50d7469` | Claude Code (SPEC-027 session), committed by Max | Rating sheet lists only unrated pairs; `rank:merge` adds new ratings without overwriting real ones (SPEC-027 D5) | M3 (T-050) |
+| 2026-12-12 19:20 | `b7fd7e3` | Claude Code (SPEC-027 session), committed by Max | Pin the MedCPT fp16 model revision `df98c97` in `web/lib/config.ts` (SPEC-027 D1) | M3 (T-051) |
+| 2026-12-13 00:03 | `7e69288` | Claude Code (SPEC-027 session), committed by Max | `MEDCPT_LOAD_TIMEOUT_S = 300` from the measured cold load (70,328 ms, ceil(4 × 70.3 / 30) × 30), SPEC-027 amendment A2; both live run files committed | M3 (T-051) |
+| 2026-12-13 07:32 | `d1101fe` | Claude Code (SPEC-027 session), committed by Max | 11 new ratings merged (`eval/rank_relevance.json` 127 to 138); `score-rank-2026-12-13T12-21-49Z.json` PASS; ISSUE-023 update | M3 (T-052) |
+| 2026-12-13 07:39 | none | Max (row written by Claude Code at Max's instruction, "add your draft as my RESULT row") | RESULT-SPEC027-MEDCPT-20261213: gate PASS, `SHOW_MEDCPT` stays `false`; Max signed off SPEC-027 | M3 |
+| 2026-12-13 07:40 | `b2dd1cf` | Claude Code (SPEC-027 session), committed by Max | Tracker: RESULT row; T-049 to T-052 done (90.4%) | M3 (T-049 to T-052) |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit c6bc439 -->
+<!-- etl-log:last-commit b2dd1cf -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max, then Claude: start MedCPT on WebGPU with a decision spec (speed target, model and the K1 fix) and a tracker task, before any code. Known limit K1 must be fixed before the switch can ship.
-2. Max: give the 14 deferred M3 Minor findings a tracked home, because they live only in the gitignored `.superpowers/` ledger.
-3. Claude, then Max: draft the M4 build plan, with the scheduled search evals (T-040) and then the public `/admin` page (T-041), for Max's approval.
-4. Max: make SPEC-017's closing decision, and give the ISSUE-022 commit hash.
-5. Max: choose when to turn on the public answer (SPEC-019 D1), as its own decision. The M5 approach spec still comes after M4.
+1. Max: commit and push everything in one push (19 commits are unpushed; `origin/main` is at `1f344ca`).
+2. Max: decide whether MedCPT ships. It needs a decision spec first (final-review m1).
+3. Max and Claude: write the M4 spec and plan. M4 is not started and has no plan.
+4. Max: give the deferred Minor findings M9, M10, M11, M13 and m1 to m7 a tracked home.
+5. Max: settle the small items: SPEC-017's status, the ISSUE-022 hash, SPEC-028's open questions and the A2 ACCEPT row.

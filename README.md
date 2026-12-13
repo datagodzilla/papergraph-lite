@@ -16,12 +16,13 @@ background sentences are left out). The gate runs answered 10 and 9 of 10, Max f
 AC11 to AC14 pass (SIGNOFF-M2-20261211). The answer stays off the public site behind `SHOW_ANSWER` (SPEC-019) until
 its own decision. M3 tested MedCPT ranking: better order (nDCG@10 +0.080) but about 119 s for 50 papers against a
 15 s limit, so the switch isn't shipped (`SHOW_MEDCPT` stays off). The MeSH-to-OMOP file is built only to the
-gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212).** The tracker is
-at 87.5% (49 of 56 points, 4 of 6 gates). SPEC-001 to SPEC-016 and SPEC-018 to SPEC-026 are accepted (SPEC-022 was
+gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
+(nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its own
+shipping decision.** The tracker is at 90.4% (66 of 73 points, 4 of 6 gates); M4 is next and has no plan yet. SPEC-001 to SPEC-016 and SPEC-018 to SPEC-028 are accepted (SPEC-022 was
 reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
-`00_PROJECT_STATUS/PROJECT_STATUS_12122026.md`.
+`00_PROJECT_STATUS/PROJECT_STATUS_12132026.md`.
 
 | Read | For |
 |---|---|
@@ -52,14 +53,18 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `docs/specs/SPEC-024-the-search-keeps-the-questions-topic.md` | The search keeps the question's topic phrases; background sentences stay out of the evidence |
 | `docs/specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md` | The M3 setup: the MedCPT experiment and the OMOP builder, with known limit K1 |
 | `docs/specs/SPEC-026-omop-file-stays-local.md` | The MeSH-to-OMOP file stays local and is never published |
+| `docs/specs/SPEC-027-medcpt-on-webgpu.md` | MedCPT retried on WebGPU in half precision, with a load limit (amendment A1: asyncify runtime files) |
+| `docs/specs/SPEC-028-agent-hooks-block-pushes-and-merges.md` | Claude Code hooks block agent pushes and merges |
 | `docs/superpowers/plans/M0_M1_BUILD_PLAN_12012026.md` | The build plan for M0 and M1, and an outline of M2 to M4 |
 | `docs/superpowers/plans/M2_BUILD_PLAN_12082026.md` | The approved M2 build plan (cited answer) |
 | `docs/superpowers/plans/SPEC024_BUILD_PLAN_12102026.md` | The SPEC-024 build plan |
 | `docs/superpowers/plans/M3_BUILD_PLAN_12112026.md` | The M3 build plan (MedCPT experiment and OMOP builder) |
-| `00_PROJECT_STATUS/PROJECT_STATUS_12122026.md` | **Start here when you come back to the project:** the current status |
+| `docs/superpowers/plans/SPEC027_BUILD_PLAN_12122026.md` | The SPEC-027 build plan (MedCPT on WebGPU) |
+| `00_PROJECT_STATUS/PROJECT_STATUS_12122026_1902.md` | **Start here when you come back to the project:** the current status |
 | `00_PROJECT_STATUS/PROJECT_SUMMARY.html` | Every progress record in one page (`make summary`) |
 | `docs/architecture/reuse_manifest.json` | The PaperGraph files to reuse, and how |
 | `docs/architecture/MULTI_AGENT_WORKFLOW.md` | The one fixed graph that runs in the browser |
+| `docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md` | Every part of the system on one page: where it runs, pinned versions and status |
 | `00_PROJECT_TRACKER/tasks.yaml` | Tasks with evidence |
 | `CLAUDE.md` | Rules for working on this project |
 
