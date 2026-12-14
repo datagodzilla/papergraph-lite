@@ -3,7 +3,7 @@
 
 | Field | Value |
 |---|---|
-| Status | proposed. **D1, D2 and D4 are held** until the word evidence is in: Max, "Prove it first stands" (typed in the M0/M1 session and relayed to the M2 session, 2026-12-09 about 22:35 EST). **D3 is being built on its own**, as the evidence step Max chose ("capture words" in the M2 session); after one run Max decides the rule |
+| Status | **closed (Max, 2026-12-13)**: D1 and D3 built; D2 and D4 overtaken by SPEC-023 and SIGNOFF-M2-20261211 (CLOSE-SPEC-017-20261213). Was: proposed. **D1, D2 and D4 are held** until the word evidence is in: Max, "Prove it first stands" (typed in the M0/M1 session and relayed to the M2 session, 2026-12-09 about 22:35 EST). **D3 is being built on its own**, as the evidence step Max chose ("capture words" in the M2 session); after one run Max decides the rule |
 | Changes | SPEC-001 §5 (grounding check, R14) and the M2 gate procedure (Task 7) |
 | Milestone | M2 (Task 7, the M2 gate; ISSUE-019) |
 

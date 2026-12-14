@@ -3,7 +3,7 @@
 
 | Field | Value |
 |---|---|
-| Status | accepted (Max, 2026-12-13: "approve SPEC-029, write the M4 build plan") |
+| Status | accepted (Max, 2026-12-13: "approve SPEC-029, write the M4 build plan"); amendment A1 accepted 2026-12-13 (AMEND-SPEC-029-A1-20261213) |
 | Changes | SPEC-001 §6 (the live-search row: when it runs), §9 (where `LANGSMITH_API_KEY` is used), R21 (what "test results" means on a static page); adds one narrow exception to the "no secrets in any workflow" tests of AC18. R23, R24, AC14, AC17 and AC21 are unchanged |
 | Loop | M4 start, after the SPEC-027 sign-off (2026-12-13). Max chose the approach from the `/admin` mockup: "go with the recommended way, write the M4 spec" |
 
@@ -75,6 +75,17 @@ M4 is the last build milestone before metrics (M5). SPEC-001 asks for a public `
 | AC8 | `/admin` makes no outside requests and shows the NCBI footer | `web/e2e/admin.spec.ts` |
 | AC9 | On the normal build the search page contacts exactly the two search hosts, each named in the privacy notice; no model host is contacted with the answer off | `web/e2e/privacy-requests.spec.ts` |
 | AC10 | The header shows this build's commit, build time and switch states; the tests section links the CI run, or says "Local build, not deployed" | `web/tests/admin/build-info.test.ts` |
+
+## Amendment A1, 2026-12-13 18:53 EST: a skipped LangSmith upload shows as a warning on the run (ISSUE-027)
+
+D7 lets the upload skip when `LANGSMITH_API_KEY` is missing, and AC2 has it say so in the step log. Run 49144866757 showed that a log line isn't enough: the step stayed green and the skip went unseen until the dataset was checked (ISSUE-027).
+
+| Item | Change |
+| -- | -- |
+| D7 | The key stays optional and a missing key still skips the upload with exit 0. When the skip happens inside GitHub Actions (`GITHUB_ACTIONS` is `true`), `eval:search:upload` also prints a warning annotation, `::warning title=LangSmith upload skipped::LANGSMITH_API_KEY is not set, so this run's score is kept only as an artifact.`, and appends the same sentence to the job summary file named by `GITHUB_STEP_SUMMARY` |
+| AC2 | Adds: inside Actions, a skip prints the `::warning` line and writes the summary line; outside Actions it prints neither; an upload that runs prints neither. Test: `web/tests/evals/search-upload.test.ts` |
+
+**Not changed by A1:** D4's exit codes (a skip is still a success, so the run stays green), D8's one-secret rule, `search-eval.yml` itself (the script writes the warning, so the workflow file doesn't change), and every threshold.
 
 ## For a non-technical reader
 

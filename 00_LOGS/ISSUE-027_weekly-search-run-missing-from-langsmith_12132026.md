@@ -2,16 +2,16 @@
 id: ISSUE-027
 title: The first weekly search run doesn't appear in LangSmith
 created: 2026-12-13 17:39 EST
-status: workaround
+status: resolved
 milestone: M4
 area: eval
 workflow_step: ci
 task: T-040
 spec: SPEC-029
 command: GitHub Actions workflow search-eval.yml, run 49144866757 (started by hand), step "Upload the score to LangSmith (skips without the key)"
-resolved:
+resolved: 2026-12-13
 commit:
-pinned_by:
+pinned_by: web/tests/evals/search-upload.test.ts::a skipped upload shows on the run (SPEC-029 A1, ISSUE-027)
 concepts:
   - CI secrets
   - fail-soft steps
@@ -89,7 +89,7 @@ The options considered:
 | -- | -- | -- |
 | Add the secret and re-run the workflow by hand | Proves the CI path end to end; a new live search, so it can bring new top-5 papers to rate | Yes, as the proof (run 49176218032) |
 | Upload the 13:08 score from the terminal | Puts run 1 in LangSmith without a new search; proves the uploader, not the secret | Yes, to fill the gap for run 1 |
-| Make a missing key visible: a workflow warning, or fail on scheduled runs | Stops a silent skip from recurring and gives a testable pin; changes SPEC-029's skip-without-key rule, so it needs a decision spec first | Not yet: Max's call |
+| Make a missing key visible: a workflow warning, or fail on scheduled runs | Stops a silent skip from recurring and gives a testable pin; changes SPEC-029's skip-without-key rule, so it needs a decision spec first | Yes, the warning (Max: "Warn, stay green"; AMEND-SPEC-029-A1-20261213). Was: not yet, Max's call |
 
 ## Resolution
 
@@ -98,7 +98,9 @@ The options considered:
 
 No code changed. Max added the `LANGSMITH_API_KEY` repository Actions secret on GitHub, uploaded run 1's score (`score-search-2026-12-13T18-08-51Z.json`) from the terminal, and started run 49176218032 by hand, which uploaded its own 10 examples. `papergraph-lite-search` should now hold 20 examples, from runs 1 and 2.
 
-**What remains (why this is `workaround`, not `resolved`):** the step still skips silently and stays green if the secret is ever removed or renamed, and no test can check a GitHub secret. A warning when the key is missing would make that visible and testable; it changes SPEC-029, so it needs a decision spec.
+**What remained at `workaround` (closed by A1 below):** the step still skips silently and stays green if the secret is ever removed or renamed, and no test can check a GitHub secret. A warning when the key is missing would make that visible and testable; it changes SPEC-029, so it needs a decision spec.
+
+**Closing fix, 2026-12-13 about 18:55 EST:** Max chose "Warn, stay green", recorded as [SPEC-029](../docs/specs/SPEC-029-admin-page-from-committed-results.md) amendment A1 (AMEND-SPEC-029-A1-20261213). `web/scripts/search-upload.ts` gains `reportOutcome()`: inside GitHub Actions (`GITHUB_ACTIONS` is `true`), a skip also prints a `::warning` annotation and appends the same sentence to the job summary named by `GITHUB_STEP_SUMMARY`. The exit code stays 0 (SPEC-029 D4), and `search-eval.yml` and the one-secret rule (D8) are unchanged. A missing or renamed secret now shows as a warning on the run instead of passing unseen.
 
 ## Verification
 
@@ -112,6 +114,17 @@ Uploaded 10 examples
 ```
 
 No regression test pins it yet. `web/tests/evals/search-upload.test.ts` ("skips with no key and never builds a client") pins the skip itself, not the secret.
+
+After the A1 fix, the upload script run as GitHub Actions would run it, with no key (`env -u LANGSMITH_API_KEY GITHUB_ACTIONS=true GITHUB_STEP_SUMMARY=<temp file> node --import tsx scripts/search-upload.ts`, from `web/`):
+
+```text
+LangSmith upload skipped: LANGSMITH_API_KEY is not set.
+::warning title=LangSmith upload skipped::LANGSMITH_API_KEY is not set, so this run's score is kept only as an artifact.
+exit 0
+summary file: LANGSMITH_API_KEY is not set, so this run's score is kept only as an artifact.
+```
+
+Outside Actions the same command prints only the first line, exit 0. The regression tests are the 4 in `web/tests/evals/search-upload.test.ts`, "a skipped upload shows on the run (SPEC-029 A1, ISSUE-027)": each failed first with `TypeError: reportOutcome is not a function` and passes now. Full suite: vitest 1,511 of 1,511 in 68 files; `tsc --noEmit` and eslint clean. Not seen yet: the annotation on a real GitHub run, which appears only if the secret goes missing.
 
 ## Takeaways
 

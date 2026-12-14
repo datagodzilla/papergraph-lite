@@ -10,7 +10,7 @@ task: T-030
 spec: SPEC-025
 command: cd web && npm run build:medcpt-eval && npx playwright test -c playwright.medcpt-live.config.ts (eval/results/rank-run-2026-12-12T13-07-03Z.json)
 resolved: 2026-12-12
-commit:
+commit: 8055237
 pinned_by: web/tests/rank/medcpt-model.test.ts (a ranking whose scores arrive after the budget gives PubMed's order)
 concepts:
   - event loop (macrotasks and microtasks)

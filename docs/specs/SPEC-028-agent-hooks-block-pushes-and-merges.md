@@ -22,9 +22,9 @@ There was no `/grillme` run. The quoted answers are Max's requests in the sessio
 | Can the connector still merge a pull request? | "also block merge_pull_request" |
 | Record the hooks as a decision? | "write the SPEC-028 decision spec" |
 | Without `jq` the Bash rule sees an empty command and lets everything through. Should it block instead? | "yes, and also make the hook block when jq is missing" |
-| Is over-blocking `git stash push` acceptable? | Open: Max to decide |
-| Should `create_branch`, `create_pull_request` and `create_repository` also be blocked? They're allowed today because they don't change existing code on a branch | Open: Max to decide |
-| Should the hook tests run in CI? | Open: Max to decide |
+| Is over-blocking `git stash push` acceptable? | Accepted as is (SETTLE-SPEC-028-QUESTIONS-20261213) |
+| Should `create_branch`, `create_pull_request` and `create_repository` also be blocked? They're allowed today because they don't change existing code on a branch | Accepted as is (SETTLE-SPEC-028-QUESTIONS-20261213) |
+| Should the hook tests run in CI? | Accepted as is (SETTLE-SPEC-028-QUESTIONS-20261213) |
 
 ## Options Considered
 

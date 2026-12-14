@@ -10,7 +10,7 @@ task: T-041
 spec: SPEC-029
 command: bash scripts/check_committed.sh
 resolved: 2026-12-13
-commit:
+commit: fc84cb8
 pinned_by: tests/test_check_committed.py::test_tests_that_read_git_history_pass_in_the_clean_copy_regression
 concepts:
   - git archive versus a checkout

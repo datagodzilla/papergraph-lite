@@ -19,7 +19,7 @@ its own decision. M3 tested MedCPT ranking: better order (nDCG@10 +0.080) but ab
 gitignored `data/local/` and never published (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its own
 shipping decision.** The tracker is at 97.4% (75 of 77 points, 5 of 6 gates). M4 Admin is signed off (SIGNOFF-M4-20261213): the `/admin` page, built from committed results, and the weekly search eval (SPEC-029). SPEC-030 is signed off too (SIGNOFF-SPEC-030-20261213): results in pages of 10, scroll buttons, three example questions, and, in eval builds only, the answer's scores and a summary written by code. T-053, the deferred-minor triage, is done (`73d2f07`, recorded in `e1effa9`), so M4 is complete. Left: M5 metrics. SPEC-001 to SPEC-016 and SPEC-018 to SPEC-030 are accepted (SPEC-022 was
-reverted); SPEC-017 is proposed. The app is a Next.js static site in `web/`,
+reverted); SPEC-017 is closed (CLOSE-SPEC-017-20261213). The app is a Next.js static site in `web/`,
 with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once their checks pass, when the
 `PAGES_ENABLED` repository variable is on. Run `make check-committed` before every push. Current status:
 `00_PROJECT_STATUS/PROJECT_STATUS_12132026_1841.md`.
@@ -43,7 +43,7 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `docs/specs/SPEC-014-llama-3-2-3b-as-the-answer-model.md` | Llama-3.2-3B as the answer model |
 | `docs/specs/SPEC-015-allow-webassembly-for-the-answer-model.md` | The content security policy allows WebAssembly for the answer model |
 | `docs/specs/SPEC-016-message-for-not-enough-evidence.md` | The message shown when the abstracts hold too little evidence |
-| `docs/specs/SPEC-017-grounding-checks-the-questions-content-words.md` | Proposed: grounding ignores framing words (D1 held); the eval records the missing words (D3, built) |
+| `docs/specs/SPEC-017-grounding-checks-the-questions-content-words.md` | Closed: grounding ignores framing words (D1) and the eval records the missing words (D3), both built; D2 and D4 overtaken by SPEC-023 |
 | `docs/specs/SPEC-018-evidence-covers-the-questions-content-words.md` | The evidence covers the question's content words |
 | `docs/specs/SPEC-019-answer-off-until-the-m2-gate.md` | The answer stays off the public site until the M2 gate |
 | `docs/specs/SPEC-020-grounding-retry-names-the-sentences.md` | A grounding retry names the sentences that hold each missing word |

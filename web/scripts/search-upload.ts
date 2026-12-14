@@ -7,7 +7,7 @@
  * query and run date as inputs, the status and PMIDs as outputs. PMIDs and ids only, no paper text. With no
  * LANGSMITH_API_KEY it does nothing and says so; the `langsmith` package loads only when a key is present.
  */
-import { readdir, readFile } from "node:fs/promises";
+import { appendFile, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { type LangSmithLike, type UploadDeps } from "./eval-upload";
@@ -106,8 +106,28 @@ export async function uploadSearchRunCounted(
   return { status: "uploaded", count: payloads.length };
 }
 
+/** Where the outcome is reported, injectable so tests need no console or files. */
+export interface ReportIo {
+  log(line: string): void;
+  appendSummary(file: string, text: string): Promise<void>;
+}
+
+const SKIP_SENTENCE = "LANGSMITH_API_KEY is not set, so this run's score is kept only as an artifact.";
+
+/**
+ * Print the outcome line. SPEC-029 A1 (ISSUE-027): inside GitHub Actions a skip also prints a warning annotation
+ * and appends the same sentence to the job summary, so a missing key shows on the run. The exit code is unchanged.
+ */
+export async function reportOutcome(o: UploadOutcome, env: Record<string, string | undefined>, io: ReportIo): Promise<void> {
+  io.log(uploadMessage(o));
+  if (o.status !== "skipped_no_key" || env.GITHUB_ACTIONS !== "true") return;
+  io.log(`::warning title=LangSmith upload skipped::${SKIP_SENTENCE}`);
+  if (env.GITHUB_STEP_SUMMARY) await io.appendSummary(env.GITHUB_STEP_SUMMARY, `${SKIP_SENTENCE}\n`);
+}
+
 async function main(): Promise<void> {
-  console.log(uploadMessage(await uploadSearchRunCounted(WEEKLY_DIR, process.env)));
+  const outcome = await uploadSearchRunCounted(WEEKLY_DIR, process.env);
+  await reportOutcome(outcome, process.env, { log: (l) => console.log(l), appendSummary: (f, t) => appendFile(f, t, "utf8") });
 }
 
 if (/search-upload\.[cm]?[jt]s$/.test(process.argv[1] ?? "")) {

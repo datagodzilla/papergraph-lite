@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
-import { SEARCH_DATASET_NAME, toSearchPayloads, uploadMessage, uploadSearchRun, uploadSearchRunCounted, type ScoreSearchFile } from "../../scripts/search-upload";
+import { reportOutcome, SEARCH_DATASET_NAME, toSearchPayloads, uploadMessage, uploadSearchRun, uploadSearchRunCounted, type ScoreSearchFile } from "../../scripts/search-upload";
 import type { LangSmithLike } from "../../scripts/eval-upload";
 
 const FILE_NAME = "score-search-2030-01-05T06-00-00Z.json";
@@ -117,6 +117,48 @@ describe("uploadSearchRun", () => {
         { makeClient: () => client, files: filesFor([FILE_NAME, "score-search-2030-01-12T06-00-00Z.json"]) },
       ),
     ).rejects.toThrow(/eval\/weekly/);
+  });
+});
+
+describe("a skipped upload shows on the run (SPEC-029 A1, ISSUE-027)", () => {
+  // Run 49144866757 skipped its upload with no key and stayed green; nobody saw it until the dataset was checked.
+  const SENTENCE = "LANGSMITH_API_KEY is not set, so this run's score is kept only as an artifact.";
+  const SKIPPED = { status: "skipped_no_key", count: 0 } as const;
+  const record = () => {
+    const logs: string[] = [];
+    const appended: [string, string][] = [];
+    return { logs, appended, io: { log: (l: string) => void logs.push(l), appendSummary: async (f: string, t: string) => void appended.push([f, t]) } };
+  };
+
+  it("inside GitHub Actions, a skip prints a warning annotation and appends the sentence to the job summary", async () => {
+    const r = record();
+    await reportOutcome(SKIPPED, { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: "/runner/summary.md" }, r.io);
+    expect(r.logs).toEqual([
+      "LangSmith upload skipped: LANGSMITH_API_KEY is not set.",
+      `::warning title=LangSmith upload skipped::${SENTENCE}`,
+    ]);
+    expect(r.appended).toEqual([["/runner/summary.md", `${SENTENCE}\n`]]);
+  });
+
+  it("outside GitHub Actions, a skip prints only its usual line", async () => {
+    const r = record();
+    await reportOutcome(SKIPPED, { GITHUB_STEP_SUMMARY: "/runner/summary.md" }, r.io);
+    expect(r.logs).toEqual(["LangSmith upload skipped: LANGSMITH_API_KEY is not set."]);
+    expect(r.appended).toEqual([]);
+  });
+
+  it("an upload that ran prints neither, even inside GitHub Actions", async () => {
+    const r = record();
+    await reportOutcome({ status: "uploaded", count: 10 }, { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: "/runner/summary.md" }, r.io);
+    expect(r.logs).toEqual(["Uploaded 10 examples to LangSmith dataset papergraph-lite-search."]);
+    expect(r.appended).toEqual([]);
+  });
+
+  it("still warns when Actions gives no summary file, and writes none", async () => {
+    const r = record();
+    await reportOutcome(SKIPPED, { GITHUB_ACTIONS: "true" }, r.io);
+    expect(r.logs).toContain(`::warning title=LangSmith upload skipped::${SENTENCE}`);
+    expect(r.appended).toEqual([]);
   });
 });
 
