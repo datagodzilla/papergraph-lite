@@ -38,6 +38,7 @@ Each file has its own audience and job:
 | [`brochure/BROCHURE_12102026.md`](brochure/BROCHURE_12102026.md) | Page-by-page copy for a five-page brochure. The designed PDF goes in `brochure/source/` later | Hospital and vendor teams | Draft, 2026-12-10 |
 | [`pamphlets/`](pamphlets/) | A `README.md` and five `DEMO_*_12102026.md` pamphlets, one per customer type (listed below) | Five customer types | Draft, 2026-12-10, being written |
 | [`white-paper/WHITE_PAPER_12102026.md`](white-paper/WHITE_PAPER_12102026.md) | How the answer stays grounded | Clinical AI buyers | Draft, labelled as such; the AI answer passed its test on 11 December 2026, so it can go to outreach once the developer approves the copy |
+| [`blog/`](blog/) | Two Jekyll-ready posts for the [Clinical AI Insider blog](https://www.clinicalaiinsider.com/blog/): an introduction to the tool (the problem, how it works, a walkthrough) and a results post (what is live, measured results and lessons learned). Neither mentions specs, plans or thresholds. Publishing steps are in `blog/README.md` | Clinical data scientists and other PubMed searchers | Draft, 2026-12-13; publish the introduction first, after the PubIntelligence trademark check |
 
 The pamphlets cover these five customer types, one pamphlet each:
 

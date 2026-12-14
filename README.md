@@ -72,6 +72,17 @@ with CI in `.github/workflows/ci.yml` on GitHub. Pushes to `main` deploy once th
 | `00_PROJECT_TRACKER/tasks.yaml` | Tasks with evidence |
 | `CLAUDE.md` | Rules for working on this project |
 
+## Blog posts
+
+Two posts on the Clinical AI Insider blog present the app under its selling name, PubIntelligence:
+
+| Post | What it covers |
+| --- | --- |
+| [Introducing PubIntelligence: A PubMed Search That Shows Its Work](https://www.clinicalaiinsider.com/blog/pubintelligence-a-pubmed-search-that-shows-its-work/) | What the app is, how it works in the browser, and a walkthrough of one question |
+| [PubIntelligence: How Well It Works and What I Learned Building It](https://www.clinicalaiinsider.com/blog/pubintelligence-how-well-it-works/) | The measured results, what's live, and lessons from the build |
+
+The drafts, figures and publishing steps are in `marketing/blog/README.md`.
+
 ## Run locally
 
 From the project root. Node 22 is what CI uses.

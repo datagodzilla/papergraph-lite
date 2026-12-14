@@ -1,0 +1,26 @@
+{
+  "type": "flow",
+  "width": 1400,
+  "alt": "How PubIntelligence works: your question goes through fixed search rules, the search is shown and editable, PubMed returns up to 100 papers, rules highlight the best-matching sentences, and the results appear. A separate optional answer, not on the public site yet, lets a small model in the browser pick sentences from this search; code checks each pick, and the answer is either quoted word for word with its sources or held back with a reason",
+  "gap": 54,
+  "titleSize": 17,
+  "bodySize": 14,
+  "nodes": [
+    {"title": "Your question", "body": "plain English\n*(patient details stopped here)*", "fill": "light"},
+    {"title": "Search rules", "body": "fixed rules, no model\nthe search is **shown and editable**", "fill": "kraft"},
+    {"title": "PubMed", "body": "up to 100 papers,\nmost relevant first"},
+    {"title": "Rank and highlight", "body": "PubMed's order\nbest-matching sentences marked"},
+    {"title": "Results", "body": "paper cards, a comparison\ntable, filters, pages of 10", "fill": "clay"}
+  ],
+  "detail": {
+    "under": 4,
+    "title": "Optional answer, after you click (not on the public site yet)",
+    "titleSize": 16,
+    "bodySize": 14,
+    "nodes": [
+      {"title": "Small model picks", "body": "in your browser,\nsentence IDs from this search only"},
+      {"title": "Code checks", "body": "each pick is from this search\nand mentions the topic", "fill": "kraft"},
+      {"title": "Quoted or held back", "body": "word for word, with sources,\nor a reason"}
+    ]
+  }
+}
