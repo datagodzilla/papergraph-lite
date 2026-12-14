@@ -100,7 +100,11 @@ When the tool answers a question, it will now open with a short paragraph that s
 
 ## What I learned
 
-<Max writes this at sign-off.>
+*Max, 2026-12-13 19:02 EST, chosen from two drafts ("Both, A then B").*
+
+I asked for a summary written by the model and thought a bigger model would fix the errors. The scratch test showed the 8B model was only a little better than the 3B (17 of 34 sentences supported against 13 of 35), and the checks that caught bad sentences also threw out good ones. When every number has to be right, code should build the summary from numbers the page already shows, and the model should only choose.
+
+A one-off experiment before writing the spec stopped a wrong build: grading 69 real sentences settled what arguing about it couldn't. Fixed templates can be tested string for string and free prose can't, so the plainer summary is the one I can trust. My own review of every score shown (AC14, 0 wrong values) is the step I wouldn't skip.
 
 ## Out of scope
 
