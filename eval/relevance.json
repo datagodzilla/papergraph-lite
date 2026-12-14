@@ -433,5 +433,10 @@
     "questionId": "Q09",
     "pmid": "28555630",
     "rating": 1
-  }
+  },
+  { "questionId": "Q01", "pmid": "30992067", "rating": 0 },
+  { "questionId": "Q07", "pmid": "39992678", "rating": 2 },
+  { "questionId": "Q01", "pmid": "43041682", "rating": 0 },
+  { "questionId": "Q07", "pmid": "30719950", "rating": 0 },
+  { "questionId": "Q06", "pmid": "34540945", "rating": 0 }
 ]
