@@ -62,6 +62,18 @@ export const SHOW_METRICS: boolean = false;
 export const METRIC_LABEL_TIMEOUT_S: number | null = null;
 
 /**
+ * SPEC-031 D9: the labelling budget in seconds the results screen passes to labelMetrics. METRIC_LABEL_TIMEOUT_S when
+ * it is set; otherwise the test-only build flag NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S (a number above 0), which only
+ * scripts/build-metrics-on.mjs sets; otherwise null, and the page then labels nothing. Never set the flag for a
+ * deployed build: with no timeout the public site shows no model-labelled metrics.
+ */
+export function metricLabelTimeoutS(): number | null {
+  if (METRIC_LABEL_TIMEOUT_S !== null) return METRIC_LABEL_TIMEOUT_S;
+  const flag = Number(process.env.NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S);
+  return Number.isFinite(flag) && flag > 0 ? flag : null;
+}
+
+/**
  * Whether the graph and the results screen use metrics. The one place that reads the test-only build flag
  * NEXT_PUBLIC_TEST_SHOW_METRICS=1, which the browser-test build and the unit tests set (SPEC-011, AC6). Never set it
  * for a deployed build: the metrics-off browser tests run against that build and fail if metrics are on.

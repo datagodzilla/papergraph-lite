@@ -11,6 +11,21 @@ vi.mock("@mlc-ai/web-llm", () => {
 
 const msgs = [{ role: "user" as const, content: "hi" }];
 
+describe("createFakeModel onStart (SPEC-031 D9)", () => {
+  it("calls onStart once per generate, and not at all when the signal is already aborted", async () => {
+    const m = createFakeModel(["one", "two"]);
+    const onStart = vi.fn();
+    await m.generate(msgs, { maxTokens: 10, onStart });
+    expect(onStart).toHaveBeenCalledTimes(1);
+    await m.generate(msgs, { maxTokens: 10, onStart });
+    expect(onStart).toHaveBeenCalledTimes(2);
+    const ctl = new AbortController();
+    ctl.abort();
+    await expect(m.generate(msgs, { maxTokens: 10, onStart, signal: ctl.signal })).rejects.toMatchObject({ name: "AbortError" });
+    expect(onStart).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("createFakeModel", () => {
   it("returns its replies in order, then throws", async () => {
     const m = createFakeModel(["one", "two"]);

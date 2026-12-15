@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pageSlice } from "@/components/results/pager";
 import { NO_FILTERS, type Filters } from "@/components/results/filters";
 import { OkResults } from "@/components/results/results-screen";
+import { usePageMetrics } from "@/components/results/use-page-metrics";
+import type { Metric } from "@/lib/evidence/metrics";
 import type { ArticleView } from "@/lib/graph";
 import type { PairScorer } from "@/lib/rank/medcpt";
 
@@ -21,6 +23,28 @@ vi.mock("@/components/answer/answer-panel", async () => {
       return h("button", { "data-testid": "cite", onClick: () => props.onCitation?.(panel.citeId) }, "cite");
     },
   };
+});
+
+// SPEC-031 D4, D10: the shared model is replaced by a recording fake, and the test sets whether it counts as loaded.
+const shared = vi.hoisted(() => ({
+  ready: false,
+  /** The user message of every label request, in order. */
+  requests: [] as string[],
+  /** When set, each label request waits for it before replying (and ignores the abort signal). */
+  gate: null as null | Promise<void>,
+}));
+vi.mock("@/lib/answer/shared-model", () => {
+  const model = {
+    async load() {},
+    async generate(messages: { role: string; content: string }[]) {
+      const user = messages.find((m) => m.role === "user")?.content ?? "";
+      shared.requests.push(user);
+      if (shared.gate) await shared.gate;
+      const ids = [...user.matchAll(/\[\[([^:\]]+:1#1): /g)].map((m) => m[1]);
+      return JSON.stringify({ labels: ids.map((id) => ({ id, kind: "auc" })) });
+    },
+  };
+  return { sharedModel: () => model, useModelReady: () => shared.ready };
 });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -82,6 +106,9 @@ const summary = () => host.querySelector('[data-testid="summary"]')!.textContent
 
 beforeEach(() => {
   panel.articleCounts = [];
+  shared.ready = false;
+  shared.requests = [];
+  shared.gate = null;
   panel.citeId = "90000025:1";
   host = document.createElement("div");
   document.body.appendChild(host);
@@ -354,5 +381,98 @@ describe("paging from the bottom pager (review I2)", () => {
     expect(navs()[0]!.textContent).toContain("Page 2 of 7");
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(nextTop);
+  });
+});
+
+// SPEC-031 D4, D10 (Task 5; AC4, AC5): metrics come from the model's labels, for the visible page only, once the
+// model is loaded and the labelling budget is set. Every text below is invented.
+describe("model-labelled metrics on the visible page", () => {
+  const TIMEOUT = "NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S";
+  /** Papers whose one sentence holds one number, so each gets one label request and one AUC chip. */
+  function labelled(n: number, value = "0.81"): ArticleView[] {
+    return papers(n).map((a) => ({
+      ...a,
+      sentences: [{ id: `${a.record.pmid}:1`, pmid: a.record.pmid, section: null, text: `AUC was ${value} in the synthetic cohort.` }],
+    }));
+  }
+  const pmidsIn = (request: string) => [...request.matchAll(/(\d{8}):1: /g)].map((m) => m[1]);
+  const settle = () => act(async () => new Promise((r) => setTimeout(r, 20)));
+
+  it("labels only the papers on the visible page", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    shared.ready = true;
+    const articles = labelled(25);
+    await show({ articles });
+    await next();
+    await settle();
+    expect(cards()).toHaveLength(10);
+    // Page 1 was labelled while it was shown; once page 2 is shown, only its papers are sent.
+    const afterMove = shared.requests.map(pmidsIn).flat().filter((p) => Number(p) > 90000010);
+    expect([...new Set(afterMove)].sort()).toEqual(Array.from({ length: 10 }, (_, i) => String(90000011 + i)));
+    expect(shared.requests.map(pmidsIn).flat().some((p) => Number(p) > 90000020)).toBe(false);
+    // One call per paper, each holding one paper.
+    expect(shared.requests.every((r) => pmidsIn(r).length === 1)).toBe(true);
+  });
+
+  it("starts on page 2 with no call for page 1 papers when the model becomes ready there", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    const articles = labelled(25);
+    await show({ articles });
+    await next();
+    shared.ready = true;
+    await show({ articles });
+    await settle();
+    const sent = shared.requests.map(pmidsIn).flat();
+    expect(sent).toHaveLength(10);
+    expect(sent).toEqual(Array.from({ length: 10 }, (_, i) => String(90000011 + i)));
+    expect(host.textContent).toContain("AUC 0.81");
+  });
+
+  it("shows no metrics until the model is ready, or while METRIC_LABEL_TIMEOUT_S is null", async () => {
+    const articles = labelled(12);
+    // Timeout unset (the public default): no call and no chips, even with the model ready.
+    shared.ready = true;
+    await show({ articles });
+    await settle();
+    expect(shared.requests).toHaveLength(0);
+    expect(host.textContent).not.toContain("AUC 0.81");
+    // Timeout set but the model not loaded: still nothing.
+    vi.stubEnv(TIMEOUT, "120");
+    shared.ready = false;
+    await show({ articles });
+    await settle();
+    expect(shared.requests).toHaveLength(0);
+    expect(host.textContent).not.toContain("AUC 0.81");
+    // Both set: the visible page is labelled.
+    shared.ready = true;
+    await show({ articles });
+    await settle();
+    expect(shared.requests).toHaveLength(10);
+    expect(host.textContent).toContain("AUC 0.81");
+  });
+
+  it("drops a result for a page that is no longer shown", async () => {
+    let release!: () => void;
+    shared.gate = new Promise<void>((r) => (release = r));
+    shared.ready = true;
+    const page1 = labelled(2);
+    const page2 = labelled(2).map((a, i) => ({ ...a, record: { ...a.record, pmid: String(90000101 + i) }, sentences: [{ ...a.sentences[0]!, id: `${90000101 + i}:1`, pmid: String(90000101 + i) }] }));
+    const seen: Map<string, Metric[]>[] = [];
+    function Probe({ list }: { list: ArticleView[] }) {
+      seen.push(usePageMetrics(list, { ready: true, timeoutS: 120, show: true }));
+      return null;
+    }
+    await act(async () => root.render(createElement(Probe, { list: page1 })));
+    await act(async () => new Promise((r) => setTimeout(r, 5)));
+    expect(shared.requests).toHaveLength(1); // page 1's first paper is waiting on the gate
+    await act(async () => root.render(createElement(Probe, { list: page2 })));
+    expect(seen.at(-1)!.size).toBe(0);
+    release(); // page 1's slow labelling now resolves, after the move
+    await settle();
+    const everyPmid = new Set(seen.flatMap((m) => [...m.keys()]));
+    expect([...everyPmid].every((p) => p.startsWith("900001"))).toBe(true); // only page 2 papers, never page 1
+    expect(seen.at(-1)!.has("90000101")).toBe(true);
+    // The old run stopped after its in-flight paper: page 1's second paper was never sent.
+    expect(shared.requests.flatMap(pmidsIn).filter((p) => p === "90000002")).toEqual([]);
   });
 });

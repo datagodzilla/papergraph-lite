@@ -13,11 +13,10 @@ import {
   MAX_SYNTH_ATTEMPTS,
   RECURSION_LIMIT,
   SENTENCES_PER_PAPER,
-  metricsShown,
 } from "@/lib/config";
 import { criteriaSentences } from "@/lib/evidence/criteria";
 import { highlightTerms, topSentences } from "@/lib/evidence/highlight";
-import { extractMetrics, type Metric } from "@/lib/evidence/metrics";
+import type { Metric } from "@/lib/evidence/metrics";
 import { splitSentences, type EvidenceSentence } from "@/lib/evidence/sentences";
 import { studyType } from "@/lib/evidence/study-type";
 import { checkInput } from "@/lib/guards/input";
@@ -142,14 +141,13 @@ export async function runSearch(
     client: Client;
     /** Clock in ms; tests inject one. */
     now?: () => number;
-    /** SPEC-011: with false, `extract` never reads metrics. Defaults to metricsShown(). */
+    /** Kept for callers; no longer read. `extract` leaves metrics empty either way (SPEC-031 D4): the page labels them. */
     showMetrics?: boolean;
   },
   signal?: AbortSignal,
 ): Promise<SearchOutcome> {
   const { client } = deps;
   const now = deps.now ?? (() => performance.now());
-  const showMetrics = deps.showMetrics ?? metricsShown();
   const timings: NodeTiming[] = [];
   const timed = makeTimed(now, timings);
 
@@ -216,7 +214,7 @@ export async function runSearch(
             sentences,
             top: topSentences(sentences, terms, SENTENCES_PER_PAPER),
             criteria: criteriaSentences(sentences),
-            metrics: showMetrics ? extractMetrics(sentences) : [],
+            metrics: [], // SPEC-031 D4: metrics come from the model's labels on the visible page, never from a rule
           };
         }),
       };

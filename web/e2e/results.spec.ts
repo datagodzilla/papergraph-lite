@@ -99,6 +99,9 @@ test("missing values, retracted marks, counts and PubMed links", async ({ page }
   await fakeServices(page);
   await search(page);
   const cards = page.getByTestId("article-card");
+  // SPEC-031 D4: metrics come from the model's labels, so load the scripted model first (this build has no answer button).
+  await page.waitForFunction(() => typeof (window as unknown as { __loadSharedModel?: unknown }).__loadSharedModel === "function");
+  await page.evaluate(() => (window as unknown as { __loadSharedModel: () => Promise<void> }).__loadSharedModel());
   await expect(cards.first()).toContainText("Citations: 42");
   await expect(cards.nth(1)).toContainText("Citations: 0");
   await expect(cards.nth(2)).toContainText("Citations: Not available");

@@ -37,7 +37,7 @@ function kindCheck(kind: Metric["kind"], c: Candidate): DropReason | null {
  * The model only names a kind for a candidate ID; the metric's value, interval and raw text come from the candidate.
  * Checks run in this order: unknown ID, a candidate labelled with two kinds (both dropped), the kind's own check.
  * A value labelled twice (same kind, value and unit) is kept once, the first in text order. No candidates means no
- * model call. A timer aborts the call after `timeoutS` (status "timeout"); an abort by the caller's signal or any
+ * model call. The timer starts when the call begins on the engine (`onStart`), so time spent queued behind another call counts against neither it nor `ms`. A timer aborts the call after `timeoutS` (status "timeout"); an abort by the caller's signal or any
  * other failure gives "error". No path throws.
  */
 export async function labelMetrics(
@@ -49,17 +49,23 @@ export async function labelMetrics(
   const candidates = sentences.flatMap(listCandidates);
   if (candidates.length === 0) return { metrics: [], dropped: [], status: "no_candidates", ms: 0 };
 
-  const started = now();
-  const elapsed = () => now() - started;
+  // The budget and the clock start when the call begins on the engine (onStart), not while it waits in a queue.
+  let started: number | null = null;
+  const elapsed = () => (started === null ? 0 : now() - started);
   const ctl = new AbortController();
   let timedOut = false;
   const onCallerAbort = () => ctl.abort();
   if (opts.signal?.aborted) ctl.abort();
   else opts.signal?.addEventListener("abort", onCallerAbort, { once: true });
-  const timer = setTimeout(() => {
-    timedOut = true;
-    ctl.abort();
-  }, opts.timeoutS * 1000);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const onStart = () => {
+    if (started !== null) return;
+    started = now();
+    timer = setTimeout(() => {
+      timedOut = true;
+      ctl.abort();
+    }, opts.timeoutS * 1000);
+  };
 
   let text: string;
   try {
@@ -67,12 +73,13 @@ export async function labelMetrics(
       maxTokens: labelMaxTokens(candidates.length),
       signal: ctl.signal,
       schema: LABEL_SCHEMA,
+      onStart,
     });
   } catch {
     const ms = elapsed();
     return { metrics: [], dropped: [], status: timedOut && !opts.signal?.aborted ? "timeout" : "error", ms };
   } finally {
-    clearTimeout(timer);
+    if (timer !== undefined) clearTimeout(timer);
     opts.signal?.removeEventListener("abort", onCallerAbort);
   }
   const ms = elapsed();

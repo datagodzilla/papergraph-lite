@@ -5,10 +5,10 @@ import * as React from "react";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 
 import { FindingsSummary, ScoreChips, ScoreTable } from "@/components/answer/answer-findings";
-import { createScriptedModel } from "@/components/answer/test-model";
 import { Button } from "@/components/ui/button";
-import { createWebLlmModel, hasWebGpu, type AnswerModel } from "@/lib/answer/model";
-import { ANSWER_MODEL_DOWNLOAD_MB, ANSWER_MODEL_ID, answerEvalHookEnabled, answerMetricsShown, fakeModelEnabled } from "@/lib/config";
+import { hasWebGpu, type AnswerModel } from "@/lib/answer/model";
+import { sharedModel } from "@/lib/answer/shared-model";
+import { ANSWER_MODEL_DOWNLOAD_MB, answerEvalHookEnabled, answerMetricsShown } from "@/lib/config";
 import { record as recordRun } from "@/lib/diagnostics";
 import { answerSummary } from "@/lib/answer/summary";
 import { ANSWER_LABEL, ANSWER_LEAD, runAnswer, type AnswerOutcome, type ArticleView } from "@/lib/graph";
@@ -27,15 +27,6 @@ type State =
   | { phase: "idle" }
   | { phase: "running"; progress: number | null }
   | { phase: "done"; outcome: AnswerOutcome | "failed" };
-
-/**
- * The page's one model. Every click and every panel shares it, so the ~1.8 GB engine is loaded onto the GPU once and
- * the shared-load logic in createWebLlmModel applies. Creating it downloads nothing; only load() does (R12).
- */
-let shared: AnswerModel | null = null;
-function defaultModel(): AnswerModel {
-  return (shared ??= fakeModelEnabled() ? createScriptedModel() : createWebLlmModel(ANSWER_MODEL_ID));
-}
 
 const noSubscription = () => () => {};
 
@@ -61,7 +52,7 @@ export function AnswerPanel(props: {
 function Panel({
   question,
   articles,
-  createModel = defaultModel,
+  createModel = sharedModel,
   onQuotes,
   onCitation,
 }: {

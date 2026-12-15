@@ -8,6 +8,7 @@ import { ArticleCard } from "@/components/results/article-card";
 import { ResultsTable } from "@/components/results/results-table";
 import { SearchForm } from "@/components/results/search-form";
 import { EXAMPLE_QUESTIONS } from "@/lib/config";
+import type { Metric } from "@/lib/evidence/metrics";
 import type { ArticleView } from "@/lib/graph";
 
 const S1 = { id: "90:1", pmid: "90", section: null, text: "Asthma readmission was studied in 1200 patients." };
@@ -32,26 +33,36 @@ function article(over: Partial<ArticleView> = {}): ArticleView {
     sentences: [S1, S2, S3],
     top: [S1],
     criteria: [S3],
-    metrics: [
-      { kind: "n", value: 1200, unit: null, interval: null, raw: "1200", sentenceId: "90:1" },
-      { kind: "auc", value: 0.71, unit: null, interval: [0.69, 0.73], raw: "0.71", sentenceId: "90:2" },
-    ],
+    metrics: [],
     studyType: { label: "Randomized controlled trial", source: "article_type" },
     citations: 5,
     ...over,
   };
 }
 
-const card = (showMetrics: boolean, a = article()) =>
-  renderToStaticMarkup(createElement(ArticleCard, { article: a, terms: ["asthma"], citationsPending: false, showMetrics }));
-const table = (showMetrics: boolean, a = article()) =>
-  renderToStaticMarkup(createElement(ResultsTable, { articles: [a], terms: ["asthma"], citationsPending: false, showMetrics }));
+// SPEC-031 D4: ArticleView.metrics is always []; the page's labelled metrics reach the card and the table by prop.
+const METRICS: Metric[] = [
+  { kind: "n", value: 1200, unit: null, interval: null, raw: "1200", sentenceId: "90:1" },
+  { kind: "auc", value: 0.71, unit: null, interval: [0.69, 0.73], raw: "0.71", sentenceId: "90:2" },
+];
+const card = (showMetrics: boolean, a = article(), metrics: Metric[] = METRICS) =>
+  renderToStaticMarkup(createElement(ArticleCard, { article: a, terms: ["asthma"], citationsPending: false, showMetrics, metrics }));
+const table = (showMetrics: boolean, a = article(), metrics: Metric[] = METRICS) =>
+  renderToStaticMarkup(
+    createElement(ResultsTable, {
+      articles: [a],
+      terms: ["asthma"],
+      citationsPending: false,
+      showMetrics,
+      metrics: new Map([[a.record.pmid, metrics]]),
+    }),
+  );
 const headers = (html: string) => [...html.matchAll(/<th\b[^<]*?>([^<]*)<\/th>/g)].map((m) => m[1]);
 
 describe("ArticleCard", () => {
   it("off: no Metrics section, no 'Not stated in the abstract', other sections intact", () => {
-    for (const a of [article({ metrics: [] }), article()]) {
-      const html = card(false, a);
+    for (const metrics of [[], METRICS]) {
+      const html = card(false, article(), metrics);
       expect(html).not.toContain('aria-label="Metrics"');
       expect(html).not.toMatch(/>Metrics</);
       expect(html).not.toContain("Not stated in the abstract");
@@ -68,7 +79,7 @@ describe("ArticleCard", () => {
     expect(html).toContain('aria-label="Metrics"');
     expect(html).toContain("AUC 0.71 (0.69 to 0.73)");
     expect(html).toContain("From the abstract");
-    expect(card(true, article({ metrics: [] }))).toContain("Not stated in the abstract");
+    expect(card(true, article(), [])).toContain("Not stated in the abstract");
   });
 });
 

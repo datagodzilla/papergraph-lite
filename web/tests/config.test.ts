@@ -26,6 +26,7 @@ import {
   answerShown,
   medcptPinned,
   medcptShown,
+  metricLabelTimeoutS,
   metricsShown,
   rankTimeoutS,
 } from "@/lib/config";
@@ -180,5 +181,22 @@ describe("EXAMPLE_QUESTIONS (SPEC-030 D7)", () => {
 describe("METRIC_LABEL_TIMEOUT_S (SPEC-031 D9)", () => {
   it("METRIC_LABEL_TIMEOUT_S is null until SPEC-031's amendment", () => {
     expect(METRIC_LABEL_TIMEOUT_S).toBeNull();
+  });
+});
+
+// SPEC-031 D9, T5-R1: the test-only timeout flag; with neither the literal nor the flag set there is no timeout.
+describe("metricLabelTimeoutS()", () => {
+  it("is null without the test-only flag, and for a flag that is empty, 0, negative or not a number", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S", "");
+    expect(metricLabelTimeoutS()).toBeNull();
+    for (const bad of ["0", "-5", "abc"]) {
+      vi.stubEnv("NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S", bad);
+      expect(metricLabelTimeoutS()).toBeNull();
+    }
+  });
+
+  it("is the flag's value when the flag is set", () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S", "120");
+    expect(metricLabelTimeoutS()).toBe(120);
   });
 });

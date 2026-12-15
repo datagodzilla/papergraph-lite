@@ -1,4 +1,5 @@
 import type { AnswerModel } from "@/lib/answer/model";
+import { LABEL_SYSTEM_PROMPT } from "@/lib/evidence/label-prompt";
 import type { ChatMessage } from "@/lib/answer/types";
 
 /** How long the scripted model "writes" for, so a browser test can start a new search while it runs. */
@@ -16,6 +17,18 @@ function firstSentence(messages: ChatMessage[]): { id: string; text: string } | 
   } catch {
     return null;
   }
+}
+
+/**
+ * Synthetic labels for the metric-label request (SPEC-031 D2): a candidate whose `raw` text is a key here gets that
+ * kind. The values are the ones the browser tests' invented abstracts contain (e2e/results.spec.ts).
+ */
+const SCRIPTED_LABELS: Record<string, string> = { "0.71 (95% CI 0.69-0.73)": "auc", "0.71": "auc", "1200": "n", "1,204": "n", "0.81": "auc" };
+
+/** The `[[id: raw]]` markers of a label request's user message, in order. */
+function labelMarkers(messages: ChatMessage[]): { id: string; raw: string }[] {
+  const user = messages.find((m) => m.role === "user")?.content ?? "";
+  return [...user.matchAll(/\[\[([^\]]*?): ([^\]]*?)\]\]/g)].map((m) => ({ id: m[1]!, raw: m[2]! }));
 }
 
 /**
@@ -38,7 +51,16 @@ export function createScriptedModel(): AnswerModel {
       await wait(50, signal);
       onProgress(1);
     },
-    async generate(messages, { signal }) {
+    async generate(messages, { signal, onStart }) {
+      if (messages.find((m) => m.role === "system")?.content === LABEL_SYSTEM_PROMPT) {
+        // A label request: answer at once with a kind for each marked number the synthetic map knows.
+        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        onStart?.();
+        const labels = labelMarkers(messages).flatMap((m) => (SCRIPTED_LABELS[m.raw] ? [{ id: m.id, kind: SCRIPTED_LABELS[m.raw] }] : []));
+        return JSON.stringify({ labels });
+      }
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      onStart?.();
       await wait(WRITE_MS, signal);
       const s = firstSentence(messages);
       if (!s) return JSON.stringify({ status: "not_enough_evidence", sentence_ids: [] });

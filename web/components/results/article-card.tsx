@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
 import { metricsShown } from "@/lib/config";
+import type { Metric } from "@/lib/evidence/metrics";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import type { ArticleView } from "@/lib/graph";
 import type { TitleSource } from "@/lib/types";
@@ -29,6 +30,7 @@ export function ArticleCard({
   terms,
   citationsPending,
   showMetrics = metricsShown(),
+  metrics = [],
   quoted = [],
 }: {
   article: ArticleView;
@@ -36,6 +38,8 @@ export function ArticleCard({
   citationsPending: boolean;
   /** SPEC-011: with false the card has no Metrics section at all. */
   showMetrics?: boolean;
+  /** This paper's labelled metrics from the page's map (SPEC-031 D4); empty until the model has labelled it. */
+  metrics?: Metric[];
   /** This paper's sentences quoted in the answer. Each gets the citation target `s-<id>` (R15). */
   quoted?: EvidenceSentence[];
 }) {
@@ -100,11 +104,11 @@ export function ArticleCard({
         {showMetrics ? (
           <section aria-label="Metrics">
             <h3 className="font-medium">Metrics</h3>
-            {a.metrics.length === 0 ? (
+            {metrics.length === 0 ? (
               <p className="text-muted-foreground">Not stated in the abstract</p>
             ) : (
               <ul className="flex flex-col gap-1">
-                {a.metrics.map((m, i) => (
+                {metrics.map((m, i) => (
                   <li key={`${m.sentenceId}-${i}`}>
                     <strong>{metricLabel(m)}</strong>
                     <span className="block text-xs text-muted-foreground">

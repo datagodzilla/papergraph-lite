@@ -4,6 +4,7 @@ import { metricLabel } from "@/components/results/metric-text";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { metricsShown } from "@/lib/config";
+import type { Metric } from "@/lib/evidence/metrics";
 import type { ArticleView } from "@/lib/graph";
 
 const NOT_STATED = "Not stated in the abstract";
@@ -14,12 +15,15 @@ export function ResultsTable({
   terms,
   citationsPending,
   showMetrics = metricsShown(),
+  metrics,
 }: {
   articles: ArticleView[];
   terms: string[];
   citationsPending: boolean;
   /** SPEC-011: with false the Sample size and Metrics columns are left out. */
   showMetrics?: boolean;
+  /** The page's labelled metrics by PMID (SPEC-031 D4). A paper with no entry reads as not stated. */
+  metrics?: Map<string, Metric[]>;
 }) {
   return (
     <div className="hidden w-full md:block">
@@ -38,8 +42,9 @@ export function ResultsTable({
         </TableHeader>
         <TableBody>
           {articles.map((a) => {
-            const sizes = a.metrics.filter((m) => m.kind === "n");
-            const others = a.metrics.filter((m) => m.kind !== "n");
+            const own = metrics?.get(a.record.pmid) ?? [];
+            const sizes = own.filter((m) => m.kind === "n");
+            const others = own.filter((m) => m.kind !== "n");
             const note = titleNote(a.record.titleSource);
             return (
               <TableRow key={a.record.pmid} data-testid="table-row" data-pmid={a.record.pmid}>

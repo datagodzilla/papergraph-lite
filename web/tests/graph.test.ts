@@ -165,7 +165,6 @@ describe("runSearch: results", () => {
     const [first, second, third] = out.articles;
     expect(first.sentences.map((s) => s.id)).toEqual(["30:1", "30:2"]);
     expect(first.top.map((s) => s.id)).toEqual(["30:1"]);
-    expect(first.metrics.some((m) => m.kind === "auc" && m.value === 0.71)).toBe(true);
     expect(first.studyType).toEqual({ label: "Not labelled", source: null });
     expect(second.studyType).toEqual({ label: "Randomized controlled trial", source: "article_type" });
     // No matching sentence: an empty top list, not an error.
@@ -175,6 +174,15 @@ describe("runSearch: results", () => {
     expect(third.sentences).toEqual([]);
     expect(third.record.retracted).toBe(true);
     expect(out.articles.every((a) => a.citations === null)).toBe(true);
+  });
+
+  // SPEC-031 D4: replaces the assertion that `extract` fills metrics when the switch is on (it was in the test above).
+  it("extract leaves metrics empty with showMetrics true (SPEC-031 D4)", async () => {
+    const { client } = fakeClient();
+    const out = await runSearch({ question: "asthma readmission" }, { client, showMetrics: true });
+    if (out.status !== "ok") throw new Error("expected ok");
+    expect(out.articles[0]!.sentences.some((s) => /0\.71/.test(s.text))).toBe(true); // the AUC sentence is there
+    expect(out.articles.every((a) => a.metrics.length === 0)).toBe(true);
   });
 
   it("skips efetch and returns no articles when PubMed finds nothing", async () => {

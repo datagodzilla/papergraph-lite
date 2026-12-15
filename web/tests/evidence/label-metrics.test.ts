@@ -1,6 +1,7 @@
 // SPEC-031 D3, D9, AC2, AC3: label one paper's candidates with the model, then check every label in code.
 import { describe, expect, it } from "vitest";
-import { createFakeModel } from "@/lib/answer/model";
+import { createFakeModel, type AnswerModel } from "@/lib/answer/model";
+import { serializeGenerate } from "@/lib/answer/shared-model";
 import { listCandidates } from "@/lib/evidence/candidates";
 import { labelMetrics } from "@/lib/evidence/label-metrics";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
@@ -181,5 +182,31 @@ describe("labelMetrics", () => {
     let t = 100;
     const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "auc" }])]), { timeoutS: 5, now: () => (t += 40) });
     expect(out.ms).toBe(40);
+  });
+});
+
+// SPEC-031 D9 (Task 5, T5-R8): the budget counts from the moment the call starts on the engine, not from the queue.
+describe("labelMetrics behind a slow call", () => {
+  it("a label queued behind a slow call is not timed out by its wait, and ms covers only its own run", async () => {
+    const s = [sent("The AUC was 0.85 in the validation set.", "11111111:1")];
+    const [c] = s.flatMap(listCandidates);
+    let calls = 0;
+    const inner: AnswerModel = {
+      async load() {},
+      async generate(_m, opts) {
+        opts.onStart?.();
+        calls += 1;
+        const mine = calls;
+        await new Promise((r) => setTimeout(r, mine === 1 ? 300 : 20));
+        return mine === 1 ? "slow" : reply([{ id: c.id, kind: "auc" }]);
+      },
+    };
+    const queued = serializeGenerate(inner);
+    const first = queued.generate([], { maxTokens: 5 }); // the slow call holds the engine
+    const out = await labelMetrics(s, queued, { timeoutS: 0.1 });
+    await first;
+    expect(out.status).toBe("labelled");
+    expect(out.metrics).toHaveLength(1);
+    expect(out.ms).toBeLessThan(100); // its own 20 ms run, not the 300 ms wait
   });
 });

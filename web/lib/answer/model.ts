@@ -18,7 +18,19 @@ export class ModelError extends Error {
 export interface AnswerModel {
   load(onProgress: (fraction: number) => void, signal?: AbortSignal): Promise<void>;
   /** `schema` is the JSON schema WebLLM's JSON mode must follow; omitted means DRAFT_SCHEMA, so the answer path is unchanged (SPEC-031 D2). */
-  generate(messages: ChatMessage[], opts: { maxTokens: number; signal?: AbortSignal; schema?: string }): Promise<string>;
+  generate(
+    messages: ChatMessage[],
+    opts: {
+      maxTokens: number;
+      signal?: AbortSignal;
+      schema?: string;
+      /**
+       * Called once, at the moment the call actually begins on the engine (after any wait in a queue, and not at all
+       * for a call that was already aborted). Lets a caller start its timeout from there (SPEC-031 D9).
+       */
+      onStart?: () => void;
+    },
+  ): Promise<string>;
 }
 
 export interface FakeModelOptions {
@@ -39,9 +51,10 @@ export function createFakeModel(replies: string[], opts: FakeModelOptions = {}):
       if (opts.loadError) throw opts.loadError;
       onProgress(1);
     },
-    generate(_messages, { signal }) {
+    generate(_messages, { signal, onStart }) {
       return new Promise<string>((resolve, reject) => {
         if (signal?.aborted) return reject(abortError());
+        onStart?.();
         if (opts.hang) {
           signal?.addEventListener("abort", () => reject(abortError()), { once: true });
           return;
@@ -154,6 +167,7 @@ export function createWebLlmModel(modelId: string): AnswerModel {
       if (!engine) throw new ModelError("load_failed", "model not loaded");
       const { signal } = opts;
       if (signal?.aborted) throw abortError();
+      opts.onStart?.();
       const stop = () => engine?.interruptGenerate();
       signal?.addEventListener("abort", stop, { once: true });
       try {

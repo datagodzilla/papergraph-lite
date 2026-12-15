@@ -19,7 +19,9 @@ import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import { runSearch, type ArticleView, type SearchOutcome } from "@/lib/graph";
 import { addCitations, citationCounts } from "@/lib/icite";
 import { stepsFor } from "@/lib/run-steps";
-import { PAGE_SIZE, answerShown } from "@/lib/config";
+import { PAGE_SIZE, answerShown, metricLabelTimeoutS, metricsShown } from "@/lib/config";
+import { useModelReady } from "@/lib/answer/shared-model";
+import { usePageMetrics } from "@/components/results/use-page-metrics";
 import type { PairScorer, RankOrder } from "@/lib/rank/medcpt";
 import { allowedFetch } from "@/lib/net";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
@@ -189,6 +191,44 @@ function PageReset({ pageKey, stored, reset }: { pageKey: string; stored: string
   return null;
 }
 
+/**
+ * The visible page's table and cards. It labels this page's papers with the shared model (SPEC-031 D4, D10) and hands
+ * each card and the table the metrics found. Nothing is labelled until the visitor has loaded the model.
+ */
+function PageList({
+  articles,
+  terms,
+  citationsPending,
+  quoted,
+}: {
+  articles: ArticleView[];
+  terms: string[];
+  citationsPending: boolean;
+  quoted: EvidenceSentence[];
+}) {
+  const show = metricsShown();
+  const timeoutS = metricLabelTimeoutS();
+  const ready = useModelReady();
+  const pageMetrics = usePageMetrics(articles, { show, ready, timeoutS });
+  return (
+    <>
+      <ResultsTable articles={articles} terms={terms} citationsPending={citationsPending} metrics={pageMetrics} />
+      <div className="flex w-full flex-col gap-3">
+        {articles.map((a) => (
+          <ArticleCard
+            key={a.record.pmid}
+            article={a}
+            terms={terms}
+            citationsPending={citationsPending}
+            metrics={pageMetrics.get(a.record.pmid) ?? []}
+            quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** The results of one search: summary, filters, switch and list. Exported so tests render it with a fake scorer. */
 export function OkResults({
   outcome,
@@ -309,18 +349,7 @@ export function OkResults({
                   ) : (
                     <>
                       {pager("Result pages, top", false)}
-                      <ResultsTable articles={pg.items} terms={terms} citationsPending={citationsPending} />
-                      <div className="flex w-full flex-col gap-3">
-                        {pg.items.map((a) => (
-                          <ArticleCard
-                            key={a.record.pmid}
-                            article={a}
-                            terms={terms}
-                            citationsPending={citationsPending}
-                            quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
-                          />
-                        ))}
-                      </div>
+                      <PageList articles={pg.items} terms={terms} citationsPending={citationsPending} quoted={quoted} />
                       {pager("Result pages, bottom", true)}
                     </>
                   )}

@@ -55,11 +55,12 @@ describe("runSearch with the metrics switch", () => {
     expect(out.articles[0].top.length).toBeGreaterThan(0);
   });
 
-  it("on: extracts metrics as before", async () => {
+  // SPEC-031 D4: replaces "on: extracts metrics as before"; with the switch on, `extract` still reads no metrics.
+  it("on: extract leaves metrics empty and never calls extractMetrics (SPEC-031 D4)", async () => {
     spy.calls = 0;
     const out = await runSearch({ question: "asthma readmission" }, { client, showMetrics: true });
     if (out.status !== "ok") throw new Error("expected ok");
-    expect(out.articles[0].metrics.some((m) => m.kind === "auc" && m.value === 0.71)).toBe(true);
-    expect(spy.calls).toBeGreaterThan(0);
+    expect(out.articles[0].metrics).toEqual([]);
+    expect(spy.calls).toBe(0);
   });
 });

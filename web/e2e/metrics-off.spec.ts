@@ -140,3 +140,15 @@ test("SPEC-019 AC3: the deployed build shows no answer panel or answer button", 
   await expect(page.getByRole("button", { name: /Write a short answer/ })).toHaveCount(0);
   await expect(page.getByText("Built with Llama")).toHaveCount(0);
 });
+
+// SPEC-031 AC4: the deployed build has no labelling budget (METRIC_LABEL_TIMEOUT_S is null), so no chip appears after a search.
+test("the deployed build shows no metric chips after a search", async ({ page }) => {
+  await fakeServices(page);
+  await search(page);
+  await expect(page.getByTestId("article-card")).toHaveCount(3);
+  await expect(page.getByTestId("table-row")).toHaveCount(3);
+  await expect(page.getByRole("region", { name: "Metrics" })).toHaveCount(0);
+  await expect(page.getByText(/AUC 0\.71/)).toHaveCount(0);
+  await expect(page.getByText(/Sample size/)).toHaveCount(0);
+  await expect(page.getByText("From the abstract")).toHaveCount(0);
+});
