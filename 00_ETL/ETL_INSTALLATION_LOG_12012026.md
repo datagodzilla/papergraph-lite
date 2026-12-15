@@ -1,26 +1,26 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M0 to M4 are signed off, and the work is now in M5 Metrics. Max accepted SPEC-031 on 2026-12-14 at 19:29 EST (ACCEPT-SPEC-031-20261214): code lists every number, the pinned browser model only labels candidate IDs with one of six kinds, and code checks each label and takes the value from the text. Overall progress is 90.4% (75 of 83 points, 5 of 6 gates passed). It fell from 97.4% only because six new M5 tasks (T-055 to T-060, 1 point each) were added; nothing went backwards.** M5 build plan Tasks 1 to 4 are committed (`687102b`, `6cade92`, `4c2e266`, `d83ba10`), and Task 5 is in progress in another session. Test set 4's PMID list is frozen (30 PMIDs, FREEZE-METRIC-PMIDS-TEST4-20261214, `a6ae418`), and SPEC-032 is closed after its offline replay failed (Option D, `2b91d24`). ISSUE-028 was opened and closed (`061e0fb`). ISSUE-027 was marked resolved in `57bba6d` but reopened at 20:41 EST (`a665440`): the LangSmith key is an Actions variable, not a secret, so no CI run has uploaded. Local `main` is one commit ahead of GitHub. This log is synced to HEAD `d83ba10` (2026-12-14 20:40 EST), plus the two documentation commits that landed during the sync (`d7c5ccb`, `a665440`).
+**Bottom line:** **M0 to M4 are signed off, and the work is now in M5 Metrics. Max accepted SPEC-031 on 2026-12-14 at 19:29 EST (ACCEPT-SPEC-031-20261214): code lists every number, the pinned browser model only labels candidate IDs with one of six kinds, and code checks each label and takes the value from the text. Overall progress is 90.4% (75 of 83 points, 5 of 6 gates passed). It fell from 97.4% only because six new M5 tasks (T-055 to T-060, 1 point each) were added; nothing went backwards.** M5 build plan Tasks 1 to 5 are committed (`687102b`, `6cade92`, `4c2e266`, `d83ba10`, `3280e10`), and Task 6 followed as `680ca42` at 21:04 EST, during the sync. Test set 4's PMID list is frozen (30 PMIDs, FREEZE-METRIC-PMIDS-TEST4-20261214, `a6ae418`), and SPEC-032 is closed after its offline replay failed (Option D, `2b91d24`). ISSUE-028 was opened and closed (`061e0fb`). ISSUE-027 was reopened at 20:41 EST (`a665440`), because the LangSmith key was an Actions variable, not a secret, and closed again at 21:09 EST (`63c855e`) after Max added the secret and run 49443660058 uploaded 10 examples. GitHub `main` is at `57e07cf`, and its CI run passed. Both PubIntelligence blog posts are live without the persona. This log is synced to HEAD `57e07cf` (2026-12-14 21:01 EST).
 
 Here is where the build stands:
 
-- **Tracker** (refreshed 2026-12-14 20:39 EST): AMBER, because T-019 is blocked and baseline v1 is still proposed, so the forecast isn't meaningful. 90.4% (75 of 83 points), 42 of 49 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. Two notes are stale: T-055 is still todo although plan Tasks 2 to 4 are committed (`6cade92`, `4c2e266`, `d83ba10`), and T-019's title still says the third test set although SPEC-031 D6 moved the gate to the fourth (`eval/metric_test4_pmids.json`).
-- **M5 Metrics:** 0 of 8 points recorded done (T-019, T-055 to T-060). SPEC-031 is the approach spec, with the 8-task build plan `docs/superpowers/plans/M5_BUILD_PLAN_12142026.md` (`e953205`). The gate runs on test set 4 with the thresholds unchanged (precision ≥ 0.95, recall ≥ 0.70). The blind labels (`eval/metric_labels_test4.json`) aren't written yet, and `SHOW_METRICS` stays `false`.
+- **Tracker** (refreshed 2026-12-14 21:00 EST, unchanged): AMBER, because T-019 is blocked and baseline v1 is still proposed, so the forecast isn't meaningful. 90.4% (75 of 83 points), 42 of 49 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. Three notes are stale: T-055 is still todo although plan Tasks 2 to 4 are committed (`6cade92`, `4c2e266`, `d83ba10`); T-056 is still todo although plan Task 5 is committed (`3280e10`) and its review passed; and T-019's title still says the third test set although SPEC-031 D6 moved the gate to the fourth (`eval/metric_test4_pmids.json`).
+- **M5 Metrics:** 0 of 8 points recorded done (T-019, T-055 to T-060). Plan Task 5 is committed (`3280e10`): the cards and comparison table take metrics only from `labelMetrics`, through one model shared with the answer panel. Task 6 (the live metric run and `score:metrics --found`) passed its review after one fix round and is committed (`680ca42`, 21:04 EST); Task 7 has started. SPEC-031 is the approach spec, with the 8-task build plan `docs/superpowers/plans/M5_BUILD_PLAN_12142026.md` (`e953205`). The gate runs on test set 4 with the thresholds unchanged (precision ≥ 0.95, recall ≥ 0.70). The blind labels (`eval/metric_labels_test4.json`) aren't written yet, and `SHOW_METRICS` stays `false`.
 - **SPEC-032:** a prose summary by the model, accepted for an offline replay (ACCEPT-SPEC-032-20261214, 19:32) and closed under Option D (CLOSE-SPEC-032-20261214): 5 of 27 unsupported sentences passed against a bar of 0, and 22 of 30 supported sentences passed against a bar of at least 15. The summary written by code stays; the replay code is kept as the record, not wired into the site (`2b91d24`).
 - **M4 follow-ups closed:** AMEND-SPEC-029-A1-20261213 (a skipped LangSmith upload warns on the run; ISSUE-027 later reopened, `a665440`), CLOSE-SPEC-017-20261213 and SETTLE-SPEC-028-QUESTIONS-20261213, all in `57bba6d`; SPEC-030's "What I learned" (`4e8366f`); weekly run 49176218032 rated and re-scored, 10 of 10, PASS (`79ccb77`).
-- **Checks at `d83ba10`** (`check_committed.sh`, run in the sandbox this session): vitest 1,584 of 1,584 in 73 files; tsc and eslint clean; pytest 152 passed, 5 skipped, 1 deselected; "OK".
-- **Push state:** per the local `origin/main` ref, GitHub `main` is at `2b91d24`, and local `main` (`d83ba10`) is one commit ahead; not verified on GitHub this run. CI and deploy runs since `de64c79` couldn't be checked, because `gh` fails its certificate check in the sandbox.
-- **Issue log:** 28 entries: 14 resolved, 13 `workaround` and 1 open (ISSUE-027, reopened in `a665440`).
+- **Checks at `57e07cf`** (`check_committed.sh`, 21:00 EST): vitest 1,600 of 1,600 in 74 files; tsc and eslint clean; pytest 152 passed, 5 skipped, 1 deselected.
+- **Push state:** GitHub `main` is at `57e07cf`, and its CI run passed (run 49442216910: python, web and deploy jobs; deploy at 01:57:28 UTC). The runs on `2b91d24` and `d7c5ccb` passed too. The blog repository's `8f51e07` is pushed, and its Pages run 49442570794 passed.
+- **Issue log:** 28 committed entries: 15 resolved and 13 `workaround` (ISSUE-027 closed again in `63c855e`). ISSUE-029 (owner commands run from the wrong folder) was opened at 21:06 EST in the M5 session, not yet committed.
 - **Earlier results** (SPEC-027 MedCPT on WebGPU, the T-030 MedCPT test, the OMOP file, the deferred-minor triage) stay in their module sections and in Build Steps by Date.
 
 The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 90.4% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 0%.](00_IMAGES/milestones_12142026_2040.png)
+![Vertical milestone line, 90.4% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 0%.](00_IMAGES/milestones_12142026_2101.png)
 
-*The pointer is on M5 Metrics, where the work now is: 0 of 8 points are recorded done (T-019, T-055 to T-060). Overall progress is 90.4% (75 of 83 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 8. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 20:39 EST on 2026-12-14.*
+*The pointer is on M5 Metrics, where the work now is: plan Tasks 1 to 5 are committed, but none of M5's 8 points are recorded done yet (T-019, T-055 to T-060). Overall progress is 90.4% (75 of 83 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure, at 0 of 8. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 21:00 EST on 2026-12-14.*
 
 <!-- toc -->
 ## Contents
@@ -1016,7 +1016,7 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 
 **Open items.** Updated at `d83ba10` (T-053 is done; ISSUE-027 is open again, see below):
 
-- The first scheduled Monday run (cron `0 6 * * 1`, 2026-12-14 06:00 UTC) is still open. Done: the ISSUE-027 missing-key warning, now a `::warning` and a job-summary line on the run (AMEND-SPEC-029-A1-20261213, `57bba6d`). Open again: ISSUE-027 (`a665440`). Run 49176218032's log shows the upload skipped; the key is a repository variable, which `secrets.LANGSMITH_API_KEY` can't read. Max moves it to a secret, deletes the variable and re-runs.
+- The first scheduled Monday run (cron `0 6 * * 1`, 2026-12-14 06:00 UTC) is still open. Done: the ISSUE-027 missing-key warning, now a `::warning` and a job-summary line on the run (AMEND-SPEC-029-A1-20261213, `57bba6d`). ISSUE-027 was reopened (`a665440`), because the key was a repository variable, which `secrets.LANGSMITH_API_KEY` can't read, and closed again (`63c855e`): Max added the secret, and run 49443660058's upload step logged "Uploaded 10 examples". Still to do: delete the repository variable and consider rotating the key.
 - Done: weekly run 2's score artifact. Max rated 5 top-5 papers (4 rated 0, 1 rated 2), and the re-score returned 10 of 10 with 10 of 10 hit at 5, complete and passing (SPEC-029 D5, `79ccb77`).
 - SPEC-030 follow-ups: done, SPEC-030's "What I learned", Max's chosen paragraphs (`4e8366f`). The answer-flow diagram and the user manual are done (`aadde64`); S30-T4d, the MedCPT reorder jumps to page 1, stays on the deferred list.
 - The deploy history in `eval/deploys.json` lists releases only (14 lines), although every push to main deploys (SPEC-029 D15, by design). Which later deploys to list stays Max's call.
@@ -1029,7 +1029,7 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 
 **Tasks.** 0 of 8 points, 0%. T-055 to T-060 were added as todo in `687102b`, and T-019 now resumes at T-060.
 
-Here are the M5 tasks from the tracker, as refreshed at 20:39 EST on 2026-12-14:
+Here are the M5 tasks from the tracker, as refreshed at 21:00 EST on 2026-12-14:
 
 | ID | Task | Owner | Points | Status |
 | -- | -- | -- | --: | -- |
@@ -1041,7 +1041,7 @@ Here are the M5 tasks from the tracker, as refreshed at 20:39 EST on 2026-12-14:
 | T-059 | SPEC-031 development runs | Max and Claude | 1 | todo |
 | T-060 | SPEC-031 D7: the gate run | Max | 1 | todo |
 
-Two notes in the tracker are stale. T-055 is todo, but plan Tasks 2 to 4 are committed (`6cade92`, `4c2e266`, `d83ba10`). T-019's title says the third test set, but SPEC-031 D6 moved the gate to the fourth set, `eval/metric_test4_pmids.json`.
+Four notes in the tracker are stale. T-057 is todo, but plan Task 6 is committed (`680ca42`). T-055 is todo, but plan Tasks 2 to 4 are committed (`6cade92`, `4c2e266`, `d83ba10`). T-056 is todo, but plan Task 5 is committed (`3280e10`) and its review passed. T-019's title says the third test set, but SPEC-031 D6 moved the gate to the fourth set, `eval/metric_test4_pmids.json`.
 
 **Tools installed or used.** No new packages. The pinned browser model (WebLLM) is reused for labelling, called once per paper with a closed-choice schema (`generate()` takes an optional schema, `4c2e266`).
 
@@ -1052,7 +1052,8 @@ Two notes in the tracker are stale. T-055 is todo, but plan Tasks 2 to 4 are com
 - **Task 2 (`6cade92`, 19:59, T-055):** `listCandidates` in `web/lib/evidence/candidates.ts`. Every number in a sentence becomes a candidate with an ID, its exact text, value, interval and duration word; percentages, p-values, years and citation brackets are skipped (SPEC-031 D1).
 - **Task 3 (`4c2e266`, 20:26, T-055):** the closed-choice label request and its parser in `web/lib/evidence/label-prompt.ts`. `LABEL_SCHEMA` sets the choices, and `parseLabels` keeps only `{id, kind}` (SPEC-031 D2).
 - **Task 4 (`d83ba10`, 20:34, T-055):** `labelMetrics`, one label call per paper with every label checked: `auc` in [0, 1]; `or`, `hr` and `rr` above 0 and inside any interval; `n` a whole number ≥ 1; `follow_up` only with a duration word. The value and interval always come from the candidate, and dropped labels are listed with reasons. `METRIC_LABEL_TIMEOUT_S` is `null` until set (SPEC-031 D3, D9).
-- **Task 5:** in progress in another session, uncommitted (changes in `web/lib/config.ts`, `web/scripts/build-metrics-on.mjs` and `web/tests/config.test.ts`, and the new `web/lib/answer/shared-model.ts` and `web/tests/answer/shared-model.test.ts`). Not done.
+- **Task 5 (`3280e10`, 20:51, T-056):** the cards and comparison table take metrics only from `labelMetrics`, for the visible page, after the visitor loads the model, and only while a label timeout exists (none in the public build) (SPEC-031 D4, D10). One shared model serves the answer panel and the cards (`web/lib/answer/shared-model.ts`), and its calls run one at a time. `use-page-metrics.ts` labels one paper at a time, and a page change aborts the old run. `generate()` gains `onStart`, so the label timeout counts run time only (review fix, ruling T5-R8). 22 files; the review passed after one fix round, Max ran the browser tests (passed), and the built site has no `__loadSharedModel`.
+- **Task 6 (`680ca42`, 21:04 EST):** the live metric run and `score:metrics --found` (1,620 tests). The first review found 2 Important issues: the eval hook could ship in the public build, and the test-4 guard was untested. Fix round 1 (1,630 tests) passed re-review. Max built the site and checked that the public `out/` has no `__papergraphMetricsEval` (ledger). 20 files.
 - **SPEC-032 record (`2b91d24`, 20:29):** the summary-check and replay code is kept as the record of the failed offline replay and isn't wired into the site.
 
 **Steps run in Max's terminal.** Max accepted SPEC-013 (ACCEPT-SPEC-013-20261208), chose to add the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019, and parked the M5 approach spec until after M4. On 2026-12-14, Max did these:
@@ -1065,12 +1066,13 @@ Two notes in the tracker are stale. T-055 is todo, but plan Tasks 2 to 4 are com
 
 **Gate status and evidence.** The M5 exit gate hasn't run. The last attempt, the M1-metrics gate, closed as not passed under SPEC-013 D1: precision 0.897 (70 of 78) and recall 0.603 (70 of 116) (GATE-M1-METRICS-FAIL-20261208). The 13:57Z score file reads the same and is a diagnostic, not a gate run (D6). `SHOW_METRICS` stays `false` (D4).
 
-**Open items.** These remain at `d83ba10`:
+**Open items.** These remain at `57e07cf`:
 
 - Max's blind labels for test set 4 into `eval/metric_labels_test4.json` (T-058), before the gate run.
-- Build plan Tasks 5 to 8 (Task 5 is in progress in another session).
+- Build plan Tasks 7 and 8 (Task 7 started: Step 1 is three live runs and their scoring, in Max's terminal).
 - The development runs set `METRIC_LABEL_TIMEOUT_S` (T-059).
-- The stale tracker notes on T-055 and T-019.
+- Known limit: the answer can wait behind one label call (ruling T5-R8). It's recorded for SPEC-031's timeout amendment, and Task 7 measures it.
+- The stale tracker notes on T-055, T-056, T-057 and T-019.
 - The earlier idea of adding diagnostic-accuracy kinds (sensitivity, specificity, PPV and NPV, likelihood ratios and SROC) was left for the approach spec.
 
 ## Build Steps by Date
@@ -1338,18 +1340,24 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-14 20:34 | `d83ba10` | Claude Code, committed by Max | `labelMetrics`: one label call per paper, every label checked (`auc` in [0, 1]; `or`/`hr`/`rr` > 0 and inside any interval; `n` whole ≥ 1; `follow_up` only with a duration word); value and interval always from the candidate; drops listed with reasons; `METRIC_LABEL_TIMEOUT_S` `null` until set (SPEC-031 D3, D9) | M5 (plan Task 4, T-055) |
 | 2026-12-14 20:44 | `d7c5ccb` | Committed by Max | Marketing: blog posts without the persona and audience line; the blog guide says pushing `master` publishes the site | Repository |
 | 2026-12-14 20:45 | `a665440` | Another session, committed by Max | ISSUE-027 reopened: runs 49426721620 and 49429377922, and run 49176218032 too, skipped the upload; the key is an Actions variable, not a secret. The 2026-12-13 18:02 row's "uploaded 10 examples" is wrong | M4 (T-040) |
+| 2026-12-14 20:51 | `3280e10` | Claude Code (M5 session), committed by Max | Plan Task 5 (SPEC-031 D4, D10): the cards and comparison table take metrics only from labelMetrics, for the visible page, after the visitor loads the model, and only while a label timeout exists (none in the public build). One shared model for the answer panel and the cards (`web/lib/answer/shared-model.ts`), calls run one at a time; `use-page-metrics.ts` labels one paper at a time and a page change aborts the old run; `generate()` gains `onStart` so the label timeout counts run time only (review fix, ruling T5-R8). 22 files. Review passed after one fix round; Max ran the browser tests (passed) and the built site has no `__loadSharedModel` | M5 (plan Task 5, T-056) |
+| 2026-12-14 20:53 | `57e07cf` | Record (progress sync), committed by Max | 20:40 progress sync at d83ba10 (status, README and docs at 90.4%, build log marker a665440, architecture spec with iCite live and Figure 3, matrix, hub); message fixed by amend before the push | Repository / M5 |
+| 2026-12-14 20:57 | none | GitHub Actions | CI run 49442216910 on `57e07cf`: python, web and deploy jobs passed (deploy 01:57:28 UTC); runs on `2b91d24` and `d7c5ccb` passed too. GitHub `main` = `57e07cf` | Repository |
+| 2026-12-14 20:58 | none | Max | Blog repo `8f51e07` pushed: both PubIntelligence posts live without the persona (Pages run 49442570794 passed) | Repository |
+| 2026-12-14 21:04 | `680ca42` | Claude Code (M5 session), committed by Max | Plan Task 6 (SPEC-031 D7): live metric run on the browser model through an eval-only hook loaded by a literal-guarded dynamic import, `score:metrics --found`, and a test-4 guard (`METRICS_SET=test4` needs `METRICS_GATE_RUN=1`); 20 files; review passed after one fix round | M5 (plan Task 6, T-057) |
+| 2026-12-14 21:04 | none | GitHub Actions | Search eval run 49443660058 on `57e07cf`, dispatched through the API with Max's approval after Max added the `LANGSMITH_API_KEY` secret: upload step logged "Uploaded 10 examples to LangSmith dataset papergraph-lite-search"; 10 of 10 returned, 10 of 10 hit at 5 | M4 (T-040) |
+| 2026-12-14 21:09 | `63c855e` | Another session, committed by Max | ISSUE-027 closed again with run 49443660058 as its verification; the repository variable still exists | M4 (T-040) |
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit a665440 -->
+<!-- etl-log:last-commit 63c855e -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max, on GitHub, first: add `LANGSMITH_API_KEY` as an Actions secret, delete the repository variable of that name (variables aren't encrypted or masked), consider rotating the key, then start `search-eval.yml` by hand and close ISSUE-027 from the upload-step log.
-2. M5 session: finish plan Task 5 with its review, then Tasks 6 and 7; the project-tracker agent records T-055 to T-057 with commit evidence as they pass.
-3. Max: label test set 4 blind into `eval/metric_labels_test4.json` (T-058) before the gate run.
-4. Max: commit this session's documentation changes, push `main` (`d83ba10` and after), and push the blog repository's two posts.
-5. Max: check the CI and deploy runs since `de64c79`, which this sync couldn't see.
-6. Max, with the M5 session: the plan Task 8 review and the one gate run (T-060, then T-019).
+1. Max, on GitHub: delete the `LANGSMITH_API_KEY` repository variable (the secret now does the job) and consider rotating the key.
+2. Max, with the M5 session: Task 7's Step 1, the three live metric runs and their scoring, then the timeout amendment.
+3. Project-tracker agent, with Max's go-ahead: record T-055, T-056 and T-057 with their commit evidence, and fix T-019's title.
+4. Max: label test set 4 blind into `eval/metric_labels_test4.json` (T-058) before the gate run.
+5. Max, with the M5 session: the plan Task 8 review and the one gate run (T-060, then T-019).

@@ -8,8 +8,8 @@ This page records what the architecture is and where it stands:
 | Status | Living document. Records the architecture as built; decides nothing |
 | Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
 | Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
-| As of | 2026-12-14 20:40 EST (synced to `d83ba10`); iCite status corrected, and Figure 3 regenerated, earlier the same day |
-| Build state | Tracker 90.4% (75 of 83 points), 42 of 49 tasks, 5 of 6 gates passed (M0 to M4), RAG AMBER. M5 (metrics, SPEC-031) in progress, 0 of 8 points recorded |
+| As of | 2026-12-14 21:01 EST (synced to `57e07cf`; metric labelling wired into the results screen in `3280e10`); GitHub `main` is at `57e07cf`, and CI run 49442216910 passed python, web and deploy. iCite status corrected, and Figure 3 regenerated, earlier the same day |
+| Build state | Tracker 90.4% (75 of 83 points), 42 of 49 tasks, 5 of 6 gates passed (M0 to M4), RAG AMBER. M5 (metrics, SPEC-031) in progress, 0 of 8 points recorded: plan Task 5 is committed (`3280e10`), and Task 6, the live metric run, followed as `680ca42` (21:04 EST) |
 
 **TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
 
@@ -69,13 +69,16 @@ All application logic is code that runs in the browser, in these parts:
 | **Query rules** | [web/lib/pubmed/](../../web/lib/pubmed/) | Turn the question into PubMed key terms, with fallbacks (code, not a model) | Built |
 | **Evidence** | [web/lib/evidence/](../../web/lib/evidence/) | Sentence splitting, highlighting, study type, criteria, metrics | Built |
 | **Metric labelling** | [candidates.ts](../../web/lib/evidence/candidates.ts), [label-prompt.ts](../../web/lib/evidence/label-prompt.ts), [label-metrics.ts](../../web/lib/evidence/label-metrics.ts) | Code lists every number in a paper's evidence sentences as a candidate (SPEC-031 D1, `6cade92`). The model labels candidate IDs with one of six kinds (D2, `4c2e266`). `labelMetrics` checks every label and takes the value, interval and raw text from the candidate, never from the model, and lists each drop with its reason (D3, D9, `d83ba10`) | Built behind a switch; **off** (`METRIC_LABEL_TIMEOUT_S = null`, `SHOW_METRICS = false`); M5 in progress |
+| **Labelling on the results screen** | [use-page-metrics.ts](../../web/components/results/use-page-metrics.ts), [shared-model.ts](../../web/lib/answer/shared-model.ts) | The cards and the comparison table take metrics only from `labelMetrics`, for the papers on the visible page. `usePageMetrics` labels one paper at a time in page order, keyed by the page's PMIDs; a page change aborts the old run, and none of its results show. It runs only when metrics are shown, the visitor has loaded the model (`useModelReady()`), and a label timeout exists (SPEC-031 D4, D10, `3280e10`) | Wired (`3280e10`); **off on the live site**, because the public build has no label timeout |
 | **Guards** | [web/lib/guards/](../../web/lib/guards/) | Input (PHI, empty), scope, output (advice wording, identifiers) | Built |
 | **Answer checks** | [web/lib/answer/checks.ts](../../web/lib/answer/checks.ts) | Citation and relevance per picked sentence (SPEC-023) | Built |
 | **Answer findings and summary** | [web/lib/answer/findings.ts](../../web/lib/answer/findings.ts), [summary.ts](../../web/lib/answer/summary.ts) | `answerFindings(claims)` reads the values in each verified quote on its own; `answerSummary()` writes the summary from fixed templates, so the model still writes no text (SPEC-030 D2, D3) | Built (`c6ac5ba`); shown only where the answer is shown |
 | **Results paging** | [web/lib/config.ts](../../web/lib/config.ts) `PAGE_SIZE = 10`, `EXAMPLE_QUESTIONS` | Pages of 10 with a pager top and bottom, floating scroll buttons, three example questions (SPEC-030 D5 to D7) | Live (`c6ac5ba`) |
 | **Reranking** | [web/lib/rank/](../../web/lib/rank/) | `rerankTop`, the MedCPT worker and its fetch guard, nDCG scoring | Built behind a flag |
 
-The graph has 10 steps in two halves, and only the answer half touches a model. The answer findings and summary run after `output_guard` as plain code, not as graph nodes. Metric labelling isn't a graph node either, and nothing on the live site calls it today.
+The graph has 10 steps in two halves, and only the answer half touches a model. The answer findings and summary run after `output_guard` as plain code, not as graph nodes. Metric labelling isn't a graph node either.
+
+Since `3280e10` the results screen calls labelling, and `extract` no longer calls the rule `extractMetrics`, which stays for the rule baseline score and the answer panel's chips. Nothing on the live site labels today: the public build has no label timeout (`METRIC_LABEL_TIMEOUT_S = null`) and `SHOW_METRICS` is `false`.
 
 The labelling checks are these (SPEC-031 D3, D9):
 
@@ -86,7 +89,9 @@ The labelling checks are these (SPEC-031 D3, D9):
 | `n` | The value is a whole number of at least 1 |
 | `follow_up` | The candidate has a duration word |
 
-The labelling call is aborted at `METRIC_LABEL_TIMEOUT_S`. That budget is `null`, which keeps labelling off, until development runs set it. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
+The labelling call is aborted at `METRIC_LABEL_TIMEOUT_S`, counted from the moment the call leaves the shared model's queue (`onStart`), so time spent queued doesn't count against it (ruling T5-R8, `3280e10`). That budget is `null`, which keeps labelling off, until development runs set it. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
+
+One known limit remains: an answer can wait behind at most one label call per attempt. It is recorded for SPEC-031's timeout amendment, and plan Task 7 measures it.
 
 ## 3. Models
 
@@ -94,16 +99,18 @@ These are the models in the code, with where their weights come from:
 
 | Model | Runs with | Job | Weights from | Status |
 | --- | --- | --- | --- | --- |
-| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM `@mlc-ai/web-llm` 0.2.89, on WebGPU | Picks the evidence sentence IDs that answer the question (SPEC-014, SPEC-023). Second closed-choice use: labels code-found number candidates with one of six kinds, one request per paper (SPEC-031 D2) | Hugging Face `mlc-ai/…`, about 1.8 GB | Built; M2 signed off; **off on the public site** (`SHOW_ANSWER = false`). Labelling: built behind a switch, **off** (`METRIC_LABEL_TIMEOUT_S = null`), M5 in progress |
+| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM `@mlc-ai/web-llm` 0.2.89, on WebGPU | Picks the evidence sentence IDs that answer the question (SPEC-014, SPEC-023). Second closed-choice use: labels code-found number candidates with one of six kinds, one request per paper on the visible page (SPEC-031 D2, D4) | Hugging Face `mlc-ai/…`, about 1.8 GB | Built; M2 signed off; **off on the public site** (`SHOW_ANSWER = false`). Labelling: wired into the results screen (`3280e10`), **off** (`METRIC_LABEL_TIMEOUT_S = null`), M5 in progress |
 | **MedCPT Cross-Encoder** (NCBI) | transformers.js `@huggingface/transformers` 4.3.2 + ONNX Runtime Web, in a Web Worker | Scores (question, paper) pairs to reorder the top 50 (SPEC-025) | The developer's ONNX copy `datagodzilla/MedCPT-Cross-Encoder-ONNX`, pinned commit; 8-bit, about 110 MB | Built, CPU; **failed on speed** (119 s vs 15 s); switch off |
 | MedCPT fp16 on WebGPU | same, `device: "webgpu"` | Same job, faster | New fp16 file in the same repository, about 220 MB | **Gate passed, not shipped** (SPEC-027 accepted 2026-12-12; passed 2026-12-13, RESULT-SPEC027-MEDCPT-20261213) |
 | Scripted fake model | [web/components/answer/test-model.ts](../../web/components/answer/test-model.ts) | Stands in for Llama in tests and the fake-model build | none | Built (tests only) |
 | Trial candidates: Qwen2.5-1.5B, Phi-3.5-mini, Qwen2.5-3B | WebLLM | Compared in the four-model trial, then not chosen | Hugging Face | Trial only |
 
-Only one model answers questions on the site, and today it is switched off. SPEC-031 gives the same pinned model a second job, and it is just as closed: the model returns only `{id, kind}` pairs, `parseLabels` drops anything else, and code takes every value from the candidate (`4c2e266`, `d83ba10`). In both jobs the model writes no text. MedCPT ranks better but was too slow on the CPU, which is why SPEC-027 moves it to WebGPU.
+Only one model answers questions on the site, and today it is switched off. SPEC-031 gives the same pinned model a second job, and it is just as closed: the model returns only `{id, kind}` pairs, `parseLabels` drops anything else, and code takes every value from the candidate (`4c2e266`, `d83ba10`). In both jobs the model writes no text.
+
+Both jobs use one shared model ([shared-model.ts](../../web/lib/answer/shared-model.ts)), so the engine loads onto the GPU once. Its `generate` calls run one at a time, in the order they were made, and a queued call that aborts never runs (SPEC-031 D10, `3280e10`). MedCPT ranks better but was too slow on the CPU, which is why SPEC-027 moves it to WebGPU.
 
 > **Note**
-> Ollama isn't in the code. The project rules allow it for development only, and [web/lib/answer/model.ts](../../web/lib/answer/model.ts) has only WebLLM and the scripted fake. Its `generate()` takes an optional reply schema for the labelling request (`LABEL_SCHEMA`); without one, it behaves as before (SPEC-031 D2, `4c2e266`).
+> Ollama isn't in the code. The project rules allow it for development only, and [web/lib/answer/model.ts](../../web/lib/answer/model.ts) has only WebLLM and the scripted fake. Its `generate()` takes an optional reply schema for the labelling request (`LABEL_SCHEMA`); without one, it behaves as before (SPEC-031 D2, `4c2e266`). It also takes an optional `onStart`, fired when the call begins on the engine, which the label timeout counts from (ruling T5-R8, `3280e10`).
 
 ## 4. Compute in the Browser
 
@@ -129,7 +136,7 @@ The model has no tools. These services are called by code, from the browser:
 
 These are the only 2 data APIs on the allowlist. E-utilities requests carry `tool=papergraph-lite` and never an email address or API key.
 
-`SHOW_METRICS = false` doesn't turn iCite off. It hides only the reported numbers that code pulls from abstracts (sample size and the metrics column), which stay off until a metrics result passes (M5). SPEC-031 adds model labelling to those numbers, and calls no new service: the model runs in the browser, and labelling adds no host, origin or content security policy entry (ACCEPT-SPEC-031-20261214).
+`SHOW_METRICS = false` doesn't turn iCite off. It hides only the reported numbers from abstracts (sample size and the metrics column), which stay off until a metrics result passes (M5). Since `3280e10` those numbers come only from the model's checked labels of code-found candidates, never from the rule `extractMetrics`. SPEC-031 adds model labelling to those numbers, and calls no new service: the model runs in the browser, and labelling adds no host, origin or content security policy entry (ACCEPT-SPEC-031-20261214).
 
 ## 6. Model and File Hosts
 
@@ -152,7 +159,7 @@ Four controls keep the browser inside the allowlist and keep unfinished features
 | **`ALLOWED_ORIGINS`** | [web/lib/config.ts](../../web/lib/config.ts) | The only 5 outside addresses the site may contact: NCBI, iCite, Hugging Face, its CDN, GitHub raw |
 | **Content security policy** | `<meta>` tag from `cspContent()` in [web/lib/net.ts](../../web/lib/net.ts) | The browser enforces the same list (`connect-src`); `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` |
 | **Worker fetch guard** | [web/lib/rank/worker-fetch.ts](../../web/lib/rank/worker-fetch.ts) | Repeats the allowlist inside the MedCPT worker, which the page's `<meta>` policy doesn't reach |
-| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`), and `SHOW_ANSWER_METRICS` (`true`, which only narrows the answer: SPEC-030 D1). The labelling budget `METRIC_LABEL_TIMEOUT_S` is `null`, which keeps metric labelling off (SPEC-031 D9) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build |
+| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`), and `SHOW_ANSWER_METRICS` (`true`, which only narrows the answer: SPEC-030 D1). The labelling budget `METRIC_LABEL_TIMEOUT_S` is `null`, which keeps metric labelling off (SPEC-031 D9) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build. `metricLabelTimeoutS()` reads one, `NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S`, which only the metrics-on browser build sets; that build loads the scripted model (`3280e10`) |
 
 The allowlist is written twice on purpose: once in code, and once in the policy the browser itself enforces.
 
@@ -168,7 +175,7 @@ These parts measure whether each feature is good enough to switch on:
 | **LangSmith** | `langsmith` 0.14.1, [web/scripts/eval-upload.ts](../../web/scripts/eval-upload.ts) | Uploads answer-eval results (questions, PMIDs, sentence IDs, scores, no abstract text) to the dataset `papergraph-lite-questions`. A second dataset, `papergraph-lite-search`, takes the weekly search score ([web/scripts/search-upload.ts](../../web/scripts/search-upload.ts), SPEC-029). Does nothing without `LANGSMITH_API_KEY` | Node only, never the browser; **no tracing in the site** |
 | **Eval data** | `eval/questions.json`, `relevance.json`, `rank_relevance.json`, `answer_review*.json`, `medcpt_pairs.json` | Golden questions, the developer's blind ratings, and the reviews that decided M1 to M3 | Repository |
 | **Metric test set 4** | `eval/metric_test4_pmids.json` | The SPEC-031 gate set: 30 PMIDs, frozen with a sha256 before any run (FREEZE-METRIC-PMIDS-TEST4-20261214, `a6ae418`). The thresholds are unchanged: precision ≥ 0.95, recall ≥ 0.70 | Repository; the gate run is still to come (M5) |
-| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; first run 49144866757, started by hand on 2026-12-13, passed 10 of 10 after a re-score (`58e633f`); its upload skipped because the secret wasn't set. The key was saved as a repository variable, not a secret, so run 49176218032 and every later run skipped the upload too (ISSUE-027, reopened in `a665440`). The job has a 15-minute timeout (`73d2f07`). Without the key, the upload still skips with exit 0, and it now prints a `::warning` annotation and a job-summary line instead of skipping silently (SPEC-029 A1, AMEND-SPEC-029-A1-20261213, `57bba6d`) |
+| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; first run 49144866757, started by hand on 2026-12-13, passed 10 of 10 after a re-score (`58e633f`); its upload skipped because the secret wasn't set. The key was first saved as a repository variable, not a secret, so run 49176218032 and the runs after it skipped the upload (ISSUE-027, reopened in `a665440`). With the key saved as a secret, run 49443660058 uploaded 10 examples (ISSUE-027 resolved, `63c855e`). The job has a 15-minute timeout (`73d2f07`). Without the key, the upload still skips with exit 0, and it now prints a `::warning` annotation and a job-summary line instead of skipping silently (SPEC-029 A1, AMEND-SPEC-029-A1-20261213, `57bba6d`) |
 | **Privacy host test** | `web/e2e/privacy-requests.spec.ts` | Checks the privacy notice names every host the page contacts (SPEC-029 D17, `c71b60e`) | CI |
 | **`/admin` page** | `web/app/admin/page.tsx`, `web/lib/admin/` | A static page built from committed files in `eval/results/` and `eval/deploys.json`, public fields only (SPEC-029, `322dc14`) | GitHub Pages, built at deploy |
 
@@ -216,7 +223,7 @@ For every element at once, including the parts Figure 2 leaves out, open the int
 
 One architecture change is in progress, M5's metric labelling. Shipping MedCPT and turning the answer on are each a separate decision:
 
-- **SPEC-031: the model labels the numbers that code finds (M5, in progress).** Accepted by the project owner on 2026-12-14 (ACCEPT-SPEC-031-20261214, `e953205`). Candidates, the label request and parser, and the label checks are built (`6cade92`, `4c2e266`, `d83ba10`), and the fourth test set is frozen (`a6ae418`). Wiring labelling into the results screen is plan Task 5, which another session is building now; it isn't done. Labelling stays off until `METRIC_LABEL_TIMEOUT_S` is set and the gate passes on test set 4.
+- **SPEC-031: the model labels the numbers that code finds (M5, in progress).** Accepted by the project owner on 2026-12-14 (ACCEPT-SPEC-031-20261214, `e953205`). Candidates, the label request and parser, and the label checks are built (`6cade92`, `4c2e266`, `d83ba10`), and the fourth test set is frozen (`a6ae418`). Plan Task 5 wired labelling into the results screen with one shared model (`3280e10`). Task 6, the live metric run through an eval-only hook and `score:metrics --found`, is committed (`680ca42`); the hook loads only in the metrics eval build. Labelling stays off until `METRIC_LABEL_TIMEOUT_S` is set and the gate passes on test set 4.
 - **SPEC-032: a prose summary written by the model (closed).** Accepted, then closed on 2026-12-14 (ACCEPT-SPEC-032-20261214, CLOSE-SPEC-032-20261214, `2b91d24`). The offline replay let 5 of 27 unsupported sentences pass, against a bar of 0, and the project owner chose Option D. The summary written by code stays, and the model still writes no text. `summary-check.ts` and `summary-replay.ts` stay in `web/lib/answer/` as the record and aren't wired into the site.
 - **SPEC-027: MedCPT fp16 on WebGPU, plus a load budget.** It passed its gate on 2026-12-13 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), and the MedCPT switch stays off until its own shipping decision. The load budget, `MEDCPT_LOAD_TIMEOUT_S`, is `300`, set from the measured cold load (`7e69288`, SPEC-027 D3, amendment A2).
 

@@ -18,10 +18,11 @@ own shipping decision. The tracker is at 90.4% (75 of 83 points, 5 of 6 gates). 
 (SIGNOFF-M4-20261213): the `/admin` page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
 answer's scores and a summary written by code in eval builds. T-053, the deferred-minor triage, is done (`73d2f07`, recorded in `e1effa9`), so M4 is complete. M5 is under way on SPEC-031 (accepted 2026-12-14): code lists every number, the model labels
-it and code checks every label. Plan Tasks 1 to 4 are committed (`d83ba10`); the gate isn't run. See
-[`PROJECT_STATUS_12142026_2040.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12142026_2040.md).
+it and code checks every label. Plan Tasks 1 to 6 are committed (`3280e10`: the cards take metrics only from the model's labels, off in the public
+build; `680ca42`: the live metric run for evals); the gate isn't run. See
+[`PROJECT_STATUS_12142026_2101.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12142026_2101.md).
 
-![Vertical milestone line, 90.4% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12142026_2040.png)
+![Vertical milestone line, 90.4% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12142026_2101.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
