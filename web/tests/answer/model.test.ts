@@ -103,6 +103,21 @@ describe("createWebLlmModel", () => {
     expect(create.mock.calls[0][0].response_format).toEqual({ type: "json_object", schema: DRAFT_SCHEMA });
   });
 
+  it("passes a given schema to response_format and keeps DRAFT_SCHEMA by default", async () => {
+    vi.stubGlobal("navigator", { gpu: {} });
+    const create = vi.fn(async (arg: { response_format?: { type?: string; schema?: string } }) => {
+      void arg;
+      return { choices: [{ message: { content: "{}" } }] };
+    });
+    state.create = vi.fn(async () => ({ chat: { completions: { create } }, interruptGenerate: vi.fn() }));
+    const m = createWebLlmModel("model-id-schema");
+    await m.load(() => {});
+    await m.generate(msgs, { maxTokens: 7, schema: '{"type":"object"}' });
+    await m.generate(msgs, { maxTokens: 7 });
+    expect(create.mock.calls[0][0].response_format).toEqual({ type: "json_object", schema: '{"type":"object"}' });
+    expect(create.mock.calls[1][0].response_format).toEqual({ type: "json_object", schema: DRAFT_SCHEMA });
+  });
+
   it("throws no_webgpu without importing when WebGPU is missing", async () => {
     vi.stubGlobal("navigator", {});
     const before = state.loaded;

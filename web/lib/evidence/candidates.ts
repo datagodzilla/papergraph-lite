@@ -5,6 +5,8 @@ export interface Candidate {
   /** `${sentenceId}#${k}`, k counting from 1 in text order. */
   id: string;
   sentenceId: string;
+  /** Offset of `raw` in the sentence text: `text.slice(start, start + raw.length) === raw`. */
+  start: number;
   /** Exact text of the number and any interval read with it (not the duration word). */
   raw: string;
   value: number;
@@ -73,6 +75,7 @@ export function listCandidates(sentence: EvidenceSentence): Candidate[] {
     out.push({
       id: `${sentence.id}#${out.length + 1}`,
       sentenceId: sentence.id,
+      start,
       raw: text.slice(start, end),
       value,
       interval: read ? read.interval : null,

@@ -95,4 +95,14 @@ describe("listCandidates", () => {
     expect(c[0].hasDecimal).toBe(true);
     expect(c[0].raw).toBe(".85");
   });
+  it("gives each candidate the offset of its raw text, so a repeated number is placed correctly", () => {
+    const text = "Of 45% , 5 patients, then 5 years, then 5 years (0.5-0.9) and 5.";
+    const c = listCandidates(sent(text));
+    expect(c.length).toBeGreaterThanOrEqual(4);
+    for (const cand of c) expect(text.slice(cand.start, cand.start + cand.raw.length)).toBe(cand.raw);
+    const starts = c.map((x) => x.start);
+    expect(new Set(starts).size).toBe(starts.length);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(c[0].start).toBe(text.indexOf("5 patients"));
+  });
 });

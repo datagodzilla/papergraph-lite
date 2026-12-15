@@ -17,7 +17,8 @@ export class ModelError extends Error {
 /** The small interface the graph uses, so tests use a fake and only the browser loads WebLLM. */
 export interface AnswerModel {
   load(onProgress: (fraction: number) => void, signal?: AbortSignal): Promise<void>;
-  generate(messages: ChatMessage[], opts: { maxTokens: number; signal?: AbortSignal }): Promise<string>;
+  /** `schema` is the JSON schema WebLLM's JSON mode must follow; omitted means DRAFT_SCHEMA, so the answer path is unchanged (SPEC-031 D2). */
+  generate(messages: ChatMessage[], opts: { maxTokens: number; signal?: AbortSignal; schema?: string }): Promise<string>;
 }
 
 export interface FakeModelOptions {
@@ -162,7 +163,7 @@ export function createWebLlmModel(modelId: string): AnswerModel {
           temperature: 0,
           stream: false,
           // ISSUE-019: JSON mode with the Draft schema, so the reply is always the shape parseDraft reads.
-          response_format: { type: "json_object", schema: DRAFT_SCHEMA },
+          response_format: { type: "json_object", schema: opts.schema ?? DRAFT_SCHEMA },
         });
         if (signal?.aborted) throw abortError();
         return reply.choices[0]?.message?.content ?? "";
