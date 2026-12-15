@@ -23,6 +23,7 @@ interface Job {
   secrets?: unknown;
   uses?: string;
   "continue-on-error"?: unknown;
+  concurrency?: unknown;
   steps?: Step[];
 }
 interface Workflow {
@@ -195,6 +196,10 @@ describe("ci.yml deploy job", () => {
   });
   it("runs no shell command", () => {
     expect(stepsOf("deploy").some((s) => s.run)).toBe(false);
+  });
+  it("waits for a deploy already in progress instead of failing or cancelling it (ISSUE-028)", () => {
+    // Pages takes one deployment at a time; two pushes minutes apart failed with "due to in progress deployment".
+    expect(ci.jobs?.deploy?.concurrency).toEqual({ group: "pages", "cancel-in-progress": false });
   });
 });
 

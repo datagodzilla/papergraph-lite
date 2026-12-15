@@ -88,6 +88,11 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    # Pages takes one deployment at a time. A later run's deploy waits for the one in progress instead of failing,
+    # and only the newest waiting run is kept, so the latest commit ends up live (ISSUE-028).
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
