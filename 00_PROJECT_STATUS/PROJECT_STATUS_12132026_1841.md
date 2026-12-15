@@ -79,7 +79,7 @@ A gate is a milestone's "done when" from SPEC-001 §7, as changed by SPEC-011, S
 
 | Capability | Current state |
 |---|---|
-| Public site | The SPEC-024 search with SPEC-030's pages of 10, scroll buttons and example questions. Metrics, answer and MedCPT are hidden. Deployed by CI run 49176320471 on `de64c79` |
+| Public site | The SPEC-024 search with SPEC-030's pages of 10, scroll buttons and example questions. Abstract metrics, answer and MedCPT are hidden. Deployed by CI run 49176320471 on `de64c79` |
 | Search (SPEC-024) | Up to 3 queries from the question's topic phrases. The M1 search check scored 10 of 10 (`c58586d`) |
 | Cited answer (SPEC-023, SPEC-024, SPEC-030) | Passed its gate (10 and 9 of 10 answered, 0 of 35 quotes unsupported). SPEC-030 adds the scores shown in the quotes, a score table (now with a screen-reader caption) and a summary written by code. Off on the public site |
 | Results pages and page aids (SPEC-030 D5 to D7) | Pages of 10 with a pager at the top and bottom, floating scroll buttons and three example questions. Since `73d2f07` the top pager shows a focus ring after a bottom-pager click (WCAG 2.4.7), only the top pager takes focus, and an empty filter result reads "none shown" |

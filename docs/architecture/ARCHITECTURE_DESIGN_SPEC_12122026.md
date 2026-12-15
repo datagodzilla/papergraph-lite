@@ -8,7 +8,8 @@ This page records what the architecture is and where it stands:
 | Status | Living document. Records the architecture as built; decides nothing |
 | Source of truth | [SPEC-001](../specs/SPEC-001-project.md) and its decision specs (SPEC-002 onward). A change to any element needs a decision spec first |
 | Graph detail | [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md) |
-| As of | 2026-12-13 (synced to `e1effa9`) |
+| As of | 2026-12-14 20:40 EST (synced to `d83ba10`); iCite status corrected, and Figure 3 regenerated, earlier the same day |
+| Build state | Tracker 90.4% (75 of 83 points), 42 of 49 tasks, 5 of 6 gates passed (M0 to M4), RAG AMBER. M5 (metrics, SPEC-031) in progress, 0 of 8 points recorded |
 
 **TL;DR:** PaperGraph Lite is a static site on GitHub Pages with no application server. All computing happens in the visitor's browser: a LangGraph.js graph, WebLLM running Llama 3.2 3B on WebGPU, and MedCPT behind a flag. Outside calls are limited to 5 allowlisted origins, and evals run on the developer's machine.
 
@@ -52,7 +53,7 @@ These parts build the site and deliver it to the visitor:
 | --- | --- | --- | --- |
 | **Static export** | Next.js `output: "export"` | Builds the whole site into plain HTML, JS and CSS files, with no server code | Built |
 | **GitHub Pages** | Static file host | Serves the files at datagodzilla.github.io/papergraph-lite/ | Live since 2026-12-07 |
-| **GitHub Actions CI** | `ci.yml` | Python tests, lint, type check, unit tests, test builds, Tailwind check, browser tests, then deploy | Built; deploys on push to `main` when `PAGES_ENABLED` is on |
+| **GitHub Actions CI** | `ci.yml` | Python tests, lint, type check, unit tests, test builds, Tailwind check, browser tests, then deploy | Built; deploys on push to `main` when `PAGES_ENABLED` is on. The deploy job joins concurrency group `pages` with `cancel-in-progress: false`, so a later deploy waits for the one in progress and only the newest waiting run is kept (ISSUE-028, resolved in `061e0fb`) |
 | **Next.js 16.4.6 + React 19.3.0** | Web framework and UI library | The page, results screen, answer panel and switches | Built |
 | **Tailwind 4.3.3, shadcn, Base UI, lucide** | Styling and UI components | Look and layout | Built |
 
@@ -67,13 +68,25 @@ All application logic is code that runs in the browser, in these parts:
 | **LangGraph.js graph** | `@langchain/langgraph` 1.7.5, `@langchain/core` 1.5.1 | One fixed graph in [web/lib/graph.ts](../../web/lib/graph.ts). Search half: `input_guard` → `build_query` → `search` → `fetch` → `rank` → `extract`. Answer half: `select_evidence` → `generate` → `verify` → `output_guard` | Built |
 | **Query rules** | [web/lib/pubmed/](../../web/lib/pubmed/) | Turn the question into PubMed key terms, with fallbacks (code, not a model) | Built |
 | **Evidence** | [web/lib/evidence/](../../web/lib/evidence/) | Sentence splitting, highlighting, study type, criteria, metrics | Built |
+| **Metric labelling** | [candidates.ts](../../web/lib/evidence/candidates.ts), [label-prompt.ts](../../web/lib/evidence/label-prompt.ts), [label-metrics.ts](../../web/lib/evidence/label-metrics.ts) | Code lists every number in a paper's evidence sentences as a candidate (SPEC-031 D1, `6cade92`). The model labels candidate IDs with one of six kinds (D2, `4c2e266`). `labelMetrics` checks every label and takes the value, interval and raw text from the candidate, never from the model, and lists each drop with its reason (D3, D9, `d83ba10`) | Built behind a switch; **off** (`METRIC_LABEL_TIMEOUT_S = null`, `SHOW_METRICS = false`); M5 in progress |
 | **Guards** | [web/lib/guards/](../../web/lib/guards/) | Input (PHI, empty), scope, output (advice wording, identifiers) | Built |
 | **Answer checks** | [web/lib/answer/checks.ts](../../web/lib/answer/checks.ts) | Citation and relevance per picked sentence (SPEC-023) | Built |
 | **Answer findings and summary** | [web/lib/answer/findings.ts](../../web/lib/answer/findings.ts), [summary.ts](../../web/lib/answer/summary.ts) | `answerFindings(claims)` reads the values in each verified quote on its own; `answerSummary()` writes the summary from fixed templates, so the model still writes no text (SPEC-030 D2, D3) | Built (`c6ac5ba`); shown only where the answer is shown |
 | **Results paging** | [web/lib/config.ts](../../web/lib/config.ts) `PAGE_SIZE = 10`, `EXAMPLE_QUESTIONS` | Pages of 10 with a pager top and bottom, floating scroll buttons, three example questions (SPEC-030 D5 to D7) | Live (`c6ac5ba`) |
 | **Reranking** | [web/lib/rank/](../../web/lib/rank/) | `rerankTop`, the MedCPT worker and its fetch guard, nDCG scoring | Built behind a flag |
 
-The graph has 10 steps in two halves, and only the answer half touches a model. The answer findings and summary run after `output_guard` as plain code, not as graph nodes. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
+The graph has 10 steps in two halves, and only the answer half touches a model. The answer findings and summary run after `output_guard` as plain code, not as graph nodes. Metric labelling isn't a graph node either, and nothing on the live site calls it today.
+
+The labelling checks are these (SPEC-031 D3, D9):
+
+| Kind | Kept only if |
+| --- | --- |
+| `auc` | The value is in [0, 1] |
+| `or`, `hr`, `rr` | The value is above 0 and inside any interval |
+| `n` | The value is a whole number of at least 1 |
+| `follow_up` | The candidate has a duration word |
+
+The labelling call is aborted at `METRIC_LABEL_TIMEOUT_S`. That budget is `null`, which keeps labelling off, until development runs set it. The full node-by-node detail is in [MULTI_AGENT_WORKFLOW.md](MULTI_AGENT_WORKFLOW.md).
 
 ## 3. Models
 
@@ -81,16 +94,16 @@ These are the models in the code, with where their weights come from:
 
 | Model | Runs with | Job | Weights from | Status |
 | --- | --- | --- | --- | --- |
-| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM `@mlc-ai/web-llm` 0.2.89, on WebGPU | Picks the evidence sentence IDs that answer the question (SPEC-014, SPEC-023) | Hugging Face `mlc-ai/…`, about 1.8 GB | Built; M2 signed off; **off on the public site** (`SHOW_ANSWER = false`) |
+| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM `@mlc-ai/web-llm` 0.2.89, on WebGPU | Picks the evidence sentence IDs that answer the question (SPEC-014, SPEC-023). Second closed-choice use: labels code-found number candidates with one of six kinds, one request per paper (SPEC-031 D2) | Hugging Face `mlc-ai/…`, about 1.8 GB | Built; M2 signed off; **off on the public site** (`SHOW_ANSWER = false`). Labelling: built behind a switch, **off** (`METRIC_LABEL_TIMEOUT_S = null`), M5 in progress |
 | **MedCPT Cross-Encoder** (NCBI) | transformers.js `@huggingface/transformers` 4.3.2 + ONNX Runtime Web, in a Web Worker | Scores (question, paper) pairs to reorder the top 50 (SPEC-025) | The developer's ONNX copy `datagodzilla/MedCPT-Cross-Encoder-ONNX`, pinned commit; 8-bit, about 110 MB | Built, CPU; **failed on speed** (119 s vs 15 s); switch off |
 | MedCPT fp16 on WebGPU | same, `device: "webgpu"` | Same job, faster | New fp16 file in the same repository, about 220 MB | **Gate passed, not shipped** (SPEC-027 accepted 2026-12-12; passed 2026-12-13, RESULT-SPEC027-MEDCPT-20261213) |
 | Scripted fake model | [web/components/answer/test-model.ts](../../web/components/answer/test-model.ts) | Stands in for Llama in tests and the fake-model build | none | Built (tests only) |
 | Trial candidates: Qwen2.5-1.5B, Phi-3.5-mini, Qwen2.5-3B | WebLLM | Compared in the four-model trial, then not chosen | Hugging Face | Trial only |
 
-Only one model answers questions on the site, and today it is switched off. MedCPT ranks better but was too slow on the CPU, which is why SPEC-027 moves it to WebGPU.
+Only one model answers questions on the site, and today it is switched off. SPEC-031 gives the same pinned model a second job, and it is just as closed: the model returns only `{id, kind}` pairs, `parseLabels` drops anything else, and code takes every value from the candidate (`4c2e266`, `d83ba10`). In both jobs the model writes no text. MedCPT ranks better but was too slow on the CPU, which is why SPEC-027 moves it to WebGPU.
 
 > **Note**
-> Ollama isn't in the code. The project rules allow it for development only, and [web/lib/answer/model.ts](../../web/lib/answer/model.ts) has only WebLLM and the scripted fake.
+> Ollama isn't in the code. The project rules allow it for development only, and [web/lib/answer/model.ts](../../web/lib/answer/model.ts) has only WebLLM and the scripted fake. Its `generate()` takes an optional reply schema for the labelling request (`LABEL_SCHEMA`); without one, it behaves as before (SPEC-031 D2, `4c2e266`).
 
 ## 4. Compute in the Browser
 
@@ -112,9 +125,11 @@ The model has no tools. These services are called by code, from the browser:
 | Service | Endpoint | Used for | Rules | Status |
 | --- | --- | --- | --- | --- |
 | **PubMed E-utilities** (NCBI) | `eutils.ncbi.nlm.nih.gov/entrez/eutils`: `esearch` (find PMIDs, JSON, sorted by relevance, up to 100) and `efetch` (titles and abstracts, XML) | Search and fetch steps | `tool=papergraph-lite`, never `email` or `api_key`; 3 requests a second; 15 s timeout; one retry after a 429 | Live |
-| **iCite** (NIH) | `icite.od.nih.gov/api/pubs` | Citation counts per paper | Same timeout; metrics stay off until the M1-metrics result passes | Built; **off** (`SHOW_METRICS = false`) |
+| **iCite** (NIH) | `icite.od.nih.gov/api/pubs` | Citation counts per paper, shown on each card and in the comparison table | Called by the results screen after the graph returns papers, not by a graph node; same timeout; a missing count shows as "Not available" | Live (SPEC-011 D4 keeps citations with metrics off) |
 
 These are the only 2 data APIs on the allowlist. E-utilities requests carry `tool=papergraph-lite` and never an email address or API key.
+
+`SHOW_METRICS = false` doesn't turn iCite off. It hides only the reported numbers that code pulls from abstracts (sample size and the metrics column), which stay off until a metrics result passes (M5). SPEC-031 adds model labelling to those numbers, and calls no new service: the model runs in the browser, and labelling adds no host, origin or content security policy entry (ACCEPT-SPEC-031-20261214).
 
 ## 6. Model and File Hosts
 
@@ -137,7 +152,7 @@ Four controls keep the browser inside the allowlist and keep unfinished features
 | **`ALLOWED_ORIGINS`** | [web/lib/config.ts](../../web/lib/config.ts) | The only 5 outside addresses the site may contact: NCBI, iCite, Hugging Face, its CDN, GitHub raw |
 | **Content security policy** | `<meta>` tag from `cspContent()` in [web/lib/net.ts](../../web/lib/net.ts) | The browser enforces the same list (`connect-src`); `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` |
 | **Worker fetch guard** | [web/lib/rank/worker-fetch.ts](../../web/lib/rank/worker-fetch.ts) | Repeats the allowlist inside the MedCPT worker, which the page's `<meta>` policy doesn't reach |
-| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`), and `SHOW_ANSWER_METRICS` (`true`, which only narrows the answer: SPEC-030 D1) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build |
+| **Feature switches** | `SHOW_ANSWER`, `SHOW_METRICS`, `SHOW_MEDCPT` (all `false`), and `SHOW_ANSWER_METRICS` (`true`, which only narrows the answer: SPEC-030 D1). The labelling budget `METRIC_LABEL_TIMEOUT_S` is `null`, which keeps metric labelling off (SPEC-031 D9) | Each turns on only by a decision row from the project owner. Test-only build flags never reach a deployed build |
 
 The allowlist is written twice on purpose: once in code, and once in the policy the browser itself enforces.
 
@@ -152,7 +167,8 @@ These parts measure whether each feature is good enough to switch on:
 | **Scoring scripts** | `score:search`, `score:metrics`, `eval:answers`, `rank:sheet`, `score:rank`, `pick:test-pmids`, and `eval:search:weekly` and `eval:search:upload` (M4, `5d4fbfb`) | Turn live runs into the committed summaries in `eval/results/` | The developer's Mac (Node, `tsx` 4.23.15) |
 | **LangSmith** | `langsmith` 0.14.1, [web/scripts/eval-upload.ts](../../web/scripts/eval-upload.ts) | Uploads answer-eval results (questions, PMIDs, sentence IDs, scores, no abstract text) to the dataset `papergraph-lite-questions`. A second dataset, `papergraph-lite-search`, takes the weekly search score ([web/scripts/search-upload.ts](../../web/scripts/search-upload.ts), SPEC-029). Does nothing without `LANGSMITH_API_KEY` | Node only, never the browser; **no tracing in the site** |
 | **Eval data** | `eval/questions.json`, `relevance.json`, `rank_relevance.json`, `answer_review*.json`, `medcpt_pairs.json` | Golden questions, the developer's blind ratings, and the reviews that decided M1 to M3 | Repository |
-| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; first run 49144866757, started by hand on 2026-12-13, passed 10 of 10 after a re-score (`58e633f`); its upload skipped because the secret wasn't set. The secret is set, and run 49176218032 uploaded 10 examples (ISSUE-027). The job has a 15-minute timeout (`73d2f07`). The step still skips silently without the key |
+| **Metric test set 4** | `eval/metric_test4_pmids.json` | The SPEC-031 gate set: 30 PMIDs, frozen with a sha256 before any run (FREEZE-METRIC-PMIDS-TEST4-20261214, `a6ae418`). The thresholds are unchanged: precision ≥ 0.95, recall ≥ 0.70 | Repository; the gate run is still to come (M5) |
+| **Weekly search eval** | [`.github/workflows/search-eval.yml`](../../.github/workflows/search-eval.yml) | Weekly and manual only; the only workflow that reads a secret, `LANGSMITH_API_KEY`, in its upload step; added in `d3f1336`; in `c357e21` a failed run keeps its file and the guards were widened | GitHub Actions; first run 49144866757, started by hand on 2026-12-13, passed 10 of 10 after a re-score (`58e633f`); its upload skipped because the secret wasn't set. The key was saved as a repository variable, not a secret, so run 49176218032 and every later run skipped the upload too (ISSUE-027, reopened in `a665440`). The job has a 15-minute timeout (`73d2f07`). Without the key, the upload still skips with exit 0, and it now prints a `::warning` annotation and a job-summary line instead of skipping silently (SPEC-029 A1, AMEND-SPEC-029-A1-20261213, `57bba6d`) |
 | **Privacy host test** | `web/e2e/privacy-requests.spec.ts` | Checks the privacy notice names every host the page contacts (SPEC-029 D17, `c71b60e`) | CI |
 | **`/admin` page** | `web/app/admin/page.tsx`, `web/lib/admin/` | A static page built from committed files in `eval/results/` and `eval/deploys.json`, public fields only (SPEC-029, `322dc14`) | GitHub Pages, built at deploy |
 
@@ -176,30 +192,32 @@ Follow Dana, the project's example user, through one visit:
 
 1. Dana's browser loads the static files from **GitHub Pages**.
 2. Her question runs through the **LangGraph.js** graph in her browser, starting with the input guard and the query rules.
-3. The graph calls **PubMed E-utilities** (and, later, **iCite**) through the **allowlist** to search and fetch papers.
-4. Code ranks the papers and extracts the evidence sentences.
+3. The graph calls **PubMed E-utilities** through the **allowlist** to search and fetch papers.
+4. Code ranks the papers and extracts the evidence sentences. Once the results show, the page asks **iCite** for each paper's citation count, also through the allowlist.
 5. If she asks for an answer, **WebLLM** downloads **Llama 3.2 3B** from **Hugging Face** and runs it on **WebGPU**. On the public site this step is off today (`SHOW_ANSWER = false`).
 6. Code checks every sentence the model picks before the page shows it, then reads the values in the quotes and writes the summary from fixed templates (SPEC-030).
 7. If the MedCPT switch ships, **transformers.js** runs **MedCPT** in a **Web Worker** to reorder the top papers.
 8. Behind all this, **Playwright**, the scoring scripts and **LangSmith** on the developer's machine measure whether each part is good enough to switch on.
 
-At no step does a server run code for Dana. Every outside call in steps 3, 5 and 7 goes to an origin on the allowlist.
+At no step does a server run code for Dana. Every outside call in steps 3, 4, 5 and 7 goes to an origin on the allowlist.
 
 The figure shows the same visit across the five places it touches:
 
 ![PaperGraph Lite request flow across five places: the developer pushes and CI deploys the static site to GitHub Pages; the visitor's browser loads it and runs the LangGraph.js graph, which searches PubMed E-utilities through the allowlist, ranks and extracts evidence, and, when answers are on, downloads Llama 3.2 3B from Hugging Face and runs it with WebLLM on WebGPU to pick sentences that code checks before showing them; the developer's machine runs the evals](figures/fig-2-architecture-request-flow.png)
 
-*Figure 2. Every arrow into the visitor's browser carries files or data, never a request to run code: GitHub serves the site, PubMed returns papers, and Hugging Face serves model weights. The answer step is off on the public site today (`SHOW_ANSWER = false`), and MedCPT and iCite, also off, are left out.*
+*Figure 2. Every arrow into the visitor's browser carries files or data, never a request to run code: GitHub serves the site, PubMed returns papers, and Hugging Face serves model weights. The answer step is off on the public site today (`SHOW_ANSWER = false`). MedCPT, also off, is left out, and so is iCite, which is live and adds citation counts after the results show.*
 
 For every element at once, including the parts Figure 2 leaves out, open the interactive map:
 
-- [Figure 3. Every architecture element](figures/fig-3-architecture-all-elements.html): all 20 components from sections 1 to 9, grouped by the developer machine, GitHub, the visitor's browser and the allowlisted origins. WebLLM, MedCPT and iCite carry an "off" tag, and their lines are dashed. Cards list the feature switches, the 10 graph steps, the pinned versions, the budgets, the tests and evals, and the agent hooks (SPEC-028). It's a standalone HTML page, so it opens in a browser, not in a Markdown preview.
+- [Figure 3. Every architecture element](figures/fig-3-architecture-all-elements.html): all 20 components from sections 1 to 9, grouped by the developer machine, GitHub, the visitor's browser and the allowlisted origins. WebLLM and MedCPT carry an "off" tag, and their lines are dashed. iCite is live: a line from the page to the allowlist carries its citation counts (section 5). Cards list the feature switches, the 10 graph steps, the pinned versions, the budgets, the tests and evals, and the agent hooks (SPEC-028). It's a standalone HTML page, so it opens in a browser, not in a Markdown preview.
 - [Figure 4. The answer flow](figures/fig-4-answer-flow.html): the answer half of the graph, from choosing sentences to the panel. The model picks sentence IDs; code checks each pick, then reads the scores in the quotes and writes the summary after `output_guard` (SPEC-030), outside the graph. It shows the three endings without an answer and the one retry
 
 ## Pending Changes
 
-There is no architecture change in progress now. Shipping MedCPT and turning the answer on are each a separate decision:
+One architecture change is in progress, M5's metric labelling. Shipping MedCPT and turning the answer on are each a separate decision:
 
+- **SPEC-031: the model labels the numbers that code finds (M5, in progress).** Accepted by the project owner on 2026-12-14 (ACCEPT-SPEC-031-20261214, `e953205`). Candidates, the label request and parser, and the label checks are built (`6cade92`, `4c2e266`, `d83ba10`), and the fourth test set is frozen (`a6ae418`). Wiring labelling into the results screen is plan Task 5, which another session is building now; it isn't done. Labelling stays off until `METRIC_LABEL_TIMEOUT_S` is set and the gate passes on test set 4.
+- **SPEC-032: a prose summary written by the model (closed).** Accepted, then closed on 2026-12-14 (ACCEPT-SPEC-032-20261214, CLOSE-SPEC-032-20261214, `2b91d24`). The offline replay let 5 of 27 unsupported sentences pass, against a bar of 0, and the project owner chose Option D. The summary written by code stays, and the model still writes no text. `summary-check.ts` and `summary-replay.ts` stay in `web/lib/answer/` as the record and aren't wired into the site.
 - **SPEC-027: MedCPT fp16 on WebGPU, plus a load budget.** It passed its gate on 2026-12-13 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), and the MedCPT switch stays off until its own shipping decision. The load budget, `MEDCPT_LOAD_TIMEOUT_S`, is `300`, set from the measured cold load (`7e69288`, SPEC-027 D3, amendment A2).
 
 Three feature switches are `false`, and each one turns on only by a decision row that names a passing result. The fourth, `SHOW_ANSWER_METRICS`, is `true` but only narrows the answer:
@@ -207,7 +225,7 @@ Three feature switches are `false`, and each one turns on only by a decision row
 | Switch | Value | What turns it on |
 | --- | --- | --- |
 | `SHOW_ANSWER` | `false` | A decision row naming the passing M2 gate (signed off 2026-12-11) |
-| `SHOW_METRICS` | `false` | A decision row naming a passing M1-metrics result |
+| `SHOW_METRICS` | `false` | A decision row naming a passing M1-metrics result; under SPEC-031 that is the gate on test set 4 (precision ≥ 0.95, recall ≥ 0.70). It covers only the reported numbers from abstracts; iCite citation counts are live either way (SPEC-011 D4) |
 | `SHOW_MEDCPT` | `false` | A decision row naming a passing score-rank result |
 | `SHOW_ANSWER_METRICS` | `true` | Shows the answer's scores and summary only where the answer itself is shown (`answerMetricsShown() = answerShown() && SHOW_ANSWER_METRICS`), so it changes nothing on the public site while `SHOW_ANSWER` is false (SPEC-030 D1, `c6ac5ba`) |
 
@@ -233,6 +251,9 @@ Project specs and design documents:
 - [SPEC-025: The MedCPT experiment and the OMOP file builder](../specs/SPEC-025-medcpt-experiment-and-omop-builder-setup.md)
 - [SPEC-026: The MeSH-to-OMOP file stays local](../specs/SPEC-026-omop-file-stays-local.md)
 - [SPEC-027: MedCPT on WebGPU in half precision, with a load limit](../specs/SPEC-027-medcpt-on-webgpu.md)
+- [SPEC-029: The admin page from committed results](../specs/SPEC-029-admin-page-from-committed-results.md)
+- [SPEC-031: The model labels the numbers that code finds](../specs/SPEC-031-the-model-labels-numbers-that-code-finds.md)
+- [SPEC-032: A prose summary by the model (closed)](../specs/SPEC-032-a-prose-summary-by-the-model-only-after-a-stricter-check-passes.md)
 - [MULTI_AGENT_WORKFLOW.md: the browser graph](MULTI_AGENT_WORKFLOW.md)
 
 Official documentation:
