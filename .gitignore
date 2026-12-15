@@ -42,6 +42,7 @@ node_modules/
 /web/out-fake-model/
 /web/out-answers-eval/
 /web/out-medcpt-eval/
+/web/out-metrics-eval/
 /web/public/ort/
 # MedCPT conversion output (SPEC-025 D6): uploaded to Hugging Face, never committed
 /tools/medcpt/build/

@@ -14,6 +14,7 @@
     "build:fake-model": "node scripts/build-fake-model.mjs",
     "build:answers-eval": "node scripts/build-answers-eval.mjs",
     "build:medcpt-eval": "node scripts/build-medcpt-eval.mjs",
+    "build:metrics-eval": "node scripts/build-metrics-eval.mjs",
     "build:e2e": "npm run build:metrics-on && npm run build:fake-model && npm run build",
     "e2e": "playwright test",
     "score:search": "tsx scripts/score-search.ts",

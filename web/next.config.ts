@@ -22,4 +22,9 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_TEST_MEDCPT: process.env.NEXT_PUBLIC_TEST_MEDCPT ?? "" },
 };
 
+// SPEC-031 D7 (M5 Task 6): the same always-defined rule for the metrics eval hook's flag: "" in every public build, "1"
+// only when scripts/build-metrics-eval.mjs sets it, so app/page.tsx's guard folds and the hook leaves a public build.
+// Added here, not in the object above, so the MedCPT env line stays exactly as its guard test pins it.
+nextConfig.env = { ...nextConfig.env, NEXT_PUBLIC_TEST_METRICS_EVAL: process.env.NEXT_PUBLIC_TEST_METRICS_EVAL ?? "" };
+
 export default nextConfig;

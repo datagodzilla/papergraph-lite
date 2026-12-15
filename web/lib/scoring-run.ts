@@ -160,8 +160,62 @@ function foundFrom(records: PubmedRecord[]): FoundMetric[] {
   );
 }
 
+const KINDS = ["auc", "or", "hr", "rr", "n", "follow_up"];
+const UNITS = [null, "days", "months", "years"];
+const DROP_REASONS = ["unknown_id", "contradicted", "auc_range", "ratio_range", "n_not_whole", "follow_up_no_unit"];
+
+/** What a live metric run found (SPEC-031 D7): the values the browser model labelled, plus how the run went. */
+interface FoundFile {
+  found: FoundMetric[];
+  missingPmids: string[];
+  modelId: string;
+  adapter: string | null;
+  promptSha256: string;
+  callMs: number[];
+  statuses: Record<string, number>;
+  dropped: Record<string, number>;
+}
+
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const isCounts = (x: unknown, keys?: string[]): x is Record<string, number> =>
+  isRecord(x) && Object.values(x).every((n) => typeof n === "number" && Number.isInteger(n) && n >= 0) && (keys ? keys.every((k) => k in x) : true);
+
+/** Checks a found file's shape, and copies it field by field so no other field (text, say) can ride along. */
+function parseFound(raw: unknown): FoundFile {
+  const bad = (what: string): never => {
+    throw new ScoreInputError(`found file is not a metric run: ${what}`);
+  };
+  if (!isRecord(raw)) return bad("not an object");
+  const { found, missingPmids, modelId, adapter, promptSha256, callMs, statuses, dropped } = raw;
+  if (!Array.isArray(found)) return bad("found is not a list");
+  const values = found.map((f): FoundMetric => {
+    if (!isRecord(f) || typeof f.pmid !== "string" || f.pmid === "") return bad("a found value has no PMID");
+    if (typeof f.kind !== "string" || !KINDS.includes(f.kind)) return bad("a found value has an unknown kind");
+    if (typeof f.value !== "number" || !Number.isFinite(f.value)) return bad("a found value is not a number");
+    if (!UNITS.includes(f.unit as string | null)) return bad("a found value has an unknown unit");
+    return { pmid: f.pmid, kind: f.kind, value: f.value, unit: f.unit as string | null };
+  });
+  if (!Array.isArray(missingPmids) || !missingPmids.every((p) => typeof p === "string")) return bad("missingPmids is not a list of PMIDs");
+  if (typeof modelId !== "string" || modelId === "") return bad("no modelId");
+  if (adapter !== null && typeof adapter !== "string") return bad("adapter is neither text nor null");
+  if (typeof promptSha256 !== "string" || !/^[0-9a-f]{64}$/.test(promptSha256)) return bad("promptSha256 is not a sha256");
+  if (!Array.isArray(callMs) || !callMs.every((n) => typeof n === "number" && Number.isFinite(n))) return bad("callMs is not a list of numbers");
+  if (!isCounts(statuses)) return bad("statuses is not a count by status");
+  if (!isCounts(dropped, DROP_REASONS)) return bad("dropped is not a count by reason");
+  return {
+    found: values,
+    missingPmids: [...(missingPmids as string[])],
+    modelId,
+    adapter: adapter as string | null,
+    promptSha256,
+    callMs: [...(callMs as number[])],
+    statuses: { ...statuses },
+    dropped: Object.fromEntries(DROP_REASONS.map((k) => [k, dropped[k]])),
+  };
+}
+
 export async function runMetricsScoring(
-  opts: { labelsPath: string; outDir: string; recordsXmlPath?: string; pmidsPath?: string },
+  opts: { labelsPath: string; outDir: string; recordsXmlPath?: string; pmidsPath?: string; foundPath?: string },
   deps: RunDeps,
 ): Promise<CliOutcome> {
   let labels;
@@ -182,9 +236,26 @@ export async function runMetricsScoring(
   }
   const wanted = labels.map((l) => l.pmid);
 
-  let records: PubmedRecord[];
+  // SPEC-031 D7: with --found, the values come from a live metric run's file; nothing is fetched or extracted.
+  let foundRun: FoundFile | null = null;
+  let foundSha256: string | null = null;
+  if (opts.foundPath) {
+    if (opts.recordsXmlPath) return invalid("--found and --records-xml both say where the values come from; give one");
+    try {
+      const read = await readJsonText(deps.fs, opts.foundPath, "found file");
+      foundSha256 = sha256(read.text ?? "");
+      foundRun = parseFound(read.value);
+    } catch (e) {
+      if (e instanceof ScoreInputError) return invalid(e.message);
+      throw e;
+    }
+  }
+
+  let records: PubmedRecord[] = [];
   try {
-    if (opts.recordsXmlPath) {
+    if (foundRun) {
+      // no records: the file holds the found values and the PMIDs PubMed did not return
+    } else if (opts.recordsXmlPath) {
       const xml = await deps.fs.readTextIfExists(opts.recordsXmlPath);
       if (xml === null) return invalid(`records file not found at ${opts.recordsXmlPath}`);
       records = parsePubmed(xml);
@@ -197,14 +268,26 @@ export async function runMetricsScoring(
   }
   const labelled = new Set(wanted);
   const have = new Set(records.map((r) => r.pmid));
-  const missingPmids = wanted.filter((p) => !have.has(p));
-  const found = foundFrom(records.filter((r) => labelled.has(r.pmid)));
+  const missingPmids = foundRun ? foundRun.missingPmids : wanted.filter((p) => !have.has(p));
+  const found = foundRun ? foundRun.found : foundFrom(records.filter((r) => labelled.has(r.pmid)));
   const score = scoreMetrics(found, labels);
+  const provenance = foundRun
+    ? {
+        source: "model",
+        modelId: foundRun.modelId,
+        adapter: foundRun.adapter,
+        promptSha256: foundRun.promptSha256,
+        callMs: foundRun.callMs,
+        statuses: foundRun.statuses,
+        dropped: foundRun.dropped,
+        foundSha256,
+      }
+    : {}; // the rule baseline's file keeps the fields it always had (tests/evals/metrics-switch.test.ts pins them)
 
   const outPath = `${opts.outDir}/score-metrics-${stamp(deps.now())}.json`;
   await deps.fs.writeText(
     outPath,
-    JSON.stringify({ ...buildMetricsResult({ date: deps.now().toISOString(), found, score, missingPmids }), labelsSha256, pmidsSha256 }, null, 2) + "\n",
+    JSON.stringify({ ...buildMetricsResult({ date: deps.now().toISOString(), found, score, missingPmids }), ...provenance, labelsSha256, pmidsSha256 }, null, 2) + "\n",
   );
 
   const [pn, pd] = METRICS_THRESHOLD.precision;
@@ -215,8 +298,10 @@ export async function runMetricsScoring(
     `Recall (labelled values found): ${fixed(score.recall)} (${score.correct} of ${score.labelled}).`,
     `Label file sha256: ${labelsSha256}`,
     pmidsSha256 === null ? "PMID list: none given" : `PMID list sha256: ${pmidsSha256}`,
+    ...(foundRun ? [`Values from the browser model ${foundRun.modelId} (found file sha256: ${foundSha256}).`] : []),
     `Threshold (SPEC-001 §6): on ${METRICS_THRESHOLD.abstracts} abstracts, precision at least ${pn / pd} and recall at least ${rn / rd}.`,
   ];
+  if (foundRun) lines.push(`Labels dropped by the checks: ${Object.entries(foundRun.dropped).map(([k, n]) => `${k} ${n}`).join(", ")}.`);
   if (missingPmids.length > 0) lines.push(`PubMed returned no record for: ${missingPmids.join(", ")}`);
   for (const w of score.wrongShown) lines.push(`  wrong value shown: ${w.pmid} ${w.kind} ${w.value}${w.unit ? " " + w.unit : ""}`);
   for (const m of score.missed) {

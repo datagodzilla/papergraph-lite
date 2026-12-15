@@ -125,6 +125,16 @@ export function medcptEvalBuild(): boolean {
   return process.env.NEXT_PUBLIC_TEST_MEDCPT === "1";
 }
 
+/**
+ * SPEC-031 D7 (M5 Task 6): whether this is the metrics eval build, from the test-only flag
+ * NEXT_PUBLIC_TEST_METRICS_EVAL=1, which only scripts/build-metrics-eval.mjs sets. The eval-only window hook that
+ * labels given PMIDs with the real model exists only here. Never set it for a deployed build. app/page.tsx repeats
+ * the literal so the bundler drops the hook from every other build.
+ */
+export function metricsEvalHookEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_TEST_METRICS_EVAL === "1";
+}
+
 /** The rule behind medcptShown(), with its inputs passed in so a test can set them. */
 export function medcptShownFor(v: { show: boolean; timeoutS: number | null; evalBuild: boolean }): boolean {
   return (v.show && v.timeoutS !== null) || v.evalBuild;

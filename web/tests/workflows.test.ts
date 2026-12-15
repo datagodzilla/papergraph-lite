@@ -439,6 +439,35 @@ describe("the MedCPT switch stays off deployed builds (SPEC-025 D9)", () => {
   });
 });
 
+// SPEC-031 D7 (M5 Task 6): the metric-labelling eval hook exists only in the metrics eval build, never in a deployed build.
+const METRICS_EVAL_FLAG = "NEXT_PUBLIC_TEST_METRICS_EVAL";
+
+describe("the metrics eval hook stays off deployed builds (SPEC-031 D7)", () => {
+  const script = (name: string) => readFileSync(path.resolve(here, "..", "scripts", name), "utf8");
+  it("no workflow sets NEXT_PUBLIC_TEST_METRICS_EVAL at workflow, job or step level", () => {
+    for (const { file, wf } of all) expect(flagSetters(wf, METRICS_EVAL_FLAG), file).toEqual([]);
+  });
+  it("only build-metrics-eval.mjs sets it, with the real model, and it moves its build to out-metrics-eval/", () => {
+    const setters = readdirSync(path.resolve(here, "..", "scripts")).filter((f) => script(f).includes(METRICS_EVAL_FLAG));
+    expect(setters).toEqual(["build-metrics-eval.mjs"]);
+    expect(script("build-metrics-eval.mjs")).toContain(`${METRICS_EVAL_FLAG}: "1"`);
+    expect(script("build-metrics-eval.mjs")).toContain('renameSync("out", "out-metrics-eval")');
+    expect(script("build-metrics-eval.mjs")).not.toContain("NEXT_PUBLIC_TEST_FAKE_MODEL");
+    const pkg = JSON.parse(readFileSync(path.resolve(here, "..", "package.json"), "utf8")) as { scripts: Record<string, string> };
+    expect(Object.values(pkg.scripts).filter((cmd) => cmd.includes(METRICS_EVAL_FLAG))).toEqual([]);
+    expect(pkg.scripts["build:metrics-eval"]).toBe("node scripts/build-metrics-eval.mjs");
+  });
+  it("the guard can fail: a step that sets the flag is found", () => {
+    const wf = parse(`
+jobs:
+  web:
+    steps:
+      - run: NEXT_PUBLIC_TEST_METRICS_EVAL=1 npm run build
+`) as Workflow;
+    expect(flagSetters(wf, METRICS_EVAL_FLAG)).toEqual(["job web step run"]);
+  });
+});
+
 // SPEC-029 D11: the /admin page reads commit history, so the web job checks out full history.
 describe("ci.yml checkout depth (SPEC-029 D11)", () => {
   const checkout = (name: string): Step | undefined => stepsOf(name).find((s) => s.uses?.startsWith("actions/checkout@"));
