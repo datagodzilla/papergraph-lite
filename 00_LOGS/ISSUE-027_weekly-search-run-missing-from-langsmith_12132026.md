@@ -2,7 +2,7 @@
 id: ISSUE-027
 title: The first weekly search run doesn't appear in LangSmith
 created: 2026-12-13 17:39 EST
-status: resolved
+status: open
 milestone: M4
 area: eval
 workflow_step: ci
@@ -34,6 +34,7 @@ The first weekly live search run finished and produced its score file, but nothi
 - [Resolution](#resolution)
 - [Verification](#verification)
 - [Takeaways](#takeaways)
+- [Reopened](#reopened)
 
 <!-- /toc -->
 
@@ -134,3 +135,25 @@ Outside Actions the same command prints only the first line, exit 0. The regress
 - **Concepts:** CI secrets, fail-soft steps, LangSmith datasets
 - **Recognise it faster:** a green run proves the step ran, not what it did. Read the step's own log line, or check the destination (a dataset row whose `file` names this run). Step timings to the second can't tell a skip from a fast upload.
 - **Notes to review:** SPEC-029 (weekly search eval) and `.github/workflows/search-eval.yml`
+
+## Reopened
+
+*2026-12-14 20:41 EST.* No weekly search run has ever uploaded from CI. The Verification above is wrong about run 49176218032.
+
+**Symptom.** Max asked whether this evening's two weekly runs reached LangSmith: run 49426721620 (`schedule`, 00:11:32Z on 2026-12-15) and run 49429377922 (`workflow_dispatch`, 00:28:35Z), both on `710f414` and both green. In each, the upload step's log reads `LANGSMITH_API_KEY: ` (empty), then "LangSmith upload skipped: LANGSMITH_API_KEY is not set.", and the job carries the SPEC-029 A1 warning annotation. Their scores exist only as artifacts 16827591335 and 16827873009.
+
+**Approach, continued** (one row per check, in the order run):
+
+| # | Hypothesis | Check | Result |
+|---|---|---|---|
+| 6 | The two new runs uploaded | Public Actions API: annotations of jobs 152140894681 and 152150216357; their logs (read with Max's `gh` token, upload-step lines only) | Ruled out: one warning annotation each, and the log line "upload skipped" |
+| 7 | Run 49176218032 really uploaded (Verification above) | Log of its job 151278247538, upload-step lines | **Ruled out:** `LANGSMITH_API_KEY: ` empty and "LangSmith upload skipped: LANGSMITH_API_KEY is not set." The "Uploaded 10 examples" Max read most likely came from the terminal upload of run 1's file the same evening (row 4) |
+| 8 | The secret was removed or renamed after 2026-12-13 | Actions API, secret names only: repository, `github-pages` environment, Codespaces, Dependabot | 0 secrets in each. Not removed: no Actions secret exists |
+| 9 | The key was saved somewhere the workflow doesn't read | Actions API, variable names only (values not read) | **Ruled in:** a repository **variable** named `LANGSMITH_API_KEY` exists (beside `PAGES_ENABLED`). `.github/workflows/search-eval.yml` line 38 reads `${{ secrets.LANGSMITH_API_KEY }}`, and a variable is only visible as `vars.LANGSMITH_API_KEY` |
+
+**Root cause (revised).** The key was added as an Actions variable, not an Actions secret, so the upload step's environment was always empty. Run 1's diagnosis (no secret) was right; the fix recorded in Resolution never took effect.
+
+**Fix to make (Max, on GitHub).** Repository Settings → Secrets and variables → Actions → **Secrets** tab → New repository secret, named `LANGSMITH_API_KEY`, with the key. Then delete the variable of that name, because variables are stored unencrypted and are not masked in logs. The workflow file doesn't change: it may read only the secret (SPEC-029 D3). Consider rotating the LangSmith key, since it was stored as plain text; it was never printed, because no workflow reads the variable.
+
+**To close again.** Start search-eval.yml by hand. The upload step's own log must read "Uploaded 10 examples" with no warning annotation. That is the Verification, quoted from the log, not from memory. `pinned_by` stays the A1 tests, which make the skip visible but can't check a secret.
+
