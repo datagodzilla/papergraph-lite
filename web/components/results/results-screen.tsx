@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ArticleCard } from "@/components/results/article-card";
+import { ArticleCard, type MetricsState } from "@/components/results/article-card";
 import { Filters, NO_FILTERS, applyFilters, type Filters as FilterState } from "@/components/results/filters";
 import { Pager, pageSlice } from "@/components/results/pager";
 import { RankedResults, SUMMARY_ORDER } from "@/components/results/rank-switch";
@@ -20,11 +20,14 @@ import { runSearch, type ArticleView, type SearchOutcome } from "@/lib/graph";
 import { addCitations, citationCounts } from "@/lib/icite";
 import { stepsFor } from "@/lib/run-steps";
 import { PAGE_SIZE, answerShown, metricLabelTimeoutS, metricsShown } from "@/lib/config";
+import { hasWebGpu } from "@/lib/answer/model";
 import { useModelReady } from "@/lib/answer/shared-model";
 import { usePageMetrics } from "@/components/results/use-page-metrics";
 import type { PairScorer, RankOrder } from "@/lib/rank/medcpt";
 import { allowedFetch } from "@/lib/net";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
+
+const noSubscription = () => () => {};
 
 /** One client for the page's lifetime, so the 3-requests-a-second limit holds across searches (R19). */
 let sharedClient: PubmedClient | undefined;
@@ -209,10 +212,16 @@ function PageList({
   const show = metricsShown();
   const timeoutS = metricLabelTimeoutS();
   const ready = useModelReady();
+  // Server and first client render assume WebGPU (as the answer panel does); the browser's real answer follows.
+  const webGpu = React.useSyncExternalStore(noSubscription, hasWebGpu, () => true);
   const pageMetrics = usePageMetrics(articles, { show, ready, timeoutS });
+  // One state per paper: "no_webgpu" without WebGPU, "unavailable" until the model is loaded and a budget is set, then the hook's state.
+  const stateOf = (pmid: string): MetricsState =>
+    !webGpu ? "no_webgpu" : !ready || timeoutS === null ? "unavailable" : (pageMetrics.state.get(pmid) ?? "waiting");
+  const states = new Map(articles.map((a) => [a.record.pmid, stateOf(a.record.pmid)]));
   return (
     <>
-      <ResultsTable articles={articles} terms={terms} citationsPending={citationsPending} metrics={pageMetrics} />
+      <ResultsTable articles={articles} terms={terms} citationsPending={citationsPending} metrics={pageMetrics.byPmid} metricsState={states} />
       <div className="flex w-full flex-col gap-3">
         {articles.map((a) => (
           <ArticleCard
@@ -220,7 +229,8 @@ function PageList({
             article={a}
             terms={terms}
             citationsPending={citationsPending}
-            metrics={pageMetrics.get(a.record.pmid) ?? []}
+            metrics={pageMetrics.byPmid.get(a.record.pmid) ?? []}
+            metricsState={states.get(a.record.pmid) ?? "waiting"}
             quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
           />
         ))}

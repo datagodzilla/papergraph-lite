@@ -1,4 +1,4 @@
-import { citationText, pubmedUrl, titleNote } from "@/components/results/article-card";
+import { citationText, metricsStateText, pubmedUrl, titleNote, type MetricsState } from "@/components/results/article-card";
 import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ export function ResultsTable({
   citationsPending,
   showMetrics = metricsShown(),
   metrics,
+  metricsState = "labelled",
 }: {
   articles: ArticleView[];
   terms: string[];
@@ -24,6 +25,8 @@ export function ResultsTable({
   showMetrics?: boolean;
   /** The page's labelled metrics by PMID (SPEC-031 D4). A paper with no entry reads as not stated. */
   metrics?: Map<string, Metric[]>;
+  /** Where each paper's metrics stand, by PMID (a paper missing from the map reads as waiting), or one state for all. Default "labelled". */
+  metricsState?: MetricsState | Map<string, MetricsState>;
 }) {
   return (
     <div className="hidden w-full md:block">
@@ -46,6 +49,8 @@ export function ResultsTable({
             const sizes = own.filter((m) => m.kind === "n");
             const others = own.filter((m) => m.kind !== "n");
             const note = titleNote(a.record.titleSource);
+            const st = typeof metricsState === "string" ? metricsState : (metricsState.get(a.record.pmid) ?? "waiting");
+            const stText = metricsStateText(st);
             return (
               <TableRow key={a.record.pmid} data-testid="table-row" data-pmid={a.record.pmid}>
                 <TableCell>{a.rank}</TableCell>
@@ -65,12 +70,12 @@ export function ResultsTable({
                 <TableCell>{a.studyType.label}</TableCell>
                 {showMetrics ? (
                   <TableCell>
-                    {sizes.length ? sizes.map((m) => metricLabel(m).replace("Sample size ", "")).join(", ") : NOT_STATED}
+                    {stText ?? (sizes.length ? sizes.map((m) => metricLabel(m).replace("Sample size ", "")).join(", ") : NOT_STATED)}
                   </TableCell>
                 ) : null}
                 {showMetrics ? (
                   <TableCell className="whitespace-normal">
-                    {others.length ? others.map(metricLabel).join("; ") : NOT_STATED}
+                    {stText ?? (others.length ? others.map(metricLabel).join("; ") : NOT_STATED)}
                   </TableCell>
                 ) : null}
                 <TableCell>{citationText(a, citationsPending)}</TableCell>

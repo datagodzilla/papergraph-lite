@@ -32,14 +32,23 @@ const shared = vi.hoisted(() => ({
   requests: [] as string[],
   /** When set, each label request waits for it before replying (and ignores the abort signal). */
   gate: null as null | Promise<void>,
+  /** When set, each label request throws. */
+  fail: false,
+  /** When set, a label request starts (onStart) and then waits until its signal aborts, as a stuck engine call would. */
+  hang: false,
 }));
 vi.mock("@/lib/answer/shared-model", () => {
   const model = {
     async load() {},
-    async generate(messages: { role: string; content: string }[]) {
+    async generate(messages: { role: string; content: string }[], opts?: { signal?: AbortSignal; onStart?: () => void }) {
+      if (shared.hang) {
+        opts?.onStart?.();
+        await new Promise<never>((_, reject) => opts?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true }));
+      }
       const user = messages.find((m) => m.role === "user")?.content ?? "";
       shared.requests.push(user);
       if (shared.gate) await shared.gate;
+      if (shared.fail) throw new Error("synthetic model failure");
       const ids = [...user.matchAll(/\[\[([^:\]]+:1#1): /g)].map((m) => m[1]);
       return JSON.stringify({ labels: ids.map((id) => ({ id, kind: "auc" })) });
     },
@@ -109,6 +118,8 @@ beforeEach(() => {
   shared.ready = false;
   shared.requests = [];
   shared.gate = null;
+  shared.fail = false;
+  shared.hang = false;
   panel.citeId = "90000025:1";
   host = document.createElement("div");
   document.body.appendChild(host);
@@ -397,6 +408,10 @@ describe("model-labelled metrics on the visible page", () => {
   }
   const pmidsIn = (request: string) => [...request.matchAll(/(\d{8}):1: /g)].map((m) => m[1]);
   const settle = () => act(async () => new Promise((r) => setTimeout(r, 20)));
+  const GPU = { requestAdapter: async () => ({ features: { has: () => true } }) };
+  const setGpu = (value: unknown) => Object.defineProperty(navigator, "gpu", { value, configurable: true });
+  // These tests run in a browser that has WebGPU unless one says otherwise; the outer afterEach removes it again.
+  beforeEach(() => setGpu(GPU));
 
   it("labels only the papers on the visible page", async () => {
     vi.stubEnv(TIMEOUT, "120");
@@ -459,7 +474,7 @@ describe("model-labelled metrics on the visible page", () => {
     const page2 = labelled(2).map((a, i) => ({ ...a, record: { ...a.record, pmid: String(90000101 + i) }, sentences: [{ ...a.sentences[0]!, id: `${90000101 + i}:1`, pmid: String(90000101 + i) }] }));
     const seen: Map<string, Metric[]>[] = [];
     function Probe({ list }: { list: ArticleView[] }) {
-      seen.push(usePageMetrics(list, { ready: true, timeoutS: 120, show: true }));
+      seen.push(usePageMetrics(list, { ready: true, timeoutS: 120, show: true }).byPmid);
       return null;
     }
     await act(async () => root.render(createElement(Probe, { list: page1 })));
@@ -474,5 +489,113 @@ describe("model-labelled metrics on the visible page", () => {
     expect(seen.at(-1)!.has("90000101")).toBe(true);
     // The old run stopped after its in-flight paper: page 1's second paper was never sent.
     expect(shared.requests.flatMap(pmidsIn).filter((p) => p === "90000002")).toEqual([]);
+  });
+  // T7W: a card says what is happening to its metrics (DECISION-METRICS-WAITING-TEXT-20261214).
+  const cardTexts = () => [...host.querySelectorAll('[data-testid="article-card"]')].map((c) => c.querySelector('section[aria-label="Metrics"]')?.textContent ?? "");
+
+  it("before the model is ready, a card reads 'Load the model to see metrics'", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    shared.ready = false;
+    await show({ articles: labelled(3) });
+    await settle();
+    expect(cardTexts().every((t) => t.includes("Load the model to see metrics"))).toBe(true);
+    expect(host.textContent).not.toContain("Not stated in the abstract");
+    expect(host.textContent).not.toContain("Reading the numbers…");
+  });
+
+  it("without WebGPU, a card says so and the model is never called", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    setGpu(undefined);
+    for (const ready of [false, true]) {
+      shared.ready = ready;
+      await show({ articles: labelled(3) });
+      await settle();
+      expect(cardTexts().every((t) => t.includes("Metrics need a browser with WebGPU"))).toBe(true);
+      expect(host.textContent).not.toContain("Load the model to see metrics");
+      // Without WebGPU the model never becomes ready, so the hook makes no call. (ready: true is only for precedence.)
+      if (!ready) expect(shared.requests).toHaveLength(0);
+    }
+    const cells = [...host.querySelectorAll('[data-testid="table-row"]')].map((r) => [...r.querySelectorAll("td")].map((c) => c.textContent));
+    expect(cells[0]!.filter((c) => c === "Metrics need a browser with WebGPU")).toHaveLength(2);
+  });
+
+  it("with WebGPU and the model not ready, a card still says to load the model", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    setGpu(GPU);
+    shared.ready = false;
+    await show({ articles: labelled(1) });
+    expect(cardTexts()[0]).toContain("Load the model to see metrics");
+  });
+
+  it("with the model ready, a paper not yet labelled reads 'Reading the numbers…'", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    let release!: () => void;
+    shared.gate = new Promise<void>((r) => (release = r));
+    shared.ready = true;
+    await show({ articles: labelled(3) });
+    await act(async () => new Promise((r) => setTimeout(r, 5)));
+    expect(cardTexts().every((t) => t.includes("Reading the numbers…"))).toBe(true);
+    expect(host.textContent).not.toContain("Not stated in the abstract");
+    release();
+    await settle();
+    expect(cardTexts().some((t) => t.includes("Reading the numbers…"))).toBe(false);
+  });
+
+  it("a paper whose call fails reads \"Couldn't read the numbers\"", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    shared.fail = true;
+    shared.ready = true;
+    await show({ articles: labelled(2) });
+    await settle();
+    expect(cardTexts().slice(0, 2).every((t) => t.includes("Couldn't read the numbers"))).toBe(true);
+    expect(host.textContent).not.toContain("Not stated in the abstract");
+  });
+
+  it("a paper whose call times out reads \"Couldn't read the numbers\"", async () => {
+    vi.stubEnv(TIMEOUT, "0.02");
+    shared.hang = true; // starts, then never replies until the time limit aborts it
+    shared.ready = true;
+    await show({ articles: labelled(1) });
+    await act(async () => new Promise((r) => setTimeout(r, 100)));
+    expect(cardTexts()[0]).toContain("Couldn't read the numbers");
+  });
+
+  it("a labelled paper with no metrics reads 'Not stated in the abstract'; one with metrics shows them", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    shared.ready = true;
+    const withNumber = labelled(1)[0]!;
+    const without = papers(2)[1]!; // no sentences: nothing to label, so the outcome is no_candidates
+    await show({ articles: [withNumber, without] });
+    await settle();
+    const texts = cardTexts();
+    expect(texts[0]).toContain("AUC 0.81");
+    expect(texts[0]).not.toContain("Not stated in the abstract");
+    expect(texts[1]).toContain("Not stated in the abstract");
+    // The table's two cells fall back separately.
+    const cells = [...host.querySelectorAll('[data-testid="table-row"]')].map((r) => [...r.querySelectorAll("td")].map((c) => c.textContent));
+    expect(cells[1]).toContain("Not stated in the abstract");
+  });
+
+  it("the hook returns waiting, labelled and failed states, and empty maps when it is off", async () => {
+    vi.stubEnv(TIMEOUT, "120");
+    let release!: () => void;
+    shared.gate = new Promise<void>((r) => (release = r));
+    shared.ready = true;
+    const list = [...labelled(1), papers(2)[1]!];
+    const seen: { byPmid: Map<string, Metric[]>; state: Map<string, string> }[] = [];
+    function Probe({ on }: { on: boolean }) {
+      seen.push(usePageMetrics(list, { ready: true, timeoutS: 120, show: on }));
+      return null;
+    }
+    await act(async () => root.render(createElement(Probe, { on: false })));
+    expect(seen.at(-1)!.state.size).toBe(0);
+    expect(seen.at(-1)!.byPmid.size).toBe(0);
+    await act(async () => root.render(createElement(Probe, { on: true })));
+    await act(async () => new Promise((r) => setTimeout(r, 5)));
+    expect([...seen.at(-1)!.state.values()]).toEqual(["waiting", "waiting"]);
+    release();
+    await settle();
+    expect([...seen.at(-1)!.state.entries()]).toEqual([["90000001", "labelled"], ["90000002", "labelled"]]);
+    expect([...seen.at(-1)!.byPmid.keys()]).toEqual(["90000001"]);
   });
 });

@@ -8,6 +8,18 @@ import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import type { ArticleView } from "@/lib/graph";
 import type { TitleSource } from "@/lib/types";
 
+/** What is happening to a paper's metrics (DECISION-METRICS-WAITING-TEXT-20261214). "unavailable": model not loaded or no budget; "no_webgpu": this browser can never load it. */
+export type MetricsState = "unavailable" | "no_webgpu" | "waiting" | "labelled" | "failed";
+
+/** The text for a paper whose metrics are not (yet) shown; null once it is labelled. */
+export function metricsStateText(state: MetricsState): string | null {
+  if (state === "unavailable") return "Load the model to see metrics";
+  if (state === "no_webgpu") return "Metrics need a browser with WebGPU";
+  if (state === "waiting") return "Reading the numbers…";
+  if (state === "failed") return "Couldn't read the numbers";
+  return null;
+}
+
 export function pubmedUrl(pmid: string): string {
   return `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
 }
@@ -31,6 +43,7 @@ export function ArticleCard({
   citationsPending,
   showMetrics = metricsShown(),
   metrics = [],
+  metricsState = "labelled",
   quoted = [],
 }: {
   article: ArticleView;
@@ -40,6 +53,8 @@ export function ArticleCard({
   showMetrics?: boolean;
   /** This paper's labelled metrics from the page's map (SPEC-031 D4); empty until the model has labelled it. */
   metrics?: Metric[];
+  /** Where this paper's metrics stand; the default keeps the text for a labelled paper. */
+  metricsState?: MetricsState;
   /** This paper's sentences quoted in the answer. Each gets the citation target `s-<id>` (R15). */
   quoted?: EvidenceSentence[];
 }) {
@@ -104,7 +119,9 @@ export function ArticleCard({
         {showMetrics ? (
           <section aria-label="Metrics">
             <h3 className="font-medium">Metrics</h3>
-            {metrics.length === 0 ? (
+            {metricsStateText(metricsState) !== null ? (
+              <p className="text-muted-foreground">{metricsStateText(metricsState)}</p>
+            ) : metrics.length === 0 ? (
               <p className="text-muted-foreground">Not stated in the abstract</p>
             ) : (
               <ul className="flex flex-col gap-1">

@@ -176,3 +176,83 @@ describe("SearchForm examples (SPEC-030 D7)", () => {
     expect(busy.every((b) => b.props.disabled === true)).toBe(true);
   });
 });
+
+// T7W: the Metrics text says what is happening to a paper's numbers (DECISION-METRICS-WAITING-TEXT-20261214).
+describe("metrics waiting text", () => {
+  type St = "unavailable" | "no_webgpu" | "waiting" | "labelled" | "failed";
+  const TEXT: Record<Exclude<St, "labelled">, string> = {
+    unavailable: "Load the model to see metrics",
+    no_webgpu: "Metrics need a browser with WebGPU",
+    waiting: "Reading the numbers…",
+    failed: "Couldn't read the numbers",
+  };
+  // Static markup escapes the apostrophe, so the markup is unescaped before the text is looked for.
+  const plain = (html: string) => html.replaceAll("&#x27;", "'");
+  const cardIn = (metricsState: St, metrics: Metric[] = []) =>
+    plain(renderToStaticMarkup(
+      createElement(ArticleCard, { article: article(), terms: [], citationsPending: false, showMetrics: true, metrics, metricsState }),
+    ));
+  const tableIn = (metricsState: St, metrics: Metric[] = []) =>
+    plain(renderToStaticMarkup(
+      createElement(ResultsTable, {
+        articles: [article()],
+        terms: [],
+        citationsPending: false,
+        showMetrics: true,
+        metrics: new Map([["90", metrics]]),
+        metricsState,
+      }),
+    ));
+  const count = (html: string, text: string) => html.split(text).length - 1;
+
+  it.each(["unavailable", "no_webgpu", "waiting", "failed"] as const)("card, %s: shows its own text only", (st) => {
+    const html = cardIn(st);
+    expect(html).toContain(TEXT[st]);
+    for (const other of Object.values(TEXT).filter((t) => t !== TEXT[st])) expect(html).not.toContain(other);
+    expect(html).not.toContain("Not stated in the abstract");
+  });
+
+  it("card, labelled: its metrics, or Not stated when it has none", () => {
+    expect(cardIn("labelled", METRICS)).toContain("AUC 0.71 (0.69 to 0.73)");
+    expect(cardIn("labelled")).toContain("Not stated in the abstract");
+    expect(cardIn("labelled")).not.toContain("Reading the numbers…");
+  });
+
+  it("card: with metrics switched off, no state text appears", () => {
+    for (const st of ["unavailable", "no_webgpu", "waiting", "failed"] as const) {
+      const html = renderToStaticMarkup(
+        createElement(ArticleCard, { article: article(), terms: [], citationsPending: false, showMetrics: false, metricsState: st }),
+      );
+      for (const t of Object.values(TEXT)) expect(html).not.toContain(t);
+    }
+  });
+
+  it.each(["unavailable", "no_webgpu", "waiting", "failed"] as const)("table, %s: both cells show its text", (st) => {
+    const html = tableIn(st);
+    expect(count(html, TEXT[st])).toBe(2);
+    expect(html).not.toContain("Not stated in the abstract");
+  });
+
+  it("table, labelled: each cell falls back to Not stated on its own", () => {
+    const html = tableIn("labelled", [METRICS[1]!]); // an AUC and no sample size
+    expect(html).toContain("AUC 0.71 (0.69 to 0.73)");
+    expect(count(html, "Not stated in the abstract")).toBe(1);
+    expect(count(tableIn("labelled"), "Not stated in the abstract")).toBe(2);
+  });
+
+  it("table: a per-paper map sets each row's state, and a missing paper reads as waiting", () => {
+    const a2 = article({ record: { ...article().record, pmid: "91" }, rank: 2 });
+    const html = plain(renderToStaticMarkup(
+      createElement(ResultsTable, {
+        articles: [article(), a2],
+        terms: [],
+        citationsPending: false,
+        showMetrics: true,
+        metrics: new Map(),
+        metricsState: new Map<string, St>([["90", "failed"]]),
+      }),
+    ));
+    expect(count(html, TEXT.failed)).toBe(2);
+    expect(count(html, TEXT.waiting)).toBe(2);
+  });
+});
