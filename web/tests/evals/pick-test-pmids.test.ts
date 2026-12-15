@@ -311,6 +311,22 @@ describe("runPickTestPmids", () => {
       expect(written(fs).questions[0].pmids.slice(0, 2)).toEqual([pm(1, 3), pm(1, 4)]);
     });
 
+    it("keeps out every PMID of the three development sets (SPEC-031 AC6)", async () => {
+      const devSet = [pm(1, 1), pm(2, 1)]; // A: the dev labels file
+      const second = [pm(3, 1), pm(4, 1)]; // B: first frozen test list
+      const third = [pm(5, 1), pm(6, 1)]; // C: second frozen test list
+      const { fs, terms, go } = setup({ dev: devSet.map((pmid) => ({ pmid })) });
+      fs.files[EX1] = frozen(second);
+      fs.files[EX2] = frozen(third);
+      const out = await go({ excludePmidsPaths: [EX1, EX2] });
+      expect(out.exitCode).toBe(0);
+      const f = written(fs);
+      expect(f.pmids).toHaveLength(30);
+      const banned = new Set([...devSet, ...second, ...third]);
+      for (const p of f.pmids) expect(banned.has(p)).toBe(false);
+      for (const p of banned) expect(terms.join(" ")).not.toContain(`${p}[uid]`);
+    });
+
     it("prints one Skipped line per exclude file, before the Picked line", async () => {
       const { fs, go } = setup({});
       fs.files[EX1] = frozen([pm(1, 1)]);

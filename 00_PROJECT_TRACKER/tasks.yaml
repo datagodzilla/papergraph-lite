@@ -689,8 +689,7 @@ tasks:
     ref: GATE-M5-METRICS-PASS
   blocker: Closed as not passed by SPEC-013 D1 (ACCEPT-SPEC-013-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897
     / 0.603 on the third set); moved from M1 to M5 (SPEC-013 D3). Metrics stay off (SHOW_METRICS false, D4)
-  next_action: Resume only through a new approach spec in M5 on a fresh set, thresholds unchanged (SPEC-013 D5).
-    The third set is now a development set (D7). Future idea is diagnostic-accuracy kinds (DECISION-TEST3-LABEL-RULES-20261208)
+  next_action: Resume at T-060 (SPEC-031 D7)
 - id: T-024
   phase: M1
   title: 'SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles
@@ -938,6 +937,63 @@ tasks:
   next_action: 'Done 2026-12-13. Max: ''AC14 reviewed, 0 wrong values, sign off SPEC-030'' (about 15:07 EST). vitest
     67 files, 1,497 tests passed; tsc 0 at c6ac5ba. SHOW_ANSWER stays false. 21 deferred minors (S30-*) go to T-053;
     Max writes the What-I-learned section.'
+- id: T-055
+  phase: M5
+  title: 'SPEC-031 build: plan Tasks 2 to 4 (model labels, code-checked values)'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-14'
+  next_action: 'M5 plan Tasks 2 to 4.'
+- id: T-056
+  phase: M5
+  title: 'SPEC-031 build: plan Task 5'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-14'
+  depends_on:
+  - T-055
+  next_action: 'M5 plan Task 5.'
+- id: T-057
+  phase: M5
+  title: 'SPEC-031 build: plan Task 6'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-14'
+  depends_on:
+  - T-056
+  next_action: 'M5 plan Task 6.'
+- id: T-058
+  phase: M5
+  title: 'SPEC-031 D6: fresh metric test set labelled blind (eval/metric_labels_test4.json)'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-14'
+  next_action: 'Max picks and freezes the set (plan Task 1 Step 4), then labels blind (Step 5) before Task 8.'
+- id: T-059
+  phase: M5
+  title: 'SPEC-031 development runs'
+  owner: Max (datagodzilla) and Claude
+  points: 1
+  status: todo
+  added: '2026-12-14'
+  depends_on:
+  - T-057
+  - T-058
+  next_action: 'M5 plan development runs.'
+- id: T-060
+  phase: M5
+  title: 'SPEC-031 D7: the gate run'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-14'
+  depends_on:
+  - T-059
+  next_action: 'M5 plan gate run.'
 issues: []
 history:
 - date: '2026-12-04'
