@@ -2,14 +2,14 @@
 id: ISSUE-027
 title: The first weekly search run doesn't appear in LangSmith
 created: 2026-12-13 17:39 EST
-status: open
+status: resolved
 milestone: M4
 area: eval
 workflow_step: ci
 task: T-040
 spec: SPEC-029
 command: GitHub Actions workflow search-eval.yml, run 49144866757 (started by hand), step "Upload the score to LangSmith (skips without the key)"
-resolved: 2026-12-13
+resolved: 2026-12-14
 commit:
 pinned_by: web/tests/evals/search-upload.test.ts::a skipped upload shows on the run (SPEC-029 A1, ISSUE-027)
 concepts:
@@ -35,6 +35,7 @@ The first weekly live search run finished and produced its score file, but nothi
 - [Verification](#verification)
 - [Takeaways](#takeaways)
 - [Reopened](#reopened)
+  - [Closed again](#closed-again)
 
 <!-- /toc -->
 
@@ -156,4 +157,23 @@ Outside Actions the same command prints only the first line, exit 0. The regress
 **Fix to make (Max, on GitHub).** Repository Settings → Secrets and variables → Actions → **Secrets** tab → New repository secret, named `LANGSMITH_API_KEY`, with the key. Then delete the variable of that name, because variables are stored unencrypted and are not masked in logs. The workflow file doesn't change: it may read only the secret (SPEC-029 D3). Consider rotating the LangSmith key, since it was stored as plain text; it was never printed, because no workflow reads the variable.
 
 **To close again.** Start search-eval.yml by hand. The upload step's own log must read "Uploaded 10 examples" with no warning annotation. That is the Verification, quoted from the log, not from memory. `pinned_by` stays the A1 tests, which make the skip visible but can't check a secret.
+
+### Closed again
+
+*2026-12-14 21:06 EST.*
+
+**Resolution.** Max added `LANGSMITH_API_KEY` as a repository Actions **secret** (created 2026-12-15 01:48:36Z, the repository's first). A start from the Actions tab didn't register, so Claude dispatched search-eval.yml on `main` through the API with Max's approval ("yes, start it through the API"; HTTP 204 at 02:04:28Z).
+
+**Verification.** Run 49443660058 (`workflow_dispatch`, `57e07cf`, created 02:04:27Z, success), job 152199164584. It has no annotations, and the upload step's own log reads:
+
+```text
+LANGSMITH_API_KEY: ***
+Uploaded 10 examples to LangSmith dataset papergraph-lite-search.
+```
+
+The same run scored 10 of 10 questions returning results and 10 of 10 with a relevant paper in the top 5; the score file is artifact 16833603204. `pinned_by` is unchanged: the A1 tests make a skip visible on the run, and no test can check a secret.
+
+**Still to do (Max).** The repository variable `LANGSMITH_API_KEY` still exists beside the secret (checked 21:06 EST). No workflow reads it, but it keeps the key stored unencrypted: delete it, and consider rotating the key.
+
+**Takeaway added.** Verify an upload from the CI step's own log line, quoted, not from what someone remembers seeing. A `***` beside the key name shows a secret reached the step; an empty value shows it didn't. A variable never shows up in `secrets.*`.
 
