@@ -17,6 +17,7 @@ import {
   MEDCPT_DTYPE,
   MEDCPT_MODEL_REPO,
   MEDCPT_REVISION,
+  METRIC_LABEL_TIMEOUT_S,
   RANK_TIMEOUT_S,
   SHOW_ANSWER,
   SHOW_MEDCPT,
@@ -173,5 +174,11 @@ describe("EXAMPLE_QUESTIONS (SPEC-030 D7)", () => {
       expect(checkInput(q).ok).toBe(true);
       expect(checkScope(q).inScope).toBe(true);
     }
+  });
+});
+
+describe("METRIC_LABEL_TIMEOUT_S (SPEC-031 D9)", () => {
+  it("METRIC_LABEL_TIMEOUT_S is null until SPEC-031's amendment", () => {
+    expect(METRIC_LABEL_TIMEOUT_S).toBeNull();
   });
 });

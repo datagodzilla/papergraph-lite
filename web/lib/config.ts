@@ -56,6 +56,12 @@ export const NCBI_TOOL = "papergraph-lite";
 export const SHOW_METRICS: boolean = false;
 
 /**
+ * SPEC-031 D9: seconds one metric-labelling call may take before labelMetrics gives up with status "timeout".
+ * null until SPEC-031's amendment sets it from the timing trial; callers pass their own timeoutS until then.
+ */
+export const METRIC_LABEL_TIMEOUT_S: number | null = null;
+
+/**
  * Whether the graph and the results screen use metrics. The one place that reads the test-only build flag
  * NEXT_PUBLIC_TEST_SHOW_METRICS=1, which the browser-test build and the unit tests set (SPEC-011, AC6). Never set it
  * for a deployed build: the metrics-off browser tests run against that build and fail if metrics are on.
