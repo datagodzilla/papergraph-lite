@@ -58,7 +58,7 @@ interface Found {
 }
 
 /** Read an interval that starts at `pos`. Kept only if low <= high and the value lies between them. */
-function readInterval(text: string, pos: number, value: number): { end: number; interval: [number, number] } | null {
+export function readInterval(text: string, pos: number, value: number): { end: number; interval: [number, number] } | null {
   for (const re of INTERVALS) {
     re.lastIndex = pos;
     const m = re.exec(text);
