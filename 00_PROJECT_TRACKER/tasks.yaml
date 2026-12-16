@@ -686,7 +686,7 @@ tasks:
   - kind: git
     ref: 6429b73
   - kind: decision
-    ref: GATE-M5-METRICS-PASS
+    ref: ACCEPT-SPEC-034-20261216
   blocker: Closed as not passed by SPEC-034 D1 (ACCEPT-SPEC-034-20261216), after DEV-STOP-SPEC-033-20261216; earlier
     closed by SPEC-013 D1 after GATE-M1-METRICS-FAIL-20261208 and moved to M5. Metrics stay off (SHOW_METRICS false).
     The test4 PMID list stays frozen and unseen
