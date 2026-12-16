@@ -2,15 +2,15 @@
 id: ISSUE-031
 title: CI unit tests time out on the trainer's out-of-fold threshold test, so the deploy is skipped
 created: 2026-12-16 00:47 EST
-status: open
+status: resolved
 milestone: M5
 area: test
 workflow_step: ci
 task: T-061
 spec: SPEC-033
 command: npm run test (the CI web job's "Unit tests" step, .github/workflows/ci.yml)
-resolved:
-commit:
+resolved: 2026-12-16
+commit: 5b06c3d
 pinned_by: web/tests/evidence/train-metric-scorer.test.ts::trainScorer > sets each threshold from out-of-fold scores
 concepts:
   - test cost vs runner speed
@@ -105,7 +105,7 @@ The options considered:
 <!-- What changed: files, settings, commands. Plus any decision or spec it led to.
      For a workaround, say what remains to fix. -->
 
-`web/tests/evidence/train-metric-scorer.test.ts` builds `foldModels`, one `trainScorer` per fold over the papers outside that fold, and scores each paper with its fold's model. The lone-paper check reuses `foldModels[loneFold]` instead of training again. The test now makes 6 `trainScorer` calls instead of 22. The expected-threshold rule (`PRECISION_FLOOR`), every assertion and the `toBeCloseTo(…, 5)` tolerance are unchanged, and `testTimeout` is not touched. No production code changed. Applied 2026-12-16 00:51 EST in the M5 session after the owner confirmed the relayed choice. Close after a CI run passes on the fix commit.
+`web/tests/evidence/train-metric-scorer.test.ts` builds `foldModels`, one `trainScorer` per fold over the papers outside that fold, and scores each paper with its fold's model. The lone-paper check reuses `foldModels[loneFold]` instead of training again. The test now makes 6 `trainScorer` calls instead of 22. The expected-threshold rule (`PRECISION_FLOOR`), every assertion and the `toBeCloseTo(…, 5)` tolerance are unchanged, and `testTimeout` is not touched. No production code changed. Applied 2026-12-16 00:51 EST in the M5 session after the owner confirmed the relayed choice. Committed as `5b06c3d`; CI passed on the push.
 
 ## Verification
 
@@ -119,7 +119,7 @@ before: ✓ trainScorer > sets each threshold from out-of-fold scores 2389ms   (
 after:  ✓ trainScorer > sets each threshold from out-of-fold scores 662ms    (file: Tests 8 passed (8), Duration 1.98s)
 ```
 
-Pending: a CI run that passes on the owner's fix commit. Until then this entry stays open.
+CI: the owner committed the fix as `5b06c3d` (with Task 5 as `7f7f68d`), pushed, and reported on 2026-12-16 that the CI run passed. The sandbox couldn't reach the GitHub API to quote the run (`gh run list` failed TLS verification), so the pass is recorded on the owner's word.
 
 Pinned by `web/tests/evidence/train-metric-scorer.test.ts` > "sets each threshold from out-of-fold scores".
 
