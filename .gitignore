@@ -69,3 +69,6 @@ playwright-report/
 
 # LinkedIn post: drafted here for the developer to paste into LinkedIn, kept out of the public repository
 /marketing/blog/LINKEDIN_POST_*.md
+
+# weekly run 49176218032's raw search result: kept local and in the CI artifact (79ccb77); its rated re-score is committed
+/eval/results/score-search-2026-12-13T23-03-38Z.json
