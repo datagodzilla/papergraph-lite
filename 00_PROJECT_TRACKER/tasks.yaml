@@ -1036,11 +1036,16 @@ tasks:
   title: 'SPEC-033 training script'
   owner: Claude
   points: 1
-  status: todo
+  status: done
   added: '2026-12-15'
+  actual_start: '2026-12-16'
+  actual_finish: '2026-12-16'
   depends_on:
   - T-061
-  next_action: M5 plan training script.
+  evidence:
+  - kind: git
+    ref: 7f7f68d
+  next_action: None. Done 2026-12-16; plan Task 5 (training script and held-out run) passed task review after one fix round. Max approved recording 2026-12-16.
 - id: T-063
   phase: M5
   title: 'SPEC-033 score:metrics scorer'

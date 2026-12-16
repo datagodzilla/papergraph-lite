@@ -11,14 +11,14 @@ Here is where the project stands on 2026-12-16:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 90.9% (80 of 88) |
-| Complete (tasks) | 87.0% (47 of 54) |
+| Complete (points) | 92.0% (81 of 88) |
+| Complete (tasks) | 88.9% (48 of 54) |
 | In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
 | Gates passed | M0 exit gate, M1 exit gate, M2 exit gate, M3 exit gate, M4 exit gate (5 of 6 gate tasks) |
 | Baseline finish | None (baseline v1, **proposed**) |
-| Forecast finish | 2026-12-15 (+0 days) |
+| Forecast finish | 2026-12-16 (+0 days) |
 
 ## Needs attention
 
@@ -92,6 +92,7 @@ gantt
   SPEC-031 build  plan Task 6 :done, T-057, 2026-12-14, 2026-12-15
   SPEC-031 development runs :done, T-059, 2026-12-15, 2026-12-16
   SPEC-033 build  plan Tasks 1 to 4 (numbe :done, T-061, 2026-12-15, 2026-12-16
+  SPEC-033 training script :done, T-062, 2026-12-16, 2026-12-17
 ```
 
 ## Checklist
@@ -153,7 +154,7 @@ gantt
 - [x] **T-053** Triage the deferred minor findings (DEFERRED_MINORS_12132026.md): fix, schedule or close each open row · Max (datagodzilla) · 1 pts · done 2026-12-13
 - [x] **T-054** SPEC-030: answer scores, a summary written by code, pages of 10, scroll buttons and example questions (D1 to D8, AC14) · Claude · 3 pts · done 2026-12-13
 
-### M5 Metrics (new approach) (5/13 points · gates M5 exit gate)
+### M5 Metrics (new approach) (6/13 points · gates M5 exit gate)
 
 - [ ] **T-019** M1-metrics gate: precision >= 0.95 and recall >= 0.70 on the fourth test set (eval/metric_test4_pmids.json) labelled blind by Max, frozen before any rule change (SPEC-031 D6, D7; SPEC-013 D5) **[blocked]** · Max (datagodzilla) · 2 pts · unscheduled · gate M1-metrics gate
 - [x] **T-055** SPEC-031 build: plan Tasks 2 to 4 (model labels, code-checked values) · Claude · 1 pts · done 2026-12-14
@@ -161,7 +162,7 @@ gantt
 - [x] **T-057** SPEC-031 build: plan Task 6 · Claude · 1 pts · done 2026-12-14
 - [x] **T-059** SPEC-031 development runs · Max (datagodzilla) and Claude · 1 pts · done 2026-12-15
 - [x] **T-061** SPEC-033 build: plan Tasks 1 to 4 (number forms, features, scorer rules, scorer bundle) · Claude · 1 pts · done 2026-12-15
-- [ ] **T-062** SPEC-033 training script · Claude · 1 pts · unscheduled
+- [x] **T-062** SPEC-033 training script · Claude · 1 pts · done 2026-12-16
 - [ ] **T-063** SPEC-033 score:metrics scorer · Claude · 1 pts · unscheduled
 - [ ] **T-064** SPEC-033 development runs · Max (datagodzilla) and Claude · 1 pts · unscheduled
 - [ ] **T-065** SPEC-033 metrics on the page · Claude · 1 pts · unscheduled
