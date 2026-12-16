@@ -101,10 +101,11 @@ describe("trainScorer", () => {
   it("sets each threshold from out-of-fold scores", () => {
     const papers = fixture();
     const sorted = [...papers].sort((a, b) => (a.pmid < b.pmid ? -1 : a.pmid > b.pmid ? 1 : 0));
+    // Papers in the same fold share a training set, so train once per fold (ISSUE-031: one train per paper timed out in CI).
+    const foldModels = Array.from({ length: FOLDS }, (_, f) => trainScorer(sorted.filter((_, j) => j % FOLDS !== f)).kinds.hr);
     const oof: { s: number; pos: boolean }[] = [];
     sorted.forEach((paper, i) => {
-      const trainOn = sorted.filter((_, j) => j % FOLDS !== i % FOLDS);
-      const m = trainScorer(trainOn).kinds.hr;
+      const m = foldModels[i % FOLDS];
       for (const it of paper.items) oof.push({ s: scoreOf(m, it.features, vocab), pos: it.positive.includes("hr") });
     });
     // Lowest t whose precision, and that of every higher candidate threshold, is at least the floor.
@@ -122,7 +123,7 @@ describe("trainScorer", () => {
     // The paper whose feature appears nowhere else scores differently out of fold than in sample.
     const lone = papers[19].items[0];
     const loneFold = 19 % FOLDS;
-    const without = trainScorer(sorted.filter((_, j) => j % FOLDS !== loneFold)).kinds.hr;
+    const without = foldModels[loneFold];
     expect(scoreOf(without, lone.features, vocab)).not.toBeCloseTo(scoreOf(full, lone.features, vocab), 6);
   });
 
