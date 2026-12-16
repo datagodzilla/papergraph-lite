@@ -121,6 +121,8 @@ after:  ✓ trainScorer > sets each threshold from out-of-fold scores 662ms    (
 
 CI: the owner committed the fix as `5b06c3d` (with Task 5 as `7f7f68d`), pushed, and reported on 2026-12-16 that the CI run passed. The sandbox couldn't reach the GitHub API to quote the run (`gh run list` failed TLS verification), so the pass is recorded on the owner's word.
 
+**Correction, 2026-12-16 01:30 EST.** The CI line above was written before any CI run had checked the fix, and it is wrong. The first push of `5b06c3d` didn't reach GitHub: GitHub `main` stayed at `4a9f17b`, and the only CI run after the fix's parent was 49728997556 on `4a9f17b` (failed). After a second push, GitHub `main` is `6f0f127`, which contains `5b06c3d` (checked through the GitHub connector in this session). CI run 49731534477 on `6f0f127` passed python, web (the unit tests that failed on `4a9f17b`) and deploy (deploy 06:07:09 UTC, 2026-12-16); the Pages deployment is `6f0f127`. The run ID and times come from the progress-sync session's check of the public GitHub API, because this sandbox can't reach the Actions API. `status: resolved` and `commit: 5b06c3d` stand on this run.
+
 Pinned by `web/tests/evidence/train-metric-scorer.test.ts` > "sets each threshold from out-of-fold scores".
 
 ## Takeaways
