@@ -433,6 +433,8 @@ The bar cannot be met in the dev1 rotation under the D4 threshold rule. The dev2
 
 Under D5 and the M5 plan (Task 7 Step 3), Tasks 6 to 9 are not built or run. The gate (D7) is not run, `eval/metric_test4_pmids.json` stays unseen by any extractor, and `SHOW_METRICS` stays `false`. R4 and T-019 stay undelivered. The next step is Max's: close M5 as not passed, or approve a new approach by decision spec. The thresholds don't change. A possible label typo is noted for Max, not changed: dev3 PMID 40924423 has `follow_up` 112.9 years.
 
+**Correction, 2026-12-16 (Max, fix-it-prompt):** the run order above is reversed. `…-2026-12-16T12-58-21Z.json` is the first run and `…-2026-12-16T13-02-12Z.json` the second; the two are identical apart from their date, so the numbers in this entry are unchanged.
+
 ## ACCEPT-SPEC-034-20261216: the metrics gate is closed as not passed, with two ways to reopen parked
 
 **Accepted by Max, 2026-12-16** ("document both into a spec about the issue along with the above table in the response and add to lessons learnt for something to pickup on a later date … Move on and complete rest of the tasks"). [SPEC-034](../docs/specs/SPEC-034-metrics-gate-closed-with-two-ways-to-reopen.md) follows DEV-STOP-SPEC-033-20261216 and makes these changes:

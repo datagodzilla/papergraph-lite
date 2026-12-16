@@ -682,11 +682,6 @@ tasks:
   - T-017
   - T-018
   gate: M1-metrics gate
-  evidence:
-  - kind: git
-    ref: 6429b73
-  - kind: decision
-    ref: ACCEPT-SPEC-034-20261216
   blocker: Closed as not passed by SPEC-034 D1 (ACCEPT-SPEC-034-20261216), after DEV-STOP-SPEC-033-20261216; earlier
     closed by SPEC-013 D1 after GATE-M1-METRICS-FAIL-20261208 and moved to M5. Metrics stay off (SHOW_METRICS false).
     The test4 PMID list stays frozen and unseen
@@ -1374,3 +1369,8 @@ history:
 - date: '2026-12-15'
   task: T-057
   change: evidence +1; status todo → done
+- date: '2026-12-16'
+  task: T-019
+  change: evidence -2 (git 6429b73, decision ACCEPT-SPEC-034-20261216); status stays blocked
+  reason: Evidence proves a task done, and this gate did not pass; with passing evidence the tracker showed the closed
+    gate as READY. The closure stays in the blocker text, SPEC-034 D1 and decisions.md (Max, fix-it-prompt 2026-12-16)
