@@ -200,7 +200,7 @@
 - Consumes: `RunDeps`, `CliOutcome`, `FsLike` from `scoring-run.ts`; `parseLabels`, `scoreMetrics`, `buildMetricsResult` from `scoring.ts`; `splitSentences`; Tasks 2 to 4.
 - Produces: `runTrainMetricScorer(opts: { labelsPaths: [string, string, string]; test4PmidsPath: string; outDir: string; weightsPath: string }, deps: RunDeps): Promise<CliOutcome>`.
   - Exit codes: 0 every rotation meets the D5 bar; 1 bar missed (weights still written); 3 invalid input, a test4 overlap, or PubMed unreachable (nothing written).
-  - Writes three files `score-metrics-heldout-<dev1|dev2|dev3>-<stamp>.json`. Each holds the `buildMetricsResult` fields plus `source: "heldout"`, `heldOut`, `trainedOn`, `weightsSha256` (of the rotation's weights), `labelsSha256` and a `coverage` block per kind (labelled, listed as candidate).
+  - Writes three files `train-metrics-heldout-<dev1|dev2|dev3>-<stamp>.json` (renamed from `score-metrics-heldout-` so the admin page, which reads every `score-metrics-*` file, ignores them; ledger ruling 2026-12-16). Each holds the `buildMetricsResult` fields plus `source: "heldout"`, `heldOut`, `trainedOn`, `weightsSha256` (of the rotation's weights), `labelsSha256` and a `coverage` block per kind (labelled, listed as candidate).
   - Writes the final weights trained on all three sets to `weightsPath`, and prints its sha256.
 
 - [ ] **Step 1: Write the failing tests** with a fake client returning synthetic records:

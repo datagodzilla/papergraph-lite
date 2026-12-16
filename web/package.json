@@ -19,6 +19,7 @@
     "e2e": "playwright test",
     "score:search": "tsx scripts/score-search.ts",
     "score:metrics": "tsx scripts/score-metrics.ts",
+    "train:metric-scorer": "tsx scripts/train-metric-scorer.ts",
     "pick:test-pmids": "tsx scripts/pick-test-pmids.ts",
     "eval:answers": "tsx scripts/eval-answers.ts",
     "eval:search:weekly": "tsx scripts/search-weekly.ts",
