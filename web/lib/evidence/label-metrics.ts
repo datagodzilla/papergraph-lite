@@ -1,11 +1,11 @@
 import { LABEL_SCHEMA, buildLabelMessages, labelMaxTokens, parseLabels, promptIds } from "@/lib/evidence/label-prompt";
 import { listCandidates, type Candidate } from "@/lib/evidence/candidates";
+import { kindCheck, type DropReason } from "@/lib/evidence/metric-checks";
 import type { Metric } from "@/lib/evidence/metrics";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
 import type { AnswerModel } from "@/lib/answer/model";
 
-/** SPEC-031 D3: why a label was dropped. `follow_up_no_unit` is a follow_up on a number with no duration word. */
-export type DropReason = "unknown_id" | "contradicted" | "auc_range" | "ratio_range" | "n_not_whole" | "follow_up_no_unit";
+export type { DropReason };
 
 export interface LabelOutcome {
   /** Value, interval and raw come from the candidate (never the reply); unit is its duration for follow_up only. */
@@ -16,21 +16,6 @@ export interface LabelOutcome {
 }
 
 const SAME_VALUE = 1e-9;
-const RATIOS: readonly Metric["kind"][] = ["or", "hr", "rr"];
-
-/** The per-kind check (SPEC-031 D3), or null when the label passes. */
-function kindCheck(kind: Metric["kind"], c: Candidate): DropReason | null {
-  if (kind === "auc") return c.value < 0 || c.value > 1 ? "auc_range" : null;
-  if (RATIOS.includes(kind)) {
-    if (c.value <= 0) return "ratio_range";
-    if (c.interval && (c.value < c.interval[0] || c.value > c.interval[1])) return "ratio_range";
-    return null;
-  }
-  if (kind === "n") {
-    return c.interval !== null || c.hasDecimal || !Number.isInteger(c.value) || c.value < 1 ? "n_not_whole" : null;
-  }
-  return c.duration === null ? "follow_up_no_unit" : null;
-}
 
 /**
  * SPEC-031 D3, D9: label every candidate number in one paper with one model call, then check each label in code.

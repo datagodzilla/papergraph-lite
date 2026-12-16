@@ -1,5 +1,8 @@
 import { FEATURE_NAMES, KINDS, type FeaturedCandidate, type MetricKind } from "@/lib/evidence/metric-features";
+import { sigmoid, scoreOf, type KindModel, type ScorerWeights } from "@/lib/evidence/metric-scorer";
 import { valuesEqual } from "@/lib/scoring";
+
+export { scoreOf, type KindModel, type ScorerWeights };
 
 /** Training constants (SPEC-033 D3, D4). Changing one after the first scored held-out run counts against the D5 cap. */
 export const STEPS = 2000;
@@ -9,18 +12,6 @@ export const FOLDS = 5;
 export const PRECISION_FLOOR = 0.98;
 export const MIN_POSITIVES = 10;
 
-export interface KindModel {
-  bias: number;
-  /** Aligned with `ScorerWeights.features`. */
-  weights: number[];
-  /** Lowest score that fires the kind, or null when the kind never fires. */
-  threshold: number | null;
-}
-export interface ScorerWeights {
-  version: 1;
-  features: string[];
-  kinds: Record<MetricKind, KindModel>;
-}
 export interface TrainingPaper {
   pmid: string;
   items: { features: string[]; positive: MetricKind[] }[];
@@ -41,18 +32,7 @@ export function labelPaper(
   };
 }
 
-const sigmoid = (z: number): number => 1 / (1 + Math.exp(-z));
 const round6 = (x: number): number => Math.round(x * 1e6) / 1e6 + 0; // `+ 0` turns -0 into 0
-
-/** Probability that a candidate with these features is a metric of this kind; names outside `vocab` are ignored. */
-export function scoreOf(model: KindModel, features: string[], vocab: string[]): number {
-  let z = model.bias;
-  for (const f of features) {
-    const i = vocab.indexOf(f);
-    if (i >= 0) z += model.weights[i];
-  }
-  return sigmoid(z);
-}
 
 /** One training row: sorted indices into `FEATURE_NAMES`, and the label for the kind being fitted. */
 interface Row {
