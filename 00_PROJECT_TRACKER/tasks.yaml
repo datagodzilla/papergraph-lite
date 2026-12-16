@@ -1015,11 +1015,22 @@ tasks:
   title: 'SPEC-033 build: plan Tasks 1 to 4 (number forms, features, scorer rules, scorer bundle)'
   owner: Claude
   points: 1
-  status: todo
+  status: done
   added: '2026-12-15'
+  actual_start: '2026-12-15'
+  actual_finish: '2026-12-15'
   depends_on:
   - T-057
-  next_action: M5 plan Task 1 (candidates read space-grouped numbers and millions).
+  evidence:
+  - kind: git
+    ref: 656ab8e
+  - kind: git
+    ref: 6fed14e
+  - kind: git
+    ref: c2cf8fa
+  - kind: git
+    ref: 8e913bb
+  next_action: None. Done 2026-12-15; plan Tasks 1 to 4 each passed task review. Max approved recording 2026-12-16.
 - id: T-062
   phase: M5
   title: 'SPEC-033 training script'
