@@ -4,7 +4,7 @@
 // imports it only through a dynamic import() inside the flag literal, so no other build carries this module (T6-R8).
 // What it returns holds PMIDs, kinds, values, units, timings, statuses, counts, hashes and ids: never text.
 import { sharedModel } from "@/lib/answer/shared-model";
-import type { AnswerModel } from "@/lib/answer/model";
+import { ModelError, errorDetail, type AnswerModel } from "@/lib/answer/model";
 import { ANSWER_MODEL_ID, METRIC_LABEL_TIMEOUT_S, metricsEvalHookEnabled } from "@/lib/config";
 import { labelMetrics, type DropReason, type LabelOutcome } from "@/lib/evidence/label-metrics";
 import { LABEL_SCHEMA, LABEL_SYSTEM_PROMPT } from "@/lib/evidence/label-prompt";
@@ -86,7 +86,15 @@ export async function runMetricsEval(pmids: string[], deps: MetricsEvalDeps): Pr
   const records = wanted.length > 0 ? await deps.client.fetchRecords(wanted) : [];
   const byPmid = new Map(records.map((r) => [r.pmid, r]));
   const missingPmids = wanted.filter((p) => !byPmid.has(p));
-  if (records.length > 0) await deps.model.load(() => {});
+  if (records.length > 0) {
+    try {
+      await deps.model.load(() => {});
+    } catch (err) {
+      // ISSUE-030: say why, so the live run's error names WebLLM's own failure, not only "load_failed".
+      const why = err instanceof ModelError ? `${err.code}${err.detail ? ` (${err.detail})` : ""}` : errorDetail(err);
+      throw new Error(`model load failed: ${why}`);
+    }
+  }
 
   const found: MetricsEvalResult["found"] = [];
   const callMs: number[] = [];

@@ -4,14 +4,27 @@ import type { ChatMessage } from "@/lib/answer/types";
 
 export type ModelErrorCode = "no_webgpu" | "out_of_memory" | "load_failed";
 
-/** A model problem the screen can explain in plain words. The code is a fixed word; the message is never shown. */
+/**
+ * A model problem the screen can explain in plain words. The code is a fixed word; the message is never shown.
+ * `detail` keeps the original error's name and message for logs and eval runs (ISSUE-030); the page never shows it.
+ */
 export class ModelError extends Error {
   readonly code: ModelErrorCode;
-  constructor(code: ModelErrorCode, message?: string) {
+  readonly detail?: string;
+  constructor(code: ModelErrorCode, message?: string, detail?: string) {
     super(message ?? code);
     this.name = "ModelError";
     this.code = code;
+    if (detail !== undefined) this.detail = detail;
   }
+}
+
+const DETAIL_MAX = 500;
+
+/** "Name: message" for an Error, the string itself otherwise, cut to 500 characters. */
+export function errorDetail(err: unknown): string {
+  const text = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  return text.slice(0, DETAIL_MAX);
 }
 
 /** The small interface the graph uses, so tests use a fake and only the browser loads WebLLM. */
@@ -136,7 +149,7 @@ export function createWebLlmModel(modelId: string): AnswerModel {
             engine = created;
           } catch (err) {
             if (err instanceof DOMException && err.name === "AbortError") throw err;
-            throw new ModelError(codeFor(err));
+            throw new ModelError(codeFor(err), undefined, errorDetail(err));
           } finally {
             if (pending === entry) pending = null;
           }

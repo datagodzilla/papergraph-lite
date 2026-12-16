@@ -9,7 +9,7 @@ import {
   registerMetricsEvalHook,
   runMetricsEval,
 } from "@/components/results/metrics-eval-hook";
-import { createFakeModel } from "@/lib/answer/model";
+import { ModelError, createFakeModel } from "@/lib/answer/model";
 import { metricsEvalHookEnabled } from "@/lib/config";
 import { LABEL_SCHEMA, LABEL_SYSTEM_PROMPT } from "@/lib/evidence/label-prompt";
 import type { LabelOutcome } from "@/lib/evidence/label-metrics";
@@ -83,6 +83,18 @@ describe("run", () => {
     expect(res.dropped).toEqual({ unknown_id: 2, contradicted: 0, auc_range: 1, ratio_range: 0, n_not_whole: 0, follow_up_no_unit: 0 });
     expect(res.adapter).toBe("v a");
     expect(res.modelId).toMatch(/\S/);
+  });
+
+  // ISSUE-030: a failed load must say why in the live run's error, not only "load_failed".
+  it("a failed model load stops the run with the code and WebLLM's detail in the error (ISSUE-030)", async () => {
+    const records = [rec("90000001", "The AUC was 0.71.")];
+    const loadError = new ModelError("load_failed", undefined, "QuotaExceededError: storage is full");
+    await expect(runMetricsEval(["90000001"], { client: client(records), model: createFakeModel([], { loadError }) })).rejects.toThrow(
+      "model load failed: load_failed (QuotaExceededError: storage is full)",
+    );
+    await expect(
+      runMetricsEval(["90000001"], { client: client(records), model: createFakeModel([], { loadError: new TypeError("boom") }) }),
+    ).rejects.toThrow("model load failed: TypeError: boom");
   });
 
   it("promptSha256 is the sha256 of the label system prompt plus its schema", async () => {

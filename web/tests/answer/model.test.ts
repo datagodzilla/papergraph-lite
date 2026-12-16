@@ -173,6 +173,33 @@ describe("createWebLlmModel", () => {
     await expect(createWebLlmModel("m").load(() => {})).rejects.toMatchObject({ code });
   });
 
+  // ISSUE-030: the live metrics run failed with a bare load_failed, because the adapter dropped WebLLM's own error.
+  it("keeps WebLLM's own error name and message as detail, and leaves the message as the code (ISSUE-030)", async () => {
+    vi.stubGlobal("navigator", { gpu: {} });
+    state.create = async () => {
+      const e = new Error("Failed to fetch params_shard_3.bin");
+      e.name = "NetworkError";
+      throw e;
+    };
+    const err = await createWebLlmModel("m").load(() => {}).catch((e) => e);
+    expect(err).toBeInstanceOf(ModelError);
+    expect(err.code).toBe("load_failed");
+    expect(err.detail).toBe("NetworkError: Failed to fetch params_shard_3.bin");
+    expect(err.message).toBe("load_failed");
+  });
+
+  it("detail covers a thrown non-Error and is cut to 500 characters (ISSUE-030)", async () => {
+    vi.stubGlobal("navigator", { gpu: {} });
+    state.create = async () => {
+      throw "odd";
+    };
+    expect((await createWebLlmModel("m").load(() => {}).catch((e) => e)).detail).toBe("odd");
+    state.create = async () => {
+      throw new Error("x".repeat(2000));
+    };
+    expect((await createWebLlmModel("m").load(() => {}).catch((e) => e)).detail).toHaveLength(500);
+  });
+
   it("the name wins over the message", async () => {
     vi.stubGlobal("navigator", { gpu: {} });
     state.create = async () => {
