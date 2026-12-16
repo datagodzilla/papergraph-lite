@@ -14,7 +14,7 @@ describe("labelMetrics", () => {
   it("keeps a labelled ratio with the candidate's value and interval, never a value from the reply", async () => {
     const s = [sent("The hazard ratio was 0.79 (95% CI 0.72-0.87) for death.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
-    const model = createFakeModel([reply([{ id: c.id, kind: "hr", value: 9 }])]);
+    const model = createFakeModel([reply([{ id: "c1", kind: "hr", value: 9 }])]);
     const out = await labelMetrics(s, model, OPTS);
     expect(out.status).toBe("labelled");
     expect(out.metrics).toHaveLength(1);
@@ -26,16 +26,33 @@ describe("labelMetrics", () => {
   it("drops an unknown ID and keeps the rest", async () => {
     const s = [sent("The C-statistic was 0.85 in the validation set.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
-    const model = createFakeModel([reply([{ id: "11111111:1#99", kind: "auc" }, { id: c.id, kind: "auc" }])]);
+    const model = createFakeModel([reply([{ id: "c99", kind: "auc" }, { id: "c1", kind: "auc" }])]);
     const out = await labelMetrics(s, model, OPTS);
     expect(out.metrics.map((m) => m.raw)).toEqual([c.raw]);
-    expect(out.dropped).toEqual([{ id: "11111111:1#99", reason: "unknown_id" }]);
+    expect(out.dropped).toEqual([{ id: "c99", reason: "unknown_id" }]);
+  });
+
+  // SPEC-031 prompt change 1 (2026-12-15): the model sees short IDs c1, c2, ... in text order, never the long ones.
+  it("maps short prompt IDs back to candidates in text order, and a long candidate ID in the reply is unknown", async () => {
+    const s = [
+      sent("The odds ratio was 1.4 overall.", "11111111:1"),
+      sent("The C-statistic was 0.85 and 0.81 in the two sets.", "11111111:2"),
+    ];
+    const cands = s.flatMap(listCandidates);
+    expect(cands).toHaveLength(3);
+    const model = createFakeModel([reply([{ id: "c3", kind: "auc" }, { id: "c1", kind: "or" }, { id: cands[1].id, kind: "auc" }])]);
+    const out = await labelMetrics(s, model, OPTS);
+    expect(out.metrics.map((m) => [m.kind, m.raw])).toEqual([
+      ["or", cands[0].raw],
+      ["auc", cands[2].raw],
+    ]);
+    expect(out.dropped).toEqual([{ id: cands[1].id, reason: "unknown_id" }]);
   });
 
   it("drops both labels when one candidate is labelled twice with different kinds", async () => {
     const s = [sent("The AUC was 0.85 here.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
-    const model = createFakeModel([reply([{ id: c.id, kind: "auc" }, { id: c.id, kind: "or" }])]);
+    const model = createFakeModel([reply([{ id: "c1", kind: "auc" }, { id: "c1", kind: "or" }])]);
     const out = await labelMetrics(s, model, OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([
@@ -47,7 +64,7 @@ describe("labelMetrics", () => {
   it("drops an AUC above 1 as auc_range", async () => {
     const s = [sent("The AUC was 1.2 in this set.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "auc" }])]), OPTS);
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "auc" }])]), OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([{ id: c.id, reason: "auc_range" }]);
   });
@@ -57,7 +74,7 @@ describe("labelMetrics", () => {
     const s = [sent("The hazard ratio was 0.0 (95% CI 0.0-0.9) for death.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
     expect(c.value).toBe(0);
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "hr" }])]), OPTS);
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "hr" }])]), OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([{ id: c.id, reason: "ratio_range" }]);
   });
@@ -65,7 +82,7 @@ describe("labelMetrics", () => {
   it("drops an n written with a decimal point as n_not_whole", async () => {
     const s = [sent("We enrolled 12.5 patients in total.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "n" }])]), OPTS);
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "n" }])]), OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([{ id: c.id, reason: "n_not_whole" }]);
   });
@@ -77,7 +94,7 @@ describe("labelMetrics", () => {
     ];
     const cands = s.flatMap(listCandidates);
     const [r, n] = cands;
-    const labels = [{ id: r.id, kind: "or" }, { id: n.id, kind: "n" }];
+    const labels = [{ id: "c1", kind: "or" }, { id: "c2", kind: "n" }];
     const out = await labelMetrics(s, createFakeModel([reply(labels)]), OPTS);
     expect(out.dropped[0]).toEqual({ id: r.id, reason: "ratio_range" });
     expect(out.dropped[1]).toEqual({ id: n.id, reason: "n_not_whole" });
@@ -89,7 +106,7 @@ describe("labelMetrics", () => {
     const [c] = s.flatMap(listCandidates);
     expect(c.value).toBe(12);
     expect(c.hasDecimal).toBe(true);
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "n" }])]), OPTS);
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "n" }])]), OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([{ id: c.id, reason: "n_not_whole" }]);
   });
@@ -101,7 +118,7 @@ describe("labelMetrics", () => {
     expect(c.value).toBe(100);
     expect(c.hasDecimal).toBe(false);
     expect(c.interval).toEqual([99.5, 100.5]);
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "n" }])]), OPTS);
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "n" }])]), OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([{ id: c.id, reason: "n_not_whole" }]);
   });
@@ -110,15 +127,15 @@ describe("labelMetrics", () => {
     const s = [sent("Follow-up was 5 in the cohort.", "11111111:1")];
     const [c] = s.flatMap(listCandidates);
     expect(c.duration).toBeNull();
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "follow_up" }])]), OPTS);
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "follow_up" }])]), OPTS);
     expect(out.metrics).toEqual([]);
     expect(out.dropped).toEqual([{ id: c.id, reason: "follow_up_no_unit" }]);
   });
 
   it("keeps a follow_up with its duration as the unit", async () => {
     const s = [sent("Median follow-up was 5 years.", "11111111:1")];
-    const [c] = s.flatMap(listCandidates);
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "follow_up" }])]), OPTS);
+    expect(s.flatMap(listCandidates)).toHaveLength(1); // so the reply's c1 is this candidate
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "follow_up" }])]), OPTS);
     expect(out.metrics).toHaveLength(1);
     expect(out.metrics[0]).toMatchObject({ kind: "follow_up", value: 5, unit: "years" });
   });
@@ -131,7 +148,7 @@ describe("labelMetrics", () => {
     const cands = s.flatMap(listCandidates);
     expect(cands).toHaveLength(2);
     // reply lists the later one first; text order still decides
-    const model = createFakeModel([reply([{ id: cands[1].id, kind: "n" }, { id: cands[0].id, kind: "n" }])]);
+    const model = createFakeModel([reply([{ id: "c2", kind: "n" }, { id: "c1", kind: "n" }])]);
     const out = await labelMetrics(s, model, OPTS);
     expect(out.metrics).toHaveLength(1);
     expect(out.metrics[0].sentenceId).toBe("11111111:1");
@@ -178,9 +195,9 @@ describe("labelMetrics", () => {
 
   it("measures ms with the injected clock", async () => {
     const s = [sent("The AUC was 0.85 here.", "11111111:1")];
-    const [c] = s.flatMap(listCandidates);
+    expect(s.flatMap(listCandidates)).toHaveLength(1); // so the reply's c1 is this candidate
     let t = 100;
-    const out = await labelMetrics(s, createFakeModel([reply([{ id: c.id, kind: "auc" }])]), { timeoutS: 5, now: () => (t += 40) });
+    const out = await labelMetrics(s, createFakeModel([reply([{ id: "c1", kind: "auc" }])]), { timeoutS: 5, now: () => (t += 40) });
     expect(out.ms).toBe(40);
   });
 });
@@ -189,7 +206,7 @@ describe("labelMetrics", () => {
 describe("labelMetrics behind a slow call", () => {
   it("a label queued behind a slow call is not timed out by its wait, and ms covers only its own run", async () => {
     const s = [sent("The AUC was 0.85 in the validation set.", "11111111:1")];
-    const [c] = s.flatMap(listCandidates);
+    expect(s.flatMap(listCandidates)).toHaveLength(1); // so the reply's c1 is this candidate
     let calls = 0;
     const inner: AnswerModel = {
       async load() {},
@@ -198,7 +215,7 @@ describe("labelMetrics behind a slow call", () => {
         calls += 1;
         const mine = calls;
         await new Promise((r) => setTimeout(r, mine === 1 ? 300 : 20));
-        return mine === 1 ? "slow" : reply([{ id: c.id, kind: "auc" }]);
+        return mine === 1 ? "slow" : reply([{ id: "c1", kind: "auc" }]);
       },
     };
     const queued = serializeGenerate(inner);

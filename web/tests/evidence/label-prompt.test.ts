@@ -5,6 +5,7 @@ import {
   LABEL_SCHEMA,
   LABEL_SYSTEM_PROMPT,
   buildLabelMessages,
+  promptIds,
   labelMaxTokens,
   parseLabels,
 } from "@/lib/evidence/label-prompt";
@@ -17,7 +18,7 @@ const userOf = (s: EvidenceSentence[]) => {
 };
 
 describe("buildLabelMessages", () => {
-  it("marks each candidate in its sentence with its ID", () => {
+  it("marks each candidate in its sentence with its short ID, c1, c2, ... in text order", () => {
     const s = [
       sent("HR 0.79 (95% CI 0.72-0.87) for death in 4,512 adults.", "12345678:3"),
       sent("Nothing numeric here.", "12345678:4"),
@@ -25,11 +26,15 @@ describe("buildLabelMessages", () => {
     ];
     const { c, user } = userOf(s);
     expect(c.length).toBeGreaterThanOrEqual(4);
-    expect(user).toContain("HR [[12345678:3#1: 0.79 (95% CI 0.72-0.87)]] for death");
-    expect(user).toContain("[[12345678:3#2: 4,512]]");
-    for (const cand of c) expect(user.split(`[[${cand.id}: `).length - 1).toBe(1);
+    expect(user).toContain("HR [[c1: 0.79 (95% CI 0.72-0.87)]] for death");
+    expect(user).toContain("[[c2: 4,512]]");
+    const ids = promptIds(c);
+    for (const cand of c) expect(user.split(`[[${ids.get(cand.id)}: `).length - 1).toBe(1);
     // a repeated number gets the marker at its own position
-    expect(user).toContain("was [[12345678:5#1: 5]] years, then [[12345678:5#2: 5]] years");
+    expect(user).toContain("was [[c3: 5]] years, then [[c4: 5]] years");
+    // prompt change 1: no sentence IDs, PMIDs or long candidate IDs reach the model
+    expect(user).not.toContain("12345678");
+    expect(user).not.toContain("#");
     expect(user).not.toContain("Nothing numeric here");
   });
 
@@ -39,15 +44,15 @@ describe("buildLabelMessages", () => {
     expect(user).not.toContain("x#9");
     expect(user.match(/SENTENCES END/g)).toHaveLength(1); // only our own closing line
     expect(user.match(/SENTENCES START/g)).toHaveLength(1);
-    expect(user).toContain("[[12345678:1#1: 12]]");
+    expect(user).toContain("[[c1: 12]]");
   });
 
   it("puts the marker on the real number, not on the same digits inside a skipped number", () => {
     const cases: [string, string, string][] = [
-      ["Event rate was 45% in the control arm, and 5 patients were lost.", "45%", "and [[12345678:1#1: 5]] patients"],
-      ["Event rate was p = 0.05 here, with follow-up of 5 years.", "p = 0.05", "of [[12345678:1#1: 5]] years"],
-      ["Recruited in 2015 and followed for 15 months.", "in 2015", "for [[12345678:1#1: 15]] months"],
-      ["Stage T2 disease was followed for 2 years.", "Stage T2", "for [[12345678:1#1: 2]] years"],
+      ["Event rate was 45% in the control arm, and 5 patients were lost.", "45%", "and [[c1: 5]] patients"],
+      ["Event rate was p = 0.05 here, with follow-up of 5 years.", "p = 0.05", "of [[c1: 5]] years"],
+      ["Recruited in 2015 and followed for 15 months.", "in 2015", "for [[c1: 15]] months"],
+      ["Stage T2 disease was followed for 2 years.", "Stage T2", "for [[c1: 2]] years"],
     ];
     for (const [text, skipped, marked] of cases) {
       const { c, user } = userOf([sent(text, "12345678:1")]);
@@ -56,6 +61,12 @@ describe("buildLabelMessages", () => {
       expect(user).toContain(marked);
       expect(user.split("[[").length - 1).toBe(1);
     }
+  });
+
+  it("promptIds numbers the candidates c1, c2, ... in the order given, across sentences", () => {
+    const s = [sent("OR 1.4 in 300 adults.", "12345678:1"), sent("AUC 0.81.", "12345678:2")];
+    const c = s.flatMap(listCandidates);
+    expect([...promptIds(c).entries()]).toEqual(c.map((x, i) => [x.id, `c${i + 1}`]));
   });
 
   it("returns a system and a user message", () => {
@@ -72,6 +83,29 @@ describe("LABEL_SYSTEM_PROMPT and LABEL_SCHEMA", () => {
     expect(LABEL_SYSTEM_PROMPT).toMatch(/incidence rate ratio[^.]*`?rr`?/);
     expect(LABEL_SYSTEM_PROMPT).toMatch(/never labelled/);
     for (const k of LABEL_KINDS) expect(LABEL_SYSTEM_PROMPT).toContain(k);
+  });
+
+  it("tells the model the IDs are c1, c2 and so on", () => {
+    expect(LABEL_SYSTEM_PROMPT).toContain("[[ID: number]]");
+    expect(LABEL_SYSTEM_PROMPT).toContain("c1, c2, c3");
+  });
+
+  // SPEC-031 D5 prompt change 2 (2026-12-15): change 1 kept 164-262 values per set, mostly counts and whole numbers
+  // labelled n, rr or auc. These rules aim at that over-labelling.
+  it("says most numbers are none of the kinds, to label only a number whose sentence names its measure, and to leave out a number it is unsure of", () => {
+    expect(LABEL_SYSTEM_PROMPT).toContain("Most marked numbers are none of the six kinds.");
+    expect(LABEL_SYSTEM_PROMPT).toContain("only when its own sentence names its measure right before it");
+    expect(LABEL_SYSTEM_PROMPT).toContain("If you are not sure, leave the number out.");
+  });
+
+  it("says n is never a count of events, deaths, cases or people with an outcome, and a whole number is almost never a ratio or AUC", () => {
+    expect(LABEL_SYSTEM_PROMPT).toContain("never a count of events, deaths, cases or people with an outcome");
+    expect(LABEL_SYSTEM_PROMPT).toContain("A ratio or an AUC is almost never a whole number");
+  });
+
+  it("names the usual abbreviations for hazard and odds ratios", () => {
+    expect(LABEL_SYSTEM_PROMPT).toMatch(/hr: a hazard ratio \(HR, aHR\)/);
+    expect(LABEL_SYSTEM_PROMPT).toMatch(/or: an odds ratio \(OR, aOR\)/);
   });
 
   it("is a schema with the six kinds as an enum", () => {

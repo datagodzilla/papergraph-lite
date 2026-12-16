@@ -49,7 +49,7 @@ vi.mock("@/lib/answer/shared-model", () => {
       shared.requests.push(user);
       if (shared.gate) await shared.gate;
       if (shared.fail) throw new Error("synthetic model failure");
-      const ids = [...user.matchAll(/\[\[([^:\]]+:1#1): /g)].map((m) => m[1]);
+      const ids = [...user.matchAll(/\[\[(c1): /g)].map((m) => m[1]);
       return JSON.stringify({ labels: ids.map((id) => ({ id, kind: "auc" })) });
     },
   };
@@ -403,10 +403,12 @@ describe("model-labelled metrics on the visible page", () => {
   function labelled(n: number, value = "0.81"): ArticleView[] {
     return papers(n).map((a) => ({
       ...a,
-      sentences: [{ id: `${a.record.pmid}:1`, pmid: a.record.pmid, section: null, text: `AUC was ${value} in the synthetic cohort.` }],
+      sentences: [{ id: `${a.record.pmid}:1`, pmid: a.record.pmid, section: null, text: `AUC was ${value} in synthetic cohort P${a.record.pmid}.` }],
     }));
   }
-  const pmidsIn = (request: string) => [...request.matchAll(/(\d{8}):1: /g)].map((m) => m[1]);
+  // The prompt carries no sentence ID (prompt change 1), so each sentence names its paper as "P<pmid>": a number glued
+  // to a letter is never a candidate, so the sentence still holds one number.
+  const pmidsIn = (request: string) => [...request.matchAll(/synthetic cohort P(\d{8})\./g)].map((m) => m[1]);
   const settle = () => act(async () => new Promise((r) => setTimeout(r, 20)));
   const GPU = { requestAdapter: async () => ({ features: { has: () => true } }) };
   const setGpu = (value: unknown) => Object.defineProperty(navigator, "gpu", { value, configurable: true });
@@ -471,7 +473,7 @@ describe("model-labelled metrics on the visible page", () => {
     shared.gate = new Promise<void>((r) => (release = r));
     shared.ready = true;
     const page1 = labelled(2);
-    const page2 = labelled(2).map((a, i) => ({ ...a, record: { ...a.record, pmid: String(90000101 + i) }, sentences: [{ ...a.sentences[0]!, id: `${90000101 + i}:1`, pmid: String(90000101 + i) }] }));
+    const page2 = labelled(2).map((a, i) => ({ ...a, record: { ...a.record, pmid: String(90000101 + i) }, sentences: [{ ...a.sentences[0]!, id: `${90000101 + i}:1`, pmid: String(90000101 + i), text: a.sentences[0]!.text.replace(a.record.pmid, String(90000101 + i)) }] }));
     const seen: Map<string, Metric[]>[] = [];
     function Probe({ list }: { list: ArticleView[] }) {
       seen.push(usePageMetrics(list, { ready: true, timeoutS: 120, show: true }).byPmid);

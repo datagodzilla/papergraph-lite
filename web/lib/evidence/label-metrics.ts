@@ -1,4 +1,4 @@
-import { LABEL_SCHEMA, buildLabelMessages, labelMaxTokens, parseLabels } from "@/lib/evidence/label-prompt";
+import { LABEL_SCHEMA, buildLabelMessages, labelMaxTokens, parseLabels, promptIds } from "@/lib/evidence/label-prompt";
 import { listCandidates, type Candidate } from "@/lib/evidence/candidates";
 import type { Metric } from "@/lib/evidence/metrics";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
@@ -87,30 +87,33 @@ export async function labelMetrics(
   const labels = parseLabels(text);
   if (labels === null) return { metrics: [], dropped: [], status: "unreadable", ms };
 
-  const byId = new Map(candidates.map((c) => [c.id, c]));
+  // The reply names prompt IDs (c1, c2, ...); map each back to its candidate. Anything else is unknown.
+  const byPromptId = new Map([...promptIds(candidates)].map(([id, pid]) => [pid, candidates.find((c) => c.id === id)!]));
   const kindsById = new Map<string, Set<Metric["kind"]>>();
   for (const l of labels) {
-    if (!byId.has(l.id)) continue;
-    const set = kindsById.get(l.id) ?? new Set<Metric["kind"]>();
+    const c = byPromptId.get(l.id);
+    if (!c) continue;
+    const set = kindsById.get(c.id) ?? new Set<Metric["kind"]>();
     set.add(l.kind);
-    kindsById.set(l.id, set);
+    kindsById.set(c.id, set);
   }
 
+  // Dropped labels name the candidate's own ID; an unknown one keeps what the model wrote.
   const dropped: LabelOutcome["dropped"] = [];
   const passed = new Map<string, { c: Candidate; kind: Metric["kind"] }>();
   for (const l of labels) {
-    const c = byId.get(l.id);
+    const c = byPromptId.get(l.id);
     if (!c) {
       dropped.push({ id: l.id, reason: "unknown_id" });
       continue;
     }
-    if ((kindsById.get(l.id)?.size ?? 0) > 1) {
-      dropped.push({ id: l.id, reason: "contradicted" });
+    if ((kindsById.get(c.id)?.size ?? 0) > 1) {
+      dropped.push({ id: c.id, reason: "contradicted" });
       continue;
     }
     const reason = kindCheck(l.kind, c);
-    if (reason) dropped.push({ id: l.id, reason });
-    else passed.set(l.id, { c, kind: l.kind });
+    if (reason) dropped.push({ id: c.id, reason });
+    else passed.set(c.id, { c, kind: l.kind });
   }
 
   // Text order: the candidates' order (sentence order as passed, then position in the sentence).
