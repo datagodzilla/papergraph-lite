@@ -689,7 +689,7 @@ tasks:
     ref: GATE-M5-METRICS-PASS
   blocker: Closed as not passed by SPEC-013 D1 (ACCEPT-SPEC-013-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897
     / 0.603 on the third set); moved from M1 to M5 (SPEC-013 D3). Metrics stay off (SHOW_METRICS false, D4)
-  next_action: Resume at T-060 (SPEC-031 D7)
+  next_action: Resume at T-067 (SPEC-033 D7)
 - id: T-024
   phase: M1
   title: 'SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles
@@ -1020,6 +1020,78 @@ tasks:
   added: '2026-12-14'
   depends_on:
   - T-059
+  next_action: M5 plan gate run.
+- id: T-061
+  phase: M5
+  title: 'SPEC-033 build: plan Tasks 1 to 4 (number forms, features, scorer rules, scorer bundle)'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-057
+  next_action: M5 plan Task 1 (candidates read space-grouped numbers and millions).
+- id: T-062
+  phase: M5
+  title: 'SPEC-033 training script'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-061
+  next_action: M5 plan training script.
+- id: T-063
+  phase: M5
+  title: 'SPEC-033 score:metrics scorer'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-062
+  next_action: M5 plan score:metrics scorer.
+- id: T-064
+  phase: M5
+  title: 'SPEC-033 development runs'
+  owner: Max (datagodzilla) and Claude
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-063
+  next_action: M5 plan development runs.
+- id: T-065
+  phase: M5
+  title: 'SPEC-033 metrics on the page'
+  owner: Claude
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-064
+  next_action: M5 plan metrics on the page.
+- id: T-066
+  phase: M5
+  title: 'SPEC-033 test4 labelled blind'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-061
+  next_action: Max labels the fourth test set blind.
+- id: T-067
+  phase: M5
+  title: 'SPEC-033 the gate run'
+  owner: Max (datagodzilla)
+  points: 1
+  status: todo
+  added: '2026-12-15'
+  depends_on:
+  - T-064
+  - T-065
+  - T-066
   next_action: M5 plan gate run.
 issues: []
 history:

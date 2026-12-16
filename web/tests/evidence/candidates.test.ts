@@ -105,4 +105,43 @@ describe("listCandidates", () => {
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
     expect(c[0].start).toBe(text.indexOf("5 patients"));
   });
+
+  it("reads space and thin-space grouped numbers (SPEC-033 D1)", () => {
+    for (const [sp, raw] of [["\u0020", "527 226"], ["\u2009", "527\u2009226"], ["\u202F", "527\u202F226"]]) {
+      const text = `We followed 527${sp}226 adults.`;
+      const c = listCandidates(sent(text));
+      expect(c, raw).toHaveLength(1);
+      expect(c[0].value).toBe(527226);
+      expect(c[0].raw).toBe(raw);
+      expect(c[0].hasDecimal).toBe(false);
+      expect(text.slice(c[0].start, c[0].start + c[0].raw.length)).toBe(c[0].raw);
+    }
+  });
+
+  it("reads million and billion (SPEC-033 D1)", () => {
+    const text = "Covering 37.1 million people.";
+    const c = listCandidates(sent(text));
+    expect(c).toHaveLength(1);
+    expect(c[0].value).toBe(37100000);
+    expect(c[0].raw).toBe("37.1 million");
+    expect(c[0].hasDecimal).toBe(true);
+    expect(text.slice(c[0].start, c[0].start + c[0].raw.length)).toBe(c[0].raw);
+    const b = listCandidates(sent("about 2 billion records"));
+    expect(b).toHaveLength(1);
+    expect(b[0].value).toBe(2000000000);
+    expect(b[0].raw).toBe("2 billion");
+    expect(b[0].hasDecimal).toBe(false);
+  });
+
+  it("follows the space grouping rule (SPEC-033 D1)", () => {
+    expect(listCandidates(sent("45 1200 patients")).map((x) => x.value)).toEqual([45, 1200]);
+    expect(listCandidates(sent("45 120 patients")).map((x) => x.value)).toEqual([45120]);
+    expect(listCandidates(sent("in 2019 120 patients")).map((x) => x.value)).toEqual([120]);
+  });
+
+  it("keeps the skips working for the new forms (SPEC-033 D1)", () => {
+    expect(listCandidates(sent("rate 527 226%"))).toEqual([]);
+    expect(listCandidates(sent("p = 0.03 in 5 million"))[0].value).toBe(5000000);
+    expect(listCandidates(sent("5 millions"))[0].value).toBe(5);
+  });
 });
