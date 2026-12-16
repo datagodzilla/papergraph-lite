@@ -992,35 +992,24 @@ tasks:
     ref: 680ca42
   next_action: None. Done 2026-12-14. 680ca42 live metric run hook in its own eval build and score:metrics --found
     (D7); review passed after one fix round; CI run on the pushed commits passed. Max approved recording 2026-12-15.
-- id: T-058
-  phase: M5
-  title: 'SPEC-031 D6: fresh metric test set labelled blind (eval/metric_labels_test4.json)'
-  owner: Max (datagodzilla)
-  points: 1
-  status: todo
-  added: '2026-12-14'
-  next_action: Max picks and freezes the set (plan Task 1 Step 4), then labels blind (Step 5) before Task 8.
 - id: T-059
   phase: M5
   title: SPEC-031 development runs
   owner: Max (datagodzilla) and Claude
   points: 1
-  status: todo
+  status: done
   added: '2026-12-14'
+  actual_start: '2026-12-15'
+  actual_finish: '2026-12-15'
   depends_on:
   - T-057
-  - T-058
-  next_action: M5 plan development runs.
-- id: T-060
-  phase: M5
-  title: 'SPEC-031 D7: the gate run'
-  owner: Max (datagodzilla)
-  points: 1
-  status: todo
-  added: '2026-12-14'
-  depends_on:
-  - T-059
-  next_action: M5 plan gate run.
+  evidence:
+  - kind: git
+    ref: f7ff0e7
+  - kind: git
+    ref: '5299076'
+  next_action: None. Done 2026-12-15 with a stop under D5 (DEV-STOP-SPEC-031-20261215). Change 2 scored dev1 P 0.280
+    R 0.647, dev2 0.215 / 0.492, dev3 0.352 / 0.543. Max approved recording 2026-12-15 (DECISION-SPEC-031-TRACKER-TASKS-20261215).
 - id: T-061
   phase: M5
   title: 'SPEC-033 build: plan Tasks 1 to 4 (number forms, features, scorer rules, scorer bundle)'
@@ -1080,7 +1069,8 @@ tasks:
   added: '2026-12-15'
   depends_on:
   - T-061
-  next_action: Max labels the fourth test set blind.
+  next_action: Max labels the fourth test set blind. Replaces T-058 (SPEC-031 D6), removed as superseded
+    (DECISION-SPEC-031-TRACKER-TASKS-20261215).
 - id: T-067
   phase: M5
   title: 'SPEC-033 the gate run'
@@ -1092,7 +1082,8 @@ tasks:
   - T-064
   - T-065
   - T-066
-  next_action: M5 plan gate run.
+  next_action: M5 plan gate run. Replaces T-060 (SPEC-031 D7), removed as superseded
+    (DECISION-SPEC-031-TRACKER-TASKS-20261215).
 issues: []
 history:
 - date: '2026-12-04'

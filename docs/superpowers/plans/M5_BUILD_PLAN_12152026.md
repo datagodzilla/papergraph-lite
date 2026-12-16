@@ -75,7 +75,7 @@
 
 ## Carried From SPEC-031's Plan
 
-- **Hook leak:** `__loadSharedModel` and `createScriptedModel` ship in the public bundle (inert at runtime). This isn't in SPEC-033. Task 9's review records it, and Max decides when it's fixed.
+- **Hook leak:** `__loadSharedModel` and `createScriptedModel` ship in the public bundle (inert at runtime). This isn't in SPEC-033. Max chose on 2026-12-15 to fix it in Task 8 (Step 6), before the gate (DECISION-SPEC-031-TRACKER-TASKS-20261215).
 - **Answer-panel chips:** SPEC-030's chips still use `extractMetrics` (`SHOW_ANSWER = false`). This is unchanged and still Max's decision before either flag turns on.
 
 ---
@@ -242,6 +242,7 @@
 - Modify: `web/components/results/results-screen.tsx`, `web/components/results/article-card.tsx`, `web/components/results/results-table.tsx`
 - Delete from use: `web/components/results/use-page-metrics.ts` (the file stays, unwired, D9)
 - Test: `web/tests/results-pages.test.ts`, the article-card and results-table tests that assert metric states, `web/e2e/metrics-off.spec.ts`
+- Hook leak (Step 6): modify `web/lib/answer/shared-model.ts` and the `build` script in `web/package.json`; create `web/scripts/check-no-test-hooks.mjs`; test `web/tests/answer/shared-model-hooks.test.ts`
 
 **Interfaces:**
 - Consumes: `pickMetrics(sentences)`.
@@ -251,6 +252,15 @@
 - [ ] **Step 3: Implement.** `results-screen.tsx` computes each visible article's metrics with `pickMetrics(a.sentences)` in a `useMemo` when `metricsEnabled()`; drop the `usePageMetrics` call and the `no_webgpu`/`unavailable`/`waiting` states. `SHOW_METRICS` stays `false`.
 - [ ] **Step 4: Run the full suite, tsc and eslint.** Expected: clean. Then Max runs `npm run build:e2e && npx playwright test` and pastes the tail.
 - [ ] **Step 5: Commit (Max).** Files: the components and tests. Message: `feat(results): metrics come from the learned scorer, no model needed (SPEC-033 D8)`.
+- [ ] **Step 6: Hook leak (Max, 2026-12-15), test first.**
+  - Failing tests in `web/tests/answer/shared-model-hooks.test.ts`:
+    - `shared-model.ts has no static import of the test model`: its source never matches `import ... from "@/components/answer/test-model"`.
+    - `the test model loads only behind the literal flag check`: the only import of `test-model` is a dynamic `import()` inside a branch whose condition is the literal `process.env.NEXT_PUBLIC_TEST_FAKE_MODEL === "1"`, so Next inlines it and drops the branch. A call to `fakeModelEnabled()` is not enough. The `__loadSharedModel` assignment sits behind the same literal check.
+    - `check-no-test-hooks fails on a build folder holding a test hook`: synthetic temp folders. One whose `.js` file contains `__loadSharedModel` makes the check exit non-zero and name the file. A clean one exits 0. An empty or missing folder exits non-zero, so the check can't pass on nothing.
+  - Run them. Expected: the first two FAIL against today's `shared-model.ts:3` and `:62`, and the third FAILs because the script doesn't exist.
+  - Implement. Load the scripted model with `await import(...)` inside the literal-guarded branch. Write `scripts/check-no-test-hooks.mjs <dir>`: it scans `<dir>/**/*.js` for `__loadSharedModel` and for one distinctive string literal from `test-model.ts` that minifying keeps. It also checks that the `NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S`, `NEXT_PUBLIC_TEST_SHOW_ANSWER` and `NEXT_PUBLIC_TEST_SHOW_METRICS` names don't appear. Append `&& node scripts/check-no-test-hooks.mjs out` to `build`, after the MedCPT check. Only the public `out/` is checked, never the test build folders.
+  - Run the full suite, tsc and eslint. Expected: clean. Max runs `npm run build` and pastes the tail; it must end without a hook error. If a flag name is still in `out/`, record it in the report: the fix is the same literal guard. Don't loosen the check.
+  - Commit (Max). Files: `shared-model.ts`, `package.json`, the script, the test. Message: `fix(build): test-model hooks stay out of the public bundle (SPEC-031 carried finding)`.
 
 ### Task 9: Review, then the one gate run (D6, D7, D10, AC8, AC10, T-019)
 
