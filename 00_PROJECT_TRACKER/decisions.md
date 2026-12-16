@@ -414,3 +414,21 @@ Under D5 and the M5 plan (Task 7 Step 3): the gate (D7, Task 8) is not run, `eva
 **Approved by Max, 2026-12-15 21:04 EST** (both proposals relayed from another session; Max chose "Yes, apply it" and "Yes, in Task 8"). In `00_PROJECT_TRACKER/tasks.yaml`, T-059 (SPEC-031 development runs) is done, with evidence f7ff0e7 and 5299076. Its runs were scored and ended in DEV-STOP-SPEC-031-20261215, and its dependency on T-058 is dropped. T-058 (SPEC-031 D6 test4 labels) and T-060 (SPEC-031 D7 gate) are removed because SPEC-033 supersedes them. T-066 says it replaces T-058, and T-067 says it replaces T-060. This overrides "Leave T-055 to T-060 as they are" in Task 1 Step 5 of the M5 SPEC-033 plan for T-058 to T-060 only. The tracker goes from 45 of 56 tasks done to 46 of 54. The freeze of the test4 PMID list (FREEZE-METRIC-PMIDS-TEST4-20261214) still stands.
 
 The carried SPEC-031 finding that `__loadSharedModel` and `createScriptedModel` ship in the public bundle is fixed in Task 8 Step 6 of `docs/superpowers/plans/M5_BUILD_PLAN_12152026.md`, before the gate. Step 6 adds a post-build check on `out/` that fails while either hook is present, then a literal-guarded dynamic import. Thresholds, the gate and `SHOW_METRICS` are unchanged.
+
+## DEV-STOP-SPEC-033-20261216: the first held-out run misses the D5 bar, M5 stops for Max's decision
+
+**Approved by Max, 2026-12-16 08:05 EST** ("Stop now under D5", chosen when asked after the first scored held-out run). SPEC-033 D5 sets the bar at precision ≥ 0.97 and recall ≥ 0.75 for every development set, each scored by a scorer trained on the other two, with at most three changes after the first scored held-out run. The first run (`npm run train:metric-scorer`, Max's terminal, exit 1) missed it in every rotation:
+
+| Held out | Trained on | Precision | Recall | Correct / found / labelled | Kinds fired | Rotation weights sha256 |
+|---|---|---|---|---|---|---|
+| dev1 | dev2 + dev3 | 1.000 | 0.345 | 40 / 40 / 116 | auc, hr, n | `ccab5b3a…` |
+| dev2 | dev1 + dev3 | 1.000 | 0.500 | 63 / 63 / 126 | auc, or, hr, rr, n | `865bc439…` |
+| dev3 | dev1 + dev2 | 0.933 | 0.483 | 56 / 60 / 116 | all six | `600fba2e…` |
+
+Score files: `eval/results/train-metrics-heldout-<dev1|dev2|dev3>-2026-12-16T13-02-12Z.json`. A second run, `…-2026-12-16T12-58-21Z.json`, is identical apart from its date, so training is deterministic on real data. The final weights, trained on all 90 abstracts, have sha256 `33612f71401e39fc7acd632ab7cd8a9bfbf171bcac4a742a99a2035f420e0e5d`. They are kept as a record in `eval/results/metric-scorer-weights-2026-12-16T13-02-12Z.json` (Max's choice, 2026-12-16). `web/lib/evidence/metric-scorer-weights.json` stays the untrained placeholder, so weights that failed the bar are not the app's default and the Task 4 placeholder tests stay as they are.
+
+Recall by kind (found / labelled): dev1 auc 8/19, or 0/11, hr 21/41, rr 0/13, n 11/26, follow_up 0/6; dev2 auc 13/28, or 1/1, hr 37/38, rr 5/5, n 7/45, follow_up 0/9; dev3 auc 17/34, or 2/2, hr 30/42, n 7/37, follow_up 0/1. The candidate finder is not the limit: it lists 116 of 116, 125 of 126 and 112 of 116 labelled values. The scorer is. Its largest weight is 1.2, and with a 0.98 precision floor per kind the thresholds stop early, so recall is below the patterns' 0.603.
+
+The bar cannot be met in the dev1 rotation under the D4 threshold rule. The dev2 and dev3 sets hold 3 `or` and 5 `rr` labels, below `MIN_POSITIVES` (10), so those kinds never fire when dev1 is held out, and `follow_up` did not fire either. That leaves 30 of dev1's 116 labels unreachable, and caps its recall at 86 / 116 = 0.741. If a change made `follow_up` fire, dev1 would still need 87 of its 92 reachable values. The cause is how the labels are spread across the sets, so none of the three allowed changes (features, threshold rule, regularisation) is spent.
+
+Under D5 and the M5 plan (Task 7 Step 3), Tasks 6 to 9 are not built or run. The gate (D7) is not run, `eval/metric_test4_pmids.json` stays unseen by any extractor, and `SHOW_METRICS` stays `false`. R4 and T-019 stay undelivered. The next step is Max's: close M5 as not passed, or approve a new approach by decision spec. The thresholds don't change. A possible label typo is noted for Max, not changed: dev3 PMID 40924423 has `follow_up` 112.9 years.
