@@ -1,24 +1,24 @@
 # PaperGraph Lite: Build and Installation Log
 *Created: 2026-12-01 20:15 EST*
 
-**Bottom line:** **M0 to M4 are signed off, and M5 Metrics changed approach on 2026-12-15: SPEC-031's model labelling stopped short of its development bar (DEV-STOP-SPEC-031-20261215), and Max accepted SPEC-033 (ACCEPT-SPEC-033-20261215), where one learned scorer per kind picks the metrics from code's number candidates. Overall progress is 89.8% (79 of 88 points, 46 of 54 tasks, 5 of 6 gates passed).** After two prompt changes, SPEC-031's best development set reached precision 0.352 and recall 0.543, against the bar of 0.97 and 0.75 (`5299076`). SPEC-033's build plan has 9 tasks, and Tasks 1 to 3 are committed (`656ab8e`, `6fed14e`, `c2cf8fa`), each reviewed with 0 Critical or Important findings. Task 4 is in the working tree, not committed. The gate thresholds are unchanged (precision ≥ 0.95, recall ≥ 0.70 on test4), and `SHOW_METRICS` stays `false`. GitHub `main` is at `656ab8e`, where CI run 49698119065 passed and deployed; `6fed14e`, `50bbe2e` and `c2cf8fa` are local only. This log is synced to HEAD `c2cf8fa` (2026-12-15 21:15 EST).
+**Bottom line:** **M0 to M4 are signed off, and M5 Metrics' learned scorer (SPEC-033) is built through its training script: plan Tasks 1 to 5 of 9 are committed (`656ab8e`, `6fed14e`, `c2cf8fa`, `8e913bb`, `7f7f68d`), and the first scored held-out run hasn't produced results yet. Overall progress is 90.9% (80 of 88 points, 47 of 54 tasks, 5 of 6 gates passed), counting T-061 as done, an edit that isn't committed yet.** Task 4 added the picker, the shared checks and placeholder weights, and Task 5 added `npm run train:metric-scorer` with its three held-out rotations. Each passed review with no open Critical or Important findings. A CI timeout in the trainer's test (ISSUE-031) skipped one deploy; the fix (`5b06c3d`) passed CI run 49731534477, and the issue is resolved. The gate thresholds are unchanged (precision ≥ 0.95, recall ≥ 0.70 on test4), and `SHOW_METRICS` stays `false`. GitHub `main` matches local at `16a23bd`, where CI run 49744288815 passed and deployed. This log is synced to HEAD `16a23bd` (2026-12-16 04:33 EST).
 
 Here is where the build stands:
 
-- **Tracker** (refreshed 2026-12-15 21:08 EST): AMBER, because T-019 is blocked and baseline v1 is still proposed, so the forecast isn't meaningful. 89.8% (79 of 88 points), 46 of 54 tasks done and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. `d8323ff` recorded T-055, T-056 and T-057 done and fixed T-019's title; `656ab8e` added T-061 to T-067; `50bbe2e` recorded T-059 done and removed T-058 and T-060 as superseded (DECISION-SPEC-031-TRACKER-TASKS-20261215), taking the tracker from 45 of 56 tasks to 46 of 54. One note is stale: T-061 is todo, though plan Tasks 1 to 3 of the four it covers are committed and Task 4 is in progress.
-- **M5 Metrics:** 4 of 13 points done (T-055, T-056, T-057 and T-059). SPEC-031's prompt changes 1 (short IDs) and 2 (stricter labelling rules) are in `f7ff0e7`, and the scored development runs and DEV-STOP are in `5299076`. Code listed 317 of the 358 labelled values as candidates, so the model's labelling, not the number finder, was the limit. SPEC-033's Tasks 1 to 3 read space-grouped numbers and millions, give each candidate 44 binary features, and add a deterministic trainer with out-of-fold thresholds. No weights are trained yet, and nothing is wired to the page. The gate runs once in plan Task 9 (T-067, then T-019), only after every development set reaches precision ≥ 0.97 and recall ≥ 0.75, held out.
-- **Checks at `c2cf8fa`** (`check_committed.sh`, clean copy): vitest 1,682 of 1,682 in 80 files; tsc and eslint clean; pytest 152 passed, 5 skipped, 1 deselected.
-- **Push state:** GitHub `main` is at `656ab8e`, and CI run 49698119065 on it passed with its deploy. Runs 49551659115 (`8a9ae33`) and 49693396580 (`d8323ff`) passed too. The search eval run 49693783356 passed after Max deleted the `LANGSMITH_API_KEY` repository variable and re-added the Actions secret. `6fed14e`, `50bbe2e` and `c2cf8fa` were local only at 21:15 EST.
-- **Issue log:** 30 entries: 15 resolved and 15 `workaround`. ISSUE-030 (the live metrics run stopped with `ModelError: load_failed`) is committed at `workaround` in `5b3ee84`: it was transient, the model loaded on the next three runs, and `ModelError` now keeps WebLLM's error.
-- **Earlier results** (SPEC-032 closed under Option D, the M4 follow-ups, Task 7W, SPEC-027 MedCPT on WebGPU, the T-030 MedCPT test, the OMOP file, the deferred-minor triage) stay in their module sections and in Build Steps by Date.
+- **Tracker** (refreshed 2026-12-16 04:33 EST, with the uncommitted T-061 edit): AMBER, because T-019 is blocked and baseline v1 is still proposed, so the forecast isn't meaningful. 90.9% (80 of 88 points), 47 of 54 tasks done, 0 in progress, 1 blocked (T-019), and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY; 47 evidence checks pass and 1 is pending (T-019). T-061 was recorded done at 02:36 EST with Max's approval, with evidence `656ab8e`, `6fed14e`, `c2cf8fa` and `8e913bb`. That edit to `tasks.yaml` isn't committed, so these numbers are one point ahead of `16a23bd`. One note is stale: T-062 ("SPEC-033 training script") is todo, though plan Task 5, the training script, is committed (`7f7f68d`) and its review passed.
+- **M5 Metrics:** 5 of 13 points done (T-055, T-056, T-057, T-059 and T-061). Task 4 (`8e913bb`) put `pickMetrics` in a browser-safe `web/lib/evidence/metric-scorer.ts`, moved the SPEC-031 checks into `metric-checks.ts`, and added a Node-only weights hash and placeholder weights. Task 5 (`7f7f68d`) trains on the 90 development abstracts and scores each development set with a scorer trained on the other two, writing `train-metrics-heldout-<set>-<stamp>.json`. Max is running `npm run train:metric-scorer`, the first scored held-out run; no held-out file exists yet, and the committed weights are still the placeholder. The gate runs once in plan Task 9 (T-067, then T-019), only after every development set reaches precision ≥ 0.97 and recall ≥ 0.75, held out.
+- **Checks at `16a23bd`** (`check_committed.sh`, clean copy): vitest 1,712 of 1,712 in 83 files; tsc and eslint clean; pytest 152 passed, 5 skipped, 1 deselected.
+- **Push state:** GitHub `main` is at `16a23bd`. All three pushes on 2026-12-16 needed a second try (ISSUE-029). CI run 49728997556 on `4a9f17b` failed at the unit tests (ISSUE-031), so its deploy was skipped. Runs 49731534477 (`6f0f127`) and 49744288815 (`16a23bd`) passed and deployed, at 06:07:09 and 07:34:09 UTC.
+- **Issue log:** 31 entries: 16 resolved and 15 `workaround`. ISSUE-031 (CI unit tests time out on the trainer's out-of-fold test) was opened (`27f1a0b`), fixed (`5b06c3d`) and resolved (`6f0f127`) on 2026-12-16; `16a23bd` corrected its CI evidence to run 49731534477.
+- **Earlier results** (SPEC-031's development runs and DEV-STOP, SPEC-032 closed under Option D, the M4 follow-ups, Task 7W, SPEC-027 MedCPT on WebGPU, the T-030 MedCPT test, the OMOP file, the deferred-minor triage) stay in their module sections and in Build Steps by Date.
 
 The first public release decision is now recorded (DECISION-RELEASE-1-20261206).
 
 The milestone line shows where the build stands:
 
-![Vertical milestone line, 89.8% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 31%.](00_IMAGES/milestones_12152026_2115.png)
+![Vertical milestone line, 90.9% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 38%.](00_IMAGES/milestones_12162026_0433.png)
 
-*The pointer is on M5 Metrics, where the work now is: M5 is at 4 of 13 points, with T-055, T-056, T-057 and T-059 done, and T-019 (2 points) and T-061 to T-067 (1 point each) open. Overall progress is 89.8% (79 of 88 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 21:08 EST on 2026-12-15.*
+*The pointer is on M5 Metrics, the only open milestone: M5 is at 5 of 13 points, with T-055, T-056, T-057, T-059 and T-061 done (T-061's edit is uncommitted), and T-019 (2 points) and T-062 to T-067 (1 point each) open. Overall progress is 90.9% (80 of 88 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and "M5 Metrics" is the phase "Metrics (new approach)", shortened for the figure. Points come from `00_PROJECT_TRACKER/tasks.yaml`, as refreshed at 04:33 EST on 2026-12-16.*
 
 <!-- toc -->
 ## Contents
@@ -72,7 +72,7 @@ These are the runtimes and packages the build uses:
 | `@playwright/test` | `^1.65.0` (range) | `web/package.json` | Browser tests |
 | `typescript`, `eslint` | `^5`, `^9` (ranges) | `web/package.json` | Type check, lint |
 | `@types/node` | `^22` (range; approved, D10) | `web/package.json` | Node types for `vitest` 5.1.2 |
-| `tsx` | 4.23.15 | `web/package.json` (devDependency, exact pin) | Runs `score:search` and `score:metrics` (DECISION-TS-RUNNER-20261202) |
+| `tsx` | 4.23.15 | `web/package.json` (devDependency, exact pin) | Runs `score:search`, `score:metrics` and `train:metric-scorer` (DECISION-TS-RUNNER-20261202; `train:metric-scorer` since `7f7f68d`) |
 | `@mlc-ai/web-llm` | 0.2.89 (`2a677e6`) | `web/package.json` | The in-browser answer model runtime (M2, T-020); the chosen model is Llama-3.2-3B-Instruct-q4f16_1-MLC (SPEC-014, `5b044b2`) |
 | `langsmith` | 0.14.1 (`0290582`) | `web/package.json` (devDependency) | Uploads the answer eval results (`web/scripts/eval-upload.ts`, M2, T-023) |
 | `@huggingface/transformers` | 4.3.2 (`e92a468`) | `web/package.json` | MedCPT ranking, loaded only inside the Web Worker of the MedCPT eval build (M3, SPEC-025 D2, A2) |
@@ -1025,9 +1025,9 @@ The issue log gained [ISSUE-024](../00_LOGS/ISSUE-024_switch-build-check-expects
 
 **Goal and gate criteria.** The tracker phase "Metrics (new approach)", with the gate "M5 exit gate". SPEC-013 D3 moved T-019, the metrics gate, here from M1. The thresholds are unchanged (precision ≥ 0.95, recall ≥ 0.70), and metrics resume only through a new approach spec on a fresh set (D5). That approach spec is SPEC-031, accepted on 2026-12-14 (ACCEPT-SPEC-031-20261214): code lists every number, the pinned browser model only labels candidate IDs with one of six kinds, and code checks each label and takes the value from the text. The gate runs on the fourth test set (`eval/metric_test4_pmids.json`, SPEC-031 D6), with the thresholds unchanged. On 2026-12-15, SPEC-031's development runs missed its D5 bar after two prompt changes, and Max stopped them (DEV-STOP-SPEC-031-20261215). SPEC-033 replaced it the same day (ACCEPT-SPEC-033-20261215): code still lists every number, and one L2-regularised logistic regression per kind, trained in Max's terminal, picks which to keep. The gate thresholds and test4 are unchanged. The development bar keeps its numbers (precision ≥ 0.97, recall ≥ 0.75) but is now held out: each development set is scored by a scorer trained on the other two.
 
-**Tasks.** 4 of 13 points, 31%. T-055 to T-060 were added as todo in `687102b`. `d8323ff` recorded T-055, T-056 and T-057 done, `656ab8e` added T-061 to T-067, and `50bbe2e` recorded T-059 done and removed T-058 and T-060 as superseded by T-066 and T-067 (DECISION-SPEC-031-TRACKER-TASKS-20261215). T-019 now resumes at T-067.
+**Tasks.** 5 of 13 points, 38%. T-055 to T-060 were added as todo in `687102b`. `d8323ff` recorded T-055, T-056 and T-057 done, `656ab8e` added T-061 to T-067, and `50bbe2e` recorded T-059 done and removed T-058 and T-060 as superseded by T-066 and T-067 (DECISION-SPEC-031-TRACKER-TASKS-20261215). T-061 was recorded done at 02:36 EST on 2026-12-16 with Max's approval, in the working tree only. T-019 now resumes at T-067.
 
-Here are the M5 tasks from the tracker, as refreshed at 21:08 EST on 2026-12-15:
+Here are the M5 tasks from the tracker, as refreshed at 04:33 EST on 2026-12-16, with the uncommitted T-061 edit:
 
 | ID | Task | Owner | Points | Status |
 | -- | -- | -- | --: | -- |
@@ -1036,7 +1036,7 @@ Here are the M5 tasks from the tracker, as refreshed at 21:08 EST on 2026-12-15:
 | T-056 | SPEC-031 build: plan Task 5 | Claude | 1 | done |
 | T-057 | SPEC-031 build: plan Task 6 | Claude | 1 | done |
 | T-059 | SPEC-031 development runs | Max and Claude | 1 | done |
-| T-061 | SPEC-033 build: plan Tasks 1 to 4 (number forms, features, scorer rules, scorer bundle) | Claude | 1 | todo |
+| T-061 | SPEC-033 build: plan Tasks 1 to 4 (number forms, features, scorer rules, scorer bundle) | Claude | 1 | done: evidence `656ab8e`, `6fed14e`, `c2cf8fa`, `8e913bb` (recorded in the working tree, not committed) |
 | T-062 | SPEC-033 training script | Claude | 1 | todo |
 | T-063 | SPEC-033 `score:metrics` scorer | Claude | 1 | todo |
 | T-064 | SPEC-033 development runs | Max and Claude | 1 | todo |
@@ -1044,13 +1044,14 @@ Here are the M5 tasks from the tracker, as refreshed at 21:08 EST on 2026-12-15:
 | T-066 | SPEC-033 test4 labelled blind (replaces T-058) | Max | 1 | todo |
 | T-067 | SPEC-033 the gate run (replaces T-060) | Max | 1 | todo |
 
-T-058 (SPEC-031 D6 test4 labels) and T-060 (SPEC-031 D7 gate) are no longer in the tracker. One note in the tracker is stale:
+T-058 (SPEC-031 D6 test4 labels) and T-060 (SPEC-031 D7 gate) are no longer in the tracker. Two notes in the tracker are stale:
 
-- T-061 is todo, but plan Tasks 1 to 3 of the four it covers are committed (`656ab8e`, `6fed14e`, `c2cf8fa`), and Task 4 is in progress.
+- T-062 ("SPEC-033 training script") is todo, but plan Task 5, the training script, is committed (`7f7f68d`) and its review passed. If T-062 means the script, it can be recorded with that evidence. If it means a scored run, it waits for the held-out results.
+- The T-061 edit is in the working tree only. Until it's committed, the tracker numbers here are one point ahead of `16a23bd`.
 
-The earlier stale notes (T-055, T-056 and T-057 evidence, T-019's title, and where Task 7W is recorded) were fixed in `d8323ff`. Task 7W is recorded under T-056.
+The 21:15 note (T-061 still todo) is fixed by that edit. The earlier stale notes (T-055, T-056 and T-057 evidence, T-019's title, and where Task 7W is recorded) were fixed in `d8323ff`. Task 7W is recorded under T-056.
 
-**Tools installed or used.** No new packages. The pinned browser model (WebLLM) is reused for labelling, called once per paper with a closed-choice schema (`generate()` takes an optional schema, `4c2e266`). Since `820da3f`, no packages, tools, environment keys or Makefile targets were added or changed. SPEC-033's scorer needs no model; its training command, `npm run train:metric-scorer` (Max's terminal), comes in plan Task 5, which isn't built yet.
+**Tools installed or used.** No new packages. The pinned browser model (WebLLM) is reused for labelling, called once per paper with a closed-choice schema (`generate()` takes an optional schema, `4c2e266`). Since `820da3f`, no packages, tools, environment keys or Makefile targets were added or changed. SPEC-033's scorer needs no model; its training command, `npm run train:metric-scorer` (Max's terminal), comes in plan Task 5, which isn't built yet. Since `c2cf8fa`, one change: `web/package.json` gains the `train:metric-scorer` script (`tsx scripts/train-metric-scorer.ts`) in `7f7f68d`, so plan Task 5 is now built. No packages, environment keys or Makefile targets were added or changed.
 
 **Build steps by Claude Code.** Max committed each of these:
 
@@ -1072,6 +1073,13 @@ The earlier stale notes (T-055, T-056 and T-057 evidence, T-019's title, and whe
 - **Task 2 (`6fed14e`, 21:06, T-061):** `web/lib/evidence/metric-features.ts`, 44 binary features per candidate: cue distance per kind, the word after, shape and pattern families (SPEC-033 D2). Review Approved, 0 Critical or Important; 1,674 tests.
 - **Tracker decision (`50bbe2e`, 21:06):** DECISION-SPEC-031-TRACKER-TASKS-20261215, approved by Max at 21:04 EST. T-059 done (`f7ff0e7`, `5299076`), and T-058 and T-060 removed as superseded by T-066 and T-067. Plan Task 8 gains Step 6, the hook-leak fix: `__loadSharedModel` and `createScriptedModel` ship inert in the public bundle, and Step 6 adds a post-build check on `out/` and a literal-guarded dynamic import. Tracker 45 of 56 tasks → 46 of 54.
 - **Task 3 (`c2cf8fa`, 21:13, T-061):** `web/lib/evidence/train-metric-scorer.ts`, a deterministic L2-regularised logistic regression per kind, fitted by batch gradient descent, with each threshold set from out-of-fold scores (SPEC-033 D3, D4). Review Approved on Opus, because its threshold logic decides the gate; 0 Critical or Important; 1,682 tests.
+- **Task 4 (`8e913bb`, 21:21, T-061):** `pickMetrics` in a browser-safe `web/lib/evidence/metric-scorer.ts`, with a test that pins it to import no Node module. The SPEC-031 checks moved into `metric-checks.ts`, a Node-only weights hash went into `metric-scorer-hash.ts`, and placeholder weights into `metric-scorer-weights.json` (SPEC-033 D4). A picked kind that fails its check drops the candidate, with no fallback to the next kind. Review Approved, 0 Critical or Important; 1,698 tests in 82 files. 8 files.
+- **Progress sync (`4a9f17b`, 2026-12-16 00:44):** the 21:15 sync record at `c2cf8fa`: status file, milestone images, documentation, this log (marker `c2cf8fa`), architecture spec, matrix, hub and dashboard. 15 files. Its CI run, 49728997556, failed at the unit tests (ISSUE-031).
+- **ISSUE-031 opened (`27f1a0b`, 00:50):** the CI web job failed at step 7, "Unit tests": `train-metric-scorer.test.ts:101`, "sets each threshold from out-of-fold scores", timed out at 5,000 ms. The test trained the scorer 22 times and took 2,389 ms locally; this push was the first time CI ran it.
+- **ISSUE-031 fix (`5b06c3d`, 00:55):** the test trains once per fold (`foldModels`), making 6 `trainScorer` calls instead of 22, and the lone-paper check reuses its fold's model. Every assertion, the `PRECISION_FLOOR` rule and the `toBeCloseTo(…, 5)` tolerance are unchanged, and `testTimeout` isn't touched. Locally the test dropped from 2,389 ms to 662 ms.
+- **Task 5 (`7f7f68d`, 00:55):** `web/scripts/train-metric-scorer.ts` and `web/lib/train-run.ts`. `npm run train:metric-scorer` trains on the 90 development abstracts, writes the weights, and scores each development set with a scorer trained on the other two, writing `train-metrics-heldout-<set>-<stamp>.json` (SPEC-033 D3, D5). The Opus review found 1 Important issue: the plan's name, `score-metrics-heldout-*`, matched the `/admin` loader's prefix, and a null precision or recall would have broken the site build. The files were renamed, a test that calls the real loader pins it, and the re-review passed; 1,712 tests in 83 files. 5 files.
+- **ISSUE-031 resolved (`6f0f127`, 00:57):** status `resolved`, commit `5b06c3d`. Its CI line cited a pass that hadn't run yet.
+- **ISSUE-031 correction (`16a23bd`, 02:29):** the first push of `5b06c3d` didn't reach GitHub. The real pass is CI run 49731534477 on `6f0f127` (deploy 06:07:09 UTC).
 
 **Steps run in Max's terminal.** Max accepted SPEC-013 (ACCEPT-SPEC-013-20261208), chose to add the evidence entry `decision:GATE-M5-METRICS-PASS` to T-019, and parked the M5 approach spec until after M4. On 2026-12-14 and 2026-12-15, Max did these:
 
@@ -1090,9 +1098,16 @@ Task 7's Step 1, the three live metric runs and their scoring, is Max's terminal
 
 That stall cleared on 2026-12-15: ISSUE-030 proved transient (the model loaded on the next three runs), and the development runs wrote their `metrics-found-*` and `score-metrics-*` files, committed in `5299076`.
 
-**Data loaded.** SPEC-013 D7 made the third set a development set, so the new approach needed a fresh set (D5). The fourth set's list, `eval/metric_test4_pmids.json`, is frozen: 30 PMIDs, none of the 90 development PMIDs, sha256 `cab64f47784f3d4e5602f00bce94db59e4e53a9766f4d8a7dce85f37b3978c8c` (`a6ae418`). Its labels aren't written yet; `eval/metric_labels_test4.json` doesn't exist. Under SPEC-033 the blind labels are T-066 (replacing T-058), and the freeze of the PMID list (FREEZE-METRIC-PMIDS-TEST4-20261214) still stands. SPEC-033's scorer is trained in Max's terminal on the 90 development abstracts, in three sets of 30; the weights are committed, but no abstract text is saved. No weights are trained yet (plan Task 5).
+On 2026-12-16, Max did these:
 
-**Gate status and evidence.** The M5 exit gate hasn't run. Under SPEC-033 it runs once in plan Task 9 (T-067, then T-019), with the thresholds unchanged: precision ≥ 0.95 and recall ≥ 0.70 on test4 (sha256 `cab64f47…`, frozen in `a6ae418`). It runs only after every development set reaches precision ≥ 0.97 and recall ≥ 0.75, held out: each set scored by a scorer trained on the other two, with at most three changes after the first scored held-out run. SPEC-031's gate (T-060) never ran, because its development runs missed the same bar.
+- Committed `4a9f17b` to `16a23bd` (and `8e913bb` at 21:21 on 2026-12-15), and pushed three times. Each push needed a second try (ISSUE-029); GitHub `main` is at `16a23bd`.
+- Approved fix option 1 for ISSUE-031, training once per fold, over a per-test timeout and a raised global `testTimeout`.
+- Approved recording T-061 done (02:36 EST). The edit is in the working tree, not committed.
+- Started `npm run train:metric-scorer`, the first scored held-out run. It has produced no held-out output yet.
+
+**Data loaded.** SPEC-013 D7 made the third set a development set, so the new approach needed a fresh set (D5). The fourth set's list, `eval/metric_test4_pmids.json`, is frozen: 30 PMIDs, none of the 90 development PMIDs, sha256 `cab64f47784f3d4e5602f00bce94db59e4e53a9766f4d8a7dce85f37b3978c8c` (`a6ae418`). Its labels aren't written yet; `eval/metric_labels_test4.json` doesn't exist. Under SPEC-033 the blind labels are T-066 (replacing T-058), and the freeze of the PMID list (FREEZE-METRIC-PMIDS-TEST4-20261214) still stands. SPEC-033's scorer is trained in Max's terminal on the 90 development abstracts, in three sets of 30; the weights are committed, but no abstract text is saved. No weights are trained yet (plan Task 5). At `16a23bd`, no `train-metrics-heldout-*` file exists yet, and the committed `web/lib/evidence/metric-scorer-weights.json` holds the placeholder weights from `8e913bb`. The training run writes the trained weights and the three held-out files.
+
+**Gate status and evidence.** The M5 exit gate hasn't run. Under SPEC-033 it runs once in plan Task 9 (T-067, then T-019), with the thresholds unchanged: precision ≥ 0.95 and recall ≥ 0.70 on test4 (sha256 `cab64f47…`, frozen in `a6ae418`). It runs only after every development set reaches precision ≥ 0.97 and recall ≥ 0.75, held out: each set scored by a scorer trained on the other two, with at most three changes after the first scored held-out run. SPEC-031's gate (T-060) never ran, because its development runs missed the same bar. At `16a23bd` this is unchanged, and no gate run is pending: the gate still needs Task 6, Task 7's development runs passing their bar, Task 8 and Max's blind labels (T-066).
 
 Here are SPEC-031's scored development runs (precision / recall), from DEV-STOP-SPEC-031-20261215:
 
@@ -1106,15 +1121,15 @@ Change 2 scored best, and even its best set, dev3 at 0.352 / 0.543, sits far bel
 
 The last attempt, the M1-metrics gate, closed as not passed under SPEC-013 D1: precision 0.897 (70 of 78) and recall 0.603 (70 of 116) (GATE-M1-METRICS-FAIL-20261208). The 13:57Z score file reads the same and is a diagnostic, not a gate run (D6). `SHOW_METRICS` stays `false` (D4), and `METRIC_LABEL_TIMEOUT_S` stays `null` (SPEC-031 Amendment A1 isn't written). SPEC-031's labelling code stays in the repository, unwired.
 
-**Open items.** These remain at `c2cf8fa`:
+**Open items.** These remain at `16a23bd`:
 
-- Push `6fed14e`, `50bbe2e` and `c2cf8fa`: GitHub `main` is three commits behind, at `656ab8e`.
-- Plan Task 4 (the picker, the shared checks and placeholder weights) is in the working tree, not committed.
-- Plan Task 5: the training script, then the training and held-out run (`npm run train:metric-scorer`, in Max's terminal). Training time on real data isn't measured yet.
-- Plan Tasks 6 to 8: `score:metrics` with the scorer (Task 6), the held-out development runs and the stop rule (Task 7), and metrics on the page plus the hook-leak fix (Task 8, Step 6).
+- Commit the T-061 tracker edit, then check that GitHub `main` matches after the push.
+- Finish the first scored held-out run (`npm run train:metric-scorer`, in Max's terminal), then commit the trained weights and the three `train-metrics-heldout-*` files. Its numbers decide whether development changes are needed.
+- The stale tracker note on T-062: record it with `7f7f68d` if it means the script; if it means a scored run, it waits for the held-out results.
+- Plan Tasks 6 to 8: `score:metrics` with the scorer (Task 6), the held-out development runs and the stop rule (Task 7, at most three changes after the first scored held-out run), and metrics on the page plus the hook-leak fix (Task 8, Step 6).
 - Max's blind labels for test4 (T-066), before the gate run.
 - Plan Task 9: the review and the one gate run (T-067, then T-019).
-- The stale tracker note on T-061.
+- Time the training tests on real data in Tasks 5 to 7 before they're pushed: CI is slower than the owner's Mac, and a test that passed locally in 2.4 s timed out at 5 s in CI (ISSUE-031).
 - Known limit: `__loadSharedModel` and `createScriptedModel` ship in the public bundle, inert, until Task 8 Step 6 removes them.
 - The earlier idea of adding diagnostic-accuracy kinds (sensitivity, specificity, PPV and NPV, likelihood ratios and SROC) was left for the approach spec.
 
@@ -1345,7 +1360,6 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-13 14:34 | `116f602` | Record, committed by Max | M4 sign-off records in `decisions.md` (GATE-M4, SIGNOFF-M4-20261213); pushed, CI deploy passed (Max's report) | M4 (M4.G) |
 | 2026-12-13 about 15:07 | none | Max | SPEC-030 signed off after the AC14 review, 0 wrong values (SIGNOFF-SPEC-030-20261213) | M4 (T-054) |
 | 2026-12-13 16:20 | `cbb7543` | Record, committed by Max | SIGNOFF-SPEC-030 row, 25 `S30-*` deferred minors (21 open), tracker: T-040, T-041, M4.G done, T-054 added (96.1%, 74 of 77 points) | M4 |
-
 | 2026-12-13 13:08 | none | GitHub Actions | Weekly search eval run 49144866757, started by hand: 10 of 10 returned, 6 top-5 papers unrated (`eval/results/score-search-2026-12-13T18-08-51Z.json`) | M4 (T-040) |
 | 2026-12-13 16:38 | `58e633f` | Record, committed by Max | Weekly run 49144866757 rated and re-scored, 10 of 10 (SPEC-029 D5); Max's ratings added to `eval/relevance.json` | M4 (T-040) |
 | 2026-12-13 16:45 | `09eff64` | Record, committed by Max | Progress sync at `cbb7543` (status 16:23, docs, README, build log, architecture guide, matrix, hub); pushed with `cbb7543` and `58e633f` | Repository / M4 |
@@ -1407,17 +1421,30 @@ Here is every commit and sign-off so far, oldest first:
 | 2026-12-15 21:06 | `6fed14e` | Claude Code (M5 session), committed by Max | Plan Task 2 (SPEC-033 D2): `web/lib/evidence/metric-features.ts`, 44 binary features per candidate (cue distance per kind, the word after, shape, pattern families); review Approved, 0 Critical or Important; 1,674 tests | M5 (plan Task 2, T-061) |
 | 2026-12-15 21:06 | `50bbe2e` | Claude Code, committed by Max | DECISION-SPEC-031-TRACKER-TASKS-20261215 (Max approved 21:04 EST): T-059 done (`f7ff0e7`, `5299076`); T-058 and T-060 removed as superseded by T-066 and T-067; plan Task 8 gains Step 6, the hook-leak fix (post-build check on `out/`, literal-guarded dynamic import); tracker 45 of 56 → 46 of 54 tasks | M5 (T-058 to T-060) |
 | 2026-12-15 21:13 | `c2cf8fa` | Claude Code (M5 session), committed by Max | Plan Task 3 (SPEC-033 D3, D4): `web/lib/evidence/train-metric-scorer.ts`, deterministic L2-regularised logistic regression per kind by batch gradient descent, thresholds from out-of-fold scores; review Approved on Opus, 0 Critical or Important; 1,682 tests. Not pushed at 21:15, with `6fed14e` and `50bbe2e` | M5 (plan Task 3, T-061) |
+| 2026-12-15 21:21 | `8e913bb` | Claude Code (M5 session), committed by Max | Plan Task 4 (SPEC-033 D4): `pickMetrics` in a browser-safe `web/lib/evidence/metric-scorer.ts`, the SPEC-031 checks moved to `metric-checks.ts`, a Node-only weights hash and placeholder weights; review Approved, 0 Critical or Important; 1,698 tests | M5 (plan Task 4, T-061) |
+| 2026-12-16 00:44 | `4a9f17b` | Record (progress sync), committed by Max | 21:15 progress sync at `c2cf8fa`: status, milestone images, docs, build log marker `c2cf8fa`, architecture spec, matrix, hub and dashboard | Repository / M5 |
+| 2026-12-16 00:45 (05:45Z) | none | GitHub Actions | CI run 49728997556 on `4a9f17b`: python passed; web failed at the unit tests (`train-metric-scorer.test.ts:101` timed out at 5,000 ms); deploy skipped (ISSUE-031) | Repository / M5 |
+| 2026-12-16 00:50 | `27f1a0b` | Record, committed by Max | ISSUE-031 opened: CI unit tests time out on the trainer's out-of-fold test, so the deploy is skipped | M5 (T-061) |
+| 2026-12-16 00:55 | `5b06c3d` | Claude Code (M5 session), committed by Max | ISSUE-031 fix, option 1 chosen by Max: the out-of-fold test trains once per fold, 6 `trainScorer` calls instead of 22; assertions and tolerance unchanged; locally 2,389 ms → 662 ms | M5 (T-061) |
+| 2026-12-16 00:55 | `7f7f68d` | Claude Code (M5 session), committed by Max | Plan Task 5 (SPEC-033 D3, D5): `npm run train:metric-scorer` trains on the 90 development abstracts and writes one `train-metrics-heldout-<set>-<stamp>.json` per held-out set (renamed from the plan's `score-metrics-heldout-*` after the Opus review's 1 Important finding); re-review passed; 1,712 tests | M5 (plan Task 5) |
+| 2026-12-16 00:57 | `6f0f127` | Record, committed by Max | ISSUE-031 resolved (fix `5b06c3d`) | M5 (T-061) |
+| 2026-12-16 01:07 (06:07:09Z) | none | GitHub Actions | CI run 49731534477 on `6f0f127`: python, web and deploy passed (deploy 06:07:09 UTC). The first push of `5b06c3d` had missed, so this is the fix's real CI pass | Repository / M5 |
+| 2026-12-16 02:29 | `16a23bd` | Record, committed by Max | ISSUE-031 correction: CI run 49731534477 on `6f0f127` is the real pass | M5 (T-061) |
+| 2026-12-16 02:34 (07:34:09Z) | none | GitHub Actions | CI run 49744288815 on `16a23bd` passed and deployed (deploy 07:34:09 UTC). GitHub `main` = `16a23bd` | Repository |
+| 2026-12-16 02:36 | none | Max | Approves recording T-061 done (evidence `656ab8e`, `6fed14e`, `c2cf8fa`, `8e913bb`); the `tasks.yaml` edit isn't committed at 04:33 | M5 (T-061) |
+
+The 2026-12-16 GitHub Actions rows give local EST times, converted from UTC (UTC−5): the run's creation time for 49728997556, and the deploy time for the other two.
 
 The next sync resumes from the commit in this marker.
 
-<!-- etl-log:last-commit c2cf8fa -->
+<!-- etl-log:last-commit 16a23bd -->
 
 ## Next Steps
 
 These come next, in order:
 
-1. Max: push `6fed14e`, `50bbe2e` and `c2cf8fa`, then check that GitHub `main` matches.
-2. M5 session, with Max's commit: finish plan Task 4 (the picker and the shared checks), then Task 5's training script.
-3. Max: run the training and held-out run (Task 5) and the held-out development runs (Task 7) in a terminal. The gate stays closed until every development set reaches precision 0.97 and recall 0.75.
+1. Max: commit the T-061 tracker edit, then check that GitHub `main` matches after the push.
+2. Max: finish the first scored held-out run (`npm run train:metric-scorer`), then commit the weights and the three held-out files.
+3. M5 session, with Max's commit: plan Task 6 (`score:metrics` with the scorer), then Task 7's development runs and the stop rule.
 4. Max: label test4 blind (T-066) before the gate run.
 5. Max, with the M5 session: plan Task 8 (metrics on the page and the hook-leak fix), then the Task 9 review and the one gate run (T-067, then T-019).

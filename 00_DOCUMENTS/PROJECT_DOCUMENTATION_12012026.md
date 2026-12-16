@@ -14,18 +14,19 @@ public site behind `SHOW_ANSWER` (SPEC-019) until its own decision. In M3, MedCP
 +0.080) but took about 119 s for 50 papers against a 15 s limit, so it isn't shipped; the MeSH-to-OMOP file stays
 local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its
-own shipping decision. The tracker is at 89.8% (79 of 88 points, 5 of 6 gates). M4 Admin is signed off
+own shipping decision. The tracker is at 90.9% (80 of 88 points, 5 of 6 gates). M4 Admin is signed off
 (SIGNOFF-M4-20261213): the `/admin` page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
 answer's scores and a summary written by code in eval builds. T-053, the deferred-minor triage, is done (`73d2f07`, recorded in `e1effa9`), so M4 is complete. M5 first tried SPEC-031 (accepted 2026-12-14): code lists every number, the model labels
 it and code checks every label. Its development runs reached at best precision 0.352 and recall 0.543, against a bar
 of 0.97 and 0.75, so Max stopped it (DEV-STOP-SPEC-031-20261215) and accepted SPEC-033 (ACCEPT-SPEC-033-20261215):
 one logistic regression per kind, trained in the repository, picks from code's candidates with no model at run time.
-Plan Tasks 1 to 3 of 9 are committed (`656ab8e`, `6fed14e`, `c2cf8fa`). No weights are trained yet, the gate isn't
-run and metrics stay off. See
-[`PROJECT_STATUS_12152026_2115.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12152026_2115.md).
+Plan Tasks 1 to 5 of 9 are committed (`656ab8e`, `6fed14e`, `c2cf8fa`, `8e913bb`, `7f7f68d`), through the picker and
+the training script with its three held-out rotations. No weights are trained on real labels yet, the gate isn't run
+and metrics stay off. See
+[`PROJECT_STATUS_12162026_0433.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12162026_0433.md).
 
-![Vertical milestone line, 89.8% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 31%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12152026_2115.png)
+![Vertical milestone line, 90.9% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 38%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12162026_0433.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
