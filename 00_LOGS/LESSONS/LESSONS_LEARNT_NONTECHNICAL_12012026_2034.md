@@ -18,6 +18,7 @@ This page is for sponsors and clinical leaders who need to know what slowed the 
 - [What Was Done About It](#what-was-done-about-it)
 - [What Is Still Open](#what-is-still-open)
 - [Where to Read More](#where-to-read-more)
+- [Parked for a Later Date (Added 2026-12-16)](#parked-for-a-later-date-added-2026-12-16)
 
 <!-- /toc -->
 
@@ -119,3 +120,9 @@ Three issues (001, 008 and 009) wait on a single run in Max's own terminal. For 
 ## Where to Read More
 
 For the tools, files and error messages behind each issue, read the [semi-technical companion](LESSONS_LEARNT_SEMITECHNICAL_12012026_2034.md). The full index of issues is in the [issue log](../README.md).
+
+## Parked for a Later Date (Added 2026-12-16)
+
+This section is a dated addendum, recording work set aside to pick up later.
+
+**[ISSUE-032](../ISSUE-032_metrics-gate-cannot-be-reached-with-the-current-labels_12162026.md): the key-numbers feature is closed for now.** PaperGraph Lite was meant to pull key numbers out of each study, such as how many patients took part. The third method tried was accurate in what it showed, but it found less than half of the numbers it should have, against a pass mark of three quarters. Part of the problem was how the practice test was split, and part was that the method had too few worked examples to learn from. Rather than lower the bar, the project closed the feature for this release ([SPEC-034](../../docs/specs/SPEC-034-metrics-gate-closed-with-two-ways-to-reopen.md)). Visitors see no change, because these numbers were never switched on. The most promising way back is for the owner to label 30 to 60 more study summaries, then test the method once more.

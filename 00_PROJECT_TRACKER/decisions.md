@@ -432,3 +432,20 @@ Recall by kind (found / labelled): dev1 auc 8/19, or 0/11, hr 21/41, rr 0/13, n 
 The bar cannot be met in the dev1 rotation under the D4 threshold rule. The dev2 and dev3 sets hold 3 `or` and 5 `rr` labels, below `MIN_POSITIVES` (10), so those kinds never fire when dev1 is held out, and `follow_up` did not fire either. That leaves 30 of dev1's 116 labels unreachable, and caps its recall at 86 / 116 = 0.741. If a change made `follow_up` fire, dev1 would still need 87 of its 92 reachable values. The cause is how the labels are spread across the sets, so none of the three allowed changes (features, threshold rule, regularisation) is spent.
 
 Under D5 and the M5 plan (Task 7 Step 3), Tasks 6 to 9 are not built or run. The gate (D7) is not run, `eval/metric_test4_pmids.json` stays unseen by any extractor, and `SHOW_METRICS` stays `false`. R4 and T-019 stay undelivered. The next step is Max's: close M5 as not passed, or approve a new approach by decision spec. The thresholds don't change. A possible label typo is noted for Max, not changed: dev3 PMID 40924423 has `follow_up` 112.9 years.
+
+## ACCEPT-SPEC-034-20261216: the metrics gate is closed as not passed, with two ways to reopen parked
+
+**Accepted by Max, 2026-12-16** ("document both into a spec about the issue along with the above table in the response and add to lessons learnt for something to pickup on a later date … Move on and complete rest of the tasks"). [SPEC-034](../docs/specs/SPEC-034-metrics-gate-closed-with-two-ways-to-reopen.md) follows DEV-STOP-SPEC-033-20261216 and makes these changes:
+
+- **T-019 is closed as not passed.** It stays `blocked`, because the tracker counts a gate task as passed only when it is `done`. R4 is not delivered in this release.
+- **Metrics stay off and the rules stand.** `SHOW_METRICS` stays `false`, the thresholds are unchanged, and the test4 PMID list (FREEZE-METRIC-PMIDS-TEST4-20261214) stays frozen and unseen.
+- **T-063 to T-067 are removed as superseded.** The M5 build plan stops after Task 5.
+- **The SPEC-033 code stays in the repository, unwired.** The app keeps the placeholder weights.
+- **The test-hook fix becomes its own task, T-068.** It was plan Task 8 Step 6 and is built now.
+
+Two ways to reopen are parked, recorded in [ISSUE-032](../00_LOGS/ISSUE-032_metrics-gate-cannot-be-reached-with-the-current-labels_12162026.md) and the lessons pages:
+
+- **D5, balanced 5-fold by paper:** every fold trains on at least 10 labels of each kind.
+- **D6, more labelled development abstracts:** label until `or`, `rr` and `follow_up` each have at least 30 labels across at least 15 papers.
+
+Reopening needs a new spec (D7). The tracker goes from 48 of 54 tasks done to 48 of 50, with T-068 in progress.

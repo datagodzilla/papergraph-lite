@@ -22,6 +22,7 @@ Issues covered: ISSUE-001 to ISSUE-010, eight met in M0 (Foundation) and two in 
   - [ISSUE-010: Rate-limit test stamps every fetch at the same time](#issue-010-rate-limit-test-stamps-every-fetch-at-the-same-time)
 - [Patterns Across the Issues](#patterns-across-the-issues)
 - [What Still Has to Happen](#what-still-has-to-happen)
+- [Parked for a Later Date (Added 2026-12-16)](#parked-for-a-later-date-added-2026-12-16)
 
 <!-- /toc -->
 
@@ -188,3 +189,24 @@ Here is each issue's closing step, as its file states it:
 | ISSUE-010 | None; resolved on 2026-12-01 | Nothing (the `commit` field is still empty) |
 
 For the same story in plain language, read the [non-technical companion](LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md).
+
+## Parked for a Later Date (Added 2026-12-16)
+
+This section is a dated addendum. The pages above cover ISSUE-001 to ISSUE-010; this one records parked work to pick up later.
+
+**[ISSUE-032](../ISSUE-032_metrics-gate-cannot-be-reached-with-the-current-labels_12162026.md): the metrics gate can't be reached with today's labels** (M5, `workaround`). The learned scorer of SPEC-033 was right about almost every value it showed (precision 0.933 to 1.000), but found only 0.345 to 0.500 of the labelled values against a 0.75 bar. Two causes stack:
+
+- **The measurement:** holding out a whole development set left `or` and `rr` with 3 and 5 training labels when dev1 was held out, below the minimum of 10. That capped dev1 at 0.741 before any tuning.
+- **The data:** 358 labels, with the rare kinds drawn from 6 papers each, are too few for the scorer to learn `n`, `auc` and `follow_up`.
+
+[SPEC-034](../../docs/specs/SPEC-034-metrics-gate-closed-with-two-ways-to-reopen.md) closes the gate (T-019) as not passed, keeps metrics off, and parks two ways back:
+
+| Way back | What it takes | Odds |
+| -- | -- | -- |
+| Balanced 5-fold by paper (SPEC-034 D5) | A fixed fold file and a `--cv` mode for the training run | Removes the cap; about 0.53 recall before changes |
+| Label 30–60 more development abstracts (SPEC-034 D6) | Max's labelling time, then retraining measured with the folds | The real lever for a learned model |
+
+> **Key idea**
+> Before a held-out run, count each kind's training labels in every rotation. A minimum-positives rule can put the bar out of reach before the first run.
+
+To discuss the options, ask the coach: `/papergraph-lite-coach recap ISSUE-032` or `recap SPEC-034`.

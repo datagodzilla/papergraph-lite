@@ -687,9 +687,11 @@ tasks:
     ref: 6429b73
   - kind: decision
     ref: GATE-M5-METRICS-PASS
-  blocker: Closed as not passed by SPEC-013 D1 (ACCEPT-SPEC-013-20261208) after GATE-M1-METRICS-FAIL-20261208 (0.897
-    / 0.603 on the third set); moved from M1 to M5 (SPEC-013 D3). Metrics stay off (SHOW_METRICS false, D4)
-  next_action: Resume at T-067 (SPEC-033 D7)
+  blocker: Closed as not passed by SPEC-034 D1 (ACCEPT-SPEC-034-20261216), after DEV-STOP-SPEC-033-20261216; earlier
+    closed by SPEC-013 D1 after GATE-M1-METRICS-FAIL-20261208 and moved to M5. Metrics stay off (SHOW_METRICS false).
+    The test4 PMID list stays frozen and unseen
+  next_action: None in this release. Parked (ISSUE-032); reopen only by a new spec under SPEC-034 D7 (balanced folds
+    D5 and/or more labels D6)
 - id: T-024
   phase: M1
   title: 'SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles
@@ -1046,60 +1048,18 @@ tasks:
   - kind: git
     ref: 7f7f68d
   next_action: None. Done 2026-12-16; plan Task 5 (training script and held-out run) passed task review after one fix round. Max approved recording 2026-12-16.
-- id: T-063
+- id: T-068
   phase: M5
-  title: 'SPEC-033 score:metrics scorer'
+  title: 'Test-model hooks stay out of the public bundle (SPEC-034 D4; was M5 plan Task 8 Step 6)'
   owner: Claude
   points: 1
-  status: todo
-  added: '2026-12-15'
-  depends_on:
-  - T-062
-  next_action: M5 plan score:metrics scorer.
-- id: T-064
-  phase: M5
-  title: 'SPEC-033 development runs'
-  owner: Max (datagodzilla) and Claude
-  points: 1
-  status: todo
-  added: '2026-12-15'
-  depends_on:
-  - T-063
-  next_action: M5 plan development runs.
-- id: T-065
-  phase: M5
-  title: 'SPEC-033 metrics on the page'
-  owner: Claude
-  points: 1
-  status: todo
-  added: '2026-12-15'
-  depends_on:
-  - T-064
-  next_action: M5 plan metrics on the page.
-- id: T-066
-  phase: M5
-  title: 'SPEC-033 test4 labelled blind'
-  owner: Max (datagodzilla)
-  points: 1
-  status: todo
-  added: '2026-12-15'
-  depends_on:
-  - T-061
-  next_action: Max labels the fourth test set blind. Replaces T-058 (SPEC-031 D6), removed as superseded
-    (DECISION-SPEC-031-TRACKER-TASKS-20261215).
-- id: T-067
-  phase: M5
-  title: 'SPEC-033 the gate run'
-  owner: Max (datagodzilla)
-  points: 1
-  status: todo
-  added: '2026-12-15'
-  depends_on:
-  - T-064
-  - T-065
-  - T-066
-  next_action: M5 plan gate run. Replaces T-060 (SPEC-031 D7), removed as superseded
-    (DECISION-SPEC-031-TRACKER-TASKS-20261215).
+  status: in_progress
+  added: '2026-12-16'
+  actual_start: '2026-12-16'
+  depends_on: []
+  next_action: 'Built test-first 2026-12-16 (vitest 1729/1729, tsc and eslint clean). Max runs npm run build:e2e (the sandbox
+    cannot bind the port Turbopack needs); the new check must print "check-no-test-hooks: out is clean". Record done with the
+    commit hash only after that passes.'
 issues: []
 history:
 - date: '2026-12-04'

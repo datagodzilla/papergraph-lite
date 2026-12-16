@@ -76,6 +76,19 @@ Each file in `00_LOGS/` has a Predict First section; use it before revealing the
 | ISSUE-018 | A build without `NEXT_PUBLIC_BASE_PATH`, a broad `Download` locator and a button that couldn't wrap broke 21 browser tests |
 | ISSUE-019 | Open: the live answer eval answered 3 of 10; its concepts are the lexical grounding check, small-model paraphrase, eval observability (step codes, then the missing words of SPEC-017 D3), evidence coverage (SPEC-018) and the claim-to-citation step (SPEC-020). Each fix removed one cause without raising the count. Its Root Cause section is still being written; read the latest Approach rows |
 | ISSUE-020 | Workaround: a deploy put the cited answer on the public site before the M2 gate; a feature behind an open gate needs a switch that is off by default and a CI test on the deployed build (SPEC-019) |
+| ISSUE-032 | Workaround, parked (added 2026-12-16): the SPEC-033 learned scorer was precise but found 0.345 to 0.500 of labelled values against 0.75. Holding out whole sets left `or`/`rr` below `MIN_POSITIVES` (dev1 capped at 0.741), and 358 labels were too few. SPEC-034 closed T-019 as not passed and parked two ways back: balanced 5-fold by paper (D5) and 30 to 60 more labelled abstracts (D6). Good for a solutions discussion: which way back, and why |
+
+## Metrics after SPEC-013 (added 2026-12-16)
+
+The rows above stop at SPEC-020. For the metrics thread, read these specs and `00_PROJECT_TRACKER/decisions.md`:
+
+| Spec | One line |
+| --- | --- |
+| SPEC-031 | The browser model labels the numbers code finds; stopped at the development bar (DEV-STOP-SPEC-031-20261215: precision 0.215 to 0.352) |
+| SPEC-033 | A learned logistic-regression scorer picks metrics from code's candidates; stopped at the held-out bar (DEV-STOP-SPEC-033-20261216: recall 0.345 to 0.500) |
+| SPEC-034 | The metrics gate (T-019) is closed as not passed; metrics stay off; the SPEC-033 code stays unwired; the test-hook fix moves to T-068; two parked ways to reopen (balanced folds, more labels) need a new spec |
+
+**`train-metrics-heldout-<dev>-*.json`** (SPEC-033 held-out runs): like `score-metrics`, plus `heldOut`, `trainedOn`, `kindsFired`, `coverage` (labelled vs listed as candidates, per kind), `weightsSha256`, `bar` and `met`.
 
 ## Reading eval results
 
