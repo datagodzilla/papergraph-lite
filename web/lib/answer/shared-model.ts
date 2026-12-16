@@ -1,8 +1,7 @@
 import * as React from "react";
 
-import { createScriptedModel } from "@/components/answer/test-model";
 import { createWebLlmModel, type AnswerModel } from "@/lib/answer/model";
-import { ANSWER_MODEL_ID, fakeModelEnabled } from "@/lib/config";
+import { ANSWER_MODEL_ID } from "@/lib/config";
 
 function abortError(): Error {
   return new DOMException("Aborted", "AbortError");
@@ -52,6 +51,27 @@ function setReady(): void {
 
 let shared: AnswerModel | null = null;
 
+/** A model whose implementation is imported on its first load() or generate(), so the import stays its own chunk. */
+function lazyModel(get: () => Promise<AnswerModel>): AnswerModel {
+  let model: Promise<AnswerModel> | null = null;
+  const resolved = () => (model ??= get());
+  return {
+    load: async (onProgress, signal) => (await resolved()).load(onProgress, signal),
+    generate: async (messages, opts) => (await resolved()).generate(messages, opts),
+  };
+}
+
+/**
+ * The scripted model for tests (NEXT_PUBLIC_TEST_FAKE_MODEL=1), else WebLLM. SPEC-034 D4: the flag is read literally and
+ * next.config.ts always defines it, so a public build folds the test to false and drops the import and the test model.
+ */
+function baseModel(): AnswerModel {
+  if (process.env.NEXT_PUBLIC_TEST_FAKE_MODEL === "1") {
+    return lazyModel(() => import("@/components/answer/test-model").then((m) => m.createScriptedModel()));
+  }
+  return createWebLlmModel(ANSWER_MODEL_ID);
+}
+
 /**
  * The page's one model. The answer panel and the metric labels share it, so the ~1.8 GB engine is loaded onto the GPU
  * once and the shared-load logic in createWebLlmModel applies. Creating it downloads nothing; only load() does (R12).
@@ -59,7 +79,7 @@ let shared: AnswerModel | null = null;
  */
 export function sharedModel(): AnswerModel {
   if (shared) return shared;
-  const inner = serializeGenerate(fakeModelEnabled() ? createScriptedModel() : createWebLlmModel(ANSWER_MODEL_ID));
+  const inner = serializeGenerate(baseModel());
   shared = {
     generate: inner.generate,
     async load(onProgress, signal) {
@@ -84,8 +104,9 @@ export function useModelReady(): boolean {
 
 /**
  * Browser tests only (NEXT_PUBLIC_TEST_FAKE_MODEL=1): the metrics-on build does not show the answer button, so the
- * test loads the scripted model through this hook, as a visitor's click would. A deployed build has no such hook.
+ * test loads the scripted model through this hook, as a visitor's click would. A deployed build has no such hook: the
+ * flag is read literally, so the block folds away (SPEC-034 D4), and scripts/check-no-test-hooks.mjs checks out/ for it.
  */
-if (typeof window !== "undefined" && fakeModelEnabled()) {
+if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_TEST_FAKE_MODEL === "1") {
   (window as unknown as { __loadSharedModel?: () => Promise<void> }).__loadSharedModel = () => sharedModel().load(() => {});
 }

@@ -27,4 +27,17 @@ const nextConfig: NextConfig = {
 // Added here, not in the object above, so the MedCPT env line stays exactly as its guard test pins it.
 nextConfig.env = { ...nextConfig.env, NEXT_PUBLIC_TEST_METRICS_EVAL: process.env.NEXT_PUBLIC_TEST_METRICS_EVAL ?? "" };
 
+// SPEC-034 D4 (T-068): the same rule for the five other test-build flags (the scripted model, the answer and metrics
+// switches, the labelling timeout and the answer eval hook). Unset, they stayed runtime lookups, so the scripted model,
+// its window hook and the flag names shipped in public builds. Defined as "" here, every guard on them folds away.
+// scripts/check-no-test-hooks.mjs, run by `npm run build`, fails a build that still carries any of them.
+nextConfig.env = {
+  ...nextConfig.env,
+  NEXT_PUBLIC_TEST_FAKE_MODEL: process.env.NEXT_PUBLIC_TEST_FAKE_MODEL ?? "",
+  NEXT_PUBLIC_TEST_SHOW_ANSWER: process.env.NEXT_PUBLIC_TEST_SHOW_ANSWER ?? "",
+  NEXT_PUBLIC_TEST_SHOW_METRICS: process.env.NEXT_PUBLIC_TEST_SHOW_METRICS ?? "",
+  NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S: process.env.NEXT_PUBLIC_TEST_METRIC_LABEL_TIMEOUT_S ?? "",
+  NEXT_PUBLIC_ANSWER_EVAL_HOOK: process.env.NEXT_PUBLIC_ANSWER_EVAL_HOOK ?? "",
+};
+
 export default nextConfig;

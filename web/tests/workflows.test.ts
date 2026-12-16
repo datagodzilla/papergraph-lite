@@ -392,7 +392,12 @@ describe("the answer stays off deployed builds (SPEC-019)", () => {
   });
   it("no other build script and no package.json script sets it", () => {
     const setters = readdirSync(path.resolve(here, "..", "scripts")).filter((f) => script(f).includes(SHOW_ANSWER_FLAG));
-    expect(setters.sort()).toEqual(["build-answers-eval.mjs", "build-fake-model.mjs"]);
+    // SPEC-034 D4 (T-068): check-no-test-hooks.mjs searches built files for the flag's name. It may hold the name only
+    // as that one quoted search marker, so it can never set it; the two builds above stay the only setters.
+    expect(setters.sort()).toEqual(["build-answers-eval.mjs", "build-fake-model.mjs", "check-no-test-hooks.mjs"]);
+    const MARKER = `"${SHOW_ANSWER_FLAG}",`;
+    expect(script("check-no-test-hooks.mjs").split(MARKER).length - 1).toBe(1);
+    expect(script("check-no-test-hooks.mjs").split(MARKER).join("")).not.toContain(SHOW_ANSWER_FLAG);
     const pkg = JSON.parse(readFileSync(path.resolve(here, "..", "package.json"), "utf8")) as { scripts: Record<string, string> };
     expect(Object.values(pkg.scripts).filter((cmd) => cmd.includes(SHOW_ANSWER_FLAG))).toEqual([]);
   });

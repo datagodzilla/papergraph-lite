@@ -82,9 +82,9 @@ describe("medcptOutputProblems: the switch build", () => {
 });
 
 describe("the build runs the check", () => {
-  it("the build script runs the check after csp-first", () => {
+  it("the build script runs the check after csp-first (then the SPEC-034 D4 test-hook check)", () => {
     const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
-    expect(pkg.scripts.build).toBe("next build && node scripts/csp-first.mjs && node scripts/check-medcpt-output.mjs out");
+    expect(pkg.scripts.build).toBe("next build && node scripts/csp-first.mjs && node scripts/check-medcpt-output.mjs out && node scripts/check-no-test-hooks.mjs out");
   });
 
   it("build-medcpt-eval copies only ort-wasm-simd-threaded.asyncify.* files", () => {
