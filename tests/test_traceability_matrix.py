@@ -194,6 +194,24 @@ def test_state_text_to_status(tm: ModuleType, state: str, expected: str) -> None
 
 
 @pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        # A gate closed as not passed (SPEC-013, SPEC-034) is finished but failed: red, never "In progress".
+        ("**Closed as not passed** (Max, ACCEPT-SPEC-034-20261216). The gate never ran", "todo"),
+        ("Closed as not passed 2026-12-08", "todo"),
+        ("Gate failed: recall 0.48 (target 0.75)", "todo"),
+        # The house rule bolds the current module's state; the bold marks don't change the colour.
+        ("**Signed off 2026-01-05**", "done"),
+        ("**Not run**", "todo"),
+        ("**Automatic checks pass (3 of 4)**; sign-off pending", "progress"),
+    ],
+)
+def test_closed_or_failed_gate_is_red_and_bold_is_ignored(tm: ModuleType, state: str, expected: str) -> None:
+    """Regression: M5's "**Closed as not passed**" state showed yellow "In progress" in the 2026-12-16 matrix."""
+    assert tm.status_from_state(state) == expected
+
+
+@pytest.mark.parametrize(
     ("tracker", "expected"),
     [
         ("done", "done"),

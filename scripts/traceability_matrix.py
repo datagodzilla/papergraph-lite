@@ -14,8 +14,8 @@ Reads, never writes:
   ``| Changes |`` rows, and the tasks (``T-nnn``, ``M<n>.G``) and milestones each names.
   ``SPEC-000`` (the template baseline), ``SPEC-001`` and the ``SPEC-NNN`` template are skipped.
 * The newest ``00_PROJECT_STATUS/PROJECT_STATUS_<mmddyyyy>[_HHMM].md``: the State column of its
-  modules table gives each milestone's colour ("Signed off" green, "Not run" or "Not started"
-  red, else yellow). Without one, the gate task's status in ``tasks.yaml`` and the
+  modules table gives each milestone's colour ("Signed off" green; "Not run", "Not started",
+  "Closed as not passed" or "Gate failed" red; else yellow). Without one, the gate task's status in ``tasks.yaml`` and the
   ``### GATE-M<n> signed off`` lines in ``00_PROJECT_TRACKER/decisions.md`` are used.
 * ``.git/HEAD`` and the ref file or ``packed-refs`` it names, for the commit shown in the header.
   No program is ever started, so no ``git`` command runs; without ``.git`` the commit is left out.
@@ -139,12 +139,16 @@ class Model:
 
 
 def status_from_state(state: str) -> str:
-    """Map a status-file State cell to done / progress / todo."""
-    s = state.strip().lower()
+    """Map a status-file State cell to done / progress / todo.
+
+    Bold marks are ignored (the current module's state is bolded). A gate closed as not passed or
+    failed is red like one never run: the milestone's exit gate did not pass.
+    """
+    s = state.replace("**", "").strip().lower()
     if s.startswith("signed off"):
         # A sign-off that carries known limits is "limited", never a full pass.
         return "limited" if ("known limits recorded" in s or "with known limits" in s) else "done"
-    if s.startswith(("not run", "not started", "not attempted")):
+    if s.startswith(("not run", "not started", "not attempted", "closed as not passed", "gate failed")):
         return "todo"
     return "progress"
 
@@ -657,7 +661,7 @@ INTRO = (
     '<p class="meta">Tasks: tracker <code>todo</code> and <code>blocked</code> red, '
     "<code>in_progress</code> and <code>review</code> yellow, <code>done</code> green (only "
     "with evidence). Milestones: the State column of the status file (signed off green, not "
-    "started red, anything else yellow), else the gate task and the decision log. Decision "
+    "started or closed as not passed red, anything else yellow), else the gate task and the decision log. Decision "
     "specs: rolled up from the tasks they name, else from the milestones they name.</p>"
 )
 
