@@ -1,0 +1,259 @@
+{
+  "set": "dev3",
+  "labelsFile": "metric_labels_test3.json",
+  "startedAt": "2026-12-15T13:50:44.999Z",
+  "finishedAt": "2026-12-15T13:53:41.270Z",
+  "cold": false,
+  "origins": [
+    "https://eutils.ncbi.nlm.nih.gov"
+  ],
+  "found": [
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 18,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 30,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 6,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 17,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "rr",
+      "value": 1,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "rr",
+      "value": 5,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 6713,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 3777,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 2936,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 1,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "n",
+      "value": 3,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "hr",
+      "value": 0.12,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "hr",
+      "value": 0.42,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "auc",
+      "value": 0.31,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "auc",
+      "value": 0.42,
+      "unit": null
+    },
+    {
+      "pmid": "39836390",
+      "kind": "hr",
+      "value": 0.4,
+      "unit": null
+    },
+    {
+      "pmid": "30571400",
+      "kind": "auc",
+      "value": 0.61,
+      "unit": null
+    },
+    {
+      "pmid": "30571400",
+      "kind": "auc",
+      "value": 0.8,
+      "unit": null
+    },
+    {
+      "pmid": "30571400",
+      "kind": "auc",
+      "value": 0.75,
+      "unit": null
+    },
+    {
+      "pmid": "30571400",
+      "kind": "auc",
+      "value": 0.58,
+      "unit": null
+    },
+    {
+      "pmid": "30571400",
+      "kind": "auc",
+      "value": 0.73,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "n",
+      "value": 8615,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "n",
+      "value": 1226,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "auc",
+      "value": 0.65,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "auc",
+      "value": 0.85,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "auc",
+      "value": 0.41,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "rr",
+      "value": 10,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "auc",
+      "value": 0.9,
+      "unit": null
+    },
+    {
+      "pmid": "38920326",
+      "kind": "auc",
+      "value": 0.82,
+      "unit": null
+    },
+    {
+      "pmid": "35945489",
+      "kind": "n",
+      "value": 1411,
+      "unit": null
+    },
+    {
+      "pmid": "35945489",
+      "kind": "n",
+      "value": 929179,
+      "unit": null
+    },
+    {
+      "pmid": "35945489",
+      "kind": "auc",
+      "value": 0.82,
+      "unit": null
+    },
+    {
+      "pmid": "35945489",
+      "kind": "auc",
+      "value": 0.84,
+      "unit": null
+    }
+  ],
+  "missingPmids": [],
+  "callMs": [
+    16635.100000023842,
+    2090.5,
+    3275,
+    3463.899999976158,
+    4661,
+    6496,
+    2602,
+    9200.399999976158,
+    2151.8000000715256,
+    2336.2999999523163,
+    21281.600000023842,
+    6158,
+    1521.6000000238419,
+    0,
+    9723.699999928474,
+    1411.5999999046326,
+    1133,
+    3317.8000000715256,
+    1988.6000000238419,
+    1863,
+    7042.299999952316,
+    2040.6999999284744,
+    3121.600000023842,
+    1963.4000000953674,
+    1513.1000000238419,
+    2484,
+    3537.5,
+    0,
+    1459.1000000238419,
+    2039.2000000476837
+  ],
+  "statuses": {
+    "labelled": 26,
+    "unreadable": 2,
+    "no_candidates": 2
+  },
+  "dropped": {
+    "unknown_id": 44,
+    "contradicted": 0,
+    "auc_range": 5,
+    "ratio_range": 0,
+    "n_not_whole": 6,
+    "follow_up_no_unit": 0
+  },
+  "modelId": "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+  "adapter": "apple metal-3",
+  "promptSha256": "5255f52f946a8b7c06d51a69626d48cb573cf7d80e8ea7169b47afa9d5652dec"
+}
