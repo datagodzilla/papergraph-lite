@@ -882,7 +882,7 @@ Set the switch in `web/lib/config.ts` only with a decision row that names the pa
 
 ## Status and Changelog
 
-**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 97.6% (82 of 84 points, 5 of 6 gates). M5 metrics is closed as not passed for this release. Having the browser model label each number didn't reach the accuracy bar, so M5 then tried a small scorer trained in the repository, with no model at run time: code would list every number in an abstract sentence, the scorer would pick which ones to keep, and code would check every pick. The scorer's code stays in the repository, but the site doesn't use it. The scorer was trained once on the labelled abstracts and missed the accuracy bar. It was nearly always right when it kept a number (precision 0.93 to 1.00), but it kept only a third to a half of them (recall 0.35 to 0.50, against 0.75). The developer closed the metrics gate as not passed, so key study numbers stay off in this release. Two ways to try again (balanced cross-validation by paper, and more labelled abstracts) are parked in the issue log. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0848.md) when you come back to the project.
+**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 97.6% (82 of 84 points, 5 of 6 gates). M5 metrics is closed as not passed for this release. Having the browser model label each number didn't reach the accuracy bar, so M5 then tried a small scorer trained in the repository, with no model at run time: code would list every number in an abstract sentence, the scorer would pick which ones to keep, and code would check every pick. The scorer's code stays in the repository, but the site doesn't use it. The scorer was trained once on the labelled abstracts and missed the accuracy bar. It was nearly always right when it kept a number (precision 0.93 to 1.00), but it kept only a third to a half of them (recall 0.35 to 0.50, against 0.75). The developer closed the metrics gate as not passed, so key study numbers stay off in this release. Two ways to try again (balanced cross-validation by paper, and more labelled abstracts) are parked in the issue log. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0921.md) when you come back to the project.
 
 CI runs in `.github/workflows/ci.yml` on GitHub: pushes to `main` deploy once their checks pass, when the `PAGES_ENABLED` repository variable is on (on since 2026-12-06; off from 04:02 to about 04:59 UTC on 2026-12-10, after the cited answer went live before the M2 gate). Run `make check-committed` before every push.
 
@@ -908,7 +908,7 @@ Start with these three files:
 
 | Read | For |
 |---|---|
-| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0848.md) | **Start here when you come back to the project:** the current status |
+| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0921.md) | **Start here when you come back to the project:** the current status |
 | [`00_PROJECT_TRACKER/tasks.yaml`](00_PROJECT_TRACKER/tasks.yaml) | Tasks with evidence |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for working on this project |
 
