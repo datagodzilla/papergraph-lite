@@ -66,7 +66,7 @@ Here is what the app does today, and which parts are switched off on the public 
 | **Citation counts** | From NIH iCite, fetched after the search. "Not available" when iCite has no count |
 | **Cited extractive answer** | Up to 4 abstract sentences that Llama 3.2 3B picks in the browser and the page quotes word for word, each one checked and cited. Passed the M2 gate; **off on the public site** (`SHOW_ANSWER`) |
 | **MedCPT reranking** | Reorders the top 50 papers with NCBI's MedCPT Cross-Encoder on WebGPU. Passed its gate; **off** (`SHOW_MEDCPT`) |
-| **Reported numbers** | AUC, odds, hazard and risk ratios, sample sizes and follow-up, read from abstracts by rules. **Off** (`SHOW_METRICS`) until the M5 gate passes |
+| **Reported numbers** | AUC, odds, hazard and risk ratios, sample sizes and follow-up, read from abstracts by rules. **Off** (`SHOW_METRICS`) in this release: the M5 gate closed as not passed |
 | **`/admin` page** | A static page built from committed eval results and the deploy history |
 | **Network allowlist** | The site may contact only 5 outside origins, enforced in code and again by the content security policy |
 | **Local diagnostics** | Step times and codes for the last 50 runs, kept in this browser only |
@@ -342,7 +342,7 @@ Each quality bar was set before its first run:
 | Search (M1) | Questions with a paper the developer rates relevant (1 or 2 on a 0 to 2 scale) in the top 5 | All 10 return results, at least 8 of 10 hit | 9 of 10 at sign-off; 10 of 10 after the search was changed to keep the question's topic phrases |
 | MedCPT (M3) | nDCG@10 from the developer's blind 0 to 2 ratings, against PubMed's order; median time to rank 50 papers | At least 0.05 above PubMed's order; median at most 15 s | 0.896 against 0.806 (+0.090); median 10.7 s |
 | Answers (M2) | Questions answered on two live runs; unsupported quotes in the developer's review | At least 7 of 10 each run; 0 unsupported | 10 and 9 of 10; 0 of 35 unsupported |
-| Metrics (M5) | Precision and recall on at least 30 abstracts labelled blind by the developer | At least 0.95 and 0.70 | Not run. The M1-metrics gate it replaces closed at 0.897 and 0.603 |
+| Metrics (M5) | Precision and recall on at least 30 abstracts labelled blind by the developer | At least 0.95 and 0.70 | Closed as not passed (2026-12-16): the scorer missed its development bar, so the gate never ran. The M1-metrics gate it replaces closed at 0.897 and 0.603 |
 
 Ten questions is a small set: it can find failures, but it can't prove how the app will do on other questions.
 
@@ -882,7 +882,7 @@ Set the switch in `web/lib/config.ts` only with a decision row that names the pa
 
 ## Status and Changelog
 
-**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 90.9% (80 of 88 points, 5 of 6 gates). What's left is M5 metrics. Having the browser model label each number didn't reach the accuracy bar, so M5 now uses a small scorer trained in the repository, with no model at run time. Code lists every number in an abstract sentence, the scorer picks which ones to keep, and code checks every pick. The scorer and its training script are built; it hasn't been trained on real labels yet, and metrics stay off until it passes the gate. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0433.md) when you come back to the project.
+**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 97.6% (82 of 84 points, 5 of 6 gates). M5 metrics is closed as not passed for this release. Having the browser model label each number didn't reach the accuracy bar, so M5 then tried a small scorer trained in the repository, with no model at run time: code would list every number in an abstract sentence, the scorer would pick which ones to keep, and code would check every pick. The scorer's code stays in the repository, but the site doesn't use it. The scorer was trained once on the labelled abstracts and missed the accuracy bar. It was nearly always right when it kept a number (precision 0.93 to 1.00), but it kept only a third to a half of them (recall 0.35 to 0.50, against 0.75). The developer closed the metrics gate as not passed, so key study numbers stay off in this release. Two ways to try again (balanced cross-validation by paper, and more labelled abstracts) are parked in the issue log. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0848.md) when you come back to the project.
 
 CI runs in `.github/workflows/ci.yml` on GitHub: pushes to `main` deploy once their checks pass, when the `PAGES_ENABLED` repository variable is on (on since 2026-12-06; off from 04:02 to about 04:59 UTC on 2026-12-10, after the cited answer went live before the M2 gate). Run `make check-committed` before every push.
 
@@ -896,7 +896,7 @@ The milestones and their sign-offs:
 | M2 Cited answer | 2026-12-11 | Every answer shown passes all checks, at least 7 of 10 answered on two live runs, no unsupported claims; the checks, graph limits, answer label and eval uploads pass their tests |
 | M3 Better ranking and concepts | 2026-12-12 | MedCPT switch decided from the results; OMOP file decision; ranking is repeatable and falls back to PubMed's order, and the OMOP file holds whole-number IDs only |
 | M4 Admin | 2026-12-13 | `/admin` shows each score with its date, pull requests can't deploy or read secrets, and the privacy notice matches the site's real requests |
-| M5 Metrics (new approach) | Not run (in progress) | Precision at least 0.95 and recall at least 0.70 on at least 30 abstracts, on a fresh frozen set labelled blind by the developer |
+| M5 Metrics (new approach) | Closed as not passed (2026-12-16) | Precision at least 0.95 and recall at least 0.70 on at least 30 abstracts, on a fresh frozen set labelled blind by the developer |
 
 ---
 
@@ -908,7 +908,7 @@ Start with these three files:
 
 | Read | For |
 |---|---|
-| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0433.md) | **Start here when you come back to the project:** the current status |
+| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12162026_0848.md) | **Start here when you come back to the project:** the current status |
 | [`00_PROJECT_TRACKER/tasks.yaml`](00_PROJECT_TRACKER/tasks.yaml) | Tasks with evidence |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for working on this project |
 

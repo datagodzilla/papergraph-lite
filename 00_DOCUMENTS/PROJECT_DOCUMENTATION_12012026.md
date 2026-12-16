@@ -14,7 +14,7 @@ public site behind `SHOW_ANSWER` (SPEC-019) until its own decision. In M3, MedCP
 +0.080) but took about 119 s for 50 papers against a 15 s limit, so it isn't shipped; the MeSH-to-OMOP file stays
 local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its
-own shipping decision. The tracker is at 90.9% (80 of 88 points, 5 of 6 gates). M4 Admin is signed off
+own shipping decision. The tracker is at 97.6% (82 of 84 points, 5 of 6 gates). M4 Admin is signed off
 (SIGNOFF-M4-20261213): the `/admin` page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
 answer's scores and a summary written by code in eval builds. T-053, the deferred-minor triage, is done (`73d2f07`, recorded in `e1effa9`), so M4 is complete. M5 first tried SPEC-031 (accepted 2026-12-14): code lists every number, the model labels
@@ -22,11 +22,14 @@ it and code checks every label. Its development runs reached at best precision 0
 of 0.97 and 0.75, so Max stopped it (DEV-STOP-SPEC-031-20261215) and accepted SPEC-033 (ACCEPT-SPEC-033-20261215):
 one logistic regression per kind, trained in the repository, picks from code's candidates with no model at run time.
 Plan Tasks 1 to 5 of 9 are committed (`656ab8e`, `6fed14e`, `c2cf8fa`, `8e913bb`, `7f7f68d`), through the picker and
-the training script with its three held-out rotations. No weights are trained on real labels yet, the gate isn't run
-and metrics stay off. See
-[`PROJECT_STATUS_12162026_0433.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12162026_0433.md).
+the training script with its three held-out rotations. Its first scored held-out run missed the development bar in every rotation
+(precision 1.000, 1.000 and 0.933; recall 0.345, 0.500 and 0.483), so Max stopped the plan before Task 6
+(DEV-STOP-SPEC-033-20261216), and then closed the metrics gate as not passed (ACCEPT-SPEC-034-20261216). R4 isn't
+delivered in this release, T-063 to T-067 are removed, the SPEC-033 code stays unwired, and two ways to reopen are parked
+(ISSUE-032). The test-hook fix (T-068, `b43247c`) keeps the scripted test model out of the public build. Metrics stay off. See
+[`PROJECT_STATUS_12162026_0848.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12162026_0848.md).
 
-![Vertical milestone line, 90.9% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 38%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12162026_0433.png)
+![Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12162026_0848.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
