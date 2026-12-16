@@ -66,3 +66,6 @@ playwright-report/
 
 # weekly live search run: written by CI, uploaded to LangSmith, never committed
 /eval/weekly/
+
+# LinkedIn post: drafted here for the developer to paste into LinkedIn, kept out of the public repository
+/marketing/blog/LINKEDIN_POST_*.md

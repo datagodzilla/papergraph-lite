@@ -12,6 +12,7 @@ Each draft has its own job and publishing slug:
 | -- | -- | -- |
 | `BLOG_POST_KICKOFF_12132026.md` | Introduces the tool: the searcher's problem, requirements as user needs, tools used, architecture, a walkthrough of a real question, and where to try it | `pubintelligence-a-pubmed-search-that-shows-its-work` |
 | `BLOG_POST_RESULTS_12132026.md` | How well it works: what is live, measured results stated as facts, features not on the public site and why, lessons learned | `pubintelligence-how-well-it-works` |
+| `LINKEDIN_POST_12152026.md` | A LinkedIn post of at most 500 characters: what PubIntelligence does, an invitation to try it, the results post and the repository links, and the intended-use line. Gitignored: it stays on the developer's machine | Not a blog post; pasted into LinkedIn |
 
 The results post links to the first post at `/blog/pubintelligence-a-pubmed-search-that-shows-its-work/`, so publish the first post first, under that exact slug. The first post mentions a follow-up post without linking to it, so it reads correctly before the second one is live.
 
