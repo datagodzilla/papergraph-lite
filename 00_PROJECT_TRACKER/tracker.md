@@ -11,14 +11,14 @@ Here is where the project stands on 2026-12-15:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 90.4% (75 of 83) |
-| Complete (tasks) | 85.7% (42 of 49) |
+| Complete (points) | 94.0% (78 of 83) |
+| Complete (tasks) | 91.8% (45 of 49) |
 | In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
 | Gates passed | M0 exit gate, M1 exit gate, M2 exit gate, M3 exit gate, M4 exit gate (5 of 6 gate tasks) |
 | Baseline finish | None (baseline v1, **proposed**) |
-| Forecast finish | 2026-12-13 (+0 days) |
+| Forecast finish | 2026-12-14 (+0 days) |
 
 ## Needs attention
 
@@ -26,7 +26,7 @@ These tasks are blocked, overdue or due in the next 3 days:
 
 | | Task | Owner | Due | Next action |
 | -- | -- | -- | -- | -- |
-| blocked | T-019 M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) | Max (datagodzilla) |  | Resume at T-060 (SPEC-031 D7) |
+| blocked | T-019 M1-metrics gate: precision >= 0.95 and recall >= 0.70 on the fourth test set (eval/metric_test4_pmids.json) labelled blind by Max, frozen before any rule change (SPEC-031 D6, D7; SPEC-013 D5) | Max (datagodzilla) |  | Resume at T-060 (SPEC-031 D7) |
 
 ## Schedule
 
@@ -86,6 +86,10 @@ gantt
   M4 gate  AC17 and AC18 pass, and the pri :done, M4_G, 2026-12-13, 2026-12-14
   Triage the deferred minor findings (DEFE :done, T-053, 2026-12-13, 2026-12-14
   SPEC-030  answer scores, a summary writt :done, T-054, 2026-12-13, 2026-12-14
+  section M5 Metrics (new approach)
+  SPEC-031 build  plan Tasks 2 to 4 (model :done, T-055, 2026-12-14, 2026-12-15
+  SPEC-031 build  plan Task 5 :done, T-056, 2026-12-14, 2026-12-15
+  SPEC-031 build  plan Task 6 :done, T-057, 2026-12-14, 2026-12-15
 ```
 
 ## Checklist
@@ -147,12 +151,12 @@ gantt
 - [x] **T-053** Triage the deferred minor findings (DEFERRED_MINORS_12132026.md): fix, schedule or close each open row · Max (datagodzilla) · 1 pts · done 2026-12-13
 - [x] **T-054** SPEC-030: answer scores, a summary written by code, pages of 10, scroll buttons and example questions (D1 to D8, AC14) · Claude · 3 pts · done 2026-12-13
 
-### M5 Metrics (new approach) (0/8 points · gates M5 exit gate)
+### M5 Metrics (new approach) (3/8 points · gates M5 exit gate)
 
-- [ ] **T-019** M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256 (SPEC-011 D2, D6, D7) **[blocked]** · Max (datagodzilla) · 2 pts · unscheduled · gate M1-metrics gate
-- [ ] **T-055** SPEC-031 build: plan Tasks 2 to 4 (model labels, code-checked values) · Claude · 1 pts · unscheduled
-- [ ] **T-056** SPEC-031 build: plan Task 5 · Claude · 1 pts · unscheduled
-- [ ] **T-057** SPEC-031 build: plan Task 6 · Claude · 1 pts · unscheduled
+- [ ] **T-019** M1-metrics gate: precision >= 0.95 and recall >= 0.70 on the fourth test set (eval/metric_test4_pmids.json) labelled blind by Max, frozen before any rule change (SPEC-031 D6, D7; SPEC-013 D5) **[blocked]** · Max (datagodzilla) · 2 pts · unscheduled · gate M1-metrics gate
+- [x] **T-055** SPEC-031 build: plan Tasks 2 to 4 (model labels, code-checked values) · Claude · 1 pts · done 2026-12-14
+- [x] **T-056** SPEC-031 build: plan Task 5 · Claude · 1 pts · done 2026-12-14
+- [x] **T-057** SPEC-031 build: plan Task 6 · Claude · 1 pts · done 2026-12-14
 - [ ] **T-058** SPEC-031 D6: fresh metric test set labelled blind (eval/metric_labels_test4.json) · Max (datagodzilla) · 1 pts · unscheduled
 - [ ] **T-059** SPEC-031 development runs · Max (datagodzilla) and Claude · 1 pts · unscheduled
 - [ ] **T-060** SPEC-031 D7: the gate run · Max (datagodzilla) · 1 pts · unscheduled

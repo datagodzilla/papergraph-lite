@@ -672,8 +672,8 @@ tasks:
     CI.'
 - id: T-019
   phase: M5
-  title: 'M1-metrics gate: precision >= 0.95 and recall >= 0.70 on a third test set labelled by Max, frozen by sha256
-    (SPEC-011 D2, D6, D7)'
+  title: 'M1-metrics gate: precision >= 0.95 and recall >= 0.70 on the fourth test set (eval/metric_test4_pmids.json)
+    labelled blind by Max, frozen before any rule change (SPEC-031 D6, D7; SPEC-013 D5)'
   owner: Max (datagodzilla)
   points: 2
   status: blocked
@@ -942,29 +942,56 @@ tasks:
   title: 'SPEC-031 build: plan Tasks 2 to 4 (model labels, code-checked values)'
   owner: Claude
   points: 1
-  status: todo
+  status: done
   added: '2026-12-14'
-  next_action: 'M5 plan Tasks 2 to 4.'
+  actual_start: '2026-12-14'
+  actual_finish: '2026-12-14'
+  evidence:
+  - kind: git
+    ref: 6cade92
+  - kind: git
+    ref: 4c2e266
+  - kind: git
+    ref: d83ba10
+  next_action: None. Done 2026-12-14. 6cade92 candidates (SPEC-031 D1), 4c2e266 label prompt and parser (D2), d83ba10
+    labelMetrics checks (D3, D9). Each reviewed per .superpowers/sdd/M5_BUILD_PLAN_12142026/progress.md. Max approved
+    recording 2026-12-15.
 - id: T-056
   phase: M5
   title: 'SPEC-031 build: plan Task 5'
   owner: Claude
   points: 1
-  status: todo
+  status: done
   added: '2026-12-14'
+  actual_start: '2026-12-14'
+  actual_finish: '2026-12-14'
   depends_on:
   - T-055
-  next_action: 'M5 plan Task 5.'
+  evidence:
+  - kind: git
+    ref: 3280e10
+  - kind: git
+    ref: 45c7106
+  next_action: 'None. Done 2026-12-14. 3280e10 labels for the visible page through a shared model (D4, D10); review
+    passed after one fix round; Max reported browser tests passed. 45c7106 (2026-12-15) inserted Task 7W: per-paper
+    metric state text on cards and table (DECISION-METRICS-WAITING-TEXT-20261214), display only. Max approved recording
+    2026-12-15.'
 - id: T-057
   phase: M5
   title: 'SPEC-031 build: plan Task 6'
   owner: Claude
   points: 1
-  status: todo
+  status: done
   added: '2026-12-14'
+  actual_start: '2026-12-14'
+  actual_finish: '2026-12-14'
   depends_on:
   - T-056
-  next_action: 'M5 plan Task 6.'
+  evidence:
+  - kind: git
+    ref: 680ca42
+  next_action: None. Done 2026-12-14. 680ca42 live metric run hook in its own eval build and score:metrics --found
+    (D7); review passed after one fix round; CI run on the pushed commits passed. Max approved recording 2026-12-15.
 - id: T-058
   phase: M5
   title: 'SPEC-031 D6: fresh metric test set labelled blind (eval/metric_labels_test4.json)'
@@ -972,10 +999,10 @@ tasks:
   points: 1
   status: todo
   added: '2026-12-14'
-  next_action: 'Max picks and freezes the set (plan Task 1 Step 4), then labels blind (Step 5) before Task 8.'
+  next_action: Max picks and freezes the set (plan Task 1 Step 4), then labels blind (Step 5) before Task 8.
 - id: T-059
   phase: M5
-  title: 'SPEC-031 development runs'
+  title: SPEC-031 development runs
   owner: Max (datagodzilla) and Claude
   points: 1
   status: todo
@@ -983,7 +1010,7 @@ tasks:
   depends_on:
   - T-057
   - T-058
-  next_action: 'M5 plan development runs.'
+  next_action: M5 plan development runs.
 - id: T-060
   phase: M5
   title: 'SPEC-031 D7: the gate run'
@@ -993,7 +1020,7 @@ tasks:
   added: '2026-12-14'
   depends_on:
   - T-059
-  next_action: 'M5 plan gate run.'
+  next_action: M5 plan gate run.
 issues: []
 history:
 - date: '2026-12-04'
@@ -1297,3 +1324,12 @@ history:
 - date: '2026-12-13'
   task: T-053
   change: evidence +4; status todo → done
+- date: '2026-12-15'
+  task: T-055
+  change: evidence +3; status todo → done
+- date: '2026-12-15'
+  task: T-056
+  change: evidence +2; status todo → done
+- date: '2026-12-15'
+  task: T-057
+  change: evidence +1; status todo → done
