@@ -882,7 +882,7 @@ Set the switch in `web/lib/config.ts` only with a decision row that names the pa
 
 ## Status and Changelog
 
-**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 90.4% (75 of 83 points, 5 of 6 gates). What's left is M5 metrics, now being built: code lists every number in an abstract sentence, the browser model labels each one, and code checks every label. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12152026_0807.md) when you come back to the project.
+**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 89.8% (79 of 88 points, 5 of 6 gates). What's left is M5 metrics. Having the browser model label each number didn't reach the accuracy bar, so M5 now uses a small scorer trained in the repository, with no model at run time. Code lists every number in an abstract sentence, the scorer picks which ones to keep, and code checks every pick. The scorer is being built, and metrics stay off until it passes the gate. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12152026_2115.md) when you come back to the project.
 
 CI runs in `.github/workflows/ci.yml` on GitHub: pushes to `main` deploy once their checks pass, when the `PAGES_ENABLED` repository variable is on (on since 2026-12-06; off from 04:02 to about 04:59 UTC on 2026-12-10, after the cited answer went live before the M2 gate). Run `make check-committed` before every push.
 
@@ -908,7 +908,7 @@ Start with these three files:
 
 | Read | For |
 |---|---|
-| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12152026_0807.md) | **Start here when you come back to the project:** the current status |
+| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12152026_2115.md) | **Start here when you come back to the project:** the current status |
 | [`00_PROJECT_TRACKER/tasks.yaml`](00_PROJECT_TRACKER/tasks.yaml) | Tasks with evidence |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for working on this project |
 
