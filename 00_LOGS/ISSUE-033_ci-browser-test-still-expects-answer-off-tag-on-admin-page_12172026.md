@@ -116,3 +116,16 @@ Pinned by `web/e2e/admin.spec.ts` > "switched-off kinds carry Off on the site, a
 - **Recognise it faster:** when a feature switch flips, every test that names the switched-off state is now wrong, not only the ones around the feature itself. Search the tests for the *page's* wording of "off" (here the admin page's "Off on the site" tag and its section name `answers`), not just the feature's own words, before pushing.
 - **Why CI caught it first:** the browser tests can't run in the sandbox (ISSUE-001), so a switch flip needs a wider pre-push search to make up for that.
 - **Notes to review:** DECISION-SHOW-ANSWER-ON-20261217 in `00_PROJECT_TRACKER/decisions.md`; SPEC-019 D1 (the answer switch changes only by decision row).
+
+## Evidence Added, 2026-12-17 20:29 EST
+
+The CI run and the deploy, which the Verification above couldn't quote, checked through the GitHub API from the session that opened this issue. CI run 50200844917 on `b1e59b8`:
+
+```text
+JOB python success 2026-12-18T01:24:38Z
+JOB web success 2026-12-18T01:27:01Z
+JOB deploy success 2026-12-18T01:27:15Z
+DEPLOY b1e59b8 2026-12-18T01:27:01Z
+```
+
+The live site at about 20:28 EST: the home page's privacy notice contains "Hugging Face" and "Built with Llama", the page's scripts contain "Write a short answer", and none contains the test-only flag name `NEXT_PUBLIC_TEST_SHOW_ANSWER`. The cited answer is on the public site.
