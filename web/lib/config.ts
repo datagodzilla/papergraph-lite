@@ -83,10 +83,11 @@ export function metricsShown(): boolean {
 }
 
 /**
- * SPEC-019 D1: the cited answer is off on the public site. Changes only by a decision row that names both passing M2
- * gate runs (at least 7 of 10 each) and Max's review of the answers with 0 unsupported claims.
+ * SPEC-019 D1: the cited answer on the public site. Turned on by DECISION-SHOW-ANSWER-ON-20261217, which names both
+ * passing M2 gate runs (answers-2026-12-12T01-18-17Z 10 of 10, answers-2026-12-12T01-26-00Z 9 of 10) and Max's review
+ * of the answers with 0 of 35 quotes unsupported (SIGNOFF-M2-20261211). Rollback: set false with its own decision row.
  */
-export const SHOW_ANSWER: boolean = false;
+export const SHOW_ANSWER: boolean = true;
 
 /**
  * Whether the results screen shows the answer panel. The one place that reads the test-only build flag

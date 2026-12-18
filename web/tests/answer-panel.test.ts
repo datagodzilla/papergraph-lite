@@ -661,8 +661,11 @@ describe("AnswerPanel: summary, chips and table (SPEC-030 D3 D4)", () => {
     expect(cells).toEqual(["Follow-up (years)", "2", "2 to 5 years"]);
   });
 
-  it("shows quotes only when answer metrics are off (AC6)", async () => {
+  // Before DECISION-SHOW-ANSWER-ON-20261217 the unset flag turned answer metrics off through answerShown(). The public
+  // site now shows the answer, so the off state here is the SHOW_ANSWER_METRICS rollback on the public build.
+  it("shows quotes only when answer metrics are off on the public site, without the flag (AC6)", async () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
+    metricsSwitch.off = true;
     h.runAnswer = async () => outcome();
     await render({ articles: two() });
     await click();

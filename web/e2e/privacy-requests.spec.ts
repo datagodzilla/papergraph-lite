@@ -60,12 +60,14 @@ test("the search page contacts exactly the two search hosts, each named in the n
   await expect(notice).toContainText("NIH iCite");
 });
 
-test("with the answer off, no model host is contacted", async ({ page }) => {
+// DECISION-SHOW-ANSWER-ON-20261217: the deployed build shows the answer, which stays opt-in (SPEC-002 D4). Until the
+// visitor clicks "Write a short answer", no model host is contacted, and the notice already names them.
+test("before the answer button is clicked, no model host is contacted and the notice names them", async ({ page }) => {
   const own = new URL(test.info().project.use.baseURL as string).origin;
   const hosts = await fakeServices(page, own);
   await searchOnce(page);
-  // The answer really is off: with it on, the notice names the model hosts ("from Hugging Face and GitHub hosts").
-  await expect(page.locator("#question-note")).not.toContainText("Hugging Face");
+  await expect(page.getByRole("button", { name: /Write a short answer/ })).toHaveCount(1);
+  await expect(page.locator("#question-note")).toContainText("Hugging Face");
 
   const modelHosts = ALLOWED_ORIGINS.map((o) => new URL(o).hostname).filter((h) => !SEARCH_HOSTS.includes(h));
   expect(modelHosts.length).toBeGreaterThan(0);

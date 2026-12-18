@@ -131,14 +131,16 @@ test("citation counts, retracted marks and PubMed links still show", async ({ pa
   );
 });
 
-// SPEC-019 AC3 (ISSUE-020): the deployed build has no answer panel and no answer button until the M2 gate passes.
-test("SPEC-019 AC3: the deployed build shows no answer panel or answer button", async ({ page }) => {
+// SPEC-019 AC3 as changed by DECISION-SHOW-ANSWER-ON-20261217: the M2 gate passed and the deployed build shows the
+// opt-in answer panel, its button and the model notice. privacy-requests.spec.ts checks that no model host is
+// contacted before the button is clicked.
+test("SPEC-019 AC3: the deployed build shows the opt-in answer panel, its button and the model notice", async ({ page }) => {
   await fakeServices(page);
   await search(page);
   await expect(page.getByTestId("article-card")).toHaveCount(3);
-  await expect(page.getByRole("region", { name: "Short answer" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Write a short answer/ })).toHaveCount(0);
-  await expect(page.getByText("Built with Llama")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Short answer" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /Write a short answer/ })).toHaveCount(1);
+  await expect(page.getByText("Built with Llama").first()).toBeVisible();
 });
 
 // SPEC-031 AC4: the deployed build has no labelling budget (METRIC_LABEL_TIMEOUT_S is null), so no chip appears after a search.

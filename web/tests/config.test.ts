@@ -46,41 +46,51 @@ describe("SHOW_METRICS (SPEC-011 D3)", () => {
   });
 });
 
-describe("SHOW_ANSWER (SPEC-019 D1)", () => {
-  it("is exported and false", () => {
-    expect(SHOW_ANSWER).toBe(false);
+// SPEC-019 D1 as changed by DECISION-SHOW-ANSWER-ON-20261217: the answer is on for the public site.
+describe("SHOW_ANSWER (SPEC-019 D1, DECISION-SHOW-ANSWER-ON-20261217)", () => {
+  it("is exported and true", () => {
+    expect(SHOW_ANSWER).toBe(true);
   });
 
   it("is a literal in the source, never computed from the environment", () => {
     const src = readFileSync(join(__dirname, "..", "lib", "config.ts"), "utf8");
-    expect(src).toMatch(/export const SHOW_ANSWER(: boolean)? = false;/);
+    expect(src).toMatch(/export const SHOW_ANSWER(: boolean)? = true;/);
   });
 });
 
 describe("answerShown() (SPEC-019 D2)", () => {
-  it("is false when the test-only flag is unset or not 1", () => {
+  it("is true without the test-only flag, as on the public site", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
-    expect(answerShown()).toBe(false);
+    expect(answerShown()).toBe(true);
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "0");
-    expect(answerShown()).toBe(false);
+    expect(answerShown()).toBe(true);
   });
 
   it("is true when the test-only flag is 1", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
     expect(answerShown()).toBe(true);
   });
+
+  it("still combines the switch with the flag, so setting SHOW_ANSWER back to false turns the answer off (rollback)", () => {
+    const src = readFileSync(join(__dirname, "..", "lib", "config.ts"), "utf8");
+    expect(src).toContain('return SHOW_ANSWER || process.env.NEXT_PUBLIC_TEST_SHOW_ANSWER === "1";');
+  });
 });
 
 describe("answerMetricsShown() (SPEC-030 D2)", () => {
-  it("is false when the answer is not shown", () => {
+  it("is true on the public site: the answer is shown and SHOW_ANSWER_METRICS is true", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
-    expect(answerShown()).toBe(false);
-    expect(answerMetricsShown()).toBe(false);
+    expect(answerMetricsShown()).toBe(true);
   });
 
   it("is true when the answer is shown through the test-only flag", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
     expect(answerMetricsShown()).toBe(true);
+  });
+
+  it("still follows answerShown(), so the scores leave with the answer on a rollback (SPEC-030 D1)", () => {
+    const src = readFileSync(join(__dirname, "..", "lib", "config.ts"), "utf8");
+    expect(src).toContain("return answerShown() && SHOW_ANSWER_METRICS;");
   });
 });
 

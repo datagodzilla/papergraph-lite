@@ -474,3 +474,33 @@ No recorded result changes. The SPEC-031 and SPEC-033 development runs and the f
 - **The rules stand.** `SHOW_METRICS` stays `false`, the thresholds are unchanged, and the test4 PMID list (FREEZE-METRIC-PMIDS-TEST4-20261214) stays frozen and unseen.
 
 This closes the open question; it doesn't remove the way back. D5 and D6 stay parked in [ISSUE-032](../00_LOGS/ISSUE-032_metrics-gate-cannot-be-reached-with-the-current-labels_12162026.md), and a later release can still reopen metrics by a new spec under SPEC-034 D7, using the dev3 labels as corrected in DECISION-DEV3-LABEL-FIX-20261216. Shipping MedCPT and shipping the public answer remain separate decisions, each needing its own decision spec.
+
+## DECISION-SHOW-ANSWER-ON-20261217: the cited answer goes on for the public site (SPEC-019 D1)
+
+**Accepted by Max, 2026-12-17 about 20:10 EST:** "Accept, write commit" (fix-it round). Proposed by Claude at 20:01 EST. Earlier in the round Max chose "Draft turn-on" in the fix-it round of 2026-12-17 ("Nothing goes live until you approve and push"). SPEC-019 D1 lets `SHOW_ANSWER` change only by a decision row naming both passing M2 gate runs and Max's review with 0 unsupported claims. From SIGNOFF-M2-20261211:
+
+- **Gate runs (at least 7 of 10 in two runs):** `answers-2026-12-12T01-18-17Z` (10 of 10) and `answers-2026-12-12T01-26-00Z` (9 of 10), summaries in `cd075ab`.
+- **Max's review:** 0 of 35 quotes unsupported (`eval/answer_review_spec024.json`, `cd075ab`).
+
+The other items left open at sign-off are closed: T-021 and T-022 are done, and the final M2 review's Important 1 and 3 are fixed in `057b4f6` (chosen in ACCEPT-SPEC-025-20261211).
+
+**What changes:**
+
+- `SHOW_ANSWER = true` in `web/lib/config.ts`. `answerShown()` is unchanged, so setting the switch back to `false` is the rollback, with its own decision row.
+- **The answer stays opt-in (SPEC-002 D4).** The results page shows the "Short answer" panel and its button. The model (about 1.8 GB) downloads only after the visitor clicks, and the privacy notice names the model hosts.
+- **The scores come with it.** SPEC-030 D1 ties `SHOW_ANSWER_METRICS` (`true`) to `answerShown()`, so the panel also shows the summary written by code, the score chips and the score table, all taken from the quoted sentences. This is not the card metrics that SPEC-034 closed: `SHOW_METRICS` stays `false`, and cards and the comparison table show no scores.
+
+**Tests changed, each replaced by a check of the new state, none skipped:**
+
+| Test | Was | Now |
+|---|---|---|
+| `tests/config.test.ts` (SPEC-019 AC1) | `SHOW_ANSWER` is the literal `false`; `answerShown()` is false without the flag | The literal is `true`; `answerShown()` is true without the flag. New source checks pin `SHOW_ANSWER \|\| flag` and `answerShown() && SHOW_ANSWER_METRICS`, so a rollback still removes the answer and its scores |
+| `tests/answer-slot.test.ts` (SPEC-019 AC2) | Off state through the unset flag | Off state (rollback) through a mock of `answerShown()`, plus a new test that the panel renders without the flag |
+| `tests/privacy-notice.test.ts` | Off state through the unset flag | Off state through a mock, plus a new test that the notice names every model host, the size and "Built with Llama" without the flag |
+| `tests/answer-panel.test.ts` (SPEC-030 AC6) | Scores off through the unset flag | Scores off through the existing `SHOW_ANSWER_METRICS` mock, on the public build without the flag |
+| `e2e/metrics-off.spec.ts` (SPEC-019 AC3, D5) | The deployed build has no answer panel or button | The deployed build has the panel, its button and the model notice |
+| `e2e/privacy-requests.spec.ts` | With the answer off, no model host is contacted | Before the button is clicked, no model host is contacted, and the notice names them |
+
+SPEC-019 D4 and AC5 are unchanged: only the two test builds set `NEXT_PUBLIC_TEST_SHOW_ANSWER`, and `tests/workflows.test.ts` still checks that.
+
+**Evidence before acceptance:** the full unit suite is 84 files, 1733 tests passed. `tsc --noEmit` and ESLint on the changed files are clean. The build and Playwright can't run in the sandbox (ISSUE-001: local ports blocked), so CI's `npm run build` and `npm run e2e` on the pushed commit are the browser check. No live answer run has been made on today's code; the M2 gate ran on the SPEC-024 code, and SPEC-030 added the scores and the summary written by code afterwards (signed off 2026-12-13).

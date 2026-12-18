@@ -49,14 +49,42 @@ describe("PrivacyNotice model hosts and size", () => {
   });
 });
 
-// SPEC-019 D3 (ISSUE-020, CI run 48473857266): with the answer off, the notice says nothing about the answer or its
-// model hosts, because the deployed site never contacts them. The search paragraphs stay.
-describe("PrivacyNotice with the answer off (SPEC-019)", () => {
+// DECISION-SHOW-ANSWER-ON-20261217: the public site shows the answer, so its notice names the model hosts and the
+// download size without the test-only flag.
+describe("PrivacyNotice on the public site (DECISION-SHOW-ANSWER-ON-20261217)", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("has no model paragraph, no Built with Llama and no model host, and keeps the PubMed and iCite text", () => {
+  it("names every model host, the size and Built with Llama without the test-only flag", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "");
     const html = notice();
+    expect(html).toContain("Hugging Face");
+    expect(html).toContain("Built with Llama");
+    expect(html).toContain(`about ${(ANSWER_MODEL_DOWNLOAD_MB / 1000).toFixed(1)} GB`);
+    for (const o of ALLOWED_ORIGINS) {
+      const h = new URL(o).hostname;
+      if (!PUBMED_SERVICES.includes(h)) expect(html, h).toContain(h);
+    }
+  });
+});
+
+// SPEC-019 D3 (ISSUE-020, CI run 48473857266): with the answer off, the notice says nothing about the answer or its
+// model hosts, because the site never contacts them. The search paragraphs stay. Since
+// DECISION-SHOW-ANSWER-ON-20261217 the off state is the rollback, reached by mocking answerShown().
+describe("PrivacyNotice with the answer off (SPEC-019, rollback)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.doUnmock("@/lib/config");
+    vi.resetModules();
+  });
+
+  it("has no model paragraph, no Built with Llama and no model host, and keeps the PubMed and iCite text", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/config", async (orig) => {
+      const real = await orig<typeof import("@/lib/config")>();
+      return { ...real, answerShown: () => false };
+    });
+    const { PrivacyNotice: Off } = await import("@/components/privacy-notice");
+    const html = renderToStaticMarkup(createElement(Off, { id: "n" }));
     expect(html).not.toContain("Built with Llama");
     expect(html).not.toMatch(/short answer/i);
     expect(html).not.toContain("Hugging Face");

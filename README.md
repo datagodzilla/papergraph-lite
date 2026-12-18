@@ -64,7 +64,7 @@ Here is what the app does today, and which parts are switched off on the public 
 | **Pages of 10** | A pager above and below the list, plus floating Back to top and Go to bottom buttons |
 | **Example questions** | Three ready-made questions under the Search PubMed button. A click fills the question box and runs the search |
 | **Citation counts** | From NIH iCite, fetched after the search. "Not available" when iCite has no count |
-| **Cited extractive answer** | Up to 4 abstract sentences that Llama 3.2 3B picks in the browser and the page quotes word for word, each one checked and cited. Passed the M2 gate; **off on the public site** (`SHOW_ANSWER`) |
+| **Cited extractive answer** | Up to 4 abstract sentences that Llama 3.2 3B picks in the browser and the page quotes word for word, each one checked and cited. Passed the M2 gate; **on**, opt-in: the model downloads only after the visitor clicks (`SHOW_ANSWER`) |
 | **MedCPT reranking** | Reorders the top 50 papers with NCBI's MedCPT Cross-Encoder on WebGPU. Passed its gate; **off** (`SHOW_MEDCPT`) |
 | **Reported numbers** | AUC, odds, hazard and risk ratios, sample sizes and follow-up, read from abstracts by rules. **Off** (`SHOW_METRICS`) in this release: the M5 gate closed as not passed |
 | **`/admin` page** | A static page built from committed eval results and the deploy history |
@@ -87,13 +87,13 @@ The diagram shows where each part runs and which outside origins it reaches:
 │  │ Search form          │  │ Results screen                      │     │
 │  │  question box        │  │  • count line, pager (10 a page)    │     │
 │  │  3 example questions │  │  • article cards, comparison table  │     │
-│  │  editable query line │  │  • answer panel (off on the site)   │     │
+│  │  editable query line │  │  • answer panel (opt-in)            │     │
 │  └──────────────────────┘  └─────────────────────────────────────┘     │
 │                                                                        │
 │  LangGraph.js graph (web/lib/graph.ts), search half, every question:   │
 │   input_guard ─► build_query ─► search ─► fetch ─► rank ─► extract     │
 │                                                                        │
-│  Answer half, after the visitor clicks (SHOW_ANSWER = false):          │
+│  Answer half, after the visitor clicks (SHOW_ANSWER = true):           │
 │   select_evidence ─► generate ─► verify ─► output_guard                │
 │                     (WebLLM)                                           │
 │   then findings and summary, written by code outside the graph         │
@@ -354,7 +354,7 @@ Two models are in the code, and both are off on the public site. Each runs entir
 
 | Model | Runs with | Job | Download | Status |
 |---|---|---|---|---|
-| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM (`@mlc-ai/web-llm` 0.2.89) on WebGPU | Picks the evidence sentence IDs to quote | About 1.8 GB (measured 1,817.5 MB) | M2 signed off; **off** (`SHOW_ANSWER = false`) |
+| **Llama 3.2 3B Instruct** (`Llama-3.2-3B-Instruct-q4f16_1-MLC`) | WebLLM (`@mlc-ai/web-llm` 0.2.89) on WebGPU | Picks the evidence sentence IDs to quote | About 1.8 GB (measured 1,817.5 MB) | M2 signed off; **on**, opt-in (`SHOW_ANSWER = true`) |
 | **MedCPT Cross-Encoder**, half precision (`onnx/model_fp16.onnx`) | transformers.js (`@huggingface/transformers` 4.3.2) on WebGPU, in a Web Worker | Scores (question, paper) pairs to reorder the top 50 | About 220 MB | Gate passed 2026-12-13; **off** (`SHOW_MEDCPT = false`) |
 | MedCPT Cross-Encoder, 8-bit (`onnx/model_quantized.onnx`) | transformers.js on the CPU | The same job | About 110 MB | Failed on speed (about 119 s for 50 papers against 15 s); not used on WebGPU |
 | Scripted fake model | `web/components/answer/test-model.ts` | Stands in for Llama in tests and the fake-model build | none | Tests only |
@@ -450,10 +450,10 @@ Four switches in `web/lib/config.ts` decide what the public site shows. Each cha
 
 | Switch | Value | What it controls | What turns it on |
 |---|---|---|---|
-| `SHOW_ANSWER` | `false` | The answer panel and its button | A decision row naming both passing M2 gate runs and the developer's review with 0 unsupported claims |
+| `SHOW_ANSWER` | `true` | The answer panel and its button | Turned on by a decision row naming both passing M2 gate runs and the developer's review with 0 unsupported claims. Rollback: set `false` with its own decision row |
 | `SHOW_METRICS` | `false` | Reported numbers on cards and in the table | A decision row naming a passing metrics result |
 | `SHOW_MEDCPT` | `false` | The "Rank with MedCPT" switch | A decision row naming a passing score-rank result |
-| `SHOW_ANSWER_METRICS` | `true` | The answer's score chips, table and summary, only where the answer is shown | Already on; it changes nothing while `SHOW_ANSWER` is false. Rollback: set `false` |
+| `SHOW_ANSWER_METRICS` | `true` | The answer's score chips, table and summary, only where the answer is shown | On, with the answer. Rollback: set `false` |
 
 Test and eval builds turn features on with these build flags instead:
 
@@ -466,7 +466,7 @@ Test and eval builds turn features on with these build flags instead:
 | `NEXT_PUBLIC_TEST_MEDCPT=1` | `build:medcpt-eval` | The MedCPT switch, with no load limit and the 180 s ranking budget |
 
 > **Warning**
-> Never set a test-only build flag for a deployed build. CI runs the metrics-off browser tests against the deployed build, so they fail if metrics or the answer are shown, and `check-medcpt-output.mjs` fails a public build that carries the MedCPT worker or the ONNX runtime.
+> Never set a test-only build flag for a deployed build. CI runs the metrics-off browser tests against the deployed build, so they fail if metrics are shown or the answer panel is missing, and `check-medcpt-output.mjs` fails a public build that carries the MedCPT worker or the ONNX runtime.
 
 The two other environment variables, `NEXT_PUBLIC_BASE_PATH` and `LANGSMITH_API_KEY`, are in [Configuration](#configuration).
 
