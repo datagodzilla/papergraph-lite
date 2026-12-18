@@ -28,10 +28,11 @@ the training script with its three held-out rotations. Its first scored held-out
 delivered in this release, T-063 to T-067 are removed, the SPEC-033 code stays unwired, and two ways to reopen are parked
 (ISSUE-032). The test-hook fix (T-068, `b43247c`) keeps the scripted test model out of the public build, and a check of the live site
 found no test hooks (`c891c87`). Metrics stay off. One development paper's labels were later corrected from its abstract
-(DECISION-DEV3-LABEL-FIX-20261216, `d01819f`); no recorded result changes. See
-[`PROJECT_STATUS_12172026.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12172026.md).
+(DECISION-DEV3-LABEL-FIX-20261216, `d01819f`); no recorded result changes. The records are synced to `86f2024`, and CI
+passed and deployed for its last two commits, which change records only. See
+[`PROJECT_STATUS_12172026_1942.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12172026_1942.md).
 
-![Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12172026.png)
+![Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12172026_1942.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
