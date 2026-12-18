@@ -2,16 +2,16 @@
 id: ISSUE-033
 title: CI browser test still expects the "Off on the site" tag on the admin page's answer section
 created: 2026-12-17 20:19 EST
-status: open
+status: resolved
 milestone: M2
 area: test
 workflow_step: ci
 task: none
 spec: SPEC-019
 command: npm run e2e (CI run 50199496781, job web, step Browser tests)
-resolved:
-commit:
-pinned_by:
+resolved: 2026-12-17
+commit: b1e59b8
+pinned_by: web/e2e/admin.spec.ts::switched-off kinds carry Off on the site, and the answer and search carry none
 concepts:
   - feature switch
   - stale test expectation
@@ -88,12 +88,31 @@ The options considered:
 
 ## Resolution
 
-`web/e2e/admin.spec.ts`: the test is now "switched-off kinds carry Off on the site, and the answer and search carry none". No app code changed. Recorded as a follow-up on DECISION-SHOW-ANSWER-ON-20261217. Locally: ESLint and `tsc --noEmit` clean, `tests/admin` 61 of 61; the browser test itself runs only in CI (ISSUE-001). Closes once CI passes on the fix commit and the deploy runs.
+`web/e2e/admin.spec.ts`: the test is now "switched-off kinds carry Off on the site, and the answer and search carry none". No app code changed. Recorded as a follow-up on DECISION-SHOW-ANSWER-ON-20261217. Locally: ESLint and `tsc --noEmit` clean, `tests/admin` 61 of 61; the browser test itself runs only in CI (ISSUE-001). Closes once CI passes on the fix commit and the deploy runs. *Update 2026-12-17 20:27 EST:* committed as `b1e59b8`, and the owner reported CI passed on it (see Verification).
 
 ## Verification
 
-*To fill in when closed.*
+The owner committed the fix as `b1e59b8` ("test(e2e): admin page expects no off tag on the answer section (ISSUE-033)") and pushed it at 20:24 EST. GitHub `main` holds it, checked through the GitHub connector at 20:26 EST:
+
+```text
+main: b1e59b8 → 608526a → 31f7eae → 4456cbc
+```
+
+CI: the owner reported at 20:27 EST on 2026-12-17 that the CI run on `b1e59b8` passed. The sandbox can't reach GitHub Actions, so the run ID and its log aren't quoted here; the pass is recorded on the owner's word, after confirming GitHub `main` held the fix. Whether the deploy job ran and the live site now shows the answer panel wasn't checked separately.
+
+Local checks re-run after the fix (20:27 EST), from `web/`:
+
+```text
+npx vitest run tests/admin   →  Test Files  6 passed (6)   Tests  61 passed (61)
+npx eslint e2e/admin.spec.ts →  clean
+npx tsc --noEmit             →  clean
+```
+
+Pinned by `web/e2e/admin.spec.ts` > "switched-off kinds carry Off on the site, and the answer and search carry none". It checks both sides: `rank` and `metrics` carry the tag, and `answers` and `search` carry none (`toHaveCount(0)`), so a later flip of `SHOW_ANSWER` in either direction fails it until the test is changed to match a decision row.
 
 ## Takeaways
 
-*To fill in when closed.*
+- **Concepts:** feature switch, stale test expectation, tests that can only run in CI
+- **Recognise it faster:** when a feature switch flips, every test that names the switched-off state is now wrong, not only the ones around the feature itself. Search the tests for the *page's* wording of "off" (here the admin page's "Off on the site" tag and its section name `answers`), not just the feature's own words, before pushing.
+- **Why CI caught it first:** the browser tests can't run in the sandbox (ISSUE-001), so a switch flip needs a wider pre-push search to make up for that.
+- **Notes to review:** DECISION-SHOW-ANSWER-ON-20261217 in `00_PROJECT_TRACKER/decisions.md`; SPEC-019 D1 (the answer switch changes only by decision row).
