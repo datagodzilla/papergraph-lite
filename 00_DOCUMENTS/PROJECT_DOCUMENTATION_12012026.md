@@ -9,8 +9,8 @@ metrics off. M0 Foundation, M1 Live search, M2 Cited answer, M3 Better ranking a
 to M5 "Metrics (new approach)", so metrics stay off. The answer model, Llama-3.2-3B (SPEC-014), no longer writes
 claims: it picks sentence IDs and the page quotes them (SPEC-023). Code filters what it can pick from: the query
 keeps the question's topic phrases and background sentences are left out (SPEC-024). The gate runs answered 10 and 9
-of 10, Max found 0 of 35 quotes unsupported, and AC11 to AC14 pass (SIGNOFF-M2-20261211). The answer stays off the
-public site behind `SHOW_ANSWER` (SPEC-019) until its own decision. In M3, MedCPT ranked papers better (nDCG@10
+of 10, Max found 0 of 35 quotes unsupported, and AC11 to AC14 pass (SIGNOFF-M2-20261211). The answer went on for the
+public site on 2026-12-17 (DECISION-SHOW-ANSWER-ON-20261217, `608526a`): opt-in, the model downloads only after a click. In M3, MedCPT ranked papers better (nDCG@10
 +0.080) but took about 119 s for 50 papers against a 15 s limit, so it isn't shipped; the MeSH-to-OMOP file stays
 local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its
@@ -28,11 +28,12 @@ the training script with its three held-out rotations. Its first scored held-out
 delivered in this release, T-063 to T-067 are removed, the SPEC-033 code stays unwired, and two ways to reopen are parked
 (ISSUE-032). The test-hook fix (T-068, `b43247c`) keeps the scripted test model out of the public build, and a check of the live site
 found no test hooks (`c891c87`). Metrics stay off. One development paper's labels were later corrected from its abstract
-(DECISION-DEV3-LABEL-FIX-20261216, `d01819f`); no recorded result changes. The records are synced to `86f2024`, and CI
-passed and deployed for its last two commits, which change records only. See
-[`PROJECT_STATUS_12172026_1942.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12172026_1942.md).
+(DECISION-DEV3-LABEL-FIX-20261216, `d01819f`); no recorded result changes. On 2026-12-17 Max kept M5 closed
+(DECISION-M5-STAYS-CLOSED-20261217, `31f7eae`) and turned the cited answer on (`608526a`); a stale browser test failed the
+first CI run, and its fix (`b1e59b8`, ISSUE-033) deployed the answer. The records are synced to `ce3505f`. See
+[`PROJECT_STATUS_12172026_2032.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12172026_2032.md).
 
-![Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12172026_1942.png)
+![Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12172026_2032.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 

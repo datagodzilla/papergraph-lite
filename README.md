@@ -844,7 +844,7 @@ No patient data, MIMIC or other credentialed data is used anywhere.
 
 7. **PubMed changes daily.** The same question can return different papers and counts, so quote a count only with its date.
 8. **The query rules pick words by position, not meaning.** A word the search needs can drop out, so read the search line every time.
-9. **The answer view has been seen only in eval builds,** because `SHOW_ANSWER` is false on the public site.
+9. **The live answer has been tested in the browser tests with a scripted model, not yet run by a person on the public site.** A real answer needs WebGPU and a download of about 1.8 GB.
 10. **A weekly run can come back incomplete** until the developer rates the newly seen top-5 papers.
 11. **The LangSmith upload skips without its secret.** Inside Actions the skip now prints a warning, but no test can check a GitHub secret.
 12. **MedCPT's speed was measured on one machine,** and only for `shader-f16` WebGPU adapters.
@@ -882,7 +882,7 @@ Set the switch in `web/lib/config.ts` only with a decision row that names the pa
 
 ## Status and Changelog
 
-**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 97.6% (82 of 84 points, 5 of 6 gates). M5 metrics is closed as not passed for this release. Having the browser model label each number didn't reach the accuracy bar, so M5 then tried a small scorer trained in the repository, with no model at run time: code would list every number in an abstract sentence, the scorer would pick which ones to keep, and code would check every pick. The scorer's code stays in the repository, but the site doesn't use it. The scorer was trained once on the labelled abstracts and missed the accuracy bar. It was nearly always right when it kept a number (precision 0.93 to 1.00), but it kept only a third to a half of them (recall 0.35 to 0.50, against 0.75). The developer closed the metrics gate as not passed, so key study numbers stay off in this release. Two ways to try again (balanced cross-validation by paper, and more labelled abstracts) are parked in the issue log. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12172026_1942.md) when you come back to the project.
+**Current status:** M0 to M4 are signed off, the developer released the site on 2026-12-06, and the tracker is at 97.6% (82 of 84 points, 5 of 6 gates). Since 2026-12-17 the public site offers the cited answer: after a search, a visitor can click to download the model and get a short answer quoted from the abstracts. M5 metrics is closed as not passed for this release. Having the browser model label each number didn't reach the accuracy bar, so M5 then tried a small scorer trained in the repository, with no model at run time: code would list every number in an abstract sentence, the scorer would pick which ones to keep, and code would check every pick. The scorer's code stays in the repository, but the site doesn't use it. The scorer was trained once on the labelled abstracts and missed the accuracy bar. It was nearly always right when it kept a number (precision 0.93 to 1.00), but it kept only a third to a half of them (recall 0.35 to 0.50, against 0.75). The developer closed the metrics gate as not passed, so key study numbers stay off in this release, and on 2026-12-17 the developer decided not to reopen it. Two ways to try again (balanced cross-validation by paper, and more labelled abstracts) are parked in the issue log for a later release. Start with [PROJECT_STATUS.md](00_PROJECT_STATUS/PROJECT_STATUS_12172026_2032.md) when you come back to the project.
 
 CI runs in `.github/workflows/ci.yml` on GitHub: pushes to `main` deploy once their checks pass, when the `PAGES_ENABLED` repository variable is on (on since 2026-12-06; off from 04:02 to about 04:59 UTC on 2026-12-10, after the cited answer went live before the M2 gate). Run `make check-committed` before every push.
 
@@ -908,7 +908,7 @@ Start with these three files:
 
 | Read | For |
 |---|---|
-| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12172026_1942.md) | **Start here when you come back to the project:** the current status |
+| [`00_PROJECT_STATUS/PROJECT_STATUS.md`](00_PROJECT_STATUS/PROJECT_STATUS_12172026_2032.md) | **Start here when you come back to the project:** the current status |
 | [`00_PROJECT_TRACKER/tasks.yaml`](00_PROJECT_TRACKER/tasks.yaml) | Tasks with evidence |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for working on this project |
 
