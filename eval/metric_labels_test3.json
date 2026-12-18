@@ -423,7 +423,7 @@
       {
         "kind": "follow_up",
         "value": 112.9,
-        "unit": "years"
+        "unit": "months"
       },
       {
         "kind": "hr",
@@ -453,16 +453,6 @@
       {
         "kind": "n",
         "value": 269470,
-        "unit": null
-      },
-      {
-        "kind": "n",
-        "value": 263657,
-        "unit": null
-      },
-      {
-        "kind": "n",
-        "value": 5813,
         "unit": null
       }
     ]

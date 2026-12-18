@@ -104,7 +104,7 @@ Unblocked, not fixed. Per SPEC-034 (ACCEPT-SPEC-034-20261216):
 
 The records are DEV-STOP-SPEC-033-20261216 and the result files `eval/results/train-metrics-heldout-*-2026-12-16T1{2-58-21,3-02-12}Z.json`.
 
-**What remains to fix:** a reopening spec (SPEC-034 D7) that picks way A, way B or both, then a development pass, then the one gate run. A label to check while there: dev3 PMID 40924423 has `follow_up` 112.9 years, possibly a typo for 12.9.
+**What remains to fix:** a reopening spec (SPEC-034 D7) that picks way A, way B or both, then a development pass, then the one gate run. A label to check while there: dev3 PMID 40924423 has `follow_up` 112.9 years, possibly a typo for 12.9. *Update 2026-12-16 09:21 EST:* checked and fixed (DECISION-DEV3-LABEL-FIX-20261216). The abstract gives 112.9 **months**, so the unit is now `"months"`; its two exposure-group sizes (263657, 5813) were also removed under the totals rule. The dev3 labels' sha256 is now `d0cbb9f5…`.
 
 ## Verification
 

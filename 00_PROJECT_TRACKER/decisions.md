@@ -451,3 +451,16 @@ Two ways to reopen are parked, recorded in [ISSUE-032](../00_LOGS/ISSUE-032_metr
 - **D6, more labelled development abstracts:** label until `or`, `rr` and `follow_up` each have at least 30 labels across at least 15 papers.
 
 Reopening needs a new spec (D7). The tracker goes from 48 of 54 tasks done to 48 of 50, with T-068 in progress.
+
+## DECISION-DEV3-LABEL-FIX-20261216: PMID 40924423's dev3 labels corrected from the abstract (follow-up unit, two group sizes)
+
+**Approved by Max, 2026-12-16 09:21 EST** ("yes, write the decision row and fix the labels", after the label typo noted in DEV-STOP-SPEC-033-20261216 was checked against the abstract). Two labels of PMID 40924423 in `eval/metric_labels_test3.json` (dev3 since SPEC-013 D7) disagree with its abstract, which reads "Median (IQR) follow-up time was 112.9 (79.5-145.4) months" and "Among 269 470 veterans, 263 657 were enrolled in the WMP and 5813 underwent bariatric surgery":
+
+| Label | Was | Now | Why |
+|---|---|---|---|
+| `follow_up` | 112.9, `"years"` | 112.9, `"months"` | The abstract gives months |
+| `n` | 263657 and 5813 | removed | They are the two exposure groups that make up the 269 470 cohort, so `eval/schema.md`'s totals rule (DECISION-TEST3-LABEL-RULES-20261208 (3)) leaves them out. 269470 stays |
+
+This reverses two rulings in FREEZE-METRIC-LABELS-TEST3-20261208, which recorded the follow-up as "112.9 years as read in the abstract" and took 269470 = 263657 + 5813 as a coincidence. Every other label of this paper matches the abstract (hr 0.21, 0.41, 0.49, 0.43, 0.6; n 269470). Claude changed only these three values, with a script that read only the labels file and kept its formatting byte for byte; the file still meets `eval/schema.md`: 30 papers, 114 values (auc 34, hr 42, n 35, or 2, follow_up 1; was 116 with n 37). sha256 of `eval/metric_labels_test3.json`: `d0cbb9f5ebb39e379f56464c2d492a7cf01d5708a53f0973f6dd99733aa3d383` (was `0368c1f62e65dd4bd9bf4e1566ae4b2c212e41e90f23d248100c2d3f14fdce18`).
+
+No recorded result changes. The SPEC-031 and SPEC-033 development runs and the files in `eval/results/` were scored on the old file and keep its sha256; `follow_up` fired in no rotation, and SPEC-034 already closed the M5 gate as not passed. Thresholds, the test4 freeze and `SHOW_METRICS` (`false`) are unchanged. The corrected labels apply to any reopening under SPEC-034 D5 or D6.
