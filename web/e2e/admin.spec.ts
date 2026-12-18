@@ -47,12 +47,16 @@ test("an incomplete search run says so far and its unrated count, with no Pass o
   await expect(row).not.toContainText(/Pass|Fail/);
 });
 
-test("switched-off kinds carry Off on the site", async ({ page }) => {
+// DECISION-SHOW-ANSWER-ON-20261217 turned the answer on (ISSUE-033), so its section lost the tag. MedCPT ranking and
+// metric extraction stay off (SHOW_MEDCPT, SHOW_METRICS false); search has no switch.
+test("switched-off kinds carry Off on the site, and the answer and search carry none", async ({ page }) => {
   await page.goto(ADMIN);
-  for (const kind of ["answers", "rank", "metrics"]) {
+  for (const kind of ["rank", "metrics"]) {
     await expect(page.getByTestId(`admin-${kind}`).getByTestId("off-tag")).toContainText("Off on the site");
   }
-  await expect(page.getByTestId("admin-search").getByTestId("off-tag")).toHaveCount(0);
+  for (const kind of ["answers", "search"]) {
+    await expect(page.getByTestId(`admin-${kind}`).getByTestId("off-tag")).toHaveCount(0);
+  }
 });
 
 test("each section has a heading with its data-kind, in order", async ({ page }) => {
