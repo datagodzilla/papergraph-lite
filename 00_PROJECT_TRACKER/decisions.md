@@ -464,3 +464,13 @@ Reopening needs a new spec (D7). The tracker goes from 48 of 54 tasks done to 48
 This reverses two rulings in FREEZE-METRIC-LABELS-TEST3-20261208, which recorded the follow-up as "112.9 years as read in the abstract" and took 269470 = 263657 + 5813 as a coincidence. Every other label of this paper matches the abstract (hr 0.21, 0.41, 0.49, 0.43, 0.6; n 269470). Claude changed only these three values, with a script that read only the labels file and kept its formatting byte for byte; the file still meets `eval/schema.md`: 30 papers, 114 values (auc 34, hr 42, n 35, or 2, follow_up 1; was 116 with n 37). sha256 of `eval/metric_labels_test3.json`: `d0cbb9f5ebb39e379f56464c2d492a7cf01d5708a53f0973f6dd99733aa3d383` (was `0368c1f62e65dd4bd9bf4e1566ae4b2c212e41e90f23d248100c2d3f14fdce18`).
 
 No recorded result changes. The SPEC-031 and SPEC-033 development runs and the files in `eval/results/` were scored on the old file and keep its sha256; `follow_up` fired in no rotation, and SPEC-034 already closed the M5 gate as not passed. Thresholds, the test4 freeze and `SHOW_METRICS` (`false`) are unchanged. The corrected labels apply to any reopening under SPEC-034 D5 or D6.
+
+## DECISION-M5-STAYS-CLOSED-20261217: metrics are not reopened in this release
+
+**Decided by Max, 2026-12-17 19:58 EST** ("leave M5 closed", answering whether to reopen metrics by a new spec under SPEC-034 D7). M5 stays closed as ACCEPT-SPEC-034-20261216 left it:
+
+- **No reopening spec is written.** Neither D5 (balanced 5-fold by paper) nor D6 (more labelled development abstracts) is started in this release.
+- **Nothing in the tracker changes.** T-019 stays `blocked`, closed as not passed; the tracker stays at 49 of 50 tasks done. R4 is not delivered in this release.
+- **The rules stand.** `SHOW_METRICS` stays `false`, the thresholds are unchanged, and the test4 PMID list (FREEZE-METRIC-PMIDS-TEST4-20261214) stays frozen and unseen.
+
+This closes the open question; it doesn't remove the way back. D5 and D6 stay parked in [ISSUE-032](../00_LOGS/ISSUE-032_metrics-gate-cannot-be-reached-with-the-current-labels_12162026.md), and a later release can still reopen metrics by a new spec under SPEC-034 D7, using the dev3 labels as corrected in DECISION-DEV3-LABEL-FIX-20261216. Shipping MedCPT and shipping the public answer remain separate decisions, each needing its own decision spec.
