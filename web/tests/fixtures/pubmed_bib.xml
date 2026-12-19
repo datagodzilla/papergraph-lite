@@ -1,0 +1,89 @@
+<?xml version="1.0" ?>
+<!-- Synthetic records for SPEC-037 (paper details). Every name, title, journal, DOI and PMID is invented. -->
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000101</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Print">
+            <Volume>12</Volume>
+            <Issue>3</Issue>
+            <PubDate><Year>2024</Year><Month>Mar</Month></PubDate>
+          </JournalIssue>
+          <Title>Journal of Invented Cardiology</Title>
+          <ISOAbbreviation>J Invent Cardiol</ISOAbbreviation>
+        </Journal>
+        <ArticleTitle>An invented comparison of readmission scores (synthetic).</ArticleTitle>
+        <Pagination><MedlinePgn>45-67</MedlinePgn></Pagination>
+        <ELocationID EIdType="pii" ValidYN="Y">S0000-0000(24)00001-1</ELocationID>
+        <ELocationID EIdType="doi" ValidYN="Y">10.0000/synthetic.101</ELocationID>
+        <Abstract><AbstractText>An invented abstract sentence.</AbstractText></Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y"><LastName>Exampleton</LastName><ForeName>Ana M</ForeName><Initials>AM</Initials></Author>
+          <Author ValidYN="Y"><LastName>Placeholder</LastName><ForeName>Ben</ForeName><Initials>B</Initials></Author>
+          <Author ValidYN="N"><LastName>Withdrawn</LastName><ForeName>Wes</ForeName><Initials>W</Initials></Author>
+          <Author ValidYN="Y"><LastName>Sample</LastName><ForeName>Cara J</ForeName><Initials>CJ</Initials></Author>
+        </AuthorList>
+        <PublicationTypeList><PublicationType UI="D016454">Review</PublicationType></PublicationTypeList>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading><DescriptorName UI="D00001" MajorTopicYN="Y">Patient Readmission</DescriptorName></MeshHeading>
+        <MeshHeading><DescriptorName UI="D00002" MajorTopicYN="N">Machine Learning</DescriptorName><QualifierName UI="Q00001" MajorTopicYN="Y">methods</QualifierName></MeshHeading>
+        <MeshHeading><DescriptorName UI="D00003" MajorTopicYN="N">Humans</DescriptorName></MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">90000101</ArticleId>
+        <ArticleId IdType="doi">10.0000/synthetic.101</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000102</PMID>
+      <Article PubModel="Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <Volume>7</Volume>
+            <PubDate><Year>2022</Year></PubDate>
+          </JournalIssue>
+          <Title>Synthetic Methods in Cardiology</Title>
+        </Journal>
+        <ArticleTitle>A collective report on invented discharge data (synthetic)</ArticleTitle>
+        <Pagination><StartPage>101</StartPage><EndPage>109</EndPage></Pagination>
+        <Abstract><AbstractText>Another invented abstract sentence.</AbstractText></Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y"><CollectiveName>Invented Readmission Study Group</CollectiveName></Author>
+        </AuthorList>
+      </Article>
+      <MedlineJournalInfo><MedlineTA>Synth Methods Cardiol</MedlineTA></MedlineJournalInfo>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">90000102</ArticleId>
+        <ArticleId IdType="doi">10.0000/synthetic.102</ArticleId>
+      </ArticleIdList>
+      <ReferenceList>
+        <Reference>
+          <Citation>An invented cited paper.</Citation>
+          <ArticleIdList><ArticleId IdType="doi">10.0000/not-this-one</ArticleId></ArticleIdList>
+        </Reference>
+      </ReferenceList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM">
+      <PMID Version="1">90000103</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Print"><PubDate><MedlineDate>2019 Spring</MedlineDate></PubDate></JournalIssue>
+          <Title>Undated Journal of Examples</Title>
+        </Journal>
+        <ArticleTitle>A record with no authors, issue, pages or DOI (synthetic).</ArticleTitle>
+        <ELocationID EIdType="doi" ValidYN="N">10.0000/invalid.103</ELocationID>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+</PubmedArticleSet>

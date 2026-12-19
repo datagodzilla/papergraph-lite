@@ -1,7 +1,8 @@
-import { ArrowUpRightIcon } from "lucide-react";
-
 import { HighlightedText } from "@/components/results/highlighted-text";
 import { metricLabel } from "@/components/results/metric-text";
+import { PaperActions } from "@/components/results/paper-actions";
+import { doiUrl } from "@/components/results/paper-links";
+import { allAuthors, firstAuthorLine, sourceLine } from "@/lib/cite";
 import { metricsShown } from "@/lib/config";
 import type { Metric } from "@/lib/evidence/metrics";
 import type { EvidenceSentence } from "@/lib/evidence/sentences";
@@ -22,9 +23,7 @@ export function metricsStateText(state: MetricsState): string | null {
   return null;
 }
 
-export function pubmedUrl(pmid: string): string {
-  return `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
-}
+export { pubmedUrl } from "@/components/results/paper-links";
 
 /** A short note when the title isn't PubMed's English title (SPEC-012 D6); null otherwise. */
 export function titleNote(source: TitleSource): string | null {
@@ -70,6 +69,11 @@ export function ArticleCard({
   const tint = studyTint(a.studyType.label);
   const bar = a.citations === null ? null : maxCitations ? Math.round((a.citations / maxCitations) * 100) : 0;
   const h3 = "text-[11px] font-bold tracking-[0.05em] text-muted-foreground uppercase";
+  // SPEC-037 D3 to D5: details read from the same PubMed record; display only.
+  const authorLine = firstAuthorLine(r);
+  const src = sourceLine(r);
+  const doi = r.bib?.doi ?? "";
+  const anyMajor = r.mesh.some((m) => m.major);
   return (
     <article
       data-testid="article-card"
@@ -102,9 +106,22 @@ export function ArticleCard({
             ) : null}
           </div>
           {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
-          <p className="text-[13px] text-muted-foreground">
-            <strong className="font-semibold text-foreground-2">{r.journal}</strong> · {r.year ?? "Year not stated"} ·{" "}
+          {authorLine ? (
+            <p data-testid="author-line" title={allAuthors(r)} className="text-[13px] text-foreground-2">
+              {authorLine}
+            </p>
+          ) : null}
+          <p className="text-[13px] break-words text-muted-foreground">
+            <strong className="font-semibold text-foreground-2">{r.journal}</strong>. {src || "Year not stated"} ·{" "}
             <span className="font-mono text-xs">PMID {r.pmid}</span>
+            {doi ? (
+              <>
+                {" · "}
+                <a href={doiUrl(doi)} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-accent-ink hover:underline">
+                  doi: {doi}
+                </a>
+              </>
+            ) : null}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -121,17 +138,10 @@ export function ArticleCard({
                 </span>
               )}
               Citations: {citationText(a, citationsPending)}
+              <span className="text-muted-foreground">· iCite</span>
             </span>
-            <a
-              href={pubmedUrl(r.pmid)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-8 items-center gap-1 rounded-lg border border-input bg-card px-2.5 text-xs font-semibold text-foreground-2 hover:bg-muted"
-            >
-              PubMed {r.pmid}
-              <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
-            </a>
           </div>
+          <PaperActions record={r} />
         </div>
         <div className="flex flex-col gap-3 text-sm">
           {quoted.length > 0 ? (
@@ -218,6 +228,28 @@ export function ArticleCard({
           ) : (
             <p className="text-muted-foreground">This record has no abstract.</p>
           )}
+          {r.mesh.length > 0 ? (
+            <section aria-label="MeSH terms" className="flex flex-wrap items-center gap-1.5">
+              <h3 className={cn(h3, "mr-1")}>MeSH terms</h3>
+              <ul className="contents">
+                {r.mesh.map((m, i) => (
+                  <li
+                    key={`${m.code}-${i}`}
+                    data-testid="mesh-term"
+                    data-major={m.major ? "true" : undefined}
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 text-xs",
+                      m.major ? "bg-accent-soft font-semibold text-accent-ink" : "bg-muted text-foreground-2",
+                    )}
+                  >
+                    {m.name}
+                    {m.major ? <span aria-label=" (major topic)">*</span> : null}
+                  </li>
+                ))}
+              </ul>
+              {anyMajor ? <span className="text-xs text-muted-foreground">* major topic</span> : null}
+            </section>
+          ) : null}
         </div>
       </div>
     </article>

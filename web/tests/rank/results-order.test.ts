@@ -69,7 +69,10 @@ const screen = (opts: { question?: string; articles?: ArticleView[]; filters?: F
 const show = (opts: Parameters<typeof screen>[0]) => act(async () => root.render(screen(opts)));
 const summary = () => host.querySelector('[data-testid="summary"]')?.textContent ?? "";
 const label = () => host.querySelector('[data-testid="rank-order"]') as HTMLElement | null;
-const toggle = () => host.querySelector('input[type="checkbox"]') as HTMLInputElement | null;
+// The MedCPT switch, picked by its label: SPEC-037's study-type checkboxes come before it in the page.
+const toggle = () =>
+  ([...host.querySelectorAll('input[type="checkbox"]')].find((i) => i.closest("label")?.textContent?.includes("Rank with MedCPT")) ??
+    null) as HTMLInputElement | null;
 const flip = () => act(async () => toggle()!.click());
 const hasText = (s: string) => host.textContent?.includes(s) ?? false;
 const firstPmids = () => [...host.textContent!.matchAll(/Synthetic paper (\d{4})/g)].map((m) => m[1]);

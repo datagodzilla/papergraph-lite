@@ -91,7 +91,8 @@ describe("parsePubmed: edge cases", () => {
     ]);
     expect(r.mesh).toEqual([
       { code: "D00010", name: "Invented Condition" },
-      { code: "D00011", name: "Invented Drug" },
+      // MajorTopicYN="Y" on the descriptor in the fixture; SPEC-037 D1 keeps the flag.
+      { code: "D00011", name: "Invented Drug", major: true },
     ]);
     expect(r.keywords).toEqual(["invented keyword", "second keyword"]);
     expect(r.articleTypes).toEqual(["Journal Article", "Randomized Controlled Trial"]);
@@ -201,5 +202,55 @@ describe("parsePubmed: bad input", () => {
 
   it("returns [] for an empty PubmedArticleSet", () => {
     expect(parsePubmed("<PubmedArticleSet></PubmedArticleSet>")).toEqual([]);
+  });
+});
+
+describe("SPEC-037 D1: paper details from the same record (AC1)", () => {
+  const [full, collective, bare] = parsePubmed(fixture("pubmed_bib.xml"));
+
+  it("reads authors in order as 'Last Initials', skipping authors PubMed marks invalid", () => {
+    expect(full.bib?.authors).toEqual([
+      { last: "Exampleton", initials: "AM" },
+      { last: "Placeholder", initials: "B" },
+      { last: "Sample", initials: "CJ" },
+    ]);
+  });
+
+  it("keeps a collective name as one author with no initials", () => {
+    expect(collective.bib?.authors).toEqual([{ last: "Invented Readmission Study Group", initials: "" }]);
+  });
+
+  it("reads volume, issue, pages and the abbreviated journal", () => {
+    expect(full.bib).toMatchObject({ volume: "12", issue: "3", pages: "45-67", journalAbbrev: "J Invent Cardiol" });
+  });
+
+  it("builds pages from StartPage and EndPage, and falls back to MedlineTA for the abbreviation", () => {
+    expect(collective.bib).toMatchObject({ volume: "7", issue: "", pages: "101-109", journalAbbrev: "Synth Methods Cardiol" });
+  });
+
+  it("takes the DOI from a valid ELocationID", () => {
+    expect(full.bib?.doi).toBe("10.0000/synthetic.101");
+  });
+
+  it("falls back to the article's own ArticleIdList, never a reference's", () => {
+    expect(collective.bib?.doi).toBe("10.0000/synthetic.102");
+  });
+
+  it("leaves every missing field empty, and ignores a DOI marked invalid", () => {
+    expect(bare.bib).toEqual({ authors: [], volume: "", issue: "", pages: "", doi: "", journalAbbrev: "" });
+  });
+
+  it("marks a MeSH term major when its descriptor or a qualifier is a major topic", () => {
+    expect(full.mesh).toEqual([
+      { code: "D00001", name: "Patient Readmission", major: true },
+      { code: "D00002", name: "Machine Learning", major: true },
+      { code: "D00003", name: "Humans" },
+    ]);
+  });
+
+  it("leaves non-major terms in the existing shape", () => {
+    const shared = parsePubmed(fixture("pubmed_efetch.xml"));
+    expect(shared[0].mesh[0]).toEqual({ code: "D00000", name: "Heart Failure" });
+    expect("major" in shared[0].mesh[0]).toBe(false);
   });
 });

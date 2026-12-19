@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-type Paper = { pmid: string; title: string; year?: number; abstract?: string; types?: string[] };
+type Paper = { pmid: string; title: string; year?: number; abstract?: string; types?: string[]; extra?: string; mesh?: string };
 
 const PAPERS: Paper[] = [
   {
@@ -9,6 +9,10 @@ const PAPERS: Paper[] = [
     year: 2021,
     abstract: "Asthma readmission was studied in 1200 patients. AUC was 0.71 (95% CI 0.69-0.73).",
     types: ["Randomized Controlled Trial"],
+    // SPEC-037: authors, issue, pages, a DOI and MeSH terms, all invented.
+    extra: `<Pagination><MedlinePgn>45-67</MedlinePgn></Pagination><ELocationID EIdType="doi" ValidYN="Y">10.0000/synthetic.e2e</ELocationID>
+<AuthorList><Author><LastName>Exampleton</LastName><Initials>AM</Initials></Author><Author><LastName>Placeholder</LastName><Initials>B</Initials></Author></AuthorList>`,
+    mesh: `<MeshHeadingList><MeshHeading><DescriptorName UI="D00001" MajorTopicYN="Y">Asthma</DescriptorName></MeshHeading><MeshHeading><DescriptorName UI="D00002" MajorTopicYN="N">Humans</DescriptorName></MeshHeading></MeshHeadingList>`,
   },
   { pmid: "90000002", title: "Asthma readmission review B (synthetic)", year: 2023, abstract: "A narrative asthma overview.", types: ["Review"] },
   { pmid: "90000003", title: "RETRACTED asthma note C (synthetic)", year: 2019, types: ["Retracted Publication"] },
@@ -20,9 +24,9 @@ function efetchXml(papers: Paper[]): string {
       (p) => `<PubmedArticle><MedlineCitation><PMID Version="1">${p.pmid}</PMID><Article>
 <Journal>${p.year ? `<JournalIssue><PubDate><Year>${p.year}</Year></PubDate></JournalIssue>` : ""}<Title>Journal of Invented Medicine</Title></Journal>
 <ArticleTitle>${p.title}</ArticleTitle>
-${p.abstract ? `<Abstract><AbstractText>${p.abstract}</AbstractText></Abstract>` : ""}
+${p.abstract ? `<Abstract><AbstractText>${p.abstract}</AbstractText></Abstract>` : ""}${p.extra ?? ""}
 <PublicationTypeList>${(p.types ?? []).map((t) => `<PublicationType>${t}</PublicationType>`).join("")}</PublicationTypeList>
-</Article></MedlineCitation></PubmedArticle>`,
+</Article>${p.mesh ?? ""}</MedlineCitation></PubmedArticle>`,
     )
     .join("");
   return `<PubmedArticleSet>${items}</PubmedArticleSet>`;
@@ -83,16 +87,45 @@ test("AC8: cards and table show the same papers, and filters change both", async
   await expect(page.getByTestId("table-row")).toHaveCount(3);
   await expect(page.getByTestId("summary")).toContainText("PubMed order");
 
-  await page.getByLabel("Study type").selectOption("Review");
+  await page.locator('input[data-type="Review"]').check();
   await expect(page.getByTestId("article-card")).toHaveCount(1);
   await expect(page.getByTestId("table-row")).toHaveCount(1);
   await expect(page.getByTestId("table-row")).toHaveAttribute("data-pmid", "90000002");
   await expect(page.getByTestId("article-card")).toHaveAttribute("data-pmid", "90000002");
 
-  await page.getByLabel("Study type").selectOption("");
+  await page.locator('input[data-type="Review"]').uncheck();
   await page.getByLabel("From year").fill("2020");
   await expect(page.getByTestId("article-card")).toHaveCount(2);
   await expect(page.getByTestId("table-row")).toHaveCount(2);
+});
+
+test("SPEC-037 AC9: paper details on the card, and the year chart and narrow-down box in the sidebar", async ({ page }) => {
+  await fakeServices(page);
+  await search(page);
+  const first = page.getByTestId("article-card").first();
+  await expect(first.getByTestId("author-line")).toHaveText("Exampleton AM et al.");
+  await expect(first).toContainText("2021:45-67");
+  await expect(first.getByRole("link", { name: "doi: 10.0000/synthetic.e2e" })).toHaveAttribute("href", "https://doi.org/10.0000/synthetic.e2e");
+  await expect(first.getByRole("region", { name: "MeSH terms" })).toBeVisible();
+  await expect(first.getByTestId("mesh-term")).toHaveText(["Asthma*", "Humans"]);
+  await expect(first).toContainText("* major topic");
+  await expect(first.getByRole("button", { name: "Cite" })).toBeVisible();
+  await first.getByRole("button", { name: "Cite" }).click();
+  await expect(first.getByRole("region", { name: "Cite this paper" })).toContainText("Exampleton AM, Placeholder B.");
+  await expect(first.getByRole("button", { name: "Copy PMID" })).toBeVisible();
+  // A paper with no details: no author line, no DOI, no MeSH row.
+  const second = page.getByTestId("article-card").nth(1);
+  await expect(second.getByTestId("author-line")).toHaveCount(0);
+  await expect(second.getByRole("region", { name: "MeSH terms" })).toHaveCount(0);
+
+  const sidebar = page.getByRole("complementary", { name: "Filters" });
+  await expect(sidebar.getByRole("region", { name: "Results by year" })).toContainText("Of the 3 papers loaded");
+  await expect(sidebar.getByTestId("year-bar")).toHaveCount(5);
+  await expect(sidebar.locator('input[type="checkbox"][data-type]')).toHaveCount(3);
+  await sidebar.getByLabel("Hide retracted papers").check();
+  await expect(page.getByTestId("article-card")).toHaveCount(2);
+  await sidebar.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByTestId("article-card")).toHaveCount(3);
 });
 
 test("missing values, retracted marks, counts and PubMed links", async ({ page }) => {

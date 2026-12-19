@@ -656,3 +656,31 @@ describe("runAnswer: timeout and abort", () => {
     expect(seen.load + seen.generate).toBe(0);
   });
 });
+
+describe("SPEC-037 D2: paper details never reach the model (AC2)", () => {
+  it("authors, DOI, volume, pages and journal abbreviation are absent from every message the model is sent", async () => {
+    const bib = {
+      authors: [{ last: "Markerauthor", initials: "ZQ" }],
+      volume: "Vmarker",
+      issue: "Imarker",
+      pages: "Pmarker-1",
+      doi: "10.0000/d2-marker",
+      journalAbbrev: "J Marker Abbrev",
+    };
+    const records = [record("90000001", "Asthma readmission fell in matched controls.", { bib })];
+    const { client } = fakeClient({ pmids: ["90000001"], records });
+    const found = await runSearch({ question: Q }, { client });
+    expect(found.status).toBe("ok");
+    if (found.status !== "ok") return;
+    expect(found.articles[0].record.bib).toEqual(bib);
+
+    const { model, seen } = spy(createFakeModel([GOOD]));
+    const out = await runAnswer({ question: Q, articles: found.articles }, { model });
+    expect(out.status).toBe("answered");
+    const sent = JSON.stringify(seen.messages);
+    expect(seen.messages.length).toBeGreaterThan(0);
+    for (const marker of ["Markerauthor", "10.0000/d2-marker", "Vmarker", "Imarker", "Pmarker", "J Marker Abbrev"]) {
+      expect(sent).not.toContain(marker);
+    }
+  });
+});

@@ -1,4 +1,4 @@
-import type { AbstractPart, PubmedRecord, TitleSource } from "@/lib/types";
+import type { AbstractPart, Author, Bibliographic, MeshTerm, PubmedRecord, TitleSource } from "@/lib/types";
 
 /** Thrown when efetch returns something that is not a well-formed PubmedArticleSet. */
 export class PubmedFormatError extends Error {
@@ -70,6 +70,52 @@ function readTitle(article: Element): { title: string; titleSource: TitleSource 
   return vernacular ? { title: vernacular, titleSource: "vernacular" } : { title: MISSING_TITLE, titleSource: "missing" };
 }
 
+const isMajor = (el: Element | null): boolean => el?.getAttribute("MajorTopicYN") === "Y";
+
+/** Authors in order; PubMed's invalid entries (ValidYN="N") are skipped, collective names kept whole. */
+function readAuthors(article: Element): Author[] {
+  return kids(kid(article, "AuthorList"), "Author").flatMap((a) => {
+    if (a.getAttribute("ValidYN") === "N") return [];
+    const last = textOf(kid(a, "LastName"));
+    if (last) return [{ last, initials: textOf(kid(a, "Initials")) }];
+    const collective = textOf(kid(a, "CollectiveName"));
+    return collective ? [{ last: collective, initials: "" }] : [];
+  });
+}
+
+/** MedlinePgn as given, else StartPage-EndPage. */
+function readPages(article: Element): string {
+  const pg = kid(article, "Pagination");
+  const medline = textOf(kid(pg, "MedlinePgn"));
+  if (medline) return medline;
+  const start = textOf(kid(pg, "StartPage"));
+  const end = textOf(kid(pg, "EndPage"));
+  return start && end ? `${start}-${end}` : start;
+}
+
+/** A valid DOI ELocationID, else the article's own ArticleIdList (never a reference's, which sits deeper). */
+function readDoi(art: Element, article: Element): string {
+  const eloc = kids(article, "ELocationID").find(
+    (e) => e.getAttribute("EIdType") === "doi" && e.getAttribute("ValidYN") !== "N",
+  );
+  if (eloc) return textOf(eloc);
+  const id = kids(path(art, "PubmedData", "ArticleIdList"), "ArticleId").find((e) => e.getAttribute("IdType") === "doi");
+  return textOf(id);
+}
+
+function readBib(art: Element, cit: Element, article: Element): Bibliographic {
+  const issue = path(article, "Journal", "JournalIssue");
+  return {
+    authors: readAuthors(article),
+    volume: textOf(kid(issue, "Volume")),
+    issue: textOf(kid(issue, "Issue")),
+    pages: readPages(article),
+    doi: readDoi(art, article),
+    journalAbbrev:
+      textOf(path(article, "Journal", "ISOAbbreviation")) || textOf(path(cit, "MedlineJournalInfo", "MedlineTA")),
+  };
+}
+
 function parseArticle(art: Element): PubmedRecord | null {
   const cit = kid(art, "MedlineCitation");
   const article = kid(cit, "Article");
@@ -83,9 +129,11 @@ function parseArticle(art: Element): PubmedRecord | null {
     abstract.push({ label: label && label.trim() ? capitalize(label) : null, text });
   }
 
-  const mesh = kids(kid(cit, "MeshHeadingList"), "MeshHeading").flatMap((h) => {
+  const mesh = kids(kid(cit, "MeshHeadingList"), "MeshHeading").flatMap((h): MeshTerm[] => {
     const d = kid(h, "DescriptorName");
-    return d ? [{ code: d.getAttribute("UI") ?? "", name: textOf(d) }] : [];
+    if (!d) return [];
+    const major = isMajor(d) || kids(h, "QualifierName").some(isMajor);
+    return [{ code: d.getAttribute("UI") ?? "", name: textOf(d), ...(major ? { major: true as const } : {}) }];
   });
 
   const articleTypes = kids(kid(article, "PublicationTypeList"), "PublicationType").map(textOf);
@@ -105,6 +153,7 @@ function parseArticle(art: Element): PubmedRecord | null {
     journal: textOf(path(article, "Journal", "Title")),
     year: parseYear(path(article, "Journal", "JournalIssue", "PubDate")),
     retracted,
+    bib: readBib(art, cit, article),
   };
 }
 

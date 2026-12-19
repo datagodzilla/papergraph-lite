@@ -112,6 +112,9 @@ const next = () => click(button(navs()[0]!, "Next ›"));
 const cards = () => [...host.querySelectorAll('[data-testid="article-card"]')].map((c) => c.getAttribute("data-pmid"));
 const rows = () => host.querySelectorAll('[data-testid="table-row"]');
 const summary = () => host.querySelector('[data-testid="summary"]')!.textContent!;
+// The MedCPT switch, picked by its label: SPEC-037's study-type checkboxes come before it in the page.
+const rankToggle = () =>
+  [...host.querySelectorAll('input[type="checkbox"]')].find((i) => i.closest("label")?.textContent?.includes("Rank with MedCPT")) as HTMLElement;
 
 beforeEach(() => {
   panel.articleCounts = [];
@@ -203,7 +206,7 @@ describe("pages of 10 (AC8)", () => {
     await next();
     expect(navs()[0]!.textContent).toContain("Page 2 of 7");
     // an order change
-    await click(host.querySelector('input[type="checkbox"]') as HTMLElement);
+    await click(rankToggle());
     expect(navs()[0]!.textContent).toContain("Page 1 of 7");
     await next();
     // a new search
@@ -218,7 +221,7 @@ describe("pages of 10 (AC8)", () => {
     await next();
     await next();
     expect(navs()[0]!.textContent).toContain("Page 3 of 7");
-    const box = host.querySelector('input[type="checkbox"]') as HTMLElement;
+    const box = rankToggle();
     await click(box);
     expect(navs()[0]!.textContent).toContain("Page 1 of 7");
     await click(box);
@@ -637,3 +640,66 @@ describe("the PubMed query starts collapsed", () => {
     expect(block()!.querySelector<HTMLInputElement>("#sent-query")!.value).toBe("edited query");
   });
 });
+
+describe("SPEC-037: narrow-down filters on the screen (AC8, D11)", () => {
+  // Papers 1 to 30 are Reviews from 2024 (paper 2 retracted); papers 31 to 64 are Cohort studies from 2010.
+  const mixed = () =>
+    papers(64).map((a, i) => ({
+      ...a,
+      record: { ...a.record, retracted: i === 1 },
+      studyType: { label: i < 30 ? "Review" : "Cohort study", source: null },
+    })) as ArticleView[];
+  const stateful = async (start: Filters) => {
+    const state = { filters: start };
+    const rerender = (): Promise<void> =>
+      act(async () => root.render(screen({ articles: mixed(), filters: state.filters, onFilters: (f) => { state.filters = f; void rerender(); } })));
+    await rerender();
+    return state;
+  };
+  const box = (type: string) => host.querySelector(`input[data-type="${type}"]`) as HTMLInputElement;
+
+  it("ticking types narrows the cards; ticking a second widens to either; unticking all shows every paper", async () => {
+    const state = await stateful(NO_FILTERS);
+    await click(box("Cohort study"));
+    expect(state.filters.studyTypes).toEqual(["Cohort study"]);
+    expect(cards()[0]).toBe("90000031");
+    expect(summary()).toContain("34");
+    await click(box("Review"));
+    expect(state.filters.studyTypes).toEqual(["Cohort study", "Review"]);
+    expect(cards()[0]).toBe("90000001");
+    await click(box("Cohort study"));
+    await click(box("Review"));
+    expect(state.filters.studyTypes).toEqual([]);
+    expect(navs()[0]!.textContent).toContain("Page 1 of 7");
+  });
+
+  it("hide retracted drops the retracted paper", async () => {
+    const state = await stateful(NO_FILTERS);
+    expect(cards()).toContain("90000002");
+    await click(host.querySelector("#f-retracted") as HTMLInputElement);
+    expect(state.filters.hideRetracted).toBe(true);
+    expect(cards()).not.toContain("90000002");
+  });
+
+  it("Clear filters resets types, hide retracted and years", async () => {
+    const state = await stateful({ studyTypes: ["Cohort study"], yearFrom: "2000", yearTo: "", hideRetracted: true });
+    const clear = [...host.querySelectorAll("button")].find((b) => b.textContent === "Clear filters") as HTMLButtonElement;
+    await click(clear);
+    expect(state.filters).toEqual(NO_FILTERS);
+    expect(box("Cohort study").checked).toBe(false);
+  });
+
+  it("a quote link clears the new filters too", async () => {
+    beforeEachShowAnswer();
+    panel.citeId = "90000002:1";
+    const state = await stateful({ studyTypes: ["Cohort study"], yearFrom: "", yearTo: "", hideRetracted: true });
+    expect(cards()).not.toContain("90000002");
+    await click(host.querySelector('[data-testid="cite"]') as HTMLElement);
+    expect(state.filters).toEqual(NO_FILTERS);
+    expect(cards()).toContain("90000002");
+  });
+});
+
+function beforeEachShowAnswer() {
+  vi.stubEnv("NEXT_PUBLIC_TEST_SHOW_ANSWER", "1");
+}

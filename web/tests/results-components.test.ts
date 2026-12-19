@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ArticleCard } from "@/components/results/article-card";
+import { Filters as FilterPanel, NO_FILTERS, applyFilters, filtersActive, type Filters } from "@/components/results/filters";
 import { ResultsTable } from "@/components/results/results-table";
 import { SearchForm } from "@/components/results/search-form";
 import { EXAMPLE_QUESTIONS } from "@/lib/config";
@@ -303,5 +304,147 @@ describe("SPEC-036 AC6: the paper card", () => {
     );
     expect(html).toContain("Quoted in the answer");
     expect(html).toMatch(/data-testid="quoted-badge"/);
+  });
+});
+
+describe("SPEC-037: paper details on the card (AC3, AC4, AC6)", () => {
+  const BIB = {
+    authors: [
+      { last: "Exampleton", initials: "AM" },
+      { last: "Placeholder", initials: "B" },
+    ],
+    volume: "12",
+    issue: "3",
+    pages: "45-67",
+    doi: "10.0000/synthetic.101",
+    journalAbbrev: "Synth J",
+  };
+  const withBib = (bib: typeof BIB | undefined, mesh = article().record.mesh) =>
+    article({ record: { ...article().record, bib, mesh } });
+  const render = (a: ArticleView) =>
+    renderToStaticMarkup(createElement(ArticleCard, { article: a, terms: [], citationsPending: false, showMetrics: false }));
+
+  it("D3: shows the first author and et al., with every name in the title attribute", () => {
+    const html = render(withBib(BIB));
+    expect(html).toMatch(/data-testid="author-line"[^>]*title="Exampleton AM, Placeholder B"[^>]*>Exampleton AM et al\.</);
+  });
+
+  it("D3: no author line when PubMed lists no authors", () => {
+    expect(render(withBib({ ...BIB, authors: [] }))).not.toContain('data-testid="author-line"');
+    expect(render(withBib(undefined))).not.toContain('data-testid="author-line"');
+  });
+
+  it("D4: meta line reads journal, year;volume(issue):pages, PMID and the DOI as a doi.org link", () => {
+    const html = render(withBib(BIB));
+    expect(html).toContain("2021;12(3):45-67");
+    expect(html).toContain("PMID 90");
+    expect(html).toMatch(/<a[^>]*href="https:\/\/doi\.org\/10\.0000\/synthetic\.101"[^>]*>doi: 10\.0000\/synthetic\.101<\/a>/);
+  });
+
+  it("D4: drops missing parts cleanly and keeps today's text with no details", () => {
+    const html = render(withBib({ ...BIB, issue: "", pages: "", doi: "" }));
+    expect(html).toContain("2021;12");
+    expect(html).not.toContain("2021;12(");
+    expect(html).not.toContain("doi.org");
+    const bare = render(withBib(undefined));
+    expect(bare).toContain("2021");
+    expect(bare).not.toContain("doi:");
+  });
+
+  it("D4: citations name iCite as their source, and keep 'Citations: N'", () => {
+    const html = render(withBib(BIB));
+    expect(html).toContain("Citations: 5");
+    expect(html).toContain("· iCite");
+  });
+
+  it("D5: MeSH chips in PubMed's order, major topics with an asterisk and the note", () => {
+    const mesh = [
+      { code: "D1", name: "Patient Readmission", major: true as const },
+      { code: "D2", name: "Humans" },
+    ];
+    const html = render(withBib(BIB, mesh));
+    const chips = [...html.matchAll(/data-testid="mesh-term"[^>]*>([^<]*)(?:<[^>]*>([^<]*)<\/[^>]*>)?/g)].map((m) => m[1] + (m[2] ?? ""));
+    expect(chips).toEqual(["Patient Readmission*", "Humans"]);
+    expect(html).toContain('aria-label="MeSH terms"');
+    expect(html).toContain("* major topic");
+  });
+
+  it("D5: no MeSH row without terms, and no note without a major topic", () => {
+    expect(render(withBib(BIB, []))).not.toContain('aria-label="MeSH terms"');
+    const html = render(withBib(BIB, [{ code: "D2", name: "Humans" }]));
+    expect(html).toContain('aria-label="MeSH terms"');
+    expect(html).not.toContain("major topic");
+  });
+
+  it("D6, D7: Cite (closed) and Copy PMID buttons sit beside the PubMed link", () => {
+    const html = render(withBib(BIB));
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>.*?Cite<\/button>/);
+    expect(html).toMatch(/<button[^>]*>Copy PMID<\/button>/);
+    expect(html).not.toContain('aria-label="Cite this paper"');
+    expect(html).toContain("PubMed 90");
+  });
+});
+
+describe("SPEC-037: narrow-down filters (AC8)", () => {
+  const typed = (pmid: string, label: string, year: number | null, retracted = false) =>
+    article({ record: { ...article().record, pmid, year, retracted }, studyType: { label, source: null } });
+  const ALL = [
+    typed("1", "Review", 2021),
+    typed("2", "Randomized controlled trial", 2023),
+    typed("3", "Review", 2019, true),
+    typed("4", "Cohort study", null),
+  ];
+  const pmids = (f: Partial<Filters>) => applyFilters(ALL, { ...NO_FILTERS, ...f }).map((a) => a.record.pmid);
+
+  it("none ticked shows every paper, retracted ones included", () => {
+    expect(pmids({})).toEqual(["1", "2", "3", "4"]);
+  });
+  it("one ticked type shows only that type", () => {
+    expect(pmids({ studyTypes: ["Review"] })).toEqual(["1", "3"]);
+  });
+  it("several ticked types show papers of any of them", () => {
+    expect(pmids({ studyTypes: ["Review", "Cohort study"] })).toEqual(["1", "3", "4"]);
+  });
+  it("hide retracted drops retracted papers", () => {
+    expect(pmids({ hideRetracted: true })).toEqual(["1", "2", "4"]);
+  });
+  it("types, hide retracted and the year range combine", () => {
+    expect(pmids({ studyTypes: ["Review", "Randomized controlled trial"], hideRetracted: true, yearFrom: "2022" })).toEqual(["2"]);
+    expect(pmids({ studyTypes: ["Review"], yearTo: "2020" })).toEqual(["3"]);
+  });
+  it("NO_FILTERS has no ticked type and shows retracted papers", () => {
+    expect(NO_FILTERS).toEqual({ studyTypes: [], yearFrom: "", yearTo: "", hideRetracted: false });
+    expect(filtersActive(NO_FILTERS)).toBe(false);
+    expect(filtersActive({ ...NO_FILTERS, hideRetracted: true })).toBe(true);
+    expect(filtersActive({ ...NO_FILTERS, studyTypes: ["Review"] })).toBe(true);
+    expect(filtersActive({ ...NO_FILTERS, yearTo: "2020" })).toBe(true);
+  });
+
+  const sidebar = (value: Filters = NO_FILTERS) =>
+    renderToStaticMarkup(createElement(FilterPanel, { articles: ALL, value, onChange: () => undefined }));
+
+  it("lists each loaded study type as a checkbox with its count, sorted by name", () => {
+    const html = sidebar();
+    const boxes = [...html.matchAll(/<input[^>]*type="checkbox"[^>]*data-type="([^"]+)"/g)].map((m) => m[1]);
+    expect(boxes).toEqual(["Cohort study", "Randomized controlled trial", "Review"]);
+    expect(html).toMatch(/data-testid="type-count"[^>]*>2</);
+    expect(html).not.toContain('id="f-type"');
+  });
+  it("has the hide retracted checkbox, off by default, the year fields and the year chart", () => {
+    const html = sidebar();
+    expect(html).toMatch(/<input[^>]*id="f-retracted"[^>]*type="checkbox"(?![^>]*checked)[^>]*>/);
+    expect(html).toContain("Hide retracted papers");
+    expect(html).toContain('id="f-from"');
+    expect(html).toContain('id="f-to"');
+    expect(html).toContain("Results by year");
+  });
+  it("shows ticked boxes as checked, and a Clear filters button only while a filter is set", () => {
+    expect(sidebar()).not.toContain("Clear filters");
+    const html = sidebar({ ...NO_FILTERS, studyTypes: ["Review"], hideRetracted: true });
+    const input = (attr: string) => html.match(new RegExp(`<input[^>]*${attr}[^>]*>`))![0];
+    expect(input('data-type="Review"')).toContain('checked=""');
+    expect(input('data-type="Cohort study"')).not.toContain("checked");
+    expect(input('id="f-retracted"')).toContain('checked=""');
+    expect(html).toContain("Clear filters");
   });
 });

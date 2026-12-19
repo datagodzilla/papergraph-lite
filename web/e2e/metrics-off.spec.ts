@@ -103,13 +103,13 @@ test("AC4: cards, table and the study-type and year filters still agree", async 
   await expect(page.getByTestId("article-card")).toHaveCount(3);
   await expect(page.getByTestId("table-row")).toHaveCount(3);
 
-  await page.getByLabel("Study type").selectOption("Review");
+  await page.locator('input[data-type="Review"]').check();
   await expect(page.getByTestId("article-card")).toHaveCount(1);
   await expect(page.getByTestId("table-row")).toHaveCount(1);
   await expect(page.getByTestId("table-row")).toHaveAttribute("data-pmid", "90000002");
   await expect(page.getByTestId("article-card")).toHaveAttribute("data-pmid", "90000002");
 
-  await page.getByLabel("Study type").selectOption("");
+  await page.locator('input[data-type="Review"]').uncheck();
   await page.getByLabel("From year").fill("2020");
   await expect(page.getByTestId("article-card")).toHaveCount(2);
   await expect(page.getByTestId("table-row")).toHaveCount(2);
