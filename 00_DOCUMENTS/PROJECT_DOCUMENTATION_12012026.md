@@ -33,10 +33,10 @@ found no test hooks (`c891c87`). Metrics stay off. One development paper's label
 first CI run, and its fix (`b1e59b8`, ISSUE-033) deployed the answer. On 2026-12-18 Max approved SPEC-036 (ACCEPT-SPEC-036-20261218), and `f8d88c3` gave the site the classic
 theme design in light and dark: a new palette, bundled Geist fonts, a labelled Light/Dark switch, a "How it works" strip and
 three columns on wide screens. Only the presentation changed. SPEC-035, shipping MedCPT ranking, is parked as T-069
-(`a5f857c`). On 2026-12-19 Max approved SPEC-037 (ACCEPT-SPEC-037-20261219), and `d9656c2` added paper details (authors, volume, issue, pages, DOI, MeSH terms with major topics, Cite in AMA, APA and NLM, Copy PMID) and narrow-down filters (a year chart, study-type checkboxes with counts, "Hide retracted papers") from the PubMed record the site already fetches; the new fields are display only and never reach the model. The records are synced to `3e26b16`. See
-[`PROJECT_STATUS_12192026_1118.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12192026_1118.md).
+(`a5f857c`). On 2026-12-19 Max approved SPEC-037 (ACCEPT-SPEC-037-20261219), and `d9656c2` added paper details (authors, volume, issue, pages, DOI, MeSH terms with major topics, Cite in AMA, APA and NLM, Copy PMID) and narrow-down filters (a year chart, study-type checkboxes with counts, "Hide retracted papers") from the PubMed record the site already fetches; the new fields are display only and never reach the model. The records are synced to `87c2ac0`, and CI passed and deployed for every push since. See
+[`PROJECT_STATUS_12192026_1236.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12192026_1236.md).
 
-![Vertical milestone line, 92.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Site design 100%; Later Parked for a later date 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12192026_1118.png)
+![Vertical milestone line, 92.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Site design 100%; Later Parked for a later date 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12192026_1236.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
