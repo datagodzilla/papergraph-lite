@@ -44,6 +44,9 @@ phases:
   name: Metrics (new approach)
   gates:
   - M5 exit gate
+- id: Later
+  name: Parked for a later date (backlog)
+  gates: []
 tasks:
 - id: T-000
   phase: M0
@@ -1030,7 +1033,7 @@ tasks:
   next_action: None. Done 2026-12-15; plan Tasks 1 to 4 each passed task review. Max approved recording 2026-12-16.
 - id: T-062
   phase: M5
-  title: 'SPEC-033 training script'
+  title: SPEC-033 training script
   owner: Claude
   points: 1
   status: done
@@ -1042,21 +1045,32 @@ tasks:
   evidence:
   - kind: git
     ref: 7f7f68d
-  next_action: None. Done 2026-12-16; plan Task 5 (training script and held-out run) passed task review after one fix round. Max approved recording 2026-12-16.
+  next_action: None. Done 2026-12-16; plan Task 5 (training script and held-out run) passed task review after one
+    fix round. Max approved recording 2026-12-16.
 - id: T-068
   phase: M5
-  title: 'Test-model hooks stay out of the public bundle (SPEC-034 D4; was M5 plan Task 8 Step 6)'
+  title: Test-model hooks stay out of the public bundle (SPEC-034 D4; was M5 plan Task 8 Step 6)
   owner: Claude
   points: 1
   status: done
   added: '2026-12-16'
   actual_start: '2026-12-16'
   actual_finish: '2026-12-16'
-  depends_on: []
   evidence:
   - kind: git
     ref: b43247c
-  next_action: None. Done 2026-12-16; vitest 1729/1729, tsc and eslint clean, and Max's npm run build:e2e passed with the new check (check-no-test-hooks). Pushed to main (b43247c), checked on GitHub.
+  next_action: None. Done 2026-12-16; vitest 1729/1729, tsc and eslint clean, and Max's npm run build:e2e passed
+    with the new check (check-no-test-hooks). Pushed to main (b43247c), checked on GitHub.
+- id: T-069
+  phase: Later
+  title: Ship MedCPT ranking on the public site (SPEC-035, parked)
+  owner: Max (datagodzilla)
+  points: 5
+  status: todo
+  added: '2026-12-17'
+  next_action: 'Parked. When picked up: grill SPEC-035''s open questions with Max, accept or amend it, then write
+    the build plan. Covers the switch turn-on (D1), one build path for m1 (D2), the privacy notice (D3), deferred
+    minors m2-m5, S27-T1 and S30-T4d (D4) and the live copy check (D5).'
 issues: []
 history:
 - date: '2026-12-04'
@@ -1372,5 +1386,14 @@ history:
 - date: '2026-12-16'
   task: T-019
   change: evidence -2 (git 6429b73, decision ACCEPT-SPEC-034-20261216); status stays blocked
-  reason: Evidence proves a task done, and this gate did not pass; with passing evidence the tracker showed the closed
-    gate as READY. The closure stays in the blocker text, SPEC-034 D1 and decisions.md (Max, fix-it-prompt 2026-12-16)
+  reason: Evidence proves a task done, and this gate did not pass; with passing evidence the tracker showed the
+    closed gate as READY. The closure stays in the blocker text, SPEC-034 D1 and decisions.md (Max, fix-it-prompt
+    2026-12-16)
+- date: '2026-12-17'
+  task: T-069
+  change: added
+  reason: 'Max 2026-12-17: draft a decision spec to ship MedCPT and save it as a later task (chose a new ''Later''
+    phase); SPEC-035 proposed, not accepted'
+- date: '2026-12-17'
+  task: T-069
+  change: updated
