@@ -16,7 +16,9 @@ Reads, never writes:
 * The newest ``00_PROJECT_STATUS/PROJECT_STATUS_<mmddyyyy>[_HHMM].md``: the State column of its
   modules table gives each milestone's colour ("Signed off" green; "Not run", "Not started",
   "Closed as not passed" or "Gate failed" red; else yellow). Without one, the gate task's status in ``tasks.yaml`` and the
-  ``### GATE-M<n> signed off`` lines in ``00_PROJECT_TRACKER/decisions.md`` are used.
+  ``### GATE-M<n> signed off`` lines in ``00_PROJECT_TRACKER/decisions.md`` are used. A phase with
+  ``gates: []`` and no gate task has nothing to sign off, so its colour comes from its tasks instead
+  (all done green, none started red, else yellow).
 * ``.git/HEAD`` and the ref file or ``packed-refs`` it names, for the commit shown in the header.
   No program is ever started, so no ``git`` command runs; without ``.git`` the commit is left out.
 
@@ -387,11 +389,18 @@ def build_model(root: Path) -> Model:
     if decisions.is_file():
         signed = set(_GATE_LINE.findall(decisions.read_text(encoding="utf-8")))
 
+    # Phases with ``gates: []`` have no exit gate to sign off, so their colour comes from their tasks.
+    gateless = {str(p["id"]) for p in data.get("phases") or [] if not p.get("gates")}
+
     milestones = []
     for mid, name in phases:
         work = [t for t in tasks if t.milestone == mid and not t.is_gate]
         gate_task = next((t for t in tasks if t.milestone == mid and t.is_gate), None)
-        if mid in states:
+        if mid in gateless and gate_task is None and work:
+            status = rollup(t.status for t in work)
+            n_done = sum(t.status == "done" for t in work)
+            state = states.get(mid) or f"{n_done} of {len(work)} tasks done (no gate)"
+        elif mid in states:
             state = states[mid]
             status = status_from_state(state)
         elif mid in signed or (gate_task and gate_task.status == "done"):

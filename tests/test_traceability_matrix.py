@@ -614,3 +614,59 @@ def test_milestone_colour_moves_only_with_the_status_rules(tm: ModuleType, tmp_p
     assert colour() == "progress"
     _set_status(repo, "M1.G", "done")  # only the last (gate) task turns it green
     assert colour() == "done"
+
+
+# ---------- phases without a gate ----------
+# A phase with ``gates: []`` and no gate task (for example "Site design (after the gates)") has no
+# exit gate anyone can sign off, so its colour comes from its own tasks, not from a State cell that
+# would have to say "Signed off".
+
+
+def _add_gateless_phase(repo: Path, statuses: list[str], *, state: str | None = None) -> None:
+    data = _tasks(repo)
+    data["phases"].append({"id": "Site", "name": "Site design (after the gates)", "gates": []})
+    for n, status in enumerate(statuses, start=1):
+        data["tasks"].append(
+            {"id": f"T-9{n:02d}", "phase": "Site", "title": f"Post-gate site task {n}", "owner": "Owner",
+             "points": 1, "status": status, "added": "2026-01-15"}
+        )
+    _save_tasks(repo, data)
+    if state is not None:
+        status_file = repo / "00_PROJECT_STATUS" / "PROJECT_STATUS_01152026.md"
+        text = status_file.read_text(encoding="utf-8")
+        status_file.write_text(text + f"\n| Site design (after the gates) | a | b | {state} |\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("statuses", "expected"),
+    [
+        (["done", "done"], "done"),
+        (["todo", "todo"], "todo"),
+        (["done", "todo"], "progress"),
+        (["in_progress"], "progress"),
+    ],
+)
+def test_gateless_phase_colour_comes_from_its_tasks(
+    tm: ModuleType, tmp_path: Path, statuses: list[str], expected: str
+) -> None:
+    repo = _repo(tmp_path, status=False, signoffs=False)
+    _add_gateless_phase(repo, statuses)
+    ms = {m.id: m for m in tm.build_model(repo).milestones}
+    assert ms["Site"].status == expected
+
+
+def test_finished_gateless_phase_is_green_whatever_its_state_text(tm: ModuleType, tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    _add_gateless_phase(repo, ["done", "done"], state="T-901 and T-902 done 2026-01-15")
+    ms = {m.id: m for m in tm.build_model(repo).milestones}
+    assert ms["Site"].status == "done"
+    # parse_states keys rows by an M<n> id, so a gateless phase's card shows the task count instead.
+    assert ms["Site"].state == "2 of 2 tasks done (no gate)"
+
+
+def test_gated_milestones_still_follow_the_status_file(tm: ModuleType, tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    _add_gateless_phase(repo, ["done"], state="done")
+    ms = {m.id: m for m in tm.build_model(repo).milestones}
+    assert ms["M0"].status == "progress"  # unchanged: its gate is open
+    assert ms["M1"].status == "todo"
