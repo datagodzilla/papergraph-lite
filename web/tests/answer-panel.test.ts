@@ -699,3 +699,15 @@ describe("AnswerPanel: summary, chips and table (SPEC-030 D3 D4)", () => {
     expect(html).not.toContain("AUC 0.71");
   });
 });
+
+// SPEC-036 AC7 (D10): the panel is dark in both themes and has its heading and tag; nothing else changes.
+describe("SPEC-036 AC7: the answer panel's look", () => {
+  it("carries the dark scope, the Short answer heading and the Quotes only tag", async () => {
+    await render();
+    const section = host.querySelector('section[aria-label="Short answer"]')!;
+    expect(section.classList.contains("dark")).toBe(true);
+    expect(section.querySelector("h2")?.textContent).toBe("Short answer");
+    expect(section.textContent).toContain("Quotes only");
+    expect(button().textContent).toBe(`Write a short answer (downloads about ${ANSWER_MODEL_DOWNLOAD_MB} MB)`);
+  });
+});

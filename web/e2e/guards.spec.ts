@@ -107,6 +107,8 @@ test("an edited query with patient details is stopped too", async ({ page }) => 
   // Wait for the iCite count first, so that request has landed before the baseline is read.
   await expect(page.getByTestId("article-card").first()).toContainText("Citations: 42");
   const before = f.outside.length;
+  // The query block starts closed (Max, 2026-12-17), so open it before editing.
+  await page.getByText("The PubMed query", { exact: true }).click();
   await page.getByLabel("Query sent to PubMed (you can edit it)").fill("asthma 123-45-6789");
   await page.getByRole("button", { name: "Search with this query" }).click();
   await expect(appAlert(page)).toContainText("Please remove patient details");

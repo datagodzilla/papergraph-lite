@@ -22,7 +22,7 @@ export function HighlightedText({
   spans.forEach((span, i) => {
     if (span.start > at) nodes.push(text.slice(at, span.start));
     nodes.push(
-      <mark key={i} className="rounded-sm bg-yellow-200/70 px-0.5 text-foreground dark:bg-yellow-400/30">
+      <mark key={i} className="rounded-sm bg-highlight px-0.5 font-semibold text-foreground">
         {text.slice(span.start, span.end)}
       </mark>,
     );

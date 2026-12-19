@@ -3,8 +3,8 @@ export const NCBI_POLICIES_URL = "https://www.ncbi.nlm.nih.gov/home/about/polici
 
 export function DataNotice() {
   return (
-    <footer data-testid="data-notice" className="w-full border-t p-4 text-xs text-muted-foreground sm:px-6">
-      <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-1">
+    <footer data-testid="data-notice" className="w-full border-t bg-card p-4 text-xs text-muted-foreground sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1360px] min-w-0 flex-col gap-1">
         <p>PubMed data courtesy of the U.S. National Library of Medicine.</p>
         <p>
           <a

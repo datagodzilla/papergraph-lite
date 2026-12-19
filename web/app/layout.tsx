@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { ReactNode } from "react";
 
 import "./globals.css";
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 // `children` is typed here because `LayoutProps` exists only after a build, and CI type-checks first.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full antialiased">
+    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
       <head>
         {/* Dev mode needs eval for hot reload, so the policy applies to production builds only. */}
         {process.env.NODE_ENV === "production" ? (

@@ -256,3 +256,52 @@ describe("metrics waiting text", () => {
     expect(count(html, TEXT.waiting)).toBe(2);
   });
 });
+
+// SPEC-036 AC6 (D8): the card's new look, filled only from the record; every section it had stays.
+describe("SPEC-036 AC6: the paper card", () => {
+  const S4 = { id: "90:4", pmid: "90", section: "RESULTS", text: "Asthma readmission fell." };
+  const render = (over: Partial<ArticleView> = {}, maxCitations?: number) =>
+    renderToStaticMarkup(
+      createElement(ArticleCard, {
+        article: article(over),
+        terms: ["asthma"],
+        citationsPending: false,
+        showMetrics: true,
+        metrics: METRICS,
+        ...(maxCitations === undefined ? {} : { maxCitations }),
+      }),
+    );
+
+  it("shows the rank in a tile and the study type as a tinted badge", () => {
+    const html = render();
+    expect(html).toMatch(/data-testid="rank"[^>]*>1</);
+    expect(html).toMatch(/data-tint="ember"[^>]*>Randomized controlled trial</);
+  });
+
+  it("gives each listed sentence its ID chip, and its section when the abstract labels one", () => {
+    const html = render({ sentences: [S1, S4], top: [S1, S4] });
+    expect([...html.matchAll(/data-testid="sentence-id"[^>]*>([^<]+)</g)].map((m) => m[1])).toEqual(["90:1", "90:4"]);
+    expect(html).toMatch(/data-testid="sentence-section"[^>]*>RESULTS</);
+  });
+
+  it("scales the citation bar to the page's most-cited paper, and leaves it out without counts", () => {
+    expect(render({ citations: 5 }, 10)).toMatch(/data-testid="citation-bar"[^>]*style="width:50%"/);
+    expect(render({ citations: 10 }, 10)).toMatch(/data-testid="citation-bar"[^>]*style="width:100%"/);
+    expect(render({ citations: null }, 10)).not.toContain('data-testid="citation-bar"');
+    expect(render({ citations: 0 }, 0)).toMatch(/data-testid="citation-bar"[^>]*style="width:0%"/);
+  });
+
+  it("keeps the PubMed link's name and every section", () => {
+    const html = render();
+    expect(html).toMatch(/<a[^>]*href="https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/90\/"[^>]*>PubMed 90/);
+    for (const h of ["Best-matching sentences", "Metrics", "Possible inclusion or exclusion criteria", "Full abstract"]) expect(html).toContain(h);
+  });
+
+  it("marks a paper the answer quotes", () => {
+    const html = renderToStaticMarkup(
+      createElement(ArticleCard, { article: article(), terms: [], citationsPending: false, quoted: [S1] }),
+    );
+    expect(html).toContain("Quoted in the answer");
+    expect(html).toMatch(/data-testid="quoted-badge"/);
+  });
+});

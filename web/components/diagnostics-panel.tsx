@@ -36,7 +36,7 @@ export function DiagnosticsPanel({ version }: { version: number }) {
   }
 
   return (
-    <details className="w-full rounded-lg border p-3 text-sm" data-testid="diagnostics">
+    <details className="w-full rounded-xl border bg-card p-3.5 text-sm" data-testid="diagnostics">
       <summary className="cursor-pointer font-medium">Diagnostics (kept in this browser only)</summary>
       <div className="mt-3 flex flex-col gap-3">
         <p className="text-xs text-muted-foreground">

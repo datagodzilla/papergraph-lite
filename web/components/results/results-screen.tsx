@@ -9,7 +9,9 @@ import { RankedResults, SUMMARY_ORDER } from "@/components/results/rank-switch";
 import { ResultsTable } from "@/components/results/results-table";
 import { QueryEditor, SearchForm } from "@/components/results/search-form";
 import { AnswerPanel } from "@/components/answer/answer-panel";
+import { WhyTrust } from "@/components/answer/why-trust";
 import { DiagnosticsPanel } from "@/components/diagnostics-panel";
+import { RunStrip, type StripPhase } from "@/components/run-strip";
 import { ScrollButtons } from "@/components/scroll-buttons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,6 +27,7 @@ import { useModelReady } from "@/lib/answer/shared-model";
 import { usePageMetrics } from "@/components/results/use-page-metrics";
 import type { PairScorer, RankOrder } from "@/lib/rank/medcpt";
 import { allowedFetch } from "@/lib/net";
+import { cn } from "@/lib/utils";
 import { PubmedClient, realNow, realSleep } from "@/lib/pubmed/client";
 
 const noSubscription = () => () => {};
@@ -119,63 +122,92 @@ export function ResultsScreen() {
     [view],
   );
 
+  const phase: StripPhase =
+    view.phase === "idle"
+      ? "idle"
+      : view.phase === "loading"
+        ? "loading"
+        : view.outcome.status !== "ok"
+          ? "failed"
+          : view.citationsPending
+            ? "citations"
+            : "done";
+
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6">
-      <SearchForm
-        question={question}
-        onQuestionChange={setQuestion}
-        onSearch={() => start({ question })}
-        busy={busy}
-        onExample={(q) => {
-          setQuestion(q);
-          start({ question: q });
-        }}
-      />
-
-      <div aria-live="polite" className="flex w-full min-w-0 flex-col gap-4">
-        {view.phase === "loading" ? (
-          <div aria-busy="true" role="status" className="flex w-full flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Searching PubMed…</p>
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
+    <div className="flex w-full min-w-0 flex-col">
+      {/* SPEC-036 D4: the hero band. */}
+      <section aria-label="Search" className="border-b bg-card">
+        <div className="mx-auto flex w-full max-w-[1360px] min-w-0 flex-col gap-5 px-4 pt-9 pb-7 sm:px-6">
+          <div className="flex max-w-3xl flex-col gap-1.5">
+            <p className="text-3xl leading-[1.1] font-semibold tracking-[-0.035em] sm:text-[40px]">
+              Ask PubMed a clinical question. Read the evidence, sentence by sentence.
+            </p>
+            <p className="text-base text-muted-foreground">
+              Every quote links back to the abstract sentence it came from. The optional short answer only quotes: the
+              model in your browser writes no text of its own.
+            </p>
           </div>
-        ) : null}
-
-        {outcome?.status === "stopped" ? (
-          <p role="alert" className="rounded-lg border p-3 text-sm">
-            {outcome.message}
-          </p>
-        ) : null}
-
-        {outcome?.status === "error" ? (
-          <div role="alert" className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
-            <p>PubMed could not be reached, so there are no results. Your question is still in the box.</p>
-            <div>
-              <Button variant="outline" onClick={() => lastRun.current && start(lastRun.current)}>
-                Try again
-              </Button>
-            </div>
-          </div>
-        ) : null}
-
-        {view.phase === "done" && outcome?.status === "ok" ? (
-          <OkResults
-            outcome={outcome}
-            terms={terms}
-            citationsPending={view.citationsPending}
-            filters={filters}
-            onFilters={setFilters}
+          <SearchForm
+            question={question}
+            onQuestionChange={setQuestion}
+            onSearch={() => start({ question })}
             busy={busy}
-            question={view.question}
-            onRunQuery={(query) => start({ question: view.question, query })}
-            quoted={quoted}
-            onQuotes={setQuoted}
+            onExample={(q) => {
+              setQuestion(q);
+              start({ question: q });
+            }}
           />
-        ) : null}
-      </div>
+        </div>
+      </section>
 
-      <DiagnosticsPanel version={runsSaved} />
-      <ScrollButtons />
+      <div className="mx-auto flex w-full max-w-[1360px] min-w-0 flex-col gap-5 px-4 py-5 sm:px-6">
+        <RunStrip phase={phase} />
+
+        <div aria-live="polite" className="flex w-full min-w-0 flex-col gap-4">
+          {view.phase === "loading" ? (
+            <div aria-busy="true" role="status" className="flex w-full flex-col gap-3">
+              <p className="text-sm text-muted-foreground">Searching PubMed…</p>
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ) : null}
+
+          {outcome?.status === "stopped" ? (
+            <p role="alert" className="rounded-lg border p-3 text-sm">
+              {outcome.message}
+            </p>
+          ) : null}
+
+          {outcome?.status === "error" ? (
+            <div role="alert" className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+              <p>PubMed could not be reached, so there are no results. Your question is still in the box.</p>
+              <div>
+                <Button variant="outline" onClick={() => lastRun.current && start(lastRun.current)}>
+                  Try again
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          {view.phase === "done" && outcome?.status === "ok" ? (
+            <OkResults
+              outcome={outcome}
+              terms={terms}
+              citationsPending={view.citationsPending}
+              filters={filters}
+              onFilters={setFilters}
+              busy={busy}
+              question={view.question}
+              onRunQuery={(query) => start({ question: view.question, query })}
+              quoted={quoted}
+              onQuotes={setQuoted}
+            />
+          ) : null}
+        </div>
+
+        <DiagnosticsPanel version={runsSaved} />
+        <ScrollButtons />
+      </div>
     </div>
   );
 }
@@ -219,6 +251,8 @@ function PageList({
   const stateOf = (pmid: string): MetricsState =>
     !webGpu ? "no_webgpu" : !ready || timeoutS === null ? "unavailable" : (pageMetrics.state.get(pmid) ?? "waiting");
   const states = new Map(articles.map((a) => [a.record.pmid, stateOf(a.record.pmid)]));
+  // SPEC-036 D8: each card's citation bar is scaled to this page's most-cited paper.
+  const maxCitations = Math.max(0, ...articles.map((a) => a.citations ?? 0));
   return (
     <>
       <ResultsTable articles={articles} terms={terms} citationsPending={citationsPending} metrics={pageMetrics.byPmid} metricsState={states} />
@@ -232,6 +266,7 @@ function PageList({
             metrics={pageMetrics.byPmid.get(a.record.pmid) ?? []}
             metricsState={states.get(a.record.pmid) ?? "waiting"}
             quoted={quoted.filter((s) => s.pmid === a.record.pmid)}
+            maxCitations={maxCitations}
           />
         ))}
       </div>
@@ -305,69 +340,94 @@ export function OkResults({
   };
   return (
     <>
-      <QueryEditor key={outcome.search.query} sent={outcome.search.query} onRun={onRunQuery} busy={busy} />
-      {outcome.search.translation ? (
-        <p className="break-words text-xs text-muted-foreground">
-          PubMed read the query as: <code>{outcome.search.translation}</code>
-        </p>
-      ) : null}
+      {/* Starts closed so the answer and papers come first (Max, 2026-12-17). Unkeyed, so it stays open across a re-run. */}
+      <details className="w-full rounded-xl border bg-subtle px-3.5 py-2.5 text-sm text-foreground-2" data-testid="pubmed-query">
+        <summary className="min-h-6 cursor-pointer font-semibold">The PubMed query</summary>
+        <div className="mt-3 flex flex-col gap-2">
+          <QueryEditor key={outcome.search.query} sent={outcome.search.query} onRun={onRunQuery} busy={busy} />
+          {outcome.search.translation ? (
+            <p className="break-words text-xs text-muted-foreground">
+              PubMed read the query as:{" "}
+              <code className="rounded-md border bg-card px-1.5 py-0.5 font-mono text-foreground">{outcome.search.translation}</code>
+            </p>
+          ) : null}
+        </div>
+      </details>
       {outcome.articles.length === 0 ? (
-        <p role="status" className="rounded-lg border p-3 text-sm">
+        <p role="status" className="rounded-xl border bg-card p-4 text-sm">
           PubMed found no papers for this query. Try fewer or different words.
         </p>
       ) : (
-        <>
-          <AnswerSlot question={question} articles={outcome.articles} onQuotes={onQuotes} onCitation={onCitation} />
-          <RankedResults
-            key={searchKey}
-            question={question}
-            articles={outcome.articles}
-            {...(loadScorer ? { loadScorer } : {})}
-            render={(ordered, order) => {
-              // Ranking covers every paper; the filters then pick from the ranked list, so changing a filter keeps the order.
-              const visible = applyFilters(ordered, filters);
-              const key = keyOf(order, filters);
-              current.current = { ordered, order };
-              const pg = pageSlice(visible, pageState.key === key ? pageState.page : 1, PAGE_SIZE);
-              const pager = (label: string, fromBottom: boolean) => (
-                <Pager
-                  page={pg.page}
-                  pages={pg.pages}
-                  from={pg.from}
-                  to={pg.to}
-                  total={visible.length}
-                  onPage={(page) => {
-                    if (fromBottom) toTopPager.current = true;
-                    setPageState({ key, page });
-                  }}
-                  label={label}
-                  {...(fromBottom ? {} : { navRef: topPager })}
-                />
-              );
-              return (
-                <>
-                  <PageReset pageKey={key} stored={pageState.key} reset={() => setPageState({ key, page: 1 })} />
-                  <p className="text-sm" data-testid="summary">
-                    {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found ·{" "}
-                    {visible.length === 0 ? "none shown" : `showing ${pg.from}–${pg.to} of ${visible.length}`}
-                  </p>
-                  <Filters articles={outcome.articles} value={filters} onChange={onFilters} />
-                  {visible.length === 0 ? (
-                    <p role="status" className="text-sm">
-                      No paper matches these filters.
-                    </p>
-                  ) : (
-                    <>
-                      {pager("Result pages, top", false)}
-                      <PageList articles={pg.items} terms={terms} citationsPending={citationsPending} quoted={quoted} />
-                      {pager("Result pages, bottom", true)}
-                    </>
-                  )}
-                </>
-              );
-            }}
-          />
-        </>
+        // SPEC-036 D6: filters, results and the answer side by side from xl; one column, answer first, below that.
+        <div
+          className={cn(
+            "grid w-full min-w-0 items-start gap-5",
+            answerShown() ? "xl:grid-cols-[250px_minmax(0,1fr)_370px]" : "xl:grid-cols-[250px_minmax(0,1fr)]",
+          )}
+        >
+          {answerShown() ? (
+            <aside aria-label="Answer" className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:col-start-3 xl:row-start-1 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+              <AnswerSlot question={question} articles={outcome.articles} onQuotes={onQuotes} onCitation={onCitation} />
+              <WhyTrust />
+            </aside>
+          ) : null}
+          <aside aria-label="Filters" className="min-w-0 xl:col-start-1 xl:row-start-1">
+            <Filters articles={outcome.articles} value={filters} onChange={onFilters} />
+          </aside>
+          <section aria-label="Results" className="flex min-w-0 flex-col gap-3 xl:col-start-2 xl:row-start-1">
+            <RankedResults
+              key={searchKey}
+              question={question}
+              articles={outcome.articles}
+              {...(loadScorer ? { loadScorer } : {})}
+              render={(ordered, order) => {
+                // Ranking covers every paper; the filters then pick from the ranked list, so changing a filter keeps the order.
+                const visible = applyFilters(ordered, filters);
+                const key = keyOf(order, filters);
+                current.current = { ordered, order };
+                const pg = pageSlice(visible, pageState.key === key ? pageState.page : 1, PAGE_SIZE);
+                const pager = (label: string, fromBottom: boolean) => (
+                  <Pager
+                    page={pg.page}
+                    pages={pg.pages}
+                    from={pg.from}
+                    to={pg.to}
+                    total={visible.length}
+                    onPage={(page) => {
+                      if (fromBottom) toTopPager.current = true;
+                      setPageState({ key, page });
+                    }}
+                    label={label}
+                    {...(fromBottom ? {} : { navRef: topPager })}
+                  />
+                );
+                return (
+                  <>
+                    <PageReset pageKey={key} stored={pageState.key} reset={() => setPageState({ key, page: 1 })} />
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h2 className="text-[22px] font-semibold">Papers</h2>
+                      <p className="text-[13px] text-muted-foreground" data-testid="summary">
+                        {SUMMARY_ORDER[order]} · {outcome.search.count.toLocaleString("en-US")} papers found ·{" "}
+                        {visible.length === 0 ? "none shown" : `showing ${pg.from}–${pg.to} of ${visible.length}`}
+                      </p>
+                    </div>
+                    {visible.length === 0 ? (
+                      <p role="status" className="rounded-xl border border-dashed border-input bg-card p-6 text-center text-sm text-muted-foreground">
+                        No paper matches these filters.
+                      </p>
+                    ) : (
+                      <>
+                        {pager("Result pages, top", false)}
+                        <PageList articles={pg.items} terms={terms} citationsPending={citationsPending} quoted={quoted} />
+                        {pager("Result pages, bottom", true)}
+                      </>
+                    )}
+                  </>
+                );
+              }}
+            />
+          </section>
+        </div>
       )}
     </>
   );

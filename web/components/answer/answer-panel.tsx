@@ -101,15 +101,21 @@ function Panel({
   return (
     <section
       aria-label="Short answer"
-      className="flex min-w-0 flex-col gap-2 rounded-lg border p-3 text-sm"
+      // SPEC-036 D10: dark in both themes. The .dark class scopes the dark tokens to the panel.
+      className="dark flex min-w-0 flex-col gap-3.5 rounded-2xl border border-answer-border bg-answer p-5 text-sm text-foreground"
       data-answer-eval-hook={answerEvalHookEnabled() ? "1" : undefined}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold">Short answer</h2>
+        <span className="rounded-md border border-answer-border px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em] text-accent-ink uppercase">
+          Quotes only
+        </span>
+      </div>
+      <div className="flex flex-col gap-2">
         <Button
-          variant="outline"
           onClick={write}
           disabled={running || !webGpu}
-          className="h-auto max-w-full py-1.5 text-left whitespace-normal"
+          className="h-auto min-h-11 max-w-full py-2 text-left font-semibold whitespace-normal"
         >
           Write a short answer (downloads about {ANSWER_MODEL_DOWNLOAD_MB} MB)
         </Button>
@@ -177,18 +183,21 @@ function Outcome({
       <p className="text-xs font-medium">{ANSWER_LABEL}</p>
       <p>{ANSWER_LEAD}</p>
       {/* SPEC-023 D8: each quote word for word, in quotation marks, with its paper's title and its link. */}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {outcome.claims.map((c, i) => {
           const title = titles.get(c.citations[0]?.pmid ?? "");
           return (
-            <li key={i} className="break-words">
-              {`\u201c${c.text}\u201d`}{" "}
+            <li key={i} className="flex flex-col gap-2 rounded-xl bg-white/[0.06] px-3.5 py-3 break-words">
+              <span className="leading-relaxed">
+                {`\u201c${c.text}\u201d`}{" "}
+              </span>
               {title ? <span className="text-xs text-muted-foreground">{title}{" "}</span> : null}
+              <span className="flex flex-wrap gap-1.5">
               {c.citations.map((s) => (
                 <a
                   key={s.id}
                   href={`#s-${s.id}`}
-                  className="mr-1 text-xs underline underline-offset-4"
+                  className="rounded-md bg-accent-ink px-2 py-1 font-mono text-xs text-background no-underline hover:opacity-90"
                   onClick={(e) => {
                     // The target is on the page unless a filter hides the card; then the page clears filters first.
                     if (document.getElementById(`s-${s.id}`)) return;
@@ -199,6 +208,7 @@ function Outcome({
                   [{s.id}]
                 </a>
               ))}
+              </span>
               {findings ? <ScoreChips metrics={byQuote.get(c.citations[0]?.id ?? "")?.metrics ?? []} /> : null}
             </li>
           );

@@ -1,3 +1,5 @@
+import { TriangleAlertIcon } from "lucide-react";
+
 import { ALLOWED_ORIGINS, ANSWER_MODEL_DOWNLOAD_MB, answerShown } from "@/lib/config";
 
 /** The two origins that are not model hosts; every other allowed origin serves the answer model's files. */
@@ -11,8 +13,11 @@ const MODEL_SIZE_GB = (ANSWER_MODEL_DOWNLOAD_MB / 1000).toFixed(1);
  */
 export function PrivacyNotice({ id }: { id: string }) {
   return (
-    <div id={id} className="flex flex-col gap-1 text-xs text-muted-foreground">
-      <p>Please don&apos;t enter patient information.</p>
+    <div id={id} className="flex flex-col gap-1 text-[13px] text-muted-foreground">
+      <p className="flex items-center gap-1.5 font-semibold text-warn-ink">
+        <TriangleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
+        Please don&apos;t enter patient information.
+      </p>
       <p>
         Your search terms are sent to PubMed (NCBI). The PubMed IDs of the papers found are sent to NCBI and to NIH
         iCite, for citation counts. Each service can see your IP address. If you edit the query, it is sent to PubMed

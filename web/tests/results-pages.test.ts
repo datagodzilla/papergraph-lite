@@ -90,9 +90,9 @@ const reverse: PairScorer = async (_q, texts) => texts.map((_, i) => i);
 let host: HTMLElement;
 let root: Root;
 
-const screen = (opts: { question?: string; articles?: ArticleView[]; filters?: Filters; onFilters?: (f: Filters) => void; loadScorer?: () => Promise<PairScorer> }) =>
+const screen = (opts: { question?: string; articles?: ArticleView[]; filters?: Filters; onFilters?: (f: Filters) => void; loadScorer?: () => Promise<PairScorer>; query?: string; translation?: string | null }) =>
   createElement(OkResults, {
-    outcome: { status: "ok", search: { query: "q", count: 1234, translation: null }, articles: opts.articles ?? papers(64), timings: [] } as never,
+    outcome: { status: "ok", search: { query: opts.query ?? "q", count: 1234, translation: opts.translation ?? null }, articles: opts.articles ?? papers(64), timings: [] } as never,
     terms: [],
     citationsPending: false,
     filters: opts.filters ?? NO_FILTERS,
@@ -599,5 +599,41 @@ describe("model-labelled metrics on the visible page", () => {
     await settle();
     expect([...seen.at(-1)!.state.entries()]).toEqual([["90000001", "labelled"], ["90000002", "labelled"]]);
     expect([...seen.at(-1)!.byPmid.keys()]).toEqual(["90000001"]);
+  });
+});
+
+// Max asked on 2026-12-17 for the PubMed query block to start collapsed, so visitors see the answer and papers first.
+describe("the PubMed query starts collapsed", () => {
+  const block = () => host.querySelector('details[data-testid="pubmed-query"]') as HTMLDetailsElement | null;
+
+  it("puts the query editor and PubMed's reading of the query inside a closed disclosure", async () => {
+    await show({ query: "lace index readmission", translation: '"lace"[All Fields] AND "readmission"[All Fields]' });
+    const details = block();
+    expect(details).not.toBeNull();
+    expect(details!.open).toBe(false);
+    expect(details!.querySelector("summary")!.textContent).toBe("The PubMed query");
+    const input = details!.querySelector<HTMLInputElement>("#sent-query");
+    expect(input?.value).toBe("lace index readmission");
+    expect(details!.textContent).toContain("Search with this query");
+    expect(details!.textContent).toContain('PubMed read the query as: "lace"[All Fields] AND "readmission"[All Fields]');
+    // Nothing about the query sits outside the disclosure.
+    const outside = host.textContent!.replace(details!.textContent!, "");
+    expect(outside).not.toContain("PubMed read the query as");
+    expect(outside).not.toContain("Search with this query");
+  });
+
+  it("still holds the editor when PubMed gives no reading of the query", async () => {
+    await show({ translation: null });
+    expect(block()!.open).toBe(false);
+    expect(block()!.querySelector("#sent-query")).not.toBeNull();
+    expect(block()!.textContent).not.toContain("PubMed read the query as");
+  });
+
+  it("stays open across a new search once the visitor opens it", async () => {
+    await show({ query: "first query" });
+    block()!.open = true;
+    await show({ query: "edited query" });
+    expect(block()!.open).toBe(true);
+    expect(block()!.querySelector<HTMLInputElement>("#sent-query")!.value).toBe("edited query");
   });
 });

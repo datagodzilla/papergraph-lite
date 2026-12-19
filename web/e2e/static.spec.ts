@@ -58,3 +58,27 @@ test("in every exported HTML file the CSP tag comes before anything that loads",
     expect(csp < firstLoader, `a resource comes before the CSP tag in ${f}`).toBe(true);
   }
 });
+
+// SPEC-036 AC4: the header (name, links, theme switch) and the hero (question box, button, examples, privacy notice).
+test("the header and hero follow the classic theme design, and the switch changes the theme", async ({ page }) => {
+  await page.goto("/papergraph-lite/");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("heading", { level: 1, name: "PaperGraph Lite" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "How it works", exact: true })).toHaveAttribute("href", "#how");
+  await expect(header.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "#privacy");
+  await expect(header.getByRole("link", { name: "Eval scores", exact: true })).toHaveAttribute("href", /\/admin\/$/);
+  const theme = header.getByRole("group", { name: "Colour theme" });
+  await expect(theme.getByRole("button")).toHaveText(["Light", "Dark"]);
+
+  await expect(page.getByLabel("Your question")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search PubMed" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Try an example:" })).toBeVisible();
+  await expect(page.locator("#privacy")).toContainText("Please don't enter patient information.");
+  await expect(page.getByRole("list", { name: "How it works" })).toBeVisible();
+
+  await theme.getByRole("button", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveClass(/(^|\s)dark(\s|$)/);
+  await expect(theme.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  await theme.getByRole("button", { name: "Light" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
+});

@@ -121,10 +121,14 @@ test("if iCite fails, results stay and counts say Not available", async ({ page 
   await expect(page.getByTestId("article-card").first()).toContainText("Citations: Not available");
 });
 
-test("the sent query is visible and can be edited and sent exactly", async ({ page }) => {
+test("the sent query starts collapsed, opens with one click, and can be edited and sent exactly", async ({ page }) => {
   const f = await fakeServices(page);
   await search(page);
   const box = page.getByLabel("Query sent to PubMed (you can edit it)");
+  // Max, 2026-12-17: the query block starts closed so the answer and papers come first.
+  await expect(box).toBeHidden();
+  await page.getByText("The PubMed query", { exact: true }).click();
+  await expect(box).toBeVisible();
   await expect(box).toHaveValue("asthma readmission");
   await expect(page.getByTestId("article-card")).toHaveCount(3);
   // The fake count (3) is below MIN_RESULTS (10), so the first search tries both fixed queries.

@@ -2,18 +2,21 @@ import Link from "next/link";
 
 import { MetricsEvalLoader } from "@/components/results/metrics-eval-loader";
 import { ResultsScreen } from "@/components/results/results-screen";
+import { SiteHeader } from "@/components/site-header";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold">PaperGraph Lite</h1>
-      <ResultsScreen />
-      <MetricsEvalLoader />
-      <p className="text-xs text-muted-foreground">
-        <Link href="/admin/" className="underline underline-offset-2">
-          Eval scores and deploys
-        </Link>
-      </p>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="flex w-full min-w-0 flex-1 flex-col">
+        <ResultsScreen />
+        <MetricsEvalLoader />
+        <p className="mx-auto w-full max-w-[1360px] px-4 pb-10 text-xs text-muted-foreground sm:px-6">
+          <Link href="/admin/" className="underline underline-offset-2">
+            Eval scores and deploys
+          </Link>
+        </p>
+      </main>
+    </>
   );
 }

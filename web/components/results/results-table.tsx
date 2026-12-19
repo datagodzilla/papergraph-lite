@@ -29,10 +29,10 @@ export function ResultsTable({
   metricsState?: MetricsState | Map<string, MetricsState>;
 }) {
   return (
-    <div className="hidden w-full md:block">
+    <div className="hidden w-full overflow-hidden rounded-xl border bg-card md:block">
       <Table>
         <caption className="sr-only">Papers in PubMed order</caption>
-        <TableHeader>
+        <TableHeader className="bg-subtle [&_th]:text-xs [&_th]:font-semibold [&_th]:text-muted-foreground">
           <TableRow>
             <TableHead scope="col">Rank</TableHead>
             <TableHead scope="col">Title</TableHead>
@@ -53,7 +53,7 @@ export function ResultsTable({
             const stText = metricsStateText(st);
             return (
               <TableRow key={a.record.pmid} data-testid="table-row" data-pmid={a.record.pmid}>
-                <TableCell>{a.rank}</TableCell>
+                <TableCell className="font-semibold">{a.rank}</TableCell>
                 <TableCell className="max-w-xs whitespace-normal break-words">
                   <a
                     href={pubmedUrl(a.record.pmid)}
