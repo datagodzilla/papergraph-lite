@@ -106,27 +106,26 @@ overflow-wrap:anywhere}
 .doc a:visited{color:var(--link);opacity:.85}
 </style></head><body><main>
 <h1>PaperGraph Lite: Project Summary</h1>
-<p class="meta">Generated 2026-12-17 20:46 · HEAD <code>ce3505f</code> from <code>PROJECT_STATUS_12172026_2032.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
+<p class="meta">Generated 2026-12-19 09:28 · HEAD <code>2384e77</code> from <code>PROJECT_STATUS_12192026.md</code> and the other progress records by <code>make summary</code>. Don't edit by hand; run it again to refresh.</p>
 <nav class="tabs" role="tablist" aria-label="Records"><button role="tab" id="btn-overview" aria-controls="tab-overview" aria-selected="true">Overview</button><button role="tab" id="btn-traceability" aria-controls="tab-traceability" aria-selected="false">Traceability matrix</button><button role="tab" id="btn-architecture" aria-controls="tab-architecture" aria-selected="false">Architecture</button><button role="tab" id="btn-status" aria-controls="tab-status" aria-selected="false">Project status</button><button role="tab" id="btn-documentation" aria-controls="tab-documentation" aria-selected="false">Project documentation</button><button role="tab" id="btn-tracker" aria-controls="tab-tracker" aria-selected="false">Project tracker</button><button role="tab" id="btn-etl" aria-controls="tab-etl" aria-selected="false">ETL documentation</button><button role="tab" id="btn-workflow" aria-controls="tab-workflow" aria-selected="false">Build workflow</button><button role="tab" id="btn-lessons" aria-controls="tab-lessons" aria-selected="false">Lessons learnt</button></nav>
-<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>Five of six gates have passed. The sixth, metrics, stays closed by Max's decision. The public site now offers the cited answer, and no build task is open.</strong></p></div><div class="kpis"><div class="kpi"><b>5 of 6</b>milestones completed</div><div class="kpi"><b>M5 Metrics (new approach)</b>current milestone</div><div class="kpi"><b>44 · 0 · 0</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>82 done · 0 in review · 2 to do, of 84 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, GATE-M0)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1), search 9 of 10; 10 of 10 on the SPEC-024 search (<code>c58586d</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-done"><h3>M2 Cited answer</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). On the public site since 2026-12-17 (DECISION-SHOW-ANSWER-ON-20261217, <code>608526a</code>; first deploy <code>b1e59b8</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">11 done · 0 in review · 0 to do, of 11 points</div></div><div class="card c-done"><h3>M3 Better ranking and concepts</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:14"></span></div><div class="counts">14 completed · 0 in progress · 0 not completed · 100% of 14</div><div class="counts">24 done · 0 in review · 0 to do, of 24 points</div></div><div class="card c-done"><h3>M4 Admin</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). All tasks done (<code>e1effa9</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach) <span class="here">we are here</span></h3><span class="pill s-todo">Not completed</span><div class="state">Closed as not passed (Max, ACCEPT-SPEC-034-20261216) and kept closed (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>). Test4 frozen (<code>a6ae418</code>) and unseen; R4 not delivered in this release</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:7"></span></div><div class="counts">7 completed · 0 in progress · 0 not completed · 100% of 7</div><div class="counts">7 done · 0 in review · 2 to do, of 9 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence, and on request it adds a short cited answer made of sentences quoted from those articles.</li><li><strong>Why it matters:</strong> a user reviewing evidence before planning a study sees which papers match the question. They can trace every quoted sentence to an abstract, with no server, no paid API and no keys on the site.</li><li><strong>Who uses the result:</strong> visitors to the public demo, readers of the README and the two blog posts, presenters using the user manual and the marketing kit, and Max's portfolio.</li></ul><h2>What happens next</h2><ol><li>Max</li><li>Max, optional</li><li>Max, when ready</li><li>Optional</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-architecture" aria-labelledby="btn-architecture" hidden><p class="meta">Source: <a href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md" target="_blank" rel="noopener"><code>docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md</code></a></p><p class="meta"><a href="../docs/architecture/figures/fig-3-architecture-all-elements.html" target="_blank" rel="noopener">Open Architecture diagram in a new tab</a></p><iframe title="Architecture diagram" data-src="../docs/architecture/figures/fig-3-architecture-all-elements.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12172026_2032.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12172026_2032.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
-<p><em>Created: 2026-12-17 20:32 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>The cited answer is now live on the public site, opt-in, and every record agrees with <code>ce3505f</code>, which is on GitHub <code>main</code>.</strong></p>
+<section role="tabpanel" id="tab-overview" aria-labelledby="btn-overview"><div class="bottom"><h2>Where we are</h2><p><strong>Five of six gates have passed. The sixth, metrics, stays closed by Max's decision. The public site has the new design, and no build task is open.</strong></p></div><div class="kpis"><div class="kpi"><b>5 of 7</b>milestones completed</div><div class="kpi"><b>M5 Metrics (new approach)</b>current milestone</div><div class="kpi"><b>44 · 0 · 1</b>tasks in the whole project: completed · in progress · not completed (gates not counted)</div><div class="kpi"><b>82 done · 0 in review · 7 to do, of 89 points</b>in the whole project</div></div><h2>Milestones</h2><p class="meta">Green means finished and signed off, yellow means work is under way, red means not started yet. A task turns green only with recorded evidence.</p><div class="legend"><span class="pill s-done">Completed</span><span class="pill s-progress">In progress</span><span class="pill s-todo">Not completed</span></div><div class="cards"><div class="card c-done"><h3>M0 Foundation</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-01 (Max, GATE-M0)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:5"></span></div><div class="counts">5 completed · 0 in progress · 0 not completed · 100% of 5</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-done"><h3>M1 Live search</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-04 (Max, GATE-M1), search 9 of 10; 10 of 10 on the SPEC-024 search (<code>c58586d</code>)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:10"></span></div><div class="counts">10 completed · 0 in progress · 0 not completed · 100% of 10</div><div class="counts">22 done · 0 in review · 0 to do, of 22 points</div></div><div class="card c-done"><h3>M2 Cited answer</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). On the public site since 2026-12-17 (DECISION-SHOW-ANSWER-ON-20261217)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">11 done · 0 in review · 0 to do, of 11 points</div></div><div class="card c-done"><h3>M3 Better ranking and concepts</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off. Shipping it is parked as T-069 (SPEC-035)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:14"></span></div><div class="counts">14 completed · 0 in progress · 0 not completed · 100% of 14</div><div class="counts">24 done · 0 in review · 0 to do, of 24 points</div></div><div class="card c-done"><h3>M4 Admin</h3><span class="pill s-done">Completed</span><div class="state">Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213)</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:4"></span></div><div class="counts">4 completed · 0 in progress · 0 not completed · 100% of 4</div><div class="counts">9 done · 0 in review · 0 to do, of 9 points</div></div><div class="card c-todo"><h3>M5 Metrics (new approach) <span class="here">we are here</span></h3><span class="pill s-todo">Not completed</span><div class="state">Closed as not passed (Max, ACCEPT-SPEC-034-20261216) and kept closed (DECISION-M5-STAYS-CLOSED-20261217). Test4 frozen (<code>a6ae418</code>) and unseen</div><div class="bar" aria-hidden="true"><span class="seg s-done" style="flex:7"></span></div><div class="counts">7 completed · 0 in progress · 0 not completed · 100% of 7</div><div class="counts">7 done · 0 in review · 2 to do, of 9 points</div></div><div class="card c-todo"><h3>Later Parked for a later date (backlog)</h3><span class="pill s-todo">Not completed</span><div class="state">Not started</div><div class="bar" aria-hidden="true"><span class="seg s-todo" style="flex:1"></span></div><div class="counts">0 completed · 0 in progress · 1 not completed · 0% of 1</div><div class="counts">0 done · 0 in review · 5 to do, of 5 points</div></div></div><h2>What the project is for</h2><ul><li><strong>End goal:</strong> a browser-only app that searches PubMed live for a research question. It shows the best-matched articles with highlighted evidence, and on request it adds a short cited answer made of sentences quoted from those articles.</li><li><strong>Why it matters:</strong> a user reviewing evidence before planning a study sees which papers match the question. They can trace every quoted sentence to an abstract, with no server, no paid API and no keys on the site.</li><li><strong>Who uses the result:</strong> visitors to the public demo, readers of the README and the two blog posts, presenters using the user manual and the marketing kit, and Max's portfolio.</li></ul><h2>What happens next</h2><ol><li>Max</li><li>Max, optional</li><li>Max, optional</li><li>Max, when ready</li></ol><p class="meta">The other tabs hold the full records behind this page.</p></section><section role="tabpanel" id="tab-traceability" aria-labelledby="btn-traceability" hidden><p class="meta"><a href="TRACEABILITY_MATRIX.html" target="_blank" rel="noopener">Open Traceability matrix in a new tab</a></p><iframe title="Traceability matrix" data-src="TRACEABILITY_MATRIX.html"></iframe></section><section role="tabpanel" id="tab-architecture" aria-labelledby="btn-architecture" hidden><p class="meta">Source: <a href="../docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md" target="_blank" rel="noopener"><code>docs/architecture/ARCHITECTURE_DESIGN_SPEC_12122026.md</code></a></p><p class="meta"><a href="../docs/architecture/figures/fig-3-architecture-all-elements.html" target="_blank" rel="noopener">Open Architecture diagram in a new tab</a></p><iframe title="Architecture diagram" data-src="../docs/architecture/figures/fig-3-architecture-all-elements.html"></iframe></section><section role="tabpanel" id="tab-status" aria-labelledby="btn-status" hidden><p class="meta">Source: <a href="PROJECT_STATUS_12192026.md" target="_blank" rel="noopener"><code>00_PROJECT_STATUS/PROJECT_STATUS_12192026.md</code></a></p><article class="doc"><h1 id="status-papergraph-lite-project-status">PaperGraph Lite: Project Status</h1>
+<p><em>Created: 2026-12-19 09:05 EST</em></p>
+<p><strong>Bottom line:</strong> <strong>The site now has the SPEC-036 classic design in light and dark. It's live, CI passed, and every record agrees with <code>2384e77</code>, which is on GitHub <code>main</code>.</strong></p>
 <ul>
-<li><strong>The answer:</strong> Max accepted DECISION-SHOW-ANSWER-ON-20261217, and <code>608526a</code> set <code>SHOW_ANSWER</code> to <code>true</code>. The &quot;Short answer&quot; panel and its button now show after a search. The model downloads only after the visitor clicks.</li>
-<li><strong>CI:</strong> the first run failed one out-of-date browser test, so that deploy was skipped. The fix (<code>b1e59b8</code>, ISSUE-033) passed CI and deployed at 20:27 EST.</li>
-<li><strong>M5:</strong> Max also decided that M5 stays closed in this release (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>).</li>
-<li><strong>Tracker:</strong> unchanged at 97.6% (82 of 84 points), 49 of 50 tasks and 5 of 6 gates, with 0 READY and 0 DRIFT.</li>
+<li><strong>The redesign:</strong> Max approved SPEC-036 on 2026-12-18 (ACCEPT-SPEC-036-20261218), and <code>f8d88c3</code> shipped it. It changes only the look of the page: the palette, the bundled Geist fonts, the Light/Dark switch, the header, the &quot;How it works&quot; strip, three columns on wide screens and restyled cards. The graph, checks, allowlist, CSP and thresholds are unchanged.</li>
+<li><strong>MedCPT on the public site:</strong> SPEC-035 is written but parked, as tracker task T-069 (<code>a5f857c</code>). No work has started on it.</li>
+<li><strong>Tracker:</strong> 92.1% (82 of 89 points), 49 of 51 tasks and 5 of 6 gates, with 0 READY and 0 DRIFT. The drop from 97.6% isn't lost work. It's the 5 points of parked T-069 joining the count.</li>
 </ul>
-<p><img src="00_IMAGES/milestones_12172026_2032.png" alt="Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%." /></p>
-<p><em>Figure 1. The pointer is at M5, the only milestone not at 100%. M5 shows 78% (7 of 9 points). The 2 missing points belong to T-019, the metrics gate, which SPEC-034 D1 closed as not passed and DECISION-M5-STAYS-CLOSED-20261217 keeps closed. Turning the answer on finishes M2's outcome but isn't a tracker task, so the figure doesn't change. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> at <code>ce3505f</code>, refreshed at 20:32 EST on 2026-12-17.</em></p>
-<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-17.</p>
+<p><img src="00_IMAGES/milestones_12192026_0905.png" alt="Vertical milestone line, 92.1% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Later Parked for a later date 0%." /></p>
+<p><em>Figure 1. The pointer is at M5, the last real milestone. M5 shows 78% (7 of 9 points), because T-019, the metrics gate, stays closed (SPEC-034 D1, DECISION-M5-STAYS-CLOSED-20261217). The new &quot;Later&quot; node is the backlog phase that <code>a5f857c</code> added for T-069, at 0% of 5 points. SPEC-036 has no tracker task, so the redesign doesn't move the figure. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> at <code>2384e77</code>, refreshed at 09:05 EST on 2026-12-19.</em></p>
+<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-19.</p>
 <table>
 <thead>
 <tr>
 <th>Module</th>
 <th>Goal</th>
 <th>Exit gate</th>
-<th>State (2026-12-17 20:32)</th>
+<th>State (2026-12-19 09:05)</th>
 </tr>
 </thead>
 <tbody>
@@ -146,43 +145,36 @@ overflow-wrap:anywhere}
 <td><strong>M2 Cited answer</strong></td>
 <td>WebLLM model test, graph, checks and LangSmith evals (T-020 to T-023)</td>
 <td>Every answer shown passes all checks, at least 7 of 10 questions answered on two live runs, and Max finds no unsupported claims. AC11 to AC14</td>
-<td>Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). <strong>On the public site since 2026-12-17</strong> (DECISION-SHOW-ANSWER-ON-20261217, <code>608526a</code>; first deploy <code>b1e59b8</code>)</td>
+<td>Signed off 2026-12-11 (Max, SIGNOFF-M2-20261211). On the public site since 2026-12-17 (DECISION-SHOW-ANSWER-ON-20261217)</td>
 </tr>
 <tr>
 <td><strong>M3 Better ranking and concepts</strong></td>
 <td>MedCPT experiment and OMOP file (T-030 to T-032), then the WebGPU retry (T-042 to T-052, SPEC-027)</td>
 <td>MedCPT switch decided from the results; OMOP file published only after the licence decision; AC15 and AC16. Retry: nDCG@10 at least 0.05 above PubMed's order and a median of at most 15 s for 50 papers (SPEC-027 D6)</td>
-<td>Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off</td>
+<td>Signed off 2026-12-12 (Max, SIGNOFF-M3-20261212). SPEC-027 retry passed 2026-12-13 (+0.090, 10.7 s); switch stays off. Shipping it is parked as T-069 (SPEC-035)</td>
 </tr>
 <tr>
 <td><strong>M4 Admin</strong></td>
 <td><code>/admin</code> page from committed results, weekly live search evals and deploy history (T-040, T-041, T-053; SPEC-029), plus SPEC-030 (T-054)</td>
 <td>AC17 and AC18 pass, and the privacy notice matches the site's real requests</td>
-<td>Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213). All tasks done (<code>e1effa9</code>)</td>
+<td>Signed off 2026-12-13 12:58 EST (Max, SIGNOFF-M4-20261213)</td>
 </tr>
 <tr>
 <td><strong>M5 Metrics (new approach)</strong></td>
 <td>Metric extraction good enough to show (T-019; SPEC-031's T-055 to T-057 and T-059; SPEC-033's T-061 and T-062; T-068)</td>
 <td>Precision at least 0.95 and recall at least 0.70 on test4, frozen before any rule change and labelled blind by Max (SPEC-013 D5, SPEC-033 D6 and D7)</td>
-<td><strong>Closed as not passed</strong> (Max, ACCEPT-SPEC-034-20261216) and <strong>kept closed</strong> (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>). Test4 frozen (<code>a6ae418</code>) and unseen; R4 not delivered in this release</td>
+<td><strong>Closed as not passed</strong> (Max, ACCEPT-SPEC-034-20261216) and <strong>kept closed</strong> (DECISION-M5-STAYS-CLOSED-20261217). Test4 frozen (<code>a6ae418</code>) and unseen</td>
+</tr>
+<tr>
+<td>Later (backlog)</td>
+<td>Work parked for a later date (T-069)</td>
+<td>None; each task gets its gate when it's picked up</td>
+<td>T-069 todo, owner Max. Not started</td>
 </tr>
 </tbody>
 </table>
 <p>A gate is a milestone's &quot;done when&quot; from SPEC-001 §7, as changed by SPEC-011, SPEC-013, SPEC-029, SPEC-031, SPEC-033 and SPEC-034. In <code>tasks.yaml</code>, a gate task carries each gate: <code>M0.G</code> to <code>M4.G</code>, and T-019 for metrics. The project has no <code>reports/gates/</code> folder. A gate passes only when Max signs it off in <code>00_PROJECT_TRACKER/decisions.md</code>, and a failed gate stays open. The State column is a snapshot; <code>decisions.md</code> is the source of truth.</p>
-<p><strong>Current module:</strong> M5, closed. On 2026-12-17 Max answered both questions it had left open:</p>
-<ul>
-<li>
-<p><strong>Metrics:</strong> not reopened. No spec under SPEC-034 D7 is written. D5 (balanced folds) and D6 (more labels) stay parked in ISSUE-032.</p>
-</li>
-<li>
-<p><strong>The public answer:</strong> on. DECISION-SHOW-ANSWER-ON-20261217 names what SPEC-019 D1 requires:</p>
-<ul>
-<li>both M2 gate runs, 10 of 10 and 9 of 10;</li>
-<li>Max's review, with 0 of 35 quotes unsupported.</li>
-</ul>
-<p>The rollback is setting <code>SHOW_ANSWER</code> back to <code>false</code>, with its own decision row.</p>
-</li>
-</ul>
+<p><strong>Current module:</strong> M5, closed, with no build task open. SPEC-036 was a presentation change approved outside the milestones, with no gate of its own. Its evidence is its tests, CI and Max's approval (ACCEPT-SPEC-036-20261218). The only open tracker item is T-069, which waits for Max.</p>
 <p>&lt;!-- toc --&gt;</p>
 <h2 id="status-contents">Contents</h2>
 <ul>
@@ -197,36 +189,29 @@ overflow-wrap:anywhere}
 </ul>
 <p>&lt;!-- /toc --&gt;</p>
 <h2 id="status-status">Status</h2>
-<p><strong>Five of six gates have passed. The sixth, metrics, stays closed by Max's decision. The public site now offers the cited answer, and no build task is open.</strong></p>
+<p><strong>Five of six gates have passed. The sixth, metrics, stays closed by Max's decision. The public site has the new design, and no build task is open.</strong></p>
 <ul>
 <li><strong>Tracker:</strong> AMBER, because T-019 is <code>blocked</code> (closed as not passed) and baseline v1 is still <code>proposed</code>.
 <ul>
-<li>97.6% of points (82 of 84) and 49 of 50 tasks done; 0 in progress, 1 blocked (T-019).</li>
+<li>92.1% of points (82 of 89) and 49 of 51 tasks done; 0 in progress, 1 blocked (T-019), 1 to do (T-069, parked).</li>
 <li>5 of 6 gates passed (M0, M1, M2, M3, M4).</li>
 </ul>
 </li>
-<li><strong>Evidence:</strong> 0 DRIFT, 0 READY.</li>
+<li><strong>Evidence:</strong> 0 DRIFT, 0 READY, 49 tasks with evidence that still holds.</li>
 <li><strong>Forecast:</strong> the tool prints 2026-12-16. Baseline v1 has no finish date, so the forecast isn't meaningful.</li>
-<li><strong>This status describes:</strong> <code>ce3505f</code> (2026-12-17 20:29). At 20:31 EST, <code>git ls-remote</code> showed GitHub <code>main</code> at <code>ce3505f</code>, so local and remote match.</li>
-<li><strong>CI and deploy:</strong>
+<li><strong>This status describes:</strong> <code>2384e77</code> (2026-12-19 08:54). The GitHub API showed <code>main</code> at <code>2384e77</code>, with <code>a5f857c</code> and <code>f8d88c3</code> under it, so local and remote match.</li>
+<li><strong>CI and deploy:</strong> Max reported that CI passed on <code>2384e77</code>. This session couldn't read the run, because <code>gh</code> can't verify GitHub's certificate inside the sandbox, so the run ID isn't recorded here.</li>
+<li><strong>Live site:</strong> checked at about 09:05 EST in the in-app browser:
 <ul>
-<li>Run 50199496781 on <code>608526a</code> failed at &quot;Browser tests&quot;. <code>e2e/admin.spec.ts:50</code> still expected the answer's &quot;Off on the site&quot; tag on <code>/admin</code>. It failed in both browser projects (2 failed, 85 passed), and the deploy was skipped.</li>
-<li>Run 50200844917 on <code>b1e59b8</code> passed and deployed at 01:27:15 UTC (20:27 EST). This was the first deploy with the answer on.</li>
-<li>Run 50201745657 on <code>ce3505f</code> passed and deployed at 01:34:52 UTC (20:34 EST).</li>
+<li>the new header with &quot;PaperGraph Lite&quot; and the links How it works, Privacy and Eval scores;</li>
+<li>the &quot;Colour theme&quot; switch and the &quot;How it works&quot; strip;</li>
+<li>Geist Sans loaded from the site itself;</li>
+<li><code>connect-src</code> in the CSP unchanged: NCBI E-utilities, iCite, Hugging Face, <code>raw.githubusercontent.com</code> and <code>us.aws.cdn.hf.co</code>.</li>
 </ul>
 </li>
-<li><strong>Live site:</strong> checked at 20:35 EST with <code>curl</code>, not a browser:
+<li><strong>Checks run in this session</strong> (at <code>2384e77</code>):
 <ul>
-<li>Home and <code>/admin/</code> return 200, and <code>connect-src</code> in the CSP is unchanged.</li>
-<li>The 12 JavaScript chunks (1,834,849 bytes, up from 1,814,098) carry the &quot;Write a short answer&quot; button, the &quot;Short answer&quot; panel, &quot;Built with Llama&quot; and the model ID.</li>
-<li>The home page's privacy notice names Hugging Face.</li>
-<li><code>/admin</code> shows &quot;Off on the site&quot; tags only on MedCPT ranking and metrics.</li>
-<li>No test hooks, metrics-eval hook or <code>pickMetrics</code> appear.</li>
-</ul>
-</li>
-<li><strong>Checks run in this session</strong> (20:32 to 20:38 EST, at <code>ce3505f</code>):
-<ul>
-<li>vitest: 1,733 of 1,733 passed in 84 files;</li>
+<li>vitest: 1,833 of 1,833 passed in 86 files;</li>
 <li><code>tsc --noEmit</code> and eslint: clean;</li>
 <li>pytest: 162 passed, 1 skipped, 1 deselected.</li>
 </ul>
@@ -252,10 +237,10 @@ overflow-wrap:anywhere}
 <li>
 <p><strong>Outputs:</strong> a static Next.js site at https://datagodzilla.github.io/papergraph-lite/:</p>
 <ul>
-<li>ranked article cards in pages of 10, with citation counts;</li>
+<li>ranked article cards in pages of 10, with citation counts, a citation bar and sentence ID chips;</li>
 <li>example questions, study-type labels and a comparison table;</li>
-<li>the opt-in cited answer, with its summary and score chips;</li>
-<li>local diagnostics, a privacy notice and the <code>/admin</code> page.</li>
+<li>the opt-in cited answer, with its summary, score chips and a &quot;Why trust it&quot; card;</li>
+<li>a Light/Dark switch, the &quot;How it works&quot; strip, local diagnostics, a privacy notice and the <code>/admin</code> page.</li>
 </ul>
 <p><code>SHOW_ANSWER</code> is <code>true</code>, while <code>SHOW_METRICS</code> and <code>SHOW_MEDCPT</code> are <code>false</code>. So card metrics and MedCPT ranking don't appear.</p>
 </li>
@@ -269,7 +254,7 @@ overflow-wrap:anywhere}
 <li>
 <p><strong>Who decides:</strong></p>
 <ul>
-<li>Max accepts specs, signs off every gate, labels gold data, decides releases, runs every git command and controls deploys.</li>
+<li>Max accepts specs, signs off every gate, labels gold data, decides releases, runs or approves every git command and controls deploys.</li>
 <li>Agents never push, deploy, lower a threshold or weaken a test.</li>
 </ul>
 </li>
@@ -283,7 +268,8 @@ overflow-wrap:anywhere}
 <li>storing or redistributing article text;</li>
 <li>SNOMED-derived mappings without a licence;</li>
 <li>answers without retrieved evidence;</li>
-<li>key study numbers on cards in this release (SPEC-034 D1, DECISION-M5-STAYS-CLOSED-20261217).</li>
+<li>key study numbers on cards in this release (SPEC-034 D1, DECISION-M5-STAYS-CLOSED-20261217);</li>
+<li>the board's extras that need new PubMed data or behaviour, such as authors, DOI, MeSH chips, a Cite panel or a Cards/Table toggle (SPEC-036, Out of scope).</li>
 </ul>
 </li>
 </ul>
@@ -298,11 +284,19 @@ overflow-wrap:anywhere}
 <tbody>
 <tr>
 <td>Public site</td>
-<td>The SPEC-024 search with SPEC-030's pages of 10, scroll buttons and example questions, plus iCite citation counts and the opt-in cited answer. Card metrics and MedCPT are hidden. Last deploy: <code>ce3505f</code> (CI run 50201745657, 01:34:52 UTC)</td>
+<td>The SPEC-024 search with pages of 10, scroll buttons and example questions, iCite citation counts and the opt-in cited answer, now in the SPEC-036 design. Card metrics and MedCPT are hidden. Last deploy: <code>2384e77</code> (CI passed, per Max)</td>
+</tr>
+<tr>
+<td>Design and themes (SPEC-036)</td>
+<td><strong>Live since <code>f8d88c3</code>.</strong> Light and dark palettes, with WCAG contrast of at least 4.5:1 tested for the listed text pairs in both themes. Geist and Geist Mono are bundled (<code>geist</code> 1.10.0, OFL-1.1), so there's no outside font request. The labelled switch follows the system setting by default</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>Three columns from the <code>xl</code> breakpoint: filters, results and a sticky answer column that scrolls on its own. Phones get one column with the answer first. Checked by hand at 1440 px and 375 px, in both themes, with no sideways scroll</td>
 </tr>
 <tr>
 <td>Cited answer on the public site</td>
-<td><strong>On since <code>608526a</code>, first deployed with <code>b1e59b8</code>.</strong> Up to 4 quoted sentences, each checked and cited. The model (about 1.8 GB) downloads only after a click. CI's <code>privacy-requests.spec.ts</code> confirms no model host is contacted before the click</td>
+<td>On since <code>608526a</code>. Up to 4 quoted sentences, each checked and cited. The model (about 1.8 GB) downloads only after a click. CI's <code>privacy-requests.spec.ts</code> confirms no model host is contacted before the click</td>
 </tr>
 <tr>
 <td>Cited answer quality (SPEC-023, SPEC-024, SPEC-030)</td>
@@ -310,7 +304,7 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td>Public build without test hooks (T-068)</td>
-<td><code>scripts/check-no-test-hooks.mjs out</code> runs after <code>build</code>. The bundle was still clean after the <code>ce3505f</code> deploy</td>
+<td><code>scripts/check-no-test-hooks.mjs out</code> runs after <code>build</code>. A webpack build of <code>2384e77</code>'s code was clean in this session</td>
 </tr>
 <tr>
 <td>Search (SPEC-024)</td>
@@ -318,7 +312,7 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td>MedCPT ranking on WebGPU (SPEC-027)</td>
-<td>Passed in the eval build: nDCG@10 0.896 against 0.806, and a median of 10.7 s for 50 papers. Not on the public site</td>
+<td>Passed in the eval build: nDCG@10 0.896 against 0.806, and a median of 10.7 s for 50 papers. Not on the public site; shipping it is parked as T-069</td>
 </tr>
 <tr>
 <td>Weekly search eval and <code>/admin</code> (SPEC-029)</td>
@@ -330,56 +324,50 @@ overflow-wrap:anywhere}
 </tr>
 <tr>
 <td>Issue log</td>
-<td>33 entries: 17 resolved, 16 at <code>workaround</code>, 0 open. ISSUE-033 (the stale admin browser test) was resolved in <code>b1e59b8</code></td>
+<td>33 entries: 17 resolved, 16 at <code>workaround</code>, 0 open. Unchanged since the last status</td>
 </tr>
 </tbody>
 </table>
 <h2 id="status-how-far-weve-come">How Far We've Come</h2>
 <ul>
-<li><strong>Since the 19:42 status</strong> (HEAD <code>86f2024</code>):
+<li><strong>Since the 2026-12-17 20:32 status</strong> (HEAD <code>ce3505f</code>):
 <ul>
-<li><code>4456cbc</code> commits the 19:42 sync. Its first pushes ran in another folder (ISSUE-029).</li>
-<li><code>31f7eae</code> records DECISION-M5-STAYS-CLOSED-20261217.</li>
-<li><code>608526a</code> turns the answer on under DECISION-SHOW-ANSWER-ON-20261217. Six test files were changed test-first, none skipped, and seven README lines were updated.</li>
-<li><code>b1e59b8</code> fixes <code>e2e/admin.spec.ts</code>, which still expected the answer to be off (ISSUE-033).</li>
-<li><code>366e520</code> and <code>ce3505f</code> close ISSUE-033 with its CI evidence.</li>
+<li><code>438c323</code> commits the 20:32 sync.</li>
+<li><code>f8d88c3</code> ships SPEC-036 test-first: new tests for the palette, contrast, fonts, switch, strip, card and answer panel, and a header test in <code>e2e/static.spec.ts</code>. 32 files changed, and no test was skipped or weakened.</li>
+<li><code>a5f857c</code> parks SPEC-035 as T-069 and adds the &quot;Later&quot; phase to the tracker.</li>
+<li><code>2384e77</code> points the coach skill at the plugin's diagram kit path.</li>
 </ul>
 </li>
-<li><strong>Every push landed:</strong> GitHub <code>main</code> is at <code>ce3505f</code>.</li>
-<li><strong>Earlier, still current:</strong>
-<ul>
-<li>SPEC-034 closed the metrics gate (<code>fa0cbe5</code>).</li>
-<li>T-068 keeps test hooks out of the build (<code>b43247c</code>).</li>
-<li>The dev3 labels are corrected (<code>d01819f</code>).</li>
-</ul>
-</li>
+<li><strong>Every push landed:</strong> GitHub <code>main</code> is at <code>2384e77</code>.</li>
+<li><strong>Earlier, still current:</strong> the answer is on (<code>608526a</code>), SPEC-034 closed the metrics gate (<code>fa0cbe5</code>), and T-068 keeps test hooks out of the build (<code>b43247c</code>).</li>
 </ul>
 <h2 id="status-what-isnt-built-yet">What Isn't Built Yet</h2>
 <ul>
-<li><strong>Key study numbers on cards (R4):</strong> not in this release (SPEC-034 D1), and Max decided not to reopen them (DECISION-M5-STAYS-CLOSED-20261217). A later release can reopen them by a new spec under SPEC-034 D7.</li>
-<li><strong>Shipping MedCPT:</strong> its own decision, at Max's choice.</li>
-<li><strong>Nothing else is open in the tracker.</strong></li>
+<li><strong>Shipping MedCPT (T-069, SPEC-035):</strong> parked. It waits for Max to work through SPEC-035's open questions and accept or amend it.</li>
+<li><strong>Key study numbers on cards (R4):</strong> not in this release (SPEC-034 D1), and Max decided not to reopen them. A later release can reopen them by a new spec under SPEC-034 D7.</li>
+<li><strong>The design board's extras:</strong> authors, DOI, MeSH chips, a Cite panel, more sorts, a year histogram and a Cards/Table toggle. Each needs its own decision (SPEC-036, Out of scope).</li>
 </ul>
 <h2 id="status-tracker-problems-to-fix">Tracker Problems to Fix</h2>
 <ol>
+<li><strong>SPEC-036 has no tracker task.</strong> The redesign is shipped, decided and tested, but <code>tasks.yaml</code> has no task for it, so the tracker doesn't show the work. The project's tracker agent could record a done task with evidence <code>f8d88c3</code> and ACCEPT-SPEC-036-20261218, if Max wants it tracked.</li>
+<li><strong>The parked backlog counts against percent complete.</strong> T-069's 5 points dropped the figure from 97.6% to 92.1% with no change in done work. Either keep it and read the drop this way, or leave parked work out of the points.</li>
 <li><strong>The forecast isn't meaningful:</strong> baseline v1 is <code>proposed</code> and has no finish date.</li>
 </ol>
-<p>No other problem found on 2026-12-17.</p>
 <h2 id="status-known-limits">Known Limits</h2>
 <ul>
-<li><strong>The live answer hasn't been run on the live site by a person.</strong> CI's browser tests use a scripted model, and this session's check reads only HTML and JavaScript. A real answer needs WebGPU and a download of about 1.8 GB.</li>
-<li><strong>The answer's quality evidence is from M2:</strong> two runs of 10 questions, and one review of 35 quotes. Live questions outside that set aren't measured, apart from the weekly search eval, which doesn't score answers.</li>
-<li><strong>No key study numbers on cards in this release.</strong> The scorer missed its bar on real labels, and Max kept the gate closed.</li>
-<li><strong>Pushes sometimes miss</strong> (ISSUE-029): this session saw a push run in the wrong folder and a push run before its commit. Check GitHub <code>main</code> after each push.</li>
-<li><strong>Real builds and browser tests run only in Max's terminal or CI:</strong> the sandbox can't bind a port (ISSUE-001).</li>
-<li><strong>Architecture Figures 2 and 3 may need a re-draw:</strong> they show the answer off, and Figure 3's CI card doesn't show the post-build test-hook check.</li>
+<li><strong>The CI run for <code>2384e77</code> wasn't read in this session:</strong> CI passing comes from Max's report, and the run ID isn't recorded. The live site's new design was checked directly.</li>
+<li><strong>Browser tests weren't run locally:</strong> the sandbox can't bind a port (ISSUE-001). CI's run is the evidence for the new header and theme test.</li>
+<li><strong>The sandbox builds used webpack,</strong> because Turbopack's CSS step binds a local port. CI uses the normal build.</li>
+<li><strong>The live answer hasn't been run on the live site by a person.</strong> CI's browser tests use a scripted model. A real answer needs WebGPU and a download of about 1.8 GB.</li>
+<li><strong>The answer's quality evidence is from M2:</strong> two runs of 10 questions, and one review of 35 quotes.</li>
+<li><strong>Architecture figures may need a re-draw:</strong> they show the answer off and the old page layout.</li>
 </ul>
 <h2 id="status-next-steps">Next Steps</h2>
 <ol>
 <li><strong>Max:</strong> commit this sync, push, and check GitHub <code>main</code>.</li>
-<li><strong>Max, optional:</strong> try a live answer in a WebGPU browser: search, click &quot;Write a short answer&quot;, and check the quotes and their citations.</li>
-<li><strong>Max, when ready:</strong> decide whether to ship MedCPT.</li>
-<li><strong>Optional:</strong> re-draw architecture Figures 2 and 3 with the answer on and the post-build check.</li>
+<li><strong>Max, optional:</strong> decide whether to record SPEC-036 as a tracker task, and whether parked work should count in the points.</li>
+<li><strong>Max, optional:</strong> try a live answer in a WebGPU browser in both themes.</li>
+<li><strong>Max, when ready:</strong> pick up T-069 and work through SPEC-035.</li>
 </ol>
 </article></section><section role="tabpanel" id="tab-documentation" aria-labelledby="btn-documentation" hidden><p class="meta">Source: <a href="../00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md" target="_blank" rel="noopener"><code>00_DOCUMENTS/PROJECT_DOCUMENTATION_12012026.md</code></a></p><article class="doc"><h1 id="doc-papergraph-lite-documentation">PaperGraph Lite documentation</h1>
 <p><em>Created: 2026-12-01</em></p>
@@ -395,7 +383,7 @@ public site on 2026-12-17 (DECISION-SHOW-ANSWER-ON-20261217, <code>608526a</code
 +0.080) but took about 119 s for 50 papers against a 15 s limit, so it isn't shipped; the MeSH-to-OMOP file stays
 local (SPEC-026). AC15 and AC16 pass (SIGNOFF-M3-20261212). SPEC-027 retried MedCPT on WebGPU in half precision and passed
 (nDCG@10 +0.090, median 10.7 s for 50 papers; RESULT-SPEC027-MEDCPT-20261213), but the switch stays off until its
-own shipping decision. The tracker is at 97.6% (82 of 84 points, 5 of 6 gates). M4 Admin is signed off
+own shipping decision. The tracker is at 92.1% (82 of 89 points, 5 of 6 gates); the drop from 97.6% is the parked T-069 (5 points) joining the count. M4 Admin is signed off
 (SIGNOFF-M4-20261213): the <code>/admin</code> page from committed results and the weekly search eval (SPEC-029). SPEC-030 is
 signed off (SIGNOFF-SPEC-030-20261213): pages of 10, scroll buttons and example questions on the site, and the
 answer's scores and a summary written by code in eval builds. T-053, the deferred-minor triage, is done (<code>73d2f07</code>, recorded in <code>e1effa9</code>), so M4 is complete. M5 first tried SPEC-031 (accepted 2026-12-14): code lists every number, the model labels
@@ -411,9 +399,12 @@ delivered in this release, T-063 to T-067 are removed, the SPEC-033 code stays u
 found no test hooks (<code>c891c87</code>). Metrics stay off. One development paper's labels were later corrected from its abstract
 (DECISION-DEV3-LABEL-FIX-20261216, <code>d01819f</code>); no recorded result changes. On 2026-12-17 Max kept M5 closed
 (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>) and turned the cited answer on (<code>608526a</code>); a stale browser test failed the
-first CI run, and its fix (<code>b1e59b8</code>, ISSUE-033) deployed the answer. The records are synced to <code>ce3505f</code>. See
-<a href="PROJECT_STATUS_12172026_2032.md"><code>PROJECT_STATUS_12172026_2032.md</code></a>.</p>
-<p><img src="00_IMAGES/milestones_12172026_2032.png" alt="Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%." /></p>
+first CI run, and its fix (<code>b1e59b8</code>, ISSUE-033) deployed the answer. On 2026-12-18 Max approved SPEC-036 (ACCEPT-SPEC-036-20261218), and <code>f8d88c3</code> gave the site the classic
+theme design in light and dark: a new palette, bundled Geist fonts, a labelled Light/Dark switch, a &quot;How it works&quot; strip and
+three columns on wide screens. Only the presentation changed. SPEC-035, shipping MedCPT ranking, is parked as T-069
+(<code>a5f857c</code>). The records are synced to <code>2384e77</code>. See
+<a href="PROJECT_STATUS_12192026.md"><code>PROJECT_STATUS_12192026.md</code></a>.</p>
+<p><img src="00_IMAGES/milestones_12192026_0905.png" alt="Vertical milestone line, 92.1% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Later Parked for a later date 0%." /></p>
 <h2 id="doc-concepts-one-feynman-paragraph-per-learning-goal-in-the-owners-words">Concepts (one Feynman paragraph per learning goal, in the owner's words)</h2>
 <h2 id="doc-architecture">Architecture</h2>
 <p>See <code>docs/architecture/MULTI_AGENT_WORKFLOW.md</code>.</p>
@@ -428,29 +419,31 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 13 are at <code>workaround</code>.</p>
 </article></section><section role="tabpanel" id="tab-tracker" aria-labelledby="btn-tracker" hidden><p class="meta"><a href="../00_PROJECT_TRACKER/dashboard.html" target="_blank" rel="noopener">Open Project tracker in a new tab</a></p><iframe title="Project tracker" data-src="../00_PROJECT_TRACKER/dashboard.html"></iframe></section><section role="tabpanel" id="tab-etl" aria-labelledby="btn-etl" hidden><div class="subnav"><a href="#etl-log">Installation log</a><a href="#etl-guide">Architecture guide</a></div><div id="etl-log"><p class="meta">Source: <a href="../00_ETL/ETL_INSTALLATION_LOG_12012026.md" target="_blank" rel="noopener"><code>00_ETL/ETL_INSTALLATION_LOG_12012026.md</code></a></p><article class="doc"><h1 id="log-papergraph-lite-build-and-installation-log">PaperGraph Lite: Build and Installation Log</h1>
 <p><em>Created: 2026-12-01 20:15 EST</em></p>
-<p><strong>Bottom line:</strong> <strong>The cited answer is now live on the public site, and it stays opt-in.</strong> <code>608526a</code> (DECISION-SHOW-ANSWER-ON-20261217, accepted by Max at about 20:10 EST) turns <code>SHOW_ANSWER</code> on: the &quot;Short answer&quot; panel and its button show on the results page, and the model (about 1.8 GB) downloads only after the visitor clicks. CI run 50199496781 on <code>608526a</code> failed at the browser tests, because <code>e2e/admin.spec.ts</code> still listed the answer as switched off, so the deploy was skipped; <code>b1e59b8</code> fixed the test (ISSUE-033), and run 50200844917 deployed the answer at 20:27 EST. M5 stays closed by Max's decision at 19:58 EST (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>), so the tracker numbers are unchanged: 97.6% (82 of 84 points, 49 of 50 tasks, 5 of 6 gates passed), with 0 READY and 0 DRIFT. HEAD <code>ce3505f</code> is on GitHub <code>main</code> (<code>git ls-remote</code> at 20:31 EST), and run 50201745657 passed and deployed it at 20:34 EST. Checks at <code>ce3505f</code>: vitest 1,733 of 1,733, tsc and eslint clean, pytest 162 passed. The live check at 20:35 EST found the answer panel and the model ID in the bundle and no test hooks; a real answer on the live site needs a WebGPU browser and wasn't tried here. Another session ran a parallel sync at 20:35 EST and withdrew it at 20:38 EST; it left nothing in git. Key study numbers (R4) stay off in this release. This log is synced to HEAD <code>ce3505f</code> (2026-12-17, from the 20:32 EST status).</p>
+<p><strong>Bottom line:</strong> <strong>The public site now has the classic theme design, in light and dark, and nothing behind the page changed.</strong> <code>f8d88c3</code> (SPEC-036, accepted by Max on 2026-12-18 as ACCEPT-SPEC-036-20261218) brings a new palette in both themes, Geist and Geist Mono bundled from the <code>geist</code> 1.10.0 package with no outside font request, a labelled Light/Dark switch, a new header and hero, a &quot;How it works&quot; strip, and restyled cards, table, filters and answer panel. The graph, checks, allowlist, CSP, budgets and thresholds are unchanged. <code>a5f857c</code> parks SPEC-035 (MedCPT ranking on the public site) as T-069 in a new &quot;Later&quot; backlog phase (5 points, <code>todo</code>, not started). That alone moves the tracker from 97.6% (82 of 84 points) to 92.1% (82 of 89 points, 49 of 51 tasks): no done work was lost, 5 of 6 gates stay passed (M0 to M4), and there are 0 READY and 0 DRIFT. M5 stays closed (DECISION-M5-STAYS-CLOSED-20261217). HEAD <code>2384e77</code> is on GitHub <code>main</code> (GitHub API, 2026-12-19), and Max reported that CI passed on it (run ID not recorded). Checks at <code>2384e77</code>: vitest 1,833 of 1,833 in 86 files, tsc and eslint clean, pytest 162 passed. The live check at about 09:05 EST found the new header, the theme switch and the &quot;How it works&quot; strip, with <code>connect-src</code> unchanged. SPEC-036 has no tracker task, which is a tracker gap, not missing work. This log is synced to HEAD <code>2384e77</code> (2026-12-19, from the 09:05 EST tracker refresh).</p>
 <p>Here is where the build stands:</p>
 <ul>
-<li><strong>Tracker</strong> (at <code>ce3505f</code>, refreshed at 20:32 EST on 2026-12-17 for the 20:32 EST status): AMBER, because T-019 is <code>blocked</code> (closed as not passed) and baseline v1 is still <code>proposed</code>. 97.6% (82 of 84 points), 49 of 50 tasks done, 0 in progress, 1 blocked (T-019), and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. These numbers are unchanged since the 09:21 EST status on 2026-12-16, and the printed forecast (2026-12-16) isn't meaningful. M2 is still 100%: turning the answer on isn't a tracker task. <code>fa0cbe5</code> removed T-063 to T-067 as superseded (SPEC-034 D2) and added T-068, and <code>880d7ee</code> recorded T-068 done with <code>b43247c</code>. <code>f707320</code> named ACCEPT-SPEC-034-20261216 as T-019's evidence, which made the closed gate show READY; <code>ae405aa</code> removed that evidence, so T-019 stays <code>blocked</code> and no task shows READY.</li>
+<li><strong>Tracker</strong> (at <code>2384e77</code>, refreshed at 09:05 EST on 2026-12-19): AMBER, because T-019 is <code>blocked</code> (closed as not passed) and baseline v1 is still <code>proposed</code>. 92.1% (82 of 89 points), 49 of 51 tasks done, 0 in progress, 1 blocked (T-019), 1 <code>todo</code> (T-069, parked), and 5 of 6 gates passed (M0 to M4), with 0 DRIFT and 0 READY. The drop from 97.6% (82 of 84 points, 49 of 50 tasks) is only T-069 (5 points) joining the denominator in the new &quot;Later&quot; phase (<code>a5f857c</code>); no done work was lost. The printed forecast (2026-12-16) isn't meaningful, because baseline v1 is proposed and has no finish date. SPEC-036 (<code>f8d88c3</code>) has no tracker task; that is reported as a tracker problem, and no task is invented here. M2 is still 100%: turning the answer on isn't a tracker task. <code>fa0cbe5</code> removed T-063 to T-067 as superseded (SPEC-034 D2) and added T-068, and <code>880d7ee</code> recorded T-068 done with <code>b43247c</code>. <code>f707320</code> named ACCEPT-SPEC-034-20261216 as T-019's evidence, which made the closed gate show READY; <code>ae405aa</code> removed that evidence, so T-019 stays <code>blocked</code> and no task shows READY.</li>
 <li><strong>M2 Cited answer:</strong> 11 of 11 points, signed off on 2026-12-11 (SIGNOFF-M2-20261211). <strong>The public answer is now on.</strong> <code>608526a</code> sets <code>SHOW_ANSWER = true</code> in <code>web/lib/config.ts</code> and adds the decision row SPEC-019 D1 requires, naming both M2 gate runs (10 of 10 and 9 of 10) and Max's review (0 of 35 quotes unsupported). The answer stays opt-in (SPEC-002 D4); the model is Llama-3.2-3B-Instruct-q4f16_1-MLC via WebLLM 0.2.89, and the privacy notice names the model hosts. SPEC-030 D1 ties <code>SHOW_ANSWER_METRICS</code> to the answer, so the panel shows a code-written summary, score chips and a score table from the quoted sentences; these aren't the card metrics SPEC-034 closed, and <code>SHOW_METRICS</code> stays <code>false</code>. Rollback is <code>SHOW_ANSWER = false</code> with its own decision row.</li>
 <li><strong>M5 Metrics:</strong> 7 of 9 points done (78%): T-055, T-056, T-057, T-059, T-061, T-062 and T-068. The only open task is T-019 (2 points), the metrics gate, closed as not passed under SPEC-034 D1; it stays <code>blocked</code> because the tracker counts a gate as passed only when it is <code>done</code>. T-063 to T-067 were removed by SPEC-034 D2, so no M5 build work is pending. Two ways to reopen are parked (ISSUE-032): balanced 5-fold by paper (D5) and more labelled development abstracts (D6). Reopening needs a new decision spec that keeps the thresholds and the test4 freeze (D7), and the corrected dev3 labels (<code>d01819f</code>) apply to any reopening. <strong>M5 stays closed:</strong> at 19:58 EST on 2026-12-17 Max decided to &quot;leave M5 closed&quot; (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>), so no reopening spec is written, D5 and D6 stay parked, T-019 stays <code>blocked</code>, <code>SHOW_METRICS</code> stays <code>false</code>, and the thresholds and the test4 freeze are unchanged.</li>
-<li><strong>Checks in this sync</strong> (20:32 to 20:38 EST on 2026-12-17, at <code>ce3505f</code>): vitest 1,733 of 1,733 in 84 files; <code>tsc --noEmit</code> clean; eslint clean; pytest 162 passed, 1 skipped, 1 deselected. <code>608526a</code> changed its tests test-first with none skipped, and its unit suite was 1,733 of 1,733. In the 19:42 sync (at <code>86f2024</code>), vitest was 1,729 of 1,729 in 84 files, tsc and eslint were clean, and pytest gave the same counts. In the 19:17 sync (at <code>d01819f</code>), vitest and pytest gave the same counts, and at 19:14, before that commit, <code>web/tests/evals/metrics-live-set.test.ts</code>, which reads the labels file, passed 6 of 6. <code>608526a</code> is the first change to the site's code since <code>b43247c</code>. Earlier, at <code>b43247c</code> (<code>check_committed.sh</code>, a clean copy), pytest was 152 passed, 5 skipped, 1 deselected, and Max's <code>npm run build:e2e</code> passed with the new <code>check-no-test-hooks</code> step.</li>
-<li><strong>Push state:</strong> GitHub <code>main</code> is at <code>ce3505f</code>, checked with <code>git ls-remote</code> at 20:31 EST on 2026-12-17; local and remote match. Max pushed every commit since <code>86f2024</code>. The first pushes of <code>4456cbc</code> went to the wrong folder, because a bare <code>git push</code> ran in a terminal tab sitting in <code>CLAUDE_PLUGINS</code>, and the commit landed with the <code>cd</code>-prefixed push (a further ISSUE-029 case, wrong folder). CI run 50199496781 on <code>608526a</code> failed at &quot;Browser tests&quot;: <code>e2e/admin.spec.ts:50</code> failed in the metrics-off and metrics-on projects (2 failed, 85 passed), so the deploy was skipped and the live site kept the answer off. <code>b1e59b8</code> fixed the test (ISSUE-033), and run 50200844917 passed and deployed (python 01:24:38Z, web 01:27:01Z, deploy 01:27:15Z = 20:27 EST), the first deploy with the answer on. A push at 20:24 EST ran before <code>366e520</code> was committed and had nothing to send; <code>366e520</code> and <code>ce3505f</code> landed later, and run 50201745657 on <code>ce3505f</code> passed and deployed (python 01:31:21Z, web 01:34:33Z, deploy 01:34:52Z = 20:34 EST). The live checks at 20:27 and 20:35 EST (curl from the sandbox, no real browser) found home and <code>/admin/</code> returning 200 (last-modified 01:34:46 GMT at 20:35), CSP <code>connect-src</code> unchanged (<code>'self'</code>, <code>eutils.ncbi.nlm.nih.gov</code>, <code>icite.od.nih.gov</code>, <code>huggingface.co</code>, <code>raw.githubusercontent.com</code>, <code>us.aws.cdn.hf.co</code>), and 12 JS chunks of 1,834,849 bytes (1,814,098 with the answer off). &quot;Write a short answer&quot; appears once, &quot;Built with Llama&quot; twice, &quot;Short answer&quot; once and the model ID once, and the home page notice names Hugging Face; <code>__papergraphMetricsEval</code>, <code>__loadSharedModel</code>, <code>createScriptedModel</code> and <code>pickMetrics</code> appear 0 times. On <code>/admin/</code>, only rank (MedCPT) and metrics carry an off tag. Not checked here: that no model host is contacted before the click (CI's <code>e2e/privacy-requests.spec.ts</code> passed it), and a real answer on the live site. A parallel sync by another session ran at 20:35 EST and was withdrawn at 20:38 EST: it wrote and deleted its own status file and changed and restored the README and project documentation, so it left nothing in git. At the 19:42 sync, <code>main</code> was at <code>86f2024</code>, checked through the GitHub connector at 19:39 EST. Max pushed <code>45112c9</code>, which reached <code>main</code> on the first push, and <code>86f2024</code>. Run 50192907245 on <code>45112c9</code> passed and deployed: jobs python, web and deploy all succeeded (deploy 00:34:10 UTC = 19:34 EST). Run 50194124690 on <code>86f2024</code> passed and deployed the same way (deploy 00:41:58 UTC = 19:41 EST). Both commits change records only, not the site's code. The live check at 19:36 EST, after the <code>45112c9</code> deploy (last-modified 00:34:04 GMT), downloaded the home, <code>/admin/</code> and 404 pages and all 13 JavaScript chunks they load. <code>web/scripts/check-no-test-hooks.mjs</code> reported clean: 0 of 13 chunks contain <code>__loadSharedModel</code>, <code>0.71 (95% CI</code> or <code>NEXT_PUBLIC_TEST</code>, and the controls <code>eutils.ncbi.nlm.nih.gov</code> (1 chunk) and <code>Llama-3.2</code> (2 chunks) are present. Earlier on 2026-12-17, <code>main</code> was at <code>d01819f</code> (checked with <code>git ls-remote</code> at 19:17 EST): Max pushed <code>6456d2a</code> and <code>d01819f</code> together, and the first push landed; until then <code>main</code> stayed at <code>ae405aa</code>. CI for <code>f707320</code> to <code>ae405aa</code> is now recorded through the GitHub Actions API (read 2026-12-17), and every run passed: 49813565175 (<code>f707320</code>), 49814966135 (<code>0e9076d</code>), 49815537073 (<code>8f6a959</code>), 49816085803 (<code>c891c87</code>), 49816870306 (<code>695c82b</code>) and 49817953423 (<code>ae405aa</code>, deploy 14:22:46 UTC = 09:22 EST on 2026-12-16). After the <code>ae405aa</code> deploy, home and <code>/admin/</code> returned HTTP 200 (last-modified 14:22:41 GMT), CSP <code>connect-src</code> was unchanged, and the bundle had no <code>__papergraphMetricsEval</code>, <code>__loadSharedModel</code>, <code>createScriptedModel</code> or <code>pickMetrics</code>. Run 50190864308 on <code>d01819f</code> passed and deployed: jobs python (00:17:17 UTC), web (00:20:33 UTC) and deploy (00:20:52 UTC = 19:20 EST on 2026-12-17); <code>d01819f</code> changes only an eval labels file and records, not the site's code. The live check at 19:24 EST passed: home and <code>/admin/</code> return 200 (last-modified Fri, 18 Dec 2026 00:20:46 GMT), CSP <code>connect-src</code> is unchanged, and across the 12 JS chunks from home and <code>/admin/</code> (1.8 MB), <code>__papergraphMetricsEval</code>, <code>__loadSharedModel</code>, <code>createScriptedModel</code>, <code>pickMetrics</code> and <code>runAnswer</code> each appear 0 times. On 2026-12-16, Max pushed from the terminal after each commit group from <code>f707320</code> to <code>ae405aa</code> and checked <code>main</code> after each, and every push landed. Earlier, the first pushes of <code>fa0cbe5</code> to <code>880d7ee</code>, and of <code>565eeba</code> and <code>fa3bae0</code>, missed and landed on the second try (ISSUE-029). CI runs 49802710071 (<code>565eeba</code>) and 49804671967 (<code>6eb9c8a</code>) passed and deployed, at 13:05:31 and 13:14:56 UTC. Run 49811466495 on <code>b43247c</code> and run 49811813832 on <code>880d7ee</code> passed and deployed, at 13:50:18 and 13:52:07 UTC, so the live site carries the T-068 fix. The commits from <code>f707320</code> to <code>ae405aa</code> change records, the matrix generator and <code>.gitignore</code>, not the site's code. Live check on 2026-12-16 09:07 EST (<code>c891c87</code>): none of the 13 JS chunks served by the home page and <code>/admin/</code> contains <code>__loadSharedModel</code>, <code>createScriptedModel</code>, the scripted labels or any test flag name (controls <code>eutils.ncbi.nlm.nih.gov</code> and <code>Llama-3.2</code> found).</li>
+<li><strong>Site design (SPEC-036):</strong> <code>f8d88c3</code> (32 files, +1,285/−423) gives the site the classic theme design in light and dark: a new palette, Geist and Geist Mono from the <code>geist</code> npm package pinned exactly at 1.10.0 (OFL-1.1, bundled, so no outside font request and no CSP change), a labelled Light/Dark switch, a new header and hero, a &quot;How it works&quot; strip, three columns from the <code>xl</code> breakpoint, restyled cards, table and filters, an answer panel that is dark in both themes, and a &quot;Why trust it&quot; card. The graph, checks, allowlist, CSP, budgets and thresholds are unchanged. Max accepted the spec on 2026-12-18 (&quot;Approve SPEC-036&quot;, ACCEPT-SPEC-036-20261218 in <code>decisions.md</code>).</li>
+<li><strong>Later backlog:</strong> <code>a5f857c</code> parks SPEC-035 (MedCPT ranking on the public site) as T-069 in a new &quot;Later&quot; phase, &quot;Parked for a later date (backlog)&quot;, with no gate: <code>todo</code>, owner Max, 5 points, not started. <code>SHOW_MEDCPT</code> stays <code>false</code>.</li>
+<li><strong>Checks in this sync</strong> (2026-12-19, at <code>2384e77</code>): vitest 1,833 of 1,833 in 86 files; <code>tsc --noEmit</code> clean; eslint clean; pytest 162 passed, 1 skipped, 1 deselected. Builds in the sandbox used <code>next build --webpack</code>, because Turbopack's CSS step binds a local port (ISSUE-001); CI uses the normal build. In the 2026-12-17 20:32 sync (20:32 to 20:38 EST, at <code>ce3505f</code>): vitest 1,733 of 1,733 in 84 files; <code>tsc --noEmit</code> clean; eslint clean; pytest 162 passed, 1 skipped, 1 deselected. <code>608526a</code> changed its tests test-first with none skipped, and its unit suite was 1,733 of 1,733. In the 19:42 sync (at <code>86f2024</code>), vitest was 1,729 of 1,729 in 84 files, tsc and eslint were clean, and pytest gave the same counts. In the 19:17 sync (at <code>d01819f</code>), vitest and pytest gave the same counts, and at 19:14, before that commit, <code>web/tests/evals/metrics-live-set.test.ts</code>, which reads the labels file, passed 6 of 6. <code>608526a</code> is the first change to the site's code since <code>b43247c</code>. Earlier, at <code>b43247c</code> (<code>check_committed.sh</code>, a clean copy), pytest was 152 passed, 5 skipped, 1 deselected, and Max's <code>npm run build:e2e</code> passed with the new <code>check-no-test-hooks</code> step.</li>
+<li><strong>Push state:</strong> GitHub <code>main</code> is at <code>2384e77</code>, checked through the GitHub API on 2026-12-19; local and remote match. All four commits since <code>ce3505f</code> (<code>438c323</code>, <code>f8d88c3</code>, <code>a5f857c</code>, <code>2384e77</code>) were committed from Max's terminal. Max reported &quot;CI passed&quot; on <code>2384e77</code>; the run ID isn't visible from the sandbox (not recorded). The live check at about 09:05 EST on 2026-12-19, in the in-app browser, found the new header &quot;PaperGraph Lite&quot;, the nav links How it works, Privacy and Eval scores, the &quot;Colour theme&quot; switch, the &quot;How it works&quot; strip and GeistSans loaded, with <code>connect-src</code> unchanged (<code>eutils.ncbi.nlm.nih.gov</code>, <code>icite.od.nih.gov</code>, <code>huggingface.co</code>, <code>raw.githubusercontent.com</code>, <code>us.aws.cdn.hf.co</code>). At the 2026-12-17 20:32 sync, GitHub <code>main</code> was at <code>ce3505f</code>, checked with <code>git ls-remote</code> at 20:31 EST; Max pushed every commit since <code>86f2024</code>. The first pushes of <code>4456cbc</code> went to the wrong folder, because a bare <code>git push</code> ran in a terminal tab sitting in <code>CLAUDE_PLUGINS</code>, and the commit landed with the <code>cd</code>-prefixed push (a further ISSUE-029 case, wrong folder). CI run 50199496781 on <code>608526a</code> failed at &quot;Browser tests&quot;: <code>e2e/admin.spec.ts:50</code> failed in the metrics-off and metrics-on projects (2 failed, 85 passed), so the deploy was skipped and the live site kept the answer off. <code>b1e59b8</code> fixed the test (ISSUE-033), and run 50200844917 passed and deployed (python 01:24:38Z, web 01:27:01Z, deploy 01:27:15Z = 20:27 EST), the first deploy with the answer on. A push at 20:24 EST ran before <code>366e520</code> was committed and had nothing to send; <code>366e520</code> and <code>ce3505f</code> landed later, and run 50201745657 on <code>ce3505f</code> passed and deployed (python 01:31:21Z, web 01:34:33Z, deploy 01:34:52Z = 20:34 EST). The live checks at 20:27 and 20:35 EST (curl from the sandbox, no real browser) found home and <code>/admin/</code> returning 200 (last-modified 01:34:46 GMT at 20:35), CSP <code>connect-src</code> unchanged (<code>'self'</code>, <code>eutils.ncbi.nlm.nih.gov</code>, <code>icite.od.nih.gov</code>, <code>huggingface.co</code>, <code>raw.githubusercontent.com</code>, <code>us.aws.cdn.hf.co</code>), and 12 JS chunks of 1,834,849 bytes (1,814,098 with the answer off). &quot;Write a short answer&quot; appears once, &quot;Built with Llama&quot; twice, &quot;Short answer&quot; once and the model ID once, and the home page notice names Hugging Face; <code>__papergraphMetricsEval</code>, <code>__loadSharedModel</code>, <code>createScriptedModel</code> and <code>pickMetrics</code> appear 0 times. On <code>/admin/</code>, only rank (MedCPT) and metrics carry an off tag. Not checked here: that no model host is contacted before the click (CI's <code>e2e/privacy-requests.spec.ts</code> passed it), and a real answer on the live site. A parallel sync by another session ran at 20:35 EST and was withdrawn at 20:38 EST: it wrote and deleted its own status file and changed and restored the README and project documentation, so it left nothing in git. At the 19:42 sync, <code>main</code> was at <code>86f2024</code>, checked through the GitHub connector at 19:39 EST. Max pushed <code>45112c9</code>, which reached <code>main</code> on the first push, and <code>86f2024</code>. Run 50192907245 on <code>45112c9</code> passed and deployed: jobs python, web and deploy all succeeded (deploy 00:34:10 UTC = 19:34 EST). Run 50194124690 on <code>86f2024</code> passed and deployed the same way (deploy 00:41:58 UTC = 19:41 EST). Both commits change records only, not the site's code. The live check at 19:36 EST, after the <code>45112c9</code> deploy (last-modified 00:34:04 GMT), downloaded the home, <code>/admin/</code> and 404 pages and all 13 JavaScript chunks they load. <code>web/scripts/check-no-test-hooks.mjs</code> reported clean: 0 of 13 chunks contain <code>__loadSharedModel</code>, <code>0.71 (95% CI</code> or <code>NEXT_PUBLIC_TEST</code>, and the controls <code>eutils.ncbi.nlm.nih.gov</code> (1 chunk) and <code>Llama-3.2</code> (2 chunks) are present. Earlier on 2026-12-17, <code>main</code> was at <code>d01819f</code> (checked with <code>git ls-remote</code> at 19:17 EST): Max pushed <code>6456d2a</code> and <code>d01819f</code> together, and the first push landed; until then <code>main</code> stayed at <code>ae405aa</code>. CI for <code>f707320</code> to <code>ae405aa</code> is now recorded through the GitHub Actions API (read 2026-12-17), and every run passed: 49813565175 (<code>f707320</code>), 49814966135 (<code>0e9076d</code>), 49815537073 (<code>8f6a959</code>), 49816085803 (<code>c891c87</code>), 49816870306 (<code>695c82b</code>) and 49817953423 (<code>ae405aa</code>, deploy 14:22:46 UTC = 09:22 EST on 2026-12-16). After the <code>ae405aa</code> deploy, home and <code>/admin/</code> returned HTTP 200 (last-modified 14:22:41 GMT), CSP <code>connect-src</code> was unchanged, and the bundle had no <code>__papergraphMetricsEval</code>, <code>__loadSharedModel</code>, <code>createScriptedModel</code> or <code>pickMetrics</code>. Run 50190864308 on <code>d01819f</code> passed and deployed: jobs python (00:17:17 UTC), web (00:20:33 UTC) and deploy (00:20:52 UTC = 19:20 EST on 2026-12-17); <code>d01819f</code> changes only an eval labels file and records, not the site's code. The live check at 19:24 EST passed: home and <code>/admin/</code> return 200 (last-modified Fri, 18 Dec 2026 00:20:46 GMT), CSP <code>connect-src</code> is unchanged, and across the 12 JS chunks from home and <code>/admin/</code> (1.8 MB), <code>__papergraphMetricsEval</code>, <code>__loadSharedModel</code>, <code>createScriptedModel</code>, <code>pickMetrics</code> and <code>runAnswer</code> each appear 0 times. On 2026-12-16, Max pushed from the terminal after each commit group from <code>f707320</code> to <code>ae405aa</code> and checked <code>main</code> after each, and every push landed. Earlier, the first pushes of <code>fa0cbe5</code> to <code>880d7ee</code>, and of <code>565eeba</code> and <code>fa3bae0</code>, missed and landed on the second try (ISSUE-029). CI runs 49802710071 (<code>565eeba</code>) and 49804671967 (<code>6eb9c8a</code>) passed and deployed, at 13:05:31 and 13:14:56 UTC. Run 49811466495 on <code>b43247c</code> and run 49811813832 on <code>880d7ee</code> passed and deployed, at 13:50:18 and 13:52:07 UTC, so the live site carries the T-068 fix. The commits from <code>f707320</code> to <code>ae405aa</code> change records, the matrix generator and <code>.gitignore</code>, not the site's code. Live check on 2026-12-16 09:07 EST (<code>c891c87</code>): none of the 13 JS chunks served by the home page and <code>/admin/</code> contains <code>__loadSharedModel</code>, <code>createScriptedModel</code>, the scripted labels or any test flag name (controls <code>eutils.ncbi.nlm.nih.gov</code> and <code>Llama-3.2</code> found).</li>
 <li><strong>Issue log:</strong> 33 entries: 17 resolved, 16 <code>workaround</code> and 0 open. ISSUE-033 was opened at 20:19 EST by another session (the browser test still listed the answer as switched off; the <code>/admin</code> page was right to drop the tag), fixed in <code>b1e59b8</code> and closed as resolved in <code>366e520</code>, pinned by <code>web/e2e/admin.spec.ts</code> &quot;switched-off kinds carry Off on the site, and the answer and search carry none&quot;. <code>ce3505f</code> adds an &quot;Evidence Added&quot; section quoting CI 50200844917. The wrong-folder push of <code>4456cbc</code> is a further case of ISSUE-029, which stays <code>workaround</code>. At the 19:42 sync the log had 32 entries: 16 resolved, 16 <code>workaround</code> and 0 open. <code>86f2024</code> adds Approach steps 4 and 5 to ISSUE-029: on 2026-12-17 a multi-line commit command twice never reached git (HEAD stayed at <code>d01819f</code>, <code>.git/index</code> untouched), and the same command on one line with <code>git commit -F</code> landed <code>45112c9</code> first try. ISSUE-029 stays <code>workaround</code>. <code>d01819f</code> updated ISSUE-032's &quot;what remains&quot; note: the label typo is checked and fixed. ISSUE-032 (the learned metric scorer misses the development bar in every held-out rotation, so the metrics gate can't be reached) was opened at <code>workaround</code> in <code>fa0cbe5</code>, linked to SPEC-034. The missed first push of the new commits is a further case of ISSUE-029. ISSUE-031 (CI unit tests time out on the trainer's out-of-fold test) was opened (<code>27f1a0b</code>), fixed (<code>5b06c3d</code>) and resolved (<code>6f0f127</code>) on 2026-12-16; <code>16a23bd</code> corrected its CI evidence to run 49731534477.</li>
 <li><strong>Earlier results</strong> (DEV-STOP-SPEC-033-20261216 and its held-out results, SPEC-033 plan Tasks 1 to 5 and ISSUE-031, SPEC-031's development runs and DEV-STOP, SPEC-032 closed under Option D, the M4 follow-ups, Task 7W, SPEC-027 MedCPT on WebGPU, the T-030 MedCPT test, the OMOP file, the deferred-minor triage) stay in their module sections and in Build Steps by Date.</li>
 </ul>
 <p>The first public release decision is now recorded (DECISION-RELEASE-1-20261206).</p>
 <p>The milestone line shows where the build stands:</p>
-<p><img src="../00_ETL/00_IMAGES/milestones_12172026_2032.png" alt="Vertical milestone line, 97.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%." /></p>
-<p><em>The pointer is on M5 Metrics, the only milestone not at 100%. M5 shows 78% (7 of 9 points): T-055, T-056, T-057, T-059, T-061, T-062 and T-068 are done. The 2 missing points are T-019, the metrics gate, closed as not passed under SPEC-034 D1; it stays <code>blocked</code> because the tracker counts a gate as passed only when it is <code>done</code>. T-063 to T-067 were removed (SPEC-034 D2). Overall progress is 97.6% (82 of 84 points). M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and &quot;M5 Metrics&quot; is the phase &quot;Metrics (new approach)&quot;, shortened for the figure. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> at <code>ce3505f</code>, refreshed at 20:32 EST on 2026-12-17 for the 20:32 status.</em></p>
-<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-16:</p>
+<p><img src="../00_ETL/00_IMAGES/milestones_12192026_0905.png" alt="Vertical milestone line, 92.1% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Later Parked for a later date 0%." /></p>
+<p><em>The pointer is on M5 Metrics, at 92.1% overall (82 of 89 points). M5 shows 78% (7 of 9 points): T-055, T-056, T-057, T-059, T-061, T-062 and T-068 are done, and the 2 missing points are T-019, the metrics gate, closed as not passed under SPEC-034 D1 and kept <code>blocked</code>. The drop from 97.6% (82 of 84 points) is only the parked T-069 (5 points, the new &quot;Later&quot; phase, 0%) joining the denominator; no done work was lost. M0 is 9 of 9 points, M1 22 of 22, M2 11 of 11, M3 24 of 24, M4 9 of 9, and &quot;M5 Metrics&quot; is the phase &quot;Metrics (new approach)&quot;, shortened for the figure. Points come from <code>00_PROJECT_TRACKER/tasks.yaml</code> at <code>2384e77</code>, refreshed at 09:05 EST on 2026-12-19.</em></p>
+<p><strong>Modules and exit gates:</strong> each module's goal, exit gate and state on 2026-12-19:</p>
 <table>
 <thead>
 <tr>
 <th>Module</th>
 <th>Goal</th>
 <th>Exit gate</th>
-<th>State (2026-12-17 20:32)</th>
+<th>State (2026-12-19 09:05)</th>
 </tr>
 </thead>
 <tbody>
@@ -489,6 +482,12 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <td>Metric extraction good enough to show (T-019; SPEC-031's T-055 to T-057 and T-059; SPEC-033's T-061 and T-062; T-068)</td>
 <td>Precision at least 0.95 and recall at least 0.70 on test4, frozen before any rule change and labelled blind by Max (SPEC-013 D5, SPEC-033 D6 and D7)</td>
 <td><strong>Closed as not passed</strong> (Max, ACCEPT-SPEC-034-20261216) and <strong>kept closed</strong> (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>). The gate never ran: SPEC-033's development runs missed their bar (DEV-STOP-SPEC-033-20261216). Test4 frozen (<code>a6ae418</code>) and unseen; R4 not delivered in this release; reopening needs a new spec (SPEC-034 D7)</td>
+</tr>
+<tr>
+<td><strong>Later (backlog)</strong></td>
+<td>Work parked for a later date: T-069, SPEC-035 (MedCPT ranking on the public site)</td>
+<td>None: the phase has no gate</td>
+<td><strong>Parked</strong> (<code>a5f857c</code>): T-069 <code>todo</code>, owner Max, 5 points, not started</td>
 </tr>
 </tbody>
 </table>
@@ -639,6 +638,12 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <td>4.3.2 (<code>e92a468</code>)</td>
 <td><code>web/package.json</code></td>
 <td>MedCPT ranking, loaded only inside the Web Worker of the MedCPT eval build (M3, SPEC-025 D2, A2)</td>
+</tr>
+<tr>
+<td><code>geist</code></td>
+<td>1.10.0 (<code>f8d88c3</code>)</td>
+<td><code>web/package.json</code> (exact pin)</td>
+<td>The Geist and Geist Mono fonts, OFL-1.1, bundled with the site, so no outside font request (SPEC-036)</td>
 </tr>
 <tr>
 <td><code>pytest</code></td>
@@ -857,6 +862,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li><strong><a href="../web/lib/config.ts">web/lib/config.ts</a>:</strong> <code>METRIC_LABEL_TIMEOUT_S</code> is new and set to <code>null</code>, so labelling is off until SPEC-031's development runs set it (<code>d83ba10</code>).</li>
 </ul>
 <p>Real builds still run only in Max's terminal. Turbopack can't bind a port in the sandbox, the cause behind <a href="../00_LOGS/ISSUE-001_default-build-stops-at-globals-css_12012026.md">ISSUE-001</a>, so Max ran the public and eval builds for the T-048 check.</p>
+<p>From <code>ce3505f</code> to <code>2384e77</code>, the only new package is <code>geist</code> 1.10.0, pinned exactly in <code>web/package.json</code> (<code>f8d88c3</code>, SPEC-036). The fonts ship inside the site, so the CSP and <code>ALLOWED_ORIGINS</code> are unchanged. No environment variable, Makefile target, CI step or <code>pyproject.toml</code> setting changed. In the sandbox, this sync's builds used <code>next build --webpack</code>, because Turbopack's CSS step binds a local port (ISSUE-001); CI uses the normal build.</p>
 <p>The repository is licensed under Apache-2.0, with a <code>NOTICE</code> file (DECISION-LICENCE-20261201, commit <code>6fbe7f5</code>).</p>
 <h2 id="log-project-data-requirements">Project Data Requirements</h2>
 <p>The app reads live public data and stores none of it. Tests and fixtures stay synthetic (SPEC-002 D7), and nothing comes from MIMIC or any patient record.</p>
@@ -1541,6 +1547,11 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li>The component diagram needs a refresh for the <code>SHOW_METRICS</code> switch (<code>/archify</code>).</li>
 <li><a href="../00_LOGS/ISSUE-009_bake-test-cannot-write-replay-file_12012026.md">ISSUE-009</a>, <a href="../00_LOGS/ISSUE-011_score-scripts-cannot-start-under-npm-run_12022026.md">ISSUE-011</a> and <a href="../00_LOGS/ISSUE-016_picker-cannot-reach-pubmed-from-the-sandbox_12042026.md">ISSUE-016</a> are at workaround status.</li>
 </ul>
+<p>Added on 2026-12-19, at <code>2384e77</code>:</p>
+<ul>
+<li><em>2026-12-19:</em> the search page takes the classic theme design, in light and dark (<code>f8d88c3</code>, SPEC-036, ACCEPT-SPEC-036-20261218). It brings a labelled Light/Dark switch, a new header and hero, a &quot;How it works&quot; strip, three columns from the <code>xl</code> breakpoint, and restyled cards, table and filters. The answer panel is dark in both themes, and a &quot;Why trust it&quot; card is new. Search, ranking, the graph, the checks, the allowlist and the CSP are unchanged. 32 files, +1,285/−423.</li>
+<li>SPEC-036 has no tracker task, so it adds no points to M1 or any other phase. This is reported as a tracker problem; no task is invented here.</li>
+</ul>
 <h2 id="log-m2-cited-answer">M2 Cited Answer</h2>
 <p><strong>Goal and gate criteria.</strong> WebLLM model test, graph, checks and LangSmith evals; the gate requires the M2 thresholds and AC11 to AC14.</p>
 <p><strong>Tasks.</strong> 5 of 5 items including the gate, 11 of 11 points, 100% (was 1 of 5 and 2 of 11, 18%, at the 2026-12-10 00:32 sync). Max approved the build plan on 2026-12-08 (APPROVAL-M2-PLAN-20261208). T-020 is done (<code>64b39ef</code>): Max chose Llama-3.2-3B-Instruct-q4f16_1-MLC (ACCEPT-SPEC-014-20261209). T-021 (evidence <code>cac568a</code>, <code>7d40199</code>, <code>22f1b7c</code>) and T-022 (<code>2338c8f</code>, <code>bc2ecfd</code>, <code>6d94fcc</code>) are in review. T-023 is in progress by Max's choice (evidence <code>0290582</code>, <code>440618a</code>, <code>0455109</code>; actual start 2026-12-09), and T-022's <code>next_action</code> is refreshed; both edits are uncommitted in <code>tasks.yaml</code> until this sync is committed (resolved: committed in <code>3999d92</code>). M2.G is to do. Since the 22:30 sync, <code>ac71f24</code> and <code>add75fa</code> add to T-022, <code>09f3691</code> to T-021, and <code>32ad1dd</code> to T-023. Since the 23:42 sync, <code>c17830e</code> fixes the privacy notice under SPEC-019 D3, and the points are unchanged.</p>
@@ -2108,7 +2119,7 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <p>The issue log gained <a href="../00_LOGS/ISSUE-024_switch-build-check-expects-runtime-files-webgpu-never-loads_12122026.md">ISSUE-024</a>, opened at 18:27 and closed in <code>49fdc11</code>. <strong>It now has 24 entries: 11 resolved, 13 at workaround and 0 open.</strong></p>
 <p><strong>Open items.</strong> A draft OHDSI forum question on publishing the OMOP file (T-031 prep) is committed as <code>0f03166</code>. These remain:</p>
 <ul>
-<li>Shipping MedCPT needs its own decision spec, because the model import, the build-output check and the runtime copy key off the eval-build flag, not <code>SHOW_MEDCPT</code> (final-review m1).</li>
+<li>Shipping MedCPT needs its own decision spec, because the model import, the build-output check and the runtime copy key off the eval-build flag, not <code>SHOW_MEDCPT</code> (final-review m1). <em>Update 2026-12-19:</em> that spec is drafted as <a href="../docs/specs/SPEC-035-medcpt-ranking-ships-on-the-public-site.md">SPEC-035</a>, status proposed, and parked as T-069 in the new &quot;Later&quot; phase (<code>a5f857c</code>: <code>todo</code>, owner Max, 5 points, not started).</li>
 <li>A non-crash scoring failure leaves the broken scorer cached until reload (m2).</li>
 <li>There is no download size or progress for the load of up to 300 s (m4).</li>
 <li>Amendment A2 has no ACCEPT row (m7).</li>
@@ -2421,12 +2432,13 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <p>At <code>d01819f</code>, the gate's state is still unchanged. dev3's labels for PMID 40924423 are corrected (DECISION-DEV3-LABEL-FIX-20261216), and no recorded result changes: the SPEC-031 and SPEC-033 runs and the <code>eval/results</code> files keep the old file's sha256, <code>follow_up</code> fired in no rotation, and SPEC-034 had already closed the gate. The corrected labels apply to any reopening.</p>
 <p>At <code>86f2024</code>, the gate's state is unchanged. The two commits since <code>d01819f</code> (<code>45112c9</code> and <code>86f2024</code>) are records only, with no build or data change.</p>
 <p>At <code>ce3505f</code>, M5 stays closed. At 19:58 EST on 2026-12-17 Max decided to &quot;leave M5 closed&quot; (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>, 1 file, <code>decisions.md</code>): no reopening spec under SPEC-034 D7, D5 and D6 stay parked (ISSUE-032), T-019 stays <code>blocked</code>, <code>SHOW_METRICS</code> stays <code>false</code>, and the thresholds and the test4 freeze are unchanged. The tracker is unchanged at 49 of 50 tasks. The score chips and table in the answer panel, turned on with the answer (<code>608526a</code>, SPEC-030 D1), aren't the card metrics SPEC-034 closed.</p>
+<p>At <code>2384e77</code>, the gate's state is unchanged: closed as not passed, never run, and T-019 still <code>blocked</code>. M5 is still 7 of 9 points. The three commits since <code>438c323</code> don't touch metrics: <code>f8d88c3</code> restyles the site (SPEC-036), <code>a5f857c</code> parks MedCPT as T-069, and <code>2384e77</code> changes one skill line. <code>SHOW_METRICS</code> stays <code>false</code>, and the thresholds and the test4 freeze are unchanged.</p>
 <p>Two ways to reopen are parked, and either needs a new decision spec that keeps the thresholds and the test4 freeze (D7):</p>
 <ul>
 <li><strong>D5, balanced 5-fold by paper:</strong> every fold trains on at least 10 labels of each kind.</li>
 <li><strong>D6, more labelled development abstracts:</strong> label until <code>or</code>, <code>rr</code> and <code>follow_up</code> each have at least 30 labels across at least 15 papers.</li>
 </ul>
-<p><strong>Open items.</strong> These remain at <code>ce3505f</code> (first listed at <code>880d7ee</code>):</p>
+<p><strong>Open items.</strong> These remain at <code>2384e77</code> (first listed at <code>880d7ee</code>):</p>
 <ul>
 <li>Metrics (R4) reopen only by a new decision spec under SPEC-034 D7, choosing D5, D6 or both. Until then T-019 stays <code>blocked</code> (closed as not passed) and <code>SHOW_METRICS</code> stays <code>false</code>. No M5 build task is pending: plan Tasks 6 to 9 aren't built, and T-063 to T-067 were removed (D2).</li>
 <li>CI passed and deployed <code>b43247c</code> (run 49811466495, 13:50:18 UTC) and <code>880d7ee</code> (run 49811813832, 13:52:07 UTC). Done: live check on 2026-12-16 09:07 EST: none of the 13 JS chunks served by the home page and <code>/admin/</code> contains <code>__loadSharedModel</code>, <code>createScriptedModel</code>, the scripted labels or any test flag name (controls <code>eutils.ncbi.nlm.nih.gov</code> and <code>Llama-3.2</code> found; recorded in <code>c891c87</code>).</li>
@@ -2437,8 +2449,8 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li>Fixed in <code>ae405aa</code>: T-019 no longer shows as READY. <code>f707320</code> had named ACCEPT-SPEC-034-20261216 as its evidence; the evidence is removed, with a history entry in <code>tasks.yaml</code>, and T-019 stays <code>blocked</code>.</li>
 <li>Fixed in <code>ae405aa</code>: the run-order wording in DEV-STOP-SPEC-033-20261216. A dated correction in <code>decisions.md</code> says the <code>…12-58-21Z</code> files are the first run and the <code>…13-02-12Z</code> files the second; the numbers are unchanged.</li>
 <li>Settled in <code>63b6659</code>: the 08:19 sync's files (<code>PROJECT_STATUS_12162026_0819.md</code> and its <code>milestones_12162026_0819</code> images), superseded by the 08:48 status, are kept as the dated record.</li>
-<li>Shipping MedCPT or the public answer is each its own decision, at Max's choice. <em>Update 2026-12-17:</em> the public answer is on (<code>608526a</code>); shipping MedCPT is still Max's decision.</li>
-<li>Optional: re-draw architecture Figure 3, whose CI card doesn't show the post-build test-hook check. It also still shows the answer off.</li>
+<li>Shipping MedCPT or the public answer is each its own decision, at Max's choice. <em>Update 2026-12-17:</em> the public answer is on (<code>608526a</code>); shipping MedCPT is still Max's decision. <em>Update 2026-12-19:</em> MedCPT is parked as T-069 (SPEC-035, <code>a5f857c</code>), for Max to pick up.</li>
+<li>Optional: re-draw architecture Figure 3, whose CI card doesn't show the post-build test-hook check. It also still shows the answer off. <em>Update 2026-12-19:</em> the architecture figures may also need a re-draw for the SPEC-036 layout (<code>f8d88c3</code>).</li>
 <li>Resolved: the possible label typo (dev3 PMID 40924423, <code>follow_up</code> 112.9 years) is noted, not changed. <em>Update 2026-12-16 09:21 EST:</em> checked against the abstract and fixed in <code>d01819f</code> (DECISION-DEV3-LABEL-FIX-20261216): the unit is months, and two group sizes were removed under the totals rule.</li>
 <li>Max's blind labels for test4 are needed only if a reopening spec reaches the gate; T-066 was removed by SPEC-034 D2.</li>
 <li>Time any new training tests on real data before they're pushed: CI is slower than the owner's Mac, and a test that passed locally in 2.4 s timed out at 5 s in CI (ISSUE-031).</li>
@@ -4887,11 +4899,75 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <td>Live check after the <code>ce3505f</code> deploy: the same results as at 20:27, with last-modified 01:34:46 GMT. Not checked: that no model host is contacted before the click (needs a browser; CI's <code>e2e/privacy-requests.spec.ts</code> passed it) and a real answer (needs WebGPU and a 1.8 GB download)</td>
 <td>Repository / M2</td>
 </tr>
+<tr>
+<td>2026-12-17 20:48</td>
+<td><code>438c323</code></td>
+<td>Record (progress sync), committed by Max</td>
+<td>docs(status): the 20:32 progress sync at <code>ce3505f</code>: status file <code>PROJECT_STATUS_12172026_2032</code>, milestone images <code>milestones_12172026_2032</code>, README, project documentation, this log (marker <code>ce3505f</code>), the architecture design spec, traceability matrix, summary hub and dashboard; 13 files, +566/−156</td>
+<td>Repository</td>
+</tr>
+<tr>
+<td>2026-12-18 (time not recorded)</td>
+<td>none</td>
+<td>Max</td>
+<td>Accepts SPEC-036, the classic theme design (&quot;Approve SPEC-036&quot;), recorded as ACCEPT-SPEC-036-20261218 in <code>decisions.md</code></td>
+<td>Site design (no tracker task)</td>
+</tr>
+<tr>
+<td>2026-12-19 08:54</td>
+<td><code>f8d88c3</code></td>
+<td>Claude Code, committed by Max</td>
+<td>feat(web): the site takes the classic theme design, in light and dark (SPEC-036). New palette in both themes; Geist and Geist Mono from <code>geist</code> 1.10.0 (exact pin, OFL-1.1, bundled, no outside font request, CSP unchanged); labelled Light/Dark switch; new header and hero; &quot;How it works&quot; strip; three columns from <code>xl</code>; restyled cards, table and filters; answer panel dark in both themes; &quot;Why trust it&quot; card. Graph, checks, allowlist, CSP, budgets and thresholds unchanged; 32 files, +1,285/−423</td>
+<td>Site design (no tracker task)</td>
+</tr>
+<tr>
+<td>2026-12-19 08:54</td>
+<td><code>a5f857c</code></td>
+<td>Record (spec and tracker) from another Claude Code session, committed by Claude Code at Max's request</td>
+<td>docs(spec): SPEC-035 (MedCPT ranking on the public site), status proposed, parked as T-069 in a new &quot;Later&quot; backlog phase (&quot;Parked for a later date (backlog)&quot;, no gate): <code>todo</code>, owner Max, 5 points, not started; <code>tasks.yaml</code> formatting normalised by the tracker tool; 2 files, +118/−7</td>
+<td>Later (T-069)</td>
+</tr>
+<tr>
+<td>2026-12-19 08:54</td>
+<td><code>2384e77</code></td>
+<td>Record (skill) from another Claude Code session, committed by Claude Code at Max's request</td>
+<td>chore(skill): the coach skill points at the plugin's diagram kit path; 1 file, one line</td>
+<td>Repository</td>
+</tr>
+<tr>
+<td>2026-12-19 (time not recorded)</td>
+<td>none</td>
+<td>Max (push); GitHub Actions (CI)</td>
+<td>GitHub <code>main</code> = <code>2384e77</code>, checked through the GitHub API on 2026-12-19. Max reported &quot;CI passed&quot; on <code>2384e77</code>; run ID not recorded</td>
+<td>Repository</td>
+</tr>
+<tr>
+<td>2026-12-19 (time not recorded)</td>
+<td>none</td>
+<td>Claude Code</td>
+<td>Checks for this sync at <code>2384e77</code>: vitest 1,833 of 1,833 in 86 files; <code>tsc --noEmit</code> and eslint clean; pytest 162 passed, 1 skipped, 1 deselected. Sandbox builds used <code>next build --webpack</code> (Turbopack's CSS step binds a local port, ISSUE-001); CI uses the normal build</td>
+<td>Repository</td>
+</tr>
+<tr>
+<td>2026-12-19 about 09:05</td>
+<td>none</td>
+<td>Claude Code</td>
+<td>Live check in the in-app browser: new header &quot;PaperGraph Lite&quot;; nav How it works, Privacy, Eval scores; the &quot;Colour theme&quot; switch; the &quot;How it works&quot; strip; GeistSans loaded; <code>connect-src</code> unchanged (<code>eutils.ncbi.nlm.nih.gov</code>, <code>icite.od.nih.gov</code>, <code>huggingface.co</code>, <code>raw.githubusercontent.com</code>, <code>us.aws.cdn.hf.co</code>)</td>
+<td>Site design</td>
+</tr>
+<tr>
+<td>2026-12-19 09:05</td>
+<td>none</td>
+<td>Claude Code</td>
+<td>Tracker refresh: AMBER; 82 of 89 points (92.1%); 49 of 51 tasks; 5 of 6 gates (M0 to M4); T-019 <code>blocked</code>, T-069 <code>todo</code> (parked); 0 DRIFT, 0 READY; forecast 2026-12-16 not meaningful (baseline v1 proposed, no finish date); milestone images <code>milestones_12192026_0905</code></td>
+<td>Repository</td>
+</tr>
 </tbody>
 </table>
 <p>The 2026-12-16 GitHub Actions rows give local EST times, converted from UTC (UTC−5): the run's creation time for 49728997556, and the deploy time for the others (49731534477, 49744288815, 49777373686, 49802710071 and 49804671967). Max's two training runs give EST with the UTC stamp from their result file names. The three commits from <code>fa0cbe5</code> to <code>880d7ee</code> were committed by Claude Code in the session that wrote them and pushed by Max, so their Who column says so. The eight commits from <code>f707320</code> to <code>ae405aa</code> were too; <code>f707320</code>, <code>d8cac88</code> and <code>695c82b</code> came from other Claude Code sessions. The commits from <code>4456cbc</code> to <code>ce3505f</code> on 2026-12-17 were written by Claude Code in other sessions and committed and pushed by Max, and their GitHub Actions rows give EST converted from UTC.</p>
+<p>All four commits from <code>438c323</code> to <code>2384e77</code> were committed from Max's terminal. <code>f8d88c3</code>'s code was written by Claude Code and committed by Max. <code>a5f857c</code> and <code>2384e77</code> were committed by Claude Code at Max's request (&quot;Commit the working tree changes&quot;), with content from another session.</p>
 <p>The next sync resumes from the commit in this marker.</p>
-<p>&lt;!-- etl-log:last-commit ce3505f --&gt;</p>
+<p>&lt;!-- etl-log:last-commit 2384e77 --&gt;</p>
 <h2 id="log-next-steps">Next Steps</h2>
 <p>These come next, in order:</p>
 <ol>
@@ -4900,13 +4976,14 @@ ISSUE-009 to ISSUE-016 in M1, ISSUE-017 to ISSUE-021 in M2 and ISSUE-022 to ISSU
 <li>Done 2026-12-17: CI for <code>f707320</code> to <code>ae405aa</code> recorded through the GitHub Actions API; all six runs passed.</li>
 <li>Done 2026-12-17: decide whether to reopen metrics by a new spec (SPEC-034 D7). Max left M5 closed (DECISION-M5-STAYS-CLOSED-20261217, <code>31f7eae</code>). Done 2026-12-17: the public answer is on (DECISION-SHOW-ANSWER-ON-20261217, <code>608526a</code>). Whether to ship MedCPT moves to item 10.</li>
 <li>Done in <code>d01819f</code>: the possible label typo (dev3 PMID 40924423, <code>follow_up</code> 112.9) is checked against the abstract and fixed: the unit is months (DECISION-DEV3-LABEL-FIX-20261216).</li>
-<li>Optional: re-draw architecture Figure 3 with the post-build test-hook check. It also still shows the answer off.</li>
+<li>Optional: re-draw architecture Figure 3 with the post-build test-hook check. It also still shows the answer off, and the architecture figures may need a re-draw for the SPEC-036 layout (<code>f8d88c3</code>).</li>
 <li>Done 2026-12-17 19:20 EST: CI run 50190864308 on <code>d01819f</code> passed and deployed, and the live check at 19:24 EST passed.</li>
 <li>Done 2026-12-17: CI runs 50192907245 (<code>45112c9</code>) and 50194124690 (<code>86f2024</code>) passed and deployed, and the live check at 19:36 EST passed.</li>
 <li>Done in <code>4456cbc</code>: Max committed and pushed the 19:42 sync's records (status file <code>PROJECT_STATUS_12172026_1942</code>, milestone images, this log and the other records).</li>
-<li>Max, when ready: decide whether to ship MedCPT (its own decision spec).</li>
+<li>Max, when ready: decide whether to ship MedCPT (its own decision spec). <em>Update 2026-12-19:</em> drafted as SPEC-035 and parked as T-069 in the &quot;Later&quot; phase (<code>a5f857c</code>); pick it up when ready.</li>
 <li>Max, optional: try a live answer in a WebGPU browser. The model is about 1.8 GB and downloads only after the click; the sandbox can't run it.</li>
-<li>Max: commit and push this sync's records (status file <code>PROJECT_STATUS_12172026_2032</code>, milestone images, this log and the other records).</li>
+<li>Done in <code>438c323</code>: Max committed the 20:32 sync's records (status file <code>PROJECT_STATUS_12172026_2032</code>, milestone images, this log and the other records).</li>
+<li>Max: commit and push this sync's records (status file <code>PROJECT_STATUS_12192026.md</code>, milestone images <code>milestones_12192026_0905</code>, this log, <code>tracker.md</code>, <code>snapshots.csv</code> and the dashboard).</li>
 </ol>
 </article></div><div id="etl-guide"><p class="missing">Not found: ETL architecture guide (00_ETL). The next progress sync will add it.</p></div></section><section role="tabpanel" id="tab-workflow" aria-labelledby="btn-workflow" hidden><p class="meta"><a href="workflow/PROJECT_WORKFLOW.html" target="_blank" rel="noopener">Open Build workflow in a new tab</a></p><iframe title="Build workflow" data-src="workflow/PROJECT_WORKFLOW.html"></iframe></section><section role="tabpanel" id="tab-lessons" aria-labelledby="btn-lessons" hidden><div class="subnav"><a href="#lessons-plain">Non-technical</a><a href="#lessons-semi">Semi-technical</a></div><div id="lessons-plain"><p class="meta">Source: <a href="../00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md" target="_blank" rel="noopener"><code>00_LOGS/LESSONS/LESSONS_LEARNT_NONTECHNICAL_12012026_2034.md</code></a></p><article class="doc"><h1 id="lessons-plain-papergraph-lite-lessons-learnt-non-technical">PaperGraph Lite: Lessons Learnt (Non-Technical)</h1>
 <p><em>Created: 2026-12-01 20:34 EST</em></p>
