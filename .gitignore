@@ -54,6 +54,7 @@ playwright-report/
 # local tools and OS
 .superpowers/
 .claude/settings.local.json
+.claude/launch.json
 .docwriter_backups/
 .DS_Store
 

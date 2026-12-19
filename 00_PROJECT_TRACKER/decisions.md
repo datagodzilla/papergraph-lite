@@ -522,3 +522,14 @@ SPEC-019 D4 and AC5 are unchanged: only the two test builds set `NEXT_PUBLIC_TES
 **Accepted by Max, 2026-12-19 about 10:56 EST:** "Approve SPEC-037", as written. Proposed by Claude at 10:54 EST, after a Playwright check of the live site that found the board's card details, MeSH row, Cite, Copy PMID, year chart and narrow-down filters missing.
 
 **What changes ([SPEC-037](../docs/specs/SPEC-037-paper-details-and-narrow-down-filters.md) D1–D11):** the parser reads authors, volume, issue, pages, DOI and each MeSH term's major-topic flag from the efetch response the site already gets; the card shows the author line, `year;volume(issue):pages`, the DOI link, "· iCite", the MeSH row, a Cite panel (AMA, APA, NLM) and Copy PMID; the sidebar gets a year chart of the loaded papers, study-type checkboxes with counts and "Hide retracted papers" (off by default). The three choices in the proposal stand: all three citation styles, a display-only year chart, hide retracted off. No new request, address, CSP or privacy-notice change; the new fields never reach the model, the checks or the ranking (D2).
+
+## DECISION-POST-GATE-SITE-PHASE-20261219: site design work after the gates gets its own tracker phase
+
+**Decided by Max, 2026-12-19 about 11:16 EST** (fix-it round, recommended options chosen):
+
+- **New phase "Site design (after the gates)",** with no gate. It holds site work that ships after M0 to M4 were signed off and that no milestone gate covers.
+- **T-070 (SPEC-036) moves from M1 to the new phase,** so M1 goes back to the work its 2026-12-04 gate covered (22 points).
+- **T-071 records SPEC-037 as done** in the new phase, with evidence `d9656c2`, the SPEC-037 file and ACCEPT-SPEC-037-20261219. The live site carries it: the deploy at 11:15 EST (last-modified 16:15:01 GMT) serves Copy PMID, the AMA style and MeSH terms.
+- **Parked work keeps counting.** T-069 stays at 5 points in "Later", so the backlog stays visible and percent complete stays below 100%.
+- **T-019 stays `blocked`,** closed as not passed (Max, 2026-12-19, reaffirming DECISION-M5-STAYS-CLOSED-20261217).
+- **`.claude/launch.json` is gitignored:** it is local preview-server config.

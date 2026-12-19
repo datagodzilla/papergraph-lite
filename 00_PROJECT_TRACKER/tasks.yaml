@@ -44,6 +44,9 @@ phases:
   name: Metrics (new approach)
   gates:
   - M5 exit gate
+- id: Site
+  name: Site design (after the gates)
+  gates: []
 - id: Later
   name: Parked for a later date (backlog)
   gates: []
@@ -1072,7 +1075,7 @@ tasks:
     the build plan. Covers the switch turn-on (D1), one build path for m1 (D2), the privacy notice (D3), deferred
     minors m2-m5, S27-T1 and S30-T4d (D4) and the live copy check (D5).'
 - id: T-070
-  phase: M1
+  phase: Site
   title: 'SPEC-036: the site takes the classic theme design, in light and dark (D1 to D11, AC1 to AC9)'
   owner: Claude
   points: 3
@@ -1089,6 +1092,25 @@ tasks:
     ref: ACCEPT-SPEC-036-20261218
   next_action: None. Done 2026-12-19; vitest 1,833/1,833 in 86 files, tsc and eslint clean at 2384e77; CI passed
     on 2384e77 (Max); live site checked in a browser 2026-12-19. Pushed to main (f8d88c3), checked on GitHub.
+- id: T-071
+  phase: Site
+  title: 'SPEC-037: paper details, Cite, MeSH terms and narrow-down filters from the PubMed record the site already
+    fetches (D1 to D11)'
+  owner: Claude
+  points: 3
+  status: done
+  added: '2026-12-19'
+  actual_start: '2026-12-19'
+  actual_finish: '2026-12-19'
+  evidence:
+  - kind: git
+    ref: d9656c2
+  - kind: file
+    ref: docs/specs/SPEC-037-paper-details-and-narrow-down-filters.md
+  - kind: decision
+    ref: ACCEPT-SPEC-037-20261219
+  next_action: None. Done 2026-12-19; vitest 1,890/1,890 in 89 files, tsc and eslint clean at 3e26b16; pushed to
+    main (d9656c2), checked on GitHub; the live deploy at 11:15 EST serves Copy PMID, the AMA style and MeSH terms.
 issues: []
 history:
 - date: '2026-12-04'
@@ -1422,4 +1444,17 @@ history:
     shipped in f8d88c3'
 - date: '2026-12-19'
   task: T-070
+  change: evidence +3; status todo → done
+- date: '2026-12-19'
+  task: T-070
+  change: phase M1 → Site
+  reason: 'DECISION-POST-GATE-SITE-PHASE-20261219: Max 2026-12-19, site design work shipped after the gates moves
+    to the new Site phase'
+- date: '2026-12-19'
+  task: T-071
+  change: added
+  reason: 'DECISION-POST-GATE-SITE-PHASE-20261219 and ACCEPT-SPEC-037-20261219: Max 2026-12-19, record SPEC-037
+    as a done task in the Site phase'
+- date: '2026-12-19'
+  task: T-071
   change: evidence +3; status todo → done
