@@ -11,14 +11,14 @@ Here is where the project stands on 2026-12-19:
 | Measure | Value |
 | -- | -- |
 | Status | **AMBER** |
-| Complete (points) | 92.1% (82 of 89) |
-| Complete (tasks) | 96.1% (49 of 51) |
+| Complete (points) | 92.4% (85 of 92) |
+| Complete (tasks) | 96.2% (50 of 52) |
 | In progress or review | 0 |
 | Blocked | 1 |
 | Overdue | 0 |
 | Gates passed | M0 exit gate, M1 exit gate, M2 exit gate, M3 exit gate, M4 exit gate (5 of 6 gate tasks) |
 | Baseline finish | None (baseline v1, **proposed**) |
-| Forecast finish | 2026-12-16 (+0 days) |
+| Forecast finish | 2026-12-19 (+0 days) |
 
 ## Needs attention
 
@@ -58,6 +58,7 @@ gantt
   SPEC-010  metric rules fixed on the dev :done, T-017, 2026-12-04, 2026-12-09
   SPEC-011  SHOW_METRICS switch, search pu :done, T-018, 2026-12-04, 2026-12-05
   SPEC-012  study types for observational :done, T-024, 2026-12-07, 2026-12-09
+  SPEC-036  the site takes the classic the :done, T-070, 2026-12-18, 2026-12-20
   section M2 Cited answer
   Browser model test  Max chooses the mode :done, T-020, 2026-12-08, 2026-12-10
   Citation, grounding, number and output c :done, T-021, 2026-12-08, 2026-12-12
@@ -107,7 +108,7 @@ gantt
 - [x] **T-004** CI and deploy workflows, with deployment off; remove the template's Python app (D12, AC18) · Claude · 2 pts · done 2026-12-01
 - [x] **M0.G** M0 gate: AC1 and AC2 pass, and CI's commands pass on Max's Mac · Max (datagodzilla) · 1 pts · done 2026-12-01 · gate M0 exit gate
 
-### M1 Live search (22/22 points · gates M1 exit gate)
+### M1 Live search (25/25 points · gates M1 exit gate)
 
 - [x] **T-010** Question set (10), and metric labels for 30 abstracts · Max (datagodzilla) · 2 pts · done 2026-12-04
 - [x] **T-011** Input and scope guards (R16, AC9) · Claude · 2 pts · done 2026-12-04
@@ -120,6 +121,7 @@ gantt
 - [x] **T-017** SPEC-010: metric rules fixed on the dev set, and Max's blind labels for the 30 frozen test abstracts · Max (datagodzilla) · 2 pts · done 2026-12-08
 - [x] **T-018** SPEC-011: SHOW_METRICS switch, search published with metrics off (D3, D4, D5, AC1 to AC7) · Claude · 2 pts · done 2026-12-04
 - [x] **T-024** SPEC-012: study types for observational studies, guidelines and commentary; readable missing English titles (D1 to D6, AC7a to AC7c, AC12, AC13) · Claude · 2 pts · done 2026-12-08
+- [x] **T-070** SPEC-036: the site takes the classic theme design, in light and dark (D1 to D11, AC1 to AC9) · Claude · 3 pts · done 2026-12-19
 
 ### M2 Cited answer (11/11 points · gates M2 exit gate)
 
