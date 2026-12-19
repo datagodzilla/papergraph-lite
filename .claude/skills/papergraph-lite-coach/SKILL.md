@@ -264,7 +264,7 @@ in parts 4 and 5, not code.
       `figures/` and reuse it when it still matches the code, or edit it. Give the spec an `alt` that
       says what the figure shows.
    2. From the project root, render it:
-      `node ~/.claude/skills/anthropic-doc-visuals/kit/render.mjs <session folder>/figures/fig-<n>-<topic>-<name>.json`.
+      `node ~/.claude/clinical-ai-template/skills/anthropic-doc-visuals/kit/render.mjs <session folder>/figures/fig-<n>-<topic>-<name>.json`.
       It writes the `.svg` and `.png` beside the spec.
    3. Look at the PNG with the Read tool. Check that every label is whole and readable, that nothing
       overlaps or wraps into a cramped column, and that the `clay` node is the topic. If not, shorten
