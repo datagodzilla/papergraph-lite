@@ -533,3 +533,21 @@ SPEC-019 D4 and AC5 are unchanged: only the two test builds set `NEXT_PUBLIC_TES
 - **Parked work keeps counting.** T-069 stays at 5 points in "Later", so the backlog stays visible and percent complete stays below 100%.
 - **T-019 stays `blocked`,** closed as not passed (Max, 2026-12-19, reaffirming DECISION-M5-STAYS-CLOSED-20261217).
 - **`.claude/launch.json` is gitignored:** it is local preview-server config.
+
+## DECISION-CLOSE-RELEASE-1-20261219: release 1 is final and the project is concluded
+
+**Decided by Max, 2026-12-19 about 13:08 EST:** "Approve as written", accepting the draft Claude proposed at 13:06 EST. Before that, Max answered Claude's questions with "Close release 1 as final", "Keep both, final 92.6%" and, for the closeout, "Closure decision + final status". The site live at https://datagodzilla.github.io/papergraph-lite/ is the finished product of this project. Its code is as of `d9656c2` (SPEC-037), and it was deployed by CI run 50516715532 on `87c2ac0`.
+
+**What release 1 delivers:** live PubMed search with iCite metrics and ranking (M1, M3), the cited short answer written by the model in the visitor's browser, opt-in and checked (M2, DECISION-SHOW-ANSWER-ON-20261217), the admin page (M4), and the site design and paper details added after the gates (SPEC-036, SPEC-037). Gates M0 to M4 are signed off.
+
+**The two open tasks stay in the tracker as accepted residuals,** so the final record reads 92.6% (88 of 95 points), 51 of 53 tasks, 5 of 6 gates:
+
+- **T-019, the M5 metrics gate:** stays `blocked`, closed as not passed (ACCEPT-SPEC-034-20261216, DECISION-M5-STAYS-CLOSED-20261217). R4 is not delivered. `SHOW_METRICS` stays `false`, and the thresholds and the test4 freeze (FREEZE-METRIC-PMIDS-TEST4-20261214) are unchanged.
+- **T-069, MedCPT ranking on the public site (SPEC-035):** stays `todo` in "Later", not started. `SHOW_MEDCPT` stays `false`.
+
+**After closure:**
+
+- **No new build work is planned.** The site stays deployed as it is.
+- **Any later change needs a new decision row first.** That includes a dependency or security update, reopening metrics (SPEC-034 D7, with the dev3 labels as corrected in DECISION-DEV3-LABEL-FIX-20261216) and shipping MedCPT (SPEC-035). A new release would start from such a decision.
+- **Baseline v1 stays `proposed`,** so the tracker keeps reading AMBER. That status reflects the open baseline and the closed gate, not unfinished work.
+- **The 16 issue-log entries at `workaround` stay as they are.** Each one already says what remains.

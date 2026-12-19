@@ -3,7 +3,7 @@
 
 How it works and what was learned (SPEC-001 §12).
 
-**Bottom line:** PaperGraph Lite is live at https://datagodzilla.github.io/papergraph-lite/, with search on and
+**Bottom line:** PaperGraph Lite is concluded: on 2026-12-19 Max closed release 1 as final (DECISION-CLOSE-RELEASE-1-20261219), and the site live at https://datagodzilla.github.io/papergraph-lite/ is the finished product, with search and the cited answer on and
 metrics off. M0 Foundation, M1 Live search, M2 Cited answer, M3 Better ranking and concepts and M4 Admin are signed off (Max,
 2026-12-01, 2026-12-04, 2026-12-11, 2026-12-12 and 2026-12-13), and Max released the site on 2026-12-06. The M1-metrics gate closed as not passed (SPEC-013) and moved
 to M5 "Metrics (new approach)", so metrics stay off. The answer model, Llama-3.2-3B (SPEC-014), no longer writes
@@ -33,10 +33,10 @@ found no test hooks (`c891c87`). Metrics stay off. One development paper's label
 first CI run, and its fix (`b1e59b8`, ISSUE-033) deployed the answer. On 2026-12-18 Max approved SPEC-036 (ACCEPT-SPEC-036-20261218), and `f8d88c3` gave the site the classic
 theme design in light and dark: a new palette, bundled Geist fonts, a labelled Light/Dark switch, a "How it works" strip and
 three columns on wide screens. Only the presentation changed. SPEC-035, shipping MedCPT ranking, is parked as T-069
-(`a5f857c`). On 2026-12-19 Max approved SPEC-037 (ACCEPT-SPEC-037-20261219), and `d9656c2` added paper details (authors, volume, issue, pages, DOI, MeSH terms with major topics, Cite in AMA, APA and NLM, Copy PMID) and narrow-down filters (a year chart, study-type checkboxes with counts, "Hide retracted papers") from the PubMed record the site already fetches; the new fields are display only and never reach the model. The records are synced to `87c2ac0`, and CI passed and deployed for every push since. See
-[`PROJECT_STATUS_12192026_1236.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12192026_1236.md).
+(`a5f857c`). On 2026-12-19 Max approved SPEC-037 (ACCEPT-SPEC-037-20261219), and `d9656c2` added paper details (authors, volume, issue, pages, DOI, MeSH terms with major topics, Cite in AMA, APA and NLM, Copy PMID) and narrow-down filters (a year chart, study-type checkboxes with counts, "Hide retracted papers") from the PubMed record the site already fetches; the new fields are display only and never reach the model. At closure, the two open tasks stay as accepted residuals: T-019, the metrics gate closed as not passed, and T-069, parked MedCPT. So the final record is 92.6% (88 of 95 points, 51 of 53 tasks, 5 of 6 gates), and any later change, even a dependency or security update, needs a new decision first. The records are synced to `3446abe` with the closure decision. See the final status,
+[`PROJECT_STATUS_12192026_1309.md`](../00_PROJECT_STATUS/PROJECT_STATUS_12192026_1309.md).
 
-![Vertical milestone line, 92.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Site design 100%; Later Parked for a later date 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12192026_1236.png)
+![Vertical milestone line, 92.6% complete overall, pointer at M5 Metrics. M0 Foundation 100%; M1 Live search 100%; M2 Cited answer 100%; M3 Better ranking and concepts 100%; M4 Admin 100%; M5 Metrics 78%; Site design 100%; Later Parked for a later date 0%.](../00_PROJECT_STATUS/00_IMAGES/milestones_12192026_1309.png)
 
 ## Concepts (one Feynman paragraph per learning goal, in the owner's words)
 
