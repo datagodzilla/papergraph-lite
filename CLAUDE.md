@@ -7,13 +7,16 @@ browser-only stack (SPEC-002). Parent
 
 ## Current state (read first)
 
-- Max accepted SPEC-001 and SPEC-002 and approved the M0 and M1 plan on 2026-12-01
-  (`00_PROJECT_TRACKER/decisions.md`). **M0 Tasks 1 to 3 are built (the site in `web/`, CI, and the removal of
-  the template's Python app). Stop at the M0 gate for Max's sign-off.**
+- **The project is concluded.** On 2026-12-19 Max closed release 1 as final (DECISION-CLOSE-RELEASE-1-20261219
+  in `00_PROJECT_TRACKER/decisions.md`, commit `f8bdefc`). The live site is the finished product. Gates M0 to M4
+  passed, and the final record is 92.6% (88 of 95 points). T-019 (the metrics gate, closed as not passed) and
+  T-069 (parked MedCPT) stay as accepted residuals, and `SHOW_METRICS` and `SHOW_MEDCPT` stay `false`. **No build
+  work is planned. Any change, including a dependency or security update, needs a new decision row from Max
+  first.** The final status is `00_PROJECT_STATUS/PROJECT_STATUS_12192026_1309.md`.
 - SPEC-002 decided the rules below: one fixed graph instead of three model agents, no human review of each live
   answer, no `MAX_STEPS` or `MAX_REPLANS`, a browser model instead of Ollama at runtime, live public data, and
   **Dana** as the case study. Task 3 updated them here (D12).
-- **This repository will be public.** Never copy anything from PaperGraph's `evals/`, `data/` or
+- **This repository is public.** Never copy anything from PaperGraph's `evals/`, `data/` or
   `frontend/mock/`, and never save abstracts, article text, keys, private email addresses or local paths here.
 - `reference/` holds unchanged PaperGraph files and is gitignored. Read them, but don't edit or publish them.
   Move or port a file only when a task says to. `docs/architecture/reuse_manifest.json` says how each is used.
